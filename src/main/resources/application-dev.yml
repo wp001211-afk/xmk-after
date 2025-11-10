@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    dynamic:
+      enabled: true
+      primary: test
+      datasource:
+        test:
+          driver-class-name: oracle.jdbc.driver.OracleDriver
+          url: jdbc:oracle:thin:@10.71.109.201:1521:orcl
+          username: jsxmk
+          password: 123456
+          type: com.alibaba.druid.pool.DruidDataSource
+        master:
+          driver-class-name: oracle.jdbc.driver.OracleDriver
+          url: jdbc:oracle:thin:@10.10.20.48:1521:zfdb
+          username: zcgl
+          password: 123456
+          type: com.alibaba.druid.pool.DruidDataSource
+        localhost:
+          driver-class-name: oracle.jdbc.driver.OracleDriver
+          url: jdbc:oracle:thin:@127.0.0.1:1521:free
+          username: zcgl
+          password: 12345678
+          type: com.alibaba.druid.pool.DruidDataSource

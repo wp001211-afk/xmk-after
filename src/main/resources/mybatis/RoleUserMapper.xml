@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.base.mapper.RoleUserMapper">
+
+    <select id="getAllPersonAndDeptList" resultType="com.gg.grp.base.model.vo.AllPersonAndDeptListVO">
+        SELECT * FROM (
+            SELECT a.*, ROWNUM rn FROM (
+                SELECT
+                    ROW_NUMBER() OVER (ORDER BY zydm) as rownumber,
+                    COUNT(1) OVER () as totalCount,
+                    zydm, zyxm, bmxx.bmdm, bmmc
+                FROM PUBZYXX zyxx
+                LEFT JOIN pubbmxx bmxx ON zyxx.GSDM = bmxx.GSDM AND zyxx.KJND = bmxx.KJND AND zyxx.BMDM = bmxx.bmdm
+                WHERE zyxx.GSDM = #{gsdm}
+                AND zyxx.KJND = #{kjnd}
+                AND zydm != '999'
+                AND NOT EXISTS(
+                    SELECT a.zydm
+                    FROM GPM_ROLEUSER a
+                    WHERE a.gsdm = #{gsdm}
+                    AND a.kjnd = #{kjnd}
+                    AND a.ROLECODE = #{roleCode}
+                    AND zyxx.zydm = a.zydm
+                )
+                <if test="condition != null and condition !=''">
+                    AND (zydm LIKE '%' || #{condition} || '%' OR zyxx.zyxm LIKE '%' || #{condition} || '%' OR bmxx.bmdm LIKE '%' || #{condition} || '%' OR bmxx.bmmc LIKE '%' || #{condition} || '%')
+                </if>
+            ) a WHERE ROWNUM &lt;= #{pageNum} * #{pages}
+        ) WHERE rn > #{pageNum} * (#{pages} - 1)
+    </select>
+
+    <select id="queryRoleUserList" resultType="com.gg.grp.base.model.vo.RoleUserListVO" parameterType="com.gg.grp.base.model.dto.ModuleGivenDTO">
+        SELECT * FROM (
+            SELECT a.*, ROWNUM rn FROM (
+                SELECT
+                    ROW_NUMBER() OVER (ORDER BY a.ROLECODE,a.zydm) as rownumber,
+                    COUNT(1) OVER () as totalCount,
+                    a.ROLECODE,a.zydm,zyxx.zyxm,bmxx.bmdm,
+                    bmxx.bmmc,data.DATACODE as datacode,data.DATANAME as dataname
+                FROM gpm_roleuser a
+                LEFT JOIN PUBZYXX zyxx ON a.ZYDM = zyxx.zydm AND a.GSDM = zyxx.gsdm AND a.KJND = zyxx.kjnd
+                LEFT JOIN pubbmxx bmxx ON zyxx.BMDM = bmxx.bmdm AND zyxx.GSDM = bmxx.GSDM AND zyxx.KJND = bmxx.KJND
+                LEFT JOIN GPM_USERDATA userdata ON zyxx.zydm = userdata.zydm
+                LEFT JOIN GPM_DATA data ON userdata.DATACODE = data.DATACODE
+                WHERE a.GSDM = #{gsdm}
+                AND a.KJND = #{kjnd}
+                AND a.ROLECODE = #{roleCode}
+            ) a WHERE ROWNUM &lt;= #{pageNum} * #{pages}
+        ) WHERE rn > #{pageNum} * (#{pages} - 1)
+    </select>
+
+    <select id="getGNFLByRole" resultType="com.alibaba.fastjson.JSONObject" parameterType="com.gg.grp.base.model.dto.RoleDto">
+        SELECT b.GNFLCODE,a.CODE,
+               CASE LENGTH(a.CODE)
+                   WHEN 0 THEN
+                       ''
+                   WHEN 2 THEN
+                       SUBSTR(a.CODE, 1, 1)
+                   WHEN 4 THEN
+                       SUBSTR(a.CODE, 1, 2)
+                   WHEN 6 THEN
+                       SUBSTR(a.CODE, 1, 4)
+                   WHEN 8 THEN
+                       SUBSTR(a.CODE, 1, 6)
+                   END pCode,
+               a.NAME
+        FROM GPM_GNFL a
+        LEFT JOIN GPM_ROLEGNFL b ON a.CODE = b.GNFLCODE
+        <if test="roleCode != null and roleCode != ''">
+            AND b.ROLECODE = #{roleCode}
+        </if>
+        WHERE a.CODE LIKE '80%'
+    </select>
+
+    <select id="queryUserAuthorizeList" resultType="java.lang.String">
+        SELECT DISTINCT SUBSTR(gnfl.CODE,1,4) FROM GPM_ROLEUSER roleuser
+        LEFT JOIN GPM_ROLEGNFL rolegnfl ON roleuser.ROLECODE = rolegnfl.ROLECODE
+        LEFT JOIN GPM_GNFL gnfl ON rolegnfl.GNFLCODE = gnfl.CODE
+        WHERE roleuser.GSDM = #{gsdm}
+        AND roleuser.KJND = #{kjnd}
+        AND roleuser.ZYDM = #{zydm}
+    </select>
+</mapper>

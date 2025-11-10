@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.base.mapper.PubObjFlowTempMapper">
+
+    <!-- 根据单据类型ID查询流程模板 -->
+    <select id="selectListByDjlxid" resultType="com.gg.grp.base.model.pojo.PubObjFlowTemp">
+        SELECT 
+            gsdm,
+            djlxid,
+            jddm,
+            jdmc,
+            jdshtj,
+            shrxm,
+            shrdm,
+            shtj,
+            xh,
+            dynamicAcquisition
+        FROM PUB_OBJ_FLOW_TEMP 
+        WHERE djlxid = #{djlxid}
+        ORDER BY TO_NUMBER(xh)
+    </select>
+
+</mapper> 

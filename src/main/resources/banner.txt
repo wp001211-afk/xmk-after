@@ -1,0 +1,2 @@
+${AnsiColor.BRIGHT_YELLOW}
+建设学院项目库系统开始启动!!!

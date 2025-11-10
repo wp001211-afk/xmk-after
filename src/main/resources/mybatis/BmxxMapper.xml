@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.base.mapper.BmxxMapper">
+
+    <select id="selectDeptWithResponsiblePerson" resultType="com.gg.grp.base.model.vo.BmxxListVO">
+        SELECT 
+            d.GSDM as gsdm,
+            d.KJND as kjnd,
+            d.BMDM as deptCode,
+            d.BMMC as deptName,
+            d.FZRDM as fzrdm,
+            e.ZYXM as fzrmc,
+            d.BMID as bmid
+        FROM PUBBMXX d
+        LEFT JOIN PUBZYXX e ON d.FZRDM = e.ZYDM 
+            AND d.GSDM = e.GSDM 
+            AND d.KJND = e.KJND
+            AND e.SYZT != '0'
+            AND e.ZYXM != '停用'
+        WHERE d.GSDM = #{gsdm}
+            AND d.KJND = #{kjnd}
+            AND d.BMMC != '停用'
+            AND (d.SYZT IS NULL OR d.SYZT != '0')
+            <if test="condition != null and condition != ''">
+                AND (d.BMDM LIKE '%' || #{condition} || '%'
+                     OR d.BMMC LIKE '%' || #{condition} || '%'
+                     OR e.ZYXM LIKE '%' || #{condition} || '%')
+            </if>
+        ORDER BY d.BMDM ASC
+    </select>
+
+</mapper>

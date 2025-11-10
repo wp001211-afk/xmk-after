@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.base.mapper.PubAuditLogMapper">
+
+    <!-- 根据单据ID查询审核日志 -->
+    <select id="selectByBillId" resultType="com.gg.grp.base.model.pojo.PubAuditLog">
+        SELECT 
+            LOGID as logid,
+            GSDM as gsdm,
+            KJND as kjnd,
+            BILLID as billid,
+            BILLNAME as billname,
+            FLOWCODE as flowcode,
+            FLOWNAME as flowname,
+            MODNAME as modname,
+            BIZNAME as bizname,
+            NODESEQ as nodeseq,
+            NODENAME as nodename,
+            AUDITORID as auditorid,
+            AUDITOR as auditor,
+            CERTIGIERID as certigierid,
+            CERTIGIER as certigier,
+            ADATETIME as adatetime,
+            AMT as amt,
+            REMARK as remark,
+            ATYPE as atype,
+            LOGSEQ as logseq,
+            ServDateTime as servDateTime,
+            ComputerName as computerName
+        FROM PUBAUDITLOG 
+        WHERE GSDM = #{gsdm} 
+        AND KJND = #{kjnd}
+        AND BILLID = #{billid} 
+        AND FLOWCODE = #{flowcode}
+        ORDER BY ADATETIME
+    </select>
+
+    <!-- 查询最大日志ID -->
+    <select id="selectMaxLogID" resultType="java.lang.Integer">
+        SELECT 
+            NVL(MAX(TO_NUMBER(LOGID)), 0) as maxLogID
+        FROM PUBAUDITLOG
+    </select>
+
+</mapper> 

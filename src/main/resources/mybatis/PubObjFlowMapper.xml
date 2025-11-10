@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.base.mapper.PubObjFlowMapper">
+
+    <!-- 根据单据号查询对象流程 -->
+    <select id="selectByBillno" resultType="com.gg.grp.base.model.pojo.PubObjFlow">
+        SELECT 
+            POF_ID as pofId,
+            GSDM as gsdm,
+            KJND as kjnd,
+            MODCODE as modcode,
+            DJLX as djlx,
+            DJH as djh,
+            SHR as shr1,
+            FLOWCODE as flowcode,
+            AUDIT_FLAG as auditFlag,
+            AUDIT_AFT_FLAG as auditAftFlag,
+            ISAUDIT as isaudit,
+            SHRMC as shrmc,
+            specificCheckPerson,
+            node_name as nodeName
+        FROM PUB_OBJ_FLOW 
+        WHERE DJH = #{billno}
+        ORDER BY AUDIT_FLAG
+    </select>
+
+    <!-- 查询当前审核节点 -->
+    <select id="selectNowNodeByDjh" resultType="com.gg.grp.base.model.pojo.PubObjFlow">
+        SELECT
+            *
+        FROM
+            (
+                SELECT
+                    POF_ID AS pofId,
+                    GSDM AS gsdm,
+                    KJND AS kjnd,
+                    MODCODE AS modcode,
+                    DJLX AS djlx,
+                    DJH AS djh,
+                    SHR AS shr1,
+                    FLOWCODE AS flowcode,
+                    AUDIT_FLAG AS auditFlag,
+                    AUDIT_AFT_FLAG AS auditAftFlag,
+                    ISAUDIT AS isaudit,
+                    SHRMC AS shrmc,
+                    specificCheckPerson,
+                    node_name AS nodeName
+                FROM
+                    PUB_OBJ_FLOW
+                WHERE
+                    MODCODE = #{modCode}
+                  AND DJLX = #{djlx}
+                  AND DJH = #{djh}
+                  AND ISAUDIT = '0'
+                ORDER BY
+                    AUDIT_FLAG
+            )
+        WHERE
+            ROWNUM = 1
+    </select>
+
+    <!-- 根据单据号删除对象流程 -->
+    <delete id="deleteByBillno">
+        DELETE FROM PUB_OBJ_FLOW WHERE DJH = #{billno}
+    </delete>
+
+</mapper> 

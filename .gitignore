@@ -1,3 +1,9 @@
+/target/
+/src/main/resources/static/
+/src/main/webapp/
+/.idea/
+/upload/
+/logs/
 # Object files
 *.o
 *.ko

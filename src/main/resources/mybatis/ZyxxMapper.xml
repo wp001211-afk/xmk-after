@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.base.mapper.ZyxxMapper">
+
+    <!-- 分页查询职员信息（连接部门表查询部门名称） -->
+    <select id="selectZyxxWithDeptPageList" resultType="com.gg.grp.base.model.vo.AllPersonAndDeptListVO">
+        SELECT 
+            z.ZYDM as zydm,
+            z.ZYXM as zyxm, 
+            z.BMDM as bmdm,
+            b.BMMC as bmmc,
+            z.SFZH as sfzh,
+            z.TEL as tel,
+            z.EMAIL as email,
+            z.PASSWORD as password
+        FROM PUBZYXX z
+        LEFT JOIN PUBBMXX b ON z.BMDM = b.BMDM AND z.GSDM = b.GSDM AND z.KJND = b.KJND
+        WHERE z.GSDM = #{gsdm}
+          AND z.KJND = #{kjnd}
+          AND z.SYZT != '0'
+          AND z.ZYXM != '停用'
+        <if test="condition != null and condition != ''">
+            AND (z.ZYDM LIKE '%' || #{condition} || '%'
+                 OR z.ZYXM LIKE '%' || #{condition} || '%'
+                OR b.BMMC LIKE '%' || #{condition} || '%'
+                OR z.TEL LIKE '%' || #{condition} || '%'
+                )
+        </if>
+        ORDER BY z.ZYDM
+    </select>
+
+</mapper> 
