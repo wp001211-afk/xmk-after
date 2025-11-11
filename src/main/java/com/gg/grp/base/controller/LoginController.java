@@ -98,6 +98,7 @@ public class LoginController {
         // 获取用户信息
         LambdaQueryWrapper<PubZyxx> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(PubZyxx::getEmployeeCode, userName);
+        String gsdm = StaticValue.getGsdm();
         queryWrapper.eq(PubZyxx::getGsdm, StaticValue.getGsdm());
         queryWrapper.eq(PubZyxx::getKjnd, loginDTO.getBusinessDate().substring(0, 4));
         List<PubZyxx> pubZyxxes = zyxxService.list(queryWrapper);

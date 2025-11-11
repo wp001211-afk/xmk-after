@@ -58,4 +58,8 @@
         <appender-ref ref="FILE"/>
     </root>
 
+<!--    <setttings>-->
+<!--        <setting name="logImpl" value="SLF4J"/>-->
+<!--        <setting name="logImpl" value="STDOUT_LOGGING"/>-->
+<!--    </setttings>-->
 </configuration> 
