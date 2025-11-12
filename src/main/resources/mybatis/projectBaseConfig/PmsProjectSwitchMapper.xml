@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.projectBaseConfig.mapper.PmsProjectSwitchMapper">
+
+    <!-- 结果映射：补全表中所有字段（含REMARK/DEL/创建更新相关字段） -->
+    <resultMap type="com.gg.grp.projectBaseConfig.model.pojo.PmsProjectSwitch" id="PmsProjectSwitchResult">
+        <result property="id" column="id" />
+        <result property="specialProjectName" column="special_project_name" />
+        <result property="typeName" column="type_name" />
+        <result property="kjnd" column="kjnd" />
+        <result property="startDate" column="start_date" />
+        <result property="endDate" column="end_date" />
+        <result property="operation" column="operation" />
+        <result property="gsdm" column="gsdm" />
+        <result property="remark" column="remark" />
+        <result property="del" column="del" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <!-- 查询字段SQL片段：同步表中所有非自增字段 -->
+    <sql id="selectPmsProjectSwitchVo">
+        select
+            id, special_project_name, type_name, kjnd, start_date, end_date,
+            operation, gsdm, remark, del, create_by, create_time, update_by, update_time
+        from pms_project_switch
+    </sql>
+
+    <!-- 列表查询：添加del=0过滤已删除数据，修正operation字段判断逻辑 -->
+    <select id="selectPmsProjectSwitchList" parameterType="com.gg.grp.projectBaseConfig.model.pojo.PmsProjectSwitch" resultMap="PmsProjectSwitchResult">
+        <include refid="selectPmsProjectSwitchVo"/>
+        <where>
+            and del = 0
+            <if test="specialProjectName != null and specialProjectName != ''">and special_project_name like concat('%', #{specialProjectName}, '%')</if>
+            <if test="typeName != null and typeName != ''">and type_name like concat('%', #{typeName}, '%')</if>
+            <if test="kjnd != null">and kjnd = #{kjnd}</if>
+            <if test="startDate != null">and start_date = #{startDate}</if>
+            <if test="endDate != null">and end_date = #{endDate}</if>
+            <if test="operation != null">and operation = #{operation}</if>
+            <if test="gsdm != null and gsdm != ''">and gsdm = #{gsdm}</if>
+        </where>
+    </select>
+
+    <!-- 单条查询：添加del=0确保查询有效数据 -->
+    <select id="selectPmsProjectSwitchById" parameterType="Long" resultMap="PmsProjectSwitchResult">
+        <include refid="selectPmsProjectSwitchVo"/>
+        where id = #{id} and del = 0
+    </select>
+
+    <!-- 新增：补全所有表字段，设置del默认0，同步创建/更新相关字段 -->
+    <insert id="insertPmsProjectSwitch" parameterType="com.gg.grp.projectBaseConfig.model.pojo.PmsProjectSwitch" useGeneratedKeys="true" keyProperty="id">
+        insert into pms_project_switch
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="specialProjectName != null and specialProjectName != ''">special_project_name,</if>
+            <if test="typeName != null and typeName != ''">type_name,</if>
+            <if test="kjnd != null">kjnd,</if>
+            <if test="startDate != null">start_date,</if>
+            <if test="endDate != null">end_date,</if>
+            <if test="operation != null">operation,</if>
+            <if test="gsdm != null and gsdm != ''">gsdm,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            del,
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time,
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            update_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="specialProjectName != null and specialProjectName != ''">#{specialProjectName},</if>
+            <if test="typeName != null and typeName != ''">#{typeName},</if>
+            <if test="kjnd != null">#{kjnd},</if>
+            <if test="startDate != null">#{startDate},</if>
+            <if test="endDate != null">#{endDate},</if>
+            <if test="operation != null">#{operation},</if>
+            <if test="gsdm != null and gsdm != ''">#{gsdm},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            0,
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate,
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            sysdate
+        </trim>
+    </insert>
+
+    <!-- 更新：补全备注/更新人/更新时间字段，修正operation判断 -->
+    <update id="updatePmsProjectSwitch" parameterType="com.gg.grp.projectBaseConfig.model.pojo.PmsProjectSwitch">
+        update pms_project_switch
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="specialProjectName != null and specialProjectName != ''">special_project_name = #{specialProjectName},</if>
+            <if test="typeName != null and typeName != ''">type_name = #{typeName},</if>
+            <if test="kjnd != null">kjnd = #{kjnd},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="operation != null">operation = #{operation},</if>
+            <if test="gsdm != null and gsdm != ''">gsdm = #{gsdm},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate
+        </trim>
+        where id = #{id} and del = 0
+    </update>
+
+    <!-- 单条删除：改为逻辑删除（设置del=1），避免物理删除 -->
+    <delete id="deletePmsProjectSwitchById" parameterType="Long">
+        update pms_project_switch set del = 1, update_time = sysdate where id = #{id} and del = 0
+    </delete>
+
+    <!-- 批量删除：改为逻辑删除，避免物理删除 -->
+    <delete id="deletePmsProjectSwitchByIds" parameterType="String">
+        update pms_project_switch
+        set del = 1, update_time = sysdate
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and del = 0
+    </delete>
+</mapper>
