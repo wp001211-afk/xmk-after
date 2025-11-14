@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.project.mapper.PmsGroupMemberEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.project.model.PmsGroupMemberEntity">
+            <id property="id" column="ID" />
+            <result property="gsdm" column="GSDM" />
+            <result property="kjnd" column="KJND" />
+            <result property="xmlsh" column="XMLSH" />
+            <result property="xmbh" column="XMBH" />
+            <result property="xh" column="XH" />
+            <result property="bmdm" column="BMDM" />
+            <result property="bmmc" column="BMMC" />
+            <result property="groupMemberId" column="GROUP_MEMBER_ID" />
+            <result property="groupMemberName" column="GROUP_MEMBER_NAME" />
+            <result property="fg" column="FG" />
+            <result property="remark" column="REMARK" />
+            <result property="createPeopleId" column="CREATE_PEOPLE_ID" />
+            <result property="createPeopleName" column="CREATE_PEOPLE_NAME" />
+            <result property="createTime" column="CREATE_TIME" />
+            <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" />
+            <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" />
+            <result property="updateTime" column="UPDATE_TIME" />
+            <result property="delPeopleId" column="DEL_PEOPLE_ID" />
+            <result property="delPeopleName" column="DEL_PEOPLE_NAME" />
+            <result property="delTime" column="DEL_TIME" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID,GSDM,KJND,XMLSH,XMBH,XH,
+        BMDM,BMMC,GROUP_MEMBER_ID,GROUP_MEMBER_NAME,FG,
+        REMARK,CREATE_PEOPLE_ID,CREATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,
+        UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME
+    </sql>
+</mapper>

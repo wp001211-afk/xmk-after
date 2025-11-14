@@ -11,45 +11,63 @@ import java.util.stream.Stream;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public enum StatusName {
-    SAVE(new BigDecimal(1), "已保存"),
-    COMMIT(new BigDecimal(2), "已提交"),
-    AUDIT(new BigDecimal(3), "审核中"),
-    REVIEWED(new BigDecimal(4), "已审核"),
-    RETURN(new BigDecimal(5), "已退回"),
-    ACCOUNTED(new BigDecimal(6), "已入账");
-    private BigDecimal status;
+public enum BillCheckStatusEnum {
+
+    SAVE(1, "已保存"),
+    COMMIT(2, "已提交"),
+    AUDIT(3, "审核中"),
+    REVIEWED(4, "已审核"),
+    RETURN(5, "已退回"),
+    ACCOUNTED(6, "已暂存");
+
+    /**
+     * 状态码
+     */
+    private Integer status;
+    /**
+     * 描述
+     */
     private String name;
     /**
      * 查询
-     * @param status
+     * @param status 状态码
      * @return BillnoType模型
      */
-    public static String findByStatus(BigDecimal status){
-        return Stream.of(StatusName.values())
-                .filter(item -> status.compareTo(item.getStatus()) == 0).findFirst()
+    public static String findNameByStatus(Integer status){
+        return Stream.of(BillCheckStatusEnum.values())
+                .filter(item -> status.equals(item.getStatus())).findFirst()
                 .orElseThrow(() -> new GlobalException("未找到代码:" + status + "请联系管理员")).getName();
     }
 
     /**
      * 查询
-     * @param status
+     * @param name 描述
      * @return BillnoType模型
      */
-    public static String findByStatus(String status){
-        return Stream.of(StatusName.values())
-                .filter(item -> status.equals(item.getStatus().toString())).findFirst()
-                .orElseThrow(() -> new GlobalException("未找到代码:" + status + "请联系管理员")).getName();
+    public static String findStatusByName(String name){
+        return Stream.of(BillCheckStatusEnum.values())
+                .filter(item -> name.equals(item.getStatus().toString())).findFirst()
+                .orElseThrow(() -> new GlobalException("未找到代码:" + name + "请联系管理员")).getName();
     }
 
     /**
      * 查询
-     * @param comment 描述
-     * @return BillnoType模型
+     * @param name 描述
+     * @return BillCheckStatusEnum 模型
      */
-    public static BillnoType findByComment(String comment){
-        return Stream.of(BillnoType.values())
-                .filter(item -> comment.equals(item.getComment())).findFirst()
-                .orElseThrow(() -> new RuntimeException("未找到单据:" + comment + "请联系管理员"));
+    public static BillCheckStatusEnum findByName(String name){
+        return Stream.of(BillCheckStatusEnum.values())
+                .filter(item -> name.equals(item.getName())).findFirst()
+                .orElseThrow(() -> new RuntimeException("未找到单据:" + name + "对应的状态，请联系管理员！"));
+    }
+    /**
+     * 查询
+     * @param status 状态码
+     * @return BillCheckStatusEnum 模型
+     */
+    public static BillCheckStatusEnum findByCode(Integer status){
+        return Stream.of(BillCheckStatusEnum.values())
+                .filter(item -> status.equals(item.getStatus())).findFirst()
+                .orElseThrow(() -> new RuntimeException("未找到单据:" + status + "对应的状态，请联系管理员！"));
     }
 }

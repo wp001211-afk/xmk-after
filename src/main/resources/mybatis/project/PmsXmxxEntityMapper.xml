@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.project.mapper.PmsXmxxEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.project.model.PmsXmxxEntity">
+            <id property="id" column="ID" />
+            <result property="gsdm" column="GSDM" />
+            <result property="kjnd" column="KJND" />
+            <result property="xmlsh" column="XMLSH" />
+            <result property="xmbh" column="XMBH" />
+            <result property="xmmc" column="XMMC" />
+            <result property="zxdm" column="ZXDM" />
+            <result property="zxmc" column="ZXMC" />
+            <result property="zxlxdm" column="ZXLXDM" />
+            <result property="zxlxmc" column="ZXLXMC" />
+            <result property="sbrdm" column="SBRDM" />
+            <result property="sbrmc" column="SBRMC" />
+            <result property="sbnd" column="SBND" />
+            <result property="sbbmdm" column="SBBMDM" />
+            <result property="sbbmmc" column="SBBMMC" />
+            <result property="jscybmdm" column="JSCYBMDM" />
+            <result property="jscybmmc" column="JSCYBMMC" />
+            <result property="xmfzrdm" column="XMFZRDM" />
+            <result property="xmfzrmc" column="XMFZRMC" />
+            <result property="xmfzrPhone" column="FXMFZR_PHONE" />
+            <result property="xmxzdm" column="XMXZDM" />
+            <result property="xmxzmc" column="XMXZMC" />
+            <result property="zjjhys" column="ZJJHYS" />
+            <result property="sbsj" column="SBSJ" />
+            <result property="sbje" column="SBJE" />
+            <result property="jedx" column="JEDX" />
+            <result property="projectBeginTime" column="PROJECT_BEGIN_TIME" />
+            <result property="projectEndTime" column="PROJECT_END_TIME" />
+            <result property="xmzq" column="XMZQ" />
+            <result property="sylxdm" column="SYLXDM" />
+            <result property="sylxmc" column="SYLXMC" />
+            <result property="sybmdm" column="SYBMDM" />
+            <result property="sybmmc" column="SYBMMC" />
+            <result property="ndxtglydm" column="NDXTGLYDM" />
+            <result property="ndxtglymc" column="NDXTGLYMC" />
+            <result property="isNeedFwq" column="IS_NEED_FWQ" />
+            <result property="glfwq" column="GLFWQ" />
+            <result property="remark" column="REMARK" />
+            <result property="lrrid" column="LRRID" />
+            <result property="lrrmc" column="LRRMC" />
+            <result property="lrrq" column="LRRQ" />
+            <result property="ssrid" column="SSRID" />
+            <result property="ssrmc" column="SSRMC" />
+            <result property="ssrq" column="SSRQ" />
+            <result property="flowCode" column="FLOW_CODE" />
+            <result property="currentShjd" column="CURRENT_SHJD" />
+            <result property="nextShjd" column="NEXT_SHJD" />
+            <result property="shrid" column="SHRID" />
+            <result property="shrmc" column="SHRMC" />
+            <result property="shrq" column="SHRQ" />
+            <result property="shzt" column="SHZT" />
+            <result property="lczt" column="LCZT" />
+            <result property="createPeopleId" column="CREATE_PEOPLE_ID" />
+            <result property="createPeopleName" column="CREATE_PEOPLE_NAME" />
+            <result property="createTime" column="CREATE_TIME" />
+            <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" />
+            <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" />
+            <result property="updateTime" column="UPDATE_TIME" />
+            <result property="delPeopleId" column="DEL_PEOPLE_ID" />
+            <result property="delPeopleName" column="DEL_PEOPLE_NAME" />
+            <result property="delTime" column="DEL_TIME" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID,GSDM,KJND,XMLSH,XMBH,XMMC,
+        ZXDM,ZXMC,ZXLXDM,ZXLXMC,SBRDM,
+        SBRMC,SBND,SBBMDM,SBBMMC,JSCYBMDM,
+        JSCYBMMC,XMFZRDM,XMFZRMC,XMFZR_PHONE,XMXZDM,
+        XMXZMC,ZJJHYS,SBSJ,SBJE,JEDX,
+        PROJECT_BEGIN_TIME,PROJECT_END_TIME,XMZQ,SYLXDM,SYLXMC,
+        SYBMDM,SYBMMC,NDXTGLYDM,NDXTGLYMC,IS_NEED_FWQ,
+        GLFWQ,REMARK,LRRID,LRRMC,LRRQ,
+        SSRID,SSRMC,SSRQ,FLOW_CODE,CURRENT_SHJD,
+        NEXT_SHJD,SHRID,SHRMC,SHRQ,SHZT,
+        LCZT,CREATE_PEOPLE_ID,CREATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,
+        UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME
+    </sql>
+    <select id="getNewXmlsh" resultType="java.lang.Integer">
+        select max(XMLSH) + 1 as newXmlsh
+        from PMS_XMXX
+        where GSDM = #{gsdm}
+          and KJND = #{kjnd}
+    </select>
+    <select id="queryProjectList" resultType="com.gg.grp.project.model.PmsXmxxEntity">
+        select
+        <include refid="Base_Column_List"/>
+        from PMS_XMXX a
+        where a.GSDM = #{gsdm}
+        and SBRDM = #{sbrdm}
+        <if test="sbrdm != null and sbrdm !=''">
+            and a.SBRDM = #{sbrdm}
+        </if>
+        <if test="startTime != null ">
+            and a.SBSJ &gt;= #{startTime}
+        </if>
+        <if test="endTime != null ">
+            and a.SBSJ &lt;= #{endTime}
+        </if>
+        <if test="xmbh != null and xmbh != ''">
+            and (a.XMBH like '%' + #{xmbh} + '%')
+        </if>
+        <if test="xmmc != null and xmmc != ''">
+            and (a.XMMC like '%' + #{xmmc} + '%')
+        </if>
+        <if test="xmfzr != null and xmfzr != ''">
+            and (a.XMMC like '%' + #{xmfzr} + '%' or a.XMFZRMC like '%' + #{xmfzr} + '%')
+        </if>
+        <if test="sbbm != null and sbbm != ''">
+<!--             and (a.SBBMDM like '%' + #{sbbm} + '%' or a.SBBMMC like '%' + #{sbbm} + '%')-->
+            and (a.SBBMDM = #{sbbm} + '%')
+        </if>
+        <if test="shzt != null and shzt != ''">
+            and a.SHZT = #{shzt}
+        </if>
+        <if test="lczt != null and lczt != ''">
+            and a.LCZT = #{lczt}
+        </if>
+        <if test="zxmc != null and zxmc != ''">
+            and (a.ZXMC like '%' + #{zxmc} + '%' or a.ZXMC like '%' + #{zxmc} + '%' )
+        </if>
+        <if test="zxlx != null and zxlx != ''">
+            and (a.ZXLXDM like '%' + #{zxlx} + '%' or a.ZXLXMC like '%' + #{zxlx} + '%')
+        </if>
+        <if test="sbnd != null and sbnd != ''">
+            and a.SBND = #{sbnd}
+        </if>
+        order by a.XMBH desc
+    </select>
+    <select id="queryProjectCheckList" resultType="com.gg.grp.project.model.PmsXmxxEntity">
+        select
+        <include refid="Base_Column_List"/>
+        ,flow.shr as shrList
+        , (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
+        from PMS_XMXX a
+        right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.XMBH = flow.DJH and
+        a.NEXT_SHJD = flow.AUDIT_FLAG
+        where a.GSDM = #{gsdm}
+        and a.shzt in (2,3)
+        AND INSTR(flow.shr, #{proposer}) > 0
+        AND INSTR(flow.specificCheckPerson, #{zyxm}) = 0
+        <if test="sbrdm != null and sbrdm !=''">
+            and a.SBRDM = #{sbrdm}
+        </if>
+        <if test="startTime != null ">
+            and a.SBSJ &gt;= #{startTime}
+        </if>
+        <if test="endTime != null ">
+            and a.SBSJ &lt;= #{endTime}
+        </if>
+        <if test="xmbh != null and xmbh != ''">
+            and (a.XMBH like '%' + #{xmbh} + '%')
+        </if>
+        <if test="xmmc != null and xmmc != ''">
+            and (a.XMMC like '%' + #{xmmc} + '%')
+        </if>
+        <if test="xmfzr != null and xmfzr != ''">
+            and (a.XMMC like '%' + #{xmfzr} + '%' or a.XMFZRMC like '%' + #{xmfzr} + '%')
+        </if>
+        <if test="sbbm != null and sbbm != ''">
+            and (a.SBBMDM = #{sbbm} + '%')
+        </if>
+        <if test="shzt != null and shzt != ''">
+            and a.SHZT = #{shzt}
+        </if>
+        <if test="lczt != null and lczt != ''">
+            and a.LCZT = #{lczt}
+        </if>
+        <if test="zxmc != null and zxmc != ''">
+            and (a.ZXMC like '%' + #{zxmc} + '%' or a.ZXMC like '%' + #{zxmc} + '%' )
+        </if>
+        <if test="zxlx != null and zxlx != ''">
+            and (a.ZXLXDM like '%' + #{zxlx} + '%' or a.ZXLXMC like '%' + #{zxlx} + '%')
+        </if>
+        <if test="sbnd != null and sbnd != ''">
+            and a.SBND = #{sbnd}
+        </if>
+        order by a.XMBH desc
+    </select>
+    <select id="queryCheckLogList" resultType="com.gg.grp.project.model.PmsXmxxEntity">
+        select
+        <include refid="Base_Column_List"/>
+        FROM
+        PUBAUDITLOG  aud
+        LEFT JOIN PMS_XMXX  ON AUD.GSDM = .GSDM AND AUD.KJND = .KJND AND AUD.DJH = .XMBH
+        WHERE aud.gsdm = #{gsdm}
+        AND  MODNAME = #{modeName}
+        AND  aud.FLOWCODE = #{flowcode}
+        <if test="startTime != null ">
+            and a.ADATETIME &gt;= #{startTime}
+        </if>
+        <if test="endTime != null ">
+            and a.ADATETIME &lt;= #{endTime}
+        </if>
+        <if test = "shzt != null and shzt!='" >
+            AND ATYPE = #{shzt}
+        </if>
+        <if test="sbrdm != null and sbrdm !=''">
+            and a.SBRDM = #{sbrdm}
+        </if>
+        <if test="xmbh != null and xmbh != ''">
+            and (a.XMBH like '%' + #{xmbh} + '%')
+        </if>
+        <if test="xmmc != null and xmmc != ''">
+            and (a.XMMC like '%' + #{xmmc} + '%')
+        </if>
+        <if test="xmfzr != null and xmfzr != ''">
+            and (a.XMFZRDM like '%' + #{xmfzr} + '%' or a.XMFZRMC like '%' + #{xmfzr} + '%')
+        </if>
+        <if test="sbbm != null and sbbm != ''">
+            and (a.SBBMDM = #{sbbm} + '%')
+        </if>
+        <if test="lczt != null and lczt != ''">
+            and a.LCZT = #{lczt}
+        </if>
+        <if test="zxmc != null and zxmc != ''">
+            and (a.ZXMC like '%' + #{zxmc} + '%' or a.ZXMC like '%' + #{zxmc} + '%' )
+        </if>
+        <if test="zxlx != null and zxlx != ''">
+            and (a.ZXLXDM like '%' + #{zxlx} + '%' or a.ZXLXMC like '%' + #{zxlx} + '%')
+        </if>
+        ORDER BY ADATETIME DESC
+    </select>
+    <select id="queryProjectCheckedList" resultType="com.gg.grp.project.model.PmsXmxxEntity">
+        select
+            <include refid="Base_Column_List"/>
+        FROM
+        PUBAUDITLOG  aud
+        LEFT JOIN PMS_XMXX  ON AUD.GSDM = .GSDM AND AUD.KJND = .KJND AND AUD.DJH = .XMBH
+        WHERE aud.gsdm = #{gsdm}
+        AND  aud.kjnd = #{kjnd}
+        AND  AUDITORID = #{auditorId}
+        AND  MODNAME = #{modeName}
+        AND  aud.FLOWCODE = #{flowcode}
+        AND  ATYPE IN ( '已审核', '退回编制人' )
+        <if test="startTime != null ">
+            and a.ADATETIME &gt;= #{startTime}
+        </if>
+        <if test="endTime != null ">
+            and a.ADATETIME &lt;= #{endTime}
+        </if>
+        <if test = "shzt != null and shzt!='" >
+            AND ATYPE = #{shzt}
+        </if>
+        <if test="sbrdm != null and sbrdm !=''">
+            and a.SBRDM = #{sbrdm}
+        </if>
+        <if test="xmbh != null and xmbh != ''">
+            and (a.XMBH like '%' + #{xmbh} + '%')
+        </if>
+        <if test="xmmc != null and xmmc != ''">
+            and (a.XMMC like '%' + #{xmmc} + '%')
+        </if>
+        <if test="xmfzr != null and xmfzr != ''">
+            and (a.XMFZRDM like '%' + #{xmfzr} + '%' or a.XMFZRMC like '%' + #{xmfzr} + '%')
+        </if>
+        <if test="sbbm != null and sbbm != ''">
+            and (a.SBBMDM = #{sbbm} + '%')
+        </if>
+        <if test="lczt != null and lczt != ''">
+            and a.LCZT = #{lczt}
+        </if>
+        <if test="zxmc != null and zxmc != ''">
+            and (a.ZXMC like '%' + #{zxmc} + '%' or a.ZXMC like '%' + #{zxmc} + '%' )
+        </if>
+        <if test="zxlx != null and zxlx != ''">
+            and (a.ZXLXDM like '%' + #{zxlx} + '%' or a.ZXLXMC like '%' + #{zxlx} + '%')
+        </if>
+            ORDER BY ADATETIME DESC
+    </select>
+</mapper>

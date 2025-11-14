@@ -1,0 +1,166 @@
+package com.gg.grp.project.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.common.tool.StringTool;
+import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.project.mapStruct.PmsXmxxEDMapStruct;
+import com.gg.grp.project.model.PmsXmxxEntity;
+import com.gg.grp.project.service.PmsXmxxEntityService;
+import com.gg.grp.project.mapper.PmsXmxxEntityMapper;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+* @author 123
+* @description 针对表【PMS_XMXX(项目申报——项目信息主表)】的数据库操作Service实现
+* @createDate 2025-11-12 11:32:14
+*/
+@Service
+public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, PmsXmxxEntity>
+    implements PmsXmxxEntityService{
+
+    @Autowired
+    private PmsXmxxEDMapStruct pmsXmxxEDMapStruct;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PmsXmxxDTO saveOne(PmsXmxxDTO pmsXmxxDTO,Integer xmlsh,String xmbh) {
+        try {
+            // 设置创建相关信息
+            pmsXmxxDTO.setGsdm(LoginInfo.getCurrCorpCode());
+            pmsXmxxDTO.setKjnd(LoginInfo.getCurrAccountantYear());
+            pmsXmxxDTO.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
+            pmsXmxxDTO.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
+            pmsXmxxDTO.setCreateTime(LocalDateTime.now());
+            pmsXmxxDTO.setXmlsh(xmlsh);
+            pmsXmxxDTO.setXmbh(xmbh);
+            pmsXmxxDTO.setSbrdm(LoginInfo.getCurrEmployeeCode());
+            pmsXmxxDTO.setSbrmc(LoginInfo.getCurrEmployeeName());
+            pmsXmxxDTO.setLrrid(LoginInfo.getCurrEmployeeCode());
+            pmsXmxxDTO.setLrrmc(LoginInfo.getCurrEmployeeName());
+            pmsXmxxDTO.setLrrq(LocalDateTime.now());
+            pmsXmxxDTO.setShzt(1);
+            pmsXmxxDTO.setLczt(1);
+            PmsXmxxEntity entity = pmsXmxxEDMapStruct.toEntity(pmsXmxxDTO);
+            boolean saved = save(entity);
+            if (saved) {
+                return pmsXmxxEDMapStruct.toDTO(entity);
+            } else {
+                throw new GlobalException("保存异常");
+            }
+        } catch (Exception e) {
+            throw new GlobalException("保存异常: " + e.getMessage());
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PmsXmxxDTO findByXmlshAndXmbh(Integer xmlsh, String xmbh) {
+        LambdaQueryWrapper<PmsXmxxEntity> ew = new LambdaQueryWrapper<>();
+        ew.eq(PmsXmxxEntity::getXmlsh, xmlsh)
+                .eq(PmsXmxxEntity::getXmbh, xmbh)
+                .eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PmsXmxxEntity::getDel, 0)
+                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+        PmsXmxxEntity entity = getOne(ew);
+        return entity != null ? pmsXmxxEDMapStruct.toDTO(entity) : null;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PmsXmxxDTO updateOne(PmsXmxxDTO pmsXmxxDTO, Integer xmlsh, String xmbh) {
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+
+        // 设置更新相关信息
+        pmsXmxxDTO.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
+        pmsXmxxDTO.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
+        pmsXmxxDTO.setUpdateTime(LocalDateTime.now());
+
+        PmsXmxxEntity entity = pmsXmxxEDMapStruct.toEntity(pmsXmxxDTO);
+
+        LambdaUpdateWrapper<PmsXmxxEntity> ew = new LambdaUpdateWrapper<>();
+        ew.eq(PmsXmxxEntity::getXmlsh, xmlsh)
+                .eq(PmsXmxxEntity::getXmbh, xmbh)
+                .eq(PmsXmxxEntity::getGsdm, gsdm)
+                .eq(PmsXmxxEntity::getDel, 0)
+                .eq(PmsXmxxEntity::getKjnd, kjnd);
+
+        boolean updated = update(entity, ew);
+        if (updated) {
+            return findByXmlshAndXmbh(xmlsh, xmbh);
+        } else {
+            throw new GlobalException("更新异常");
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void del(Integer xmlsh, String xmbh) {
+        LambdaUpdateWrapper<PmsXmxxEntity> ew = new LambdaUpdateWrapper<>();
+        ew.eq(PmsXmxxEntity::getXmlsh, xmlsh)
+                .eq(PmsXmxxEntity::getXmbh, xmbh)
+                .eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PmsXmxxEntity::getDel, 0)
+                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .set(PmsXmxxEntity::getDel, 1)
+                .set(PmsXmxxEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
+                .set(PmsXmxxEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())
+                .set(PmsXmxxEntity::getDelTime, LocalDateTime.now());
+        boolean updated = update(ew);
+        if (!updated) {
+            throw new GlobalException("删除异常");
+        }
+    }
+
+    /**
+     * 获取最新项目编号
+     * @return
+     */
+    @Override
+    public String getNewXmbh(String gsdm,String kjnd){
+
+        String newXmbh = "PMS"+LoginInfo.getCurrAccountantYear();
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("gsdm", gsdm);
+        params.put("kjnd",kjnd);
+        Integer newXmlsh = baseMapper.getNewXmlsh(params);
+
+        if(newXmlsh == null){
+            newXmbh = newXmbh.concat("000001");
+        }else {
+            newXmbh = newXmbh.concat(StringUtils.leftPad(String.valueOf(newXmlsh), 6, "0"));
+
+        }
+
+        return newXmbh;
+    }
+    @Override
+    public Integer getNewXmlsh(String gsdm, String kjnd) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("gsdm", gsdm);
+        params.put("kjnd",kjnd);
+        Integer newXmlsh = baseMapper.getNewXmlsh(params);
+
+        if(newXmlsh == null){
+            newXmlsh = 1;
+        }
+        return newXmlsh;
+    }
+
+}
+
+
+
+

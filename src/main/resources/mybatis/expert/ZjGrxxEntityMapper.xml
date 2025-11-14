@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.expert.mapper.ZjGrxxEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.expert.model.ZjGrxxEntity">
+            <id property="id" column="ID" />
+            <result property="gsdm" column="GSDM" />
+            <result property="kjnd" column="KJND" />
+            <result property="zjName" column="ZJ_NAME" />
+            <result property="zjZh" column="ZJ_ZH" />
+            <result property="zjlx" column="ZJLX" />
+            <result property="zc" column="ZC" />
+            <result property="tel" column="TEL" />
+            <result property="email" column="EMAIL" />
+            <result property="zw" column="ZW" />
+            <result property="unit" column="UNIT" />
+            <result property="sfzh" column="SFZH" />
+            <result property="del" column="DEL" />
+            <result property="creatorPersion" column="CREATOR_PERSION" />
+            <result property="updatePersion" column="UPDATE_PERSION" />
+            <result property="creatorTime" column="CREATOR_TIME" />
+            <result property="updateTime" column="UPDATE_TIME" />
+            <result property="delPersion" column="DEL_PERSION" />
+            <result property="delTime" column="DEL_TIME" />
+            <result property="sex" column="SEX" />
+            <result property="dept" column="DEPT" />
+            <result property="remark" column="REMARK" />
+            <result property="major" column="MAJOR" />
+            <result property="isOutSchool" column="IS_OUT_SCHOOL" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID,GSDM,KJND,ZJ_NAME,ZJ_ZH,ZJLX,
+        ZC,TEL,EMAIL,ZW,UNIT,
+        SFZH,DEL,CREATOR_PERSION,UPDATE_PERSION,CREATOR_TIME,
+        UPDATE_TIME,DEL_PERSION,DEL_TIME,SEX,DEPT,
+        REMARK,MAJOR,IS_OUT_SCHOOL
+    </sql>
+</mapper>

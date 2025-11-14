@@ -1,0 +1,37 @@
+package com.gg.grp.base.common.enums;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.util.Arrays;
+
+/**
+ * @author: WangPeng
+ * @createTime: 2025/11/14 10:15
+ * @description:
+ * @version: v1.0
+ */
+@Getter
+@AllArgsConstructor
+@NoArgsConstructor
+public enum ModeInfo {
+
+    PMS("PMS", "XMSB");
+    /**
+     * 模型名称
+     */
+    private String modeName;
+
+    /**
+     * biz 开头
+     */
+    private String bizCode;
+
+    public  static ModeInfo findByModeName(String modeName){
+        return Arrays.stream(ModeInfo.values())
+                .filter(modeInfo -> modeInfo.getModeName().equals(modeName))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("未找到对应的模型"));
+    }
+}
