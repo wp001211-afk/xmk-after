@@ -8,10 +8,8 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-import java.net.InetAddress;
-import java.net.NetworkInterface;
-import java.net.SocketException;
-import java.net.UnknownHostException;
+import java.awt.*;
+import java.net.*;
 import java.util.Enumeration;
 
 @Component
@@ -22,6 +20,10 @@ public class StartupLogger implements ApplicationRunner {
 
     @Value("${server.port}")
     private int serverPort;
+
+    @Value("${spring.profiles.active}")
+    private String environment;
+
 
     private static final String TITLE = "建设学院项目库系统启动成功";
     private static final String BORDER_CHAR = "*";
@@ -38,6 +40,12 @@ public class StartupLogger implements ApplicationRunner {
             }
         }
         String baseUrl = "http://" + serverIP + ":" + serverPort + "/grp";
+
+        if ("dev".equals(environment)) {
+            // 自动打开浏览器
+            openBrowser(baseUrl);
+        }
+
         // 1. 动态计算边框宽度
         // 比较标题和 URL 的显示宽度，取最长值
         int maxDisplayWidth = Math.max(getDisplayWidth(TITLE), getDisplayWidth(baseUrl));
@@ -62,6 +70,67 @@ public class StartupLogger implements ApplicationRunner {
         // 在顶部加一个换行符，让日志更显眼
         logger.info("\n" + sb.toString());
     }
+
+    private void openBrowser(String url) {
+        // 尝试Desktop方式（优先）
+        if (tryDesktopBrowse(url)) {
+            return;
+        }
+
+        // 尝试系统命令方式（兼容无桌面环境或Desktop不支持的情况）
+        try {
+            String os = System.getProperty("os.name").toLowerCase();
+            Process process;
+
+            if (os.contains("win")) {
+                try {
+                    process = new ProcessBuilder("cmd", "/c", "start", "chrome", url).start();
+                    log.info("已通过Chrome浏览器打开: {}", url);
+                } catch (Exception chromeException) {
+                    // Chrome打开失败，回退到默认浏览器
+                    log.debug("Chrome浏览器打开失败，回退到默认浏览器: {}", chromeException.getMessage());
+                    process = new ProcessBuilder("cmd", "/c", "start", url).start();
+                    log.info("已通过默认浏览器打开: {}", url);
+                }
+            } else if (os.contains("mac")) {
+                // Mac: 使用open命令
+                process = new ProcessBuilder("open", url).start();
+            } else if (os.contains("nix") || os.contains("nux") || os.contains("aix")) {
+                // Linux/Unix: 使用xdg-open命令（大多数桌面环境支持）
+                process = new ProcessBuilder("xdg-open", url).start();
+            } else {
+                log.warn("不支持的操作系统，无法打开浏览器");
+                return;
+            }
+            log.info("已通过系统命令打开浏览器: {}", url);
+        } catch (Exception e) {
+            log.warn("系统命令打开浏览器失败: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * 尝试用Desktop方式打开浏览器，返回是否成功
+     */
+    private boolean tryDesktopBrowse(String url) {
+        try {
+            if (Desktop.isDesktopSupported()) {
+                Desktop desktop = Desktop.getDesktop();
+                if (desktop.isSupported(Desktop.Action.BROWSE)) {
+                    desktop.browse(new URI(url));
+                    log.info("已通过Desktop打开浏览器: {}", url);
+                    return true;
+                } else {
+                    log.debug("当前环境不支持Desktop.BROWSE动作");
+                }
+            } else {
+                log.debug("当前环境不支持Desktop功能（可能是无图形界面环境）");
+            }
+        } catch (Exception e) {
+            log.debug("Desktop方式打开浏览器失败: {}", e.getMessage());
+        }
+        return false;
+    }
+
 
     private String findHostIp() {
         String candidateAddress = null;
