@@ -20,4 +20,21 @@
         GSDM,KJND,FLOWCODE,FLOWNAME,MODNAME,BIZCODE,
         BIZNAME,ISSTART,REMARK
     </sql>
+
+    <!-- 根据模块和业务代码查询工作流 -->
+    <select id="selectByModAndBiz" resultType="com.gg.grp.base.model.pojo.PubworkflowEntity">
+        SELECT
+            GSDM as gsdm,
+            KJND as kjnd,
+            FLOWCODE as flowcode,
+            FLOWNAME as flowname,
+            MODNAME as modname,
+            BIZCODE as bizcode,
+            BIZNAME as bizname
+        FROM PUBWORKFLOW
+        WHERE GSDM = #{gsdm}
+          AND KJND = #{kjnd}
+          AND MODNAME = #{modcode}
+          AND BIZCODE = #{bizcode}
+    </select>
 </mapper>
