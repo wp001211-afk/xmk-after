@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
-import com.gg.grp.projectBaseConfig.constant.ProjectSwitchConstant;
 import com.gg.grp.projectBaseConfig.mapper.PmsProjectSwitchMapper;
 import com.gg.grp.projectBaseConfig.model.dto.PmsProjectSwitchDTO;
 import com.gg.grp.projectBaseConfig.model.pojo.PmsProjectSwitch;
@@ -16,6 +15,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,7 +38,7 @@ public class PmsProjectSwitchServiceImpl extends ServiceImpl<PmsProjectSwitchMap
     public IPage<PmsProjectSwitchVO> selectPmsProjectSwitchPage(PmsProjectSwitchDTO dto) {
         // 创建分页对象
         Page<PmsProjectSwitch> page = dto.getPage();
-
+        String gsdm = LoginInfo.getCurrCorpCode();
         // 构建查询条件
         LambdaQueryWrapper<PmsProjectSwitch> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.like(StringUtils.hasText(dto.getSpecialProjectName()),
@@ -47,13 +47,15 @@ public class PmsProjectSwitchServiceImpl extends ServiceImpl<PmsProjectSwitchMap
                         PmsProjectSwitch::getTypeName, dto.getTypeName())
                 .eq(dto.getKjnd() != null,
                         PmsProjectSwitch::getKjnd, dto.getKjnd())
-                .eq(dto.getOperation() != null,
+                .eq(StringUtils.hasText(dto.getOperation()),
                         PmsProjectSwitch::getOperation, dto.getOperation())
+                .eq(StringUtils.hasText(dto.getPlanOutsideApply()),
+                        PmsProjectSwitch::getPlanOutsideApply, dto.getPlanOutsideApply())
                 .ge(dto.getStartDate() != null,
                         PmsProjectSwitch::getStartDate, dto.getStartDate())
                 .le(dto.getEndDate() != null,
                         PmsProjectSwitch::getEndDate, dto.getEndDate())
-                .eq(PmsProjectSwitch::getDel, ProjectSwitchConstant.DEL_NO)
+                .eq(PmsProjectSwitch::getGsdm, gsdm)
                 .orderByDesc(PmsProjectSwitch::getCreateTime);
 
         // 执行分页查询
@@ -91,7 +93,7 @@ public class PmsProjectSwitchServiceImpl extends ServiceImpl<PmsProjectSwitchMap
     public boolean insertPmsProjectSwitch(PmsProjectSwitch pmsProjectSwitch) {
         // 设置创建人
         pmsProjectSwitch.setGsdm("001");
-        pmsProjectSwitch.setKjnd(java.time.LocalDate.now().getYear());
+        pmsProjectSwitch.setKjnd(String.valueOf(java.time.LocalDate.now().getYear()));
         pmsProjectSwitch.setCreateBy(LoginInfo.getCurEmployeeCode());
         return this.save(pmsProjectSwitch);
     }
@@ -119,11 +121,11 @@ public class PmsProjectSwitchServiceImpl extends ServiceImpl<PmsProjectSwitchMap
     public boolean deletePmsProjectSwitchByIds(Long[] ids) {
         String employeeCode = LoginInfo.getCurEmployeeCode();
         LambdaUpdateWrapper<PmsProjectSwitch> queryWrapper = new LambdaUpdateWrapper<>();
-        queryWrapper.set(PmsProjectSwitch::getDel, ProjectSwitchConstant.DEL_YES)
+        queryWrapper.set(PmsProjectSwitch::getDel, 1)
                 .set(PmsProjectSwitch::getUpdateBy, employeeCode)
-                .in(ids.length > 0, PmsProjectSwitch::getId, ids);
+                .in(ids.length > 0, PmsProjectSwitch::getProjectSwitchId, Arrays.asList(ids));
 
-        return this.update(null,queryWrapper);
+        return this.update(null, queryWrapper);
     }
 
     /**
@@ -135,14 +137,11 @@ public class PmsProjectSwitchServiceImpl extends ServiceImpl<PmsProjectSwitchMap
     @Override
     public boolean deletePmsProjectSwitchById(Long id) {
         String employeeCode = LoginInfo.getCurEmployeeCode();
-        // 需要先查询出实体，设置更新人后再进行逻辑删除
-        PmsProjectSwitch entity = this.getById(id);
-        if (entity != null) {
-            entity.setUpdateBy(employeeCode);
-            entity.setDel(ProjectSwitchConstant.DEL_YES);
-            return this.updateById(entity);
-        }
-        return false;
+        LambdaUpdateWrapper<PmsProjectSwitch> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.set(PmsProjectSwitch::getDel, 1)
+                .set(PmsProjectSwitch::getUpdateBy, employeeCode)
+                .eq(PmsProjectSwitch::getProjectSwitchId, id);
+        return this.update(null, updateWrapper);
     }
 
     /**
@@ -154,9 +153,6 @@ public class PmsProjectSwitchServiceImpl extends ServiceImpl<PmsProjectSwitchMap
     private PmsProjectSwitchVO convertToVO(PmsProjectSwitch entity) {
         PmsProjectSwitchVO vo = new PmsProjectSwitchVO();
         BeanUtils.copyProperties(entity, vo);
-        // 设置操作状态文本
-//        vo.setOperationText(ProjectSwitchConstant.getOperationText(entity.getOperation()));
-
         return vo;
     }
 }

@@ -17,7 +17,7 @@ import java.util.Date;
 public class PmsProjectSwitchVO {
 
     @Schema(description = "主键ID")
-    private Long id;
+    private Long projectSwitchId;
 
     @Schema(description = "专项名称")
     private String specialProjectName;
@@ -26,7 +26,7 @@ public class PmsProjectSwitchVO {
     private String typeName;
 
     @Schema(description = "会计年度")
-    private Integer kjnd;
+    private String kjnd;
 
     @Schema(description = "开始日期")
     @JsonFormat(pattern = "yyyy-MM-dd")
@@ -36,13 +36,16 @@ public class PmsProjectSwitchVO {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date endDate;
 
-    @Schema(description = "操作状态（0-关闭，1-开启）")
-    private Integer operation;
+    @Schema(description = "操作状态（开启/关闭）")
+    private String operation;
 
-//    @Schema(description = "操作状态文本")
-//    private String operationText;
+    @Schema(description = "计划外项目申报（开启/关闭）")
+    private String planOutsideApply;
 
     @Schema(description = "公司/机构代码")
     private String gsdm;
+
+    @Schema(description = "备注")
+    private String remark;
 
 }

@@ -22,7 +22,7 @@ import java.util.Date;
 public class PmsProjectSwitchDTO extends PageParams<PmsProjectSwitch>{
 
     @Schema(description = "主键ID")
-    private Long id;
+    private Long projectSwitchId;
 
     @Schema(description = "专项名称")
     @NotBlank(message = "专项名称不能为空")
@@ -33,7 +33,7 @@ public class PmsProjectSwitchDTO extends PageParams<PmsProjectSwitch>{
     private String typeName;
 
     @Schema(description = "会计年度")
-    private Integer kjnd;
+    private String kjnd;
 
     @Schema(description = "开始日期")
     @JsonFormat(pattern = "yyyy-MM-dd")
@@ -43,13 +43,17 @@ public class PmsProjectSwitchDTO extends PageParams<PmsProjectSwitch>{
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date endDate;
 
-    @Schema(description = "操作状态（0-关闭，1-开启）")
-    private Integer operation;
+    @Schema(description = "操作状态（开启/关闭）")
+    private String operation;
+
+    @Schema(description = "计划外项目申报（开启/关闭）")
+    private String planOutsideApply;
 
     @Schema(description = "公司/机构代码")
     private String gsdm;
 
-    @Schema(description = "删除标志（0-未删除，1-已删除）")
-    private Integer del;
+    @Schema(description = "备注")
+    private String remark;
+
 
 }

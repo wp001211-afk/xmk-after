@@ -42,10 +42,10 @@ public class PmsProjectSwitchController {
      * 获取项目库开关配置详细信息
      */
     @Operation(summary = "获取项目库开关配置详情")
-    @GetMapping("/{id}")
+    @GetMapping("/{projectSwitchId}")
     public Result<PmsProjectSwitchVO> getInfo(
-            @Parameter(description = "项目库开关配置ID") @PathVariable("id") Long id) {
-        PmsProjectSwitchVO vo = pmsProjectSwitchService.selectPmsProjectSwitchById(id);
+            @Parameter(description = "项目库开关配置ID") @PathVariable("projectSwitchId") Long projectSwitchId) {
+        PmsProjectSwitchVO vo = pmsProjectSwitchService.selectPmsProjectSwitchById(projectSwitchId);
         if (vo == null) {
             return Result.error("项目库开关配置不存在");
         }
@@ -73,9 +73,9 @@ public class PmsProjectSwitchController {
      * 修改项目库开关配置
      */
     @Operation(summary = "修改项目库开关配置")
-    @PutMapping
+    @PostMapping("/edit")
     public Result<String> edit(@Validated @RequestBody PmsProjectSwitchDTO requestDTO) {
-        if (requestDTO.getId() == null) {
+        if (requestDTO.getProjectSwitchId() == null) {
             return Result.error("ID不能为空");
         }
 
@@ -94,9 +94,8 @@ public class PmsProjectSwitchController {
      * 删除项目库开关配置
      */
     @Operation(summary = "批量删除项目库开关配置")
-    @DeleteMapping("/{ids}")
-    public Result<String> remove(
-            @Parameter(description = "项目库开关配置ID数组") @PathVariable Long[] ids) {
+    @PostMapping("/delete")
+    public Result<String> remove(@RequestBody Long[] ids) {
         if (ids == null || ids.length == 0) {
             return Result.error("请选择要删除的数据");
         }
@@ -111,7 +110,7 @@ public class PmsProjectSwitchController {
      * 删除单个项目库开关配置
      */
     @Operation(summary = "删除单个项目库开关配置")
-    @DeleteMapping("/single/{id}")
+    @PostMapping("/delete/{id}")
     public Result<String> removeOne(
             @Parameter(description = "项目库开关配置ID") @PathVariable Long id) {
         boolean result = pmsProjectSwitchService.deletePmsProjectSwitchById(id);
@@ -125,12 +124,12 @@ public class PmsProjectSwitchController {
      * 切换操作状态（开启/关闭）
      */
     @Operation(summary = "切换操作状态")
-    @PutMapping("/toggleStatus/{id}")
+    @PostMapping("/toggleStatus/{id}")
     public Result<String> toggleStatus(
             @Parameter(description = "项目库开关配置ID") @PathVariable Long id,
-            @Parameter(description = "操作状态（0-关闭，1-开启）") @RequestParam Integer operation) {
+            @Parameter(description = "操作状态（开启/关闭）") @RequestParam String operation) {
         PmsProjectSwitch entity = new PmsProjectSwitch();
-        entity.setId(id);
+        entity.setProjectSwitchId(id);
         entity.setOperation(operation);
         boolean result = pmsProjectSwitchService.updatePmsProjectSwitch(entity);
         if (result) {

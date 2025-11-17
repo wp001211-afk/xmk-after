@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.project.mapper.PmsXmylxEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.project.model.PmsXmylxEntity">
+        <id property="id" column="ID" />
+        <result property="gsdm" column="GSDM" />
+        <result property="kjnd" column="KJND" />
+        <result property="xmlsh" column="XMLSH" />
+        <result property="xmbh" column="XMBH" />
+        <result property="xmmc" column="XMMC" />
+        <result property="zxdm" column="ZXDM" />
+        <result property="zxmc" column="ZXMC" />
+        <result property="zxlxdm" column="ZXLXDM" />
+        <result property="zxlxmc" column="ZXLXMC" />
+        <result property="sbnd" column="SBND" />
+        <result property="sbbh" column="SBBH" />
+        <result property="sbzt" column="SBZT" />
+        <result property="sbsj" column="SBSJ" />
+        <result property="jscybmdm" column="JSCYBMDM" />
+        <result property="jscybmmc" column="JSCYBMMC" />
+        <result property="xmfzrdm" column="XMFZRDM" />
+        <result property="xmfzrmc" column="XMFZRMC" />
+        <result property="xmfzrPhone" column="XMFZR_PHONE" />
+        <result property="xmxzdm" column="XMXZDM" />
+        <result property="xmxzmc" column="XMXZMC" />
+        <result property="zjjhys" column="ZJJHYS" />
+        <result property="sybmdm" column="SYBMDM" />
+        <result property="sybmmc" column="SYBMMC" />
+        <result property="syzq" column="SYZQ" />
+        <result property="ndxtglydm" column="NDXTGLYDM" />
+        <result property="ndxtglymc" column="NDXTGLYMC" />
+        <result property="xmsbsFileId" column="XMSBS_FILE_ID" />
+        <result property="xmsbsFileName" column="XMSBS_FILE_NAME" />
+        <result property="xmjyfaFileId" column="XMJYFA_FILE_ID" />
+        <result property="xmjyfaFileName" column="XMJYFA_FILE_NAME" />
+        <result property="remark" column="REMARK" />
+        <result property="createPeopleId" column="CREATE_PEOPLE_ID" />
+        <result property="createPeopleName" column="CREATE_PEOPLE_NAME" />
+        <result property="createTime" column="CREATE_TIME" />
+        <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" />
+        <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" />
+        <result property="updateTime" column="UPDATE_TIME" />
+        <result property="delPeopleId" column="DEL_PEOPLE_ID" />
+        <result property="delPeopleName" column="DEL_PEOPLE_NAME" />
+        <result property="delTime" column="DEL_TIME" />
+        <result property="del" column="DEL" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID,GSDM,KJND,XMLSH,XMBH,XMMC,
+        ZXDM,ZXMC,ZXLXDM,ZXLXMC,SBND,
+        SBBH,SBZT,SBSJ,JSCYBMDM,JSCYBMMC,XMFZRDM,XMFZRMC,
+        XMFZR_PHONE,XMXZDM,XMXZMC,ZJJHYS,SYBMDM,
+        SYBMMC,SYZQ,NDXTGLYDM,NDXTGLYMC,XMSBS_FILE_ID,
+        XMSBS_FILE_NAME,XMJYFA_FILE_ID,XMJYFA_FILE_NAME,REMARK,CREATE_PEOPLE_ID,
+        CREATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,UPDATE_PEOPLE_NAME,UPDATE_TIME,
+        DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME,DEL
+    </sql>
+
+    <!-- 根据项目流水号和项目编号查询项目预立项信息 -->
+    <select id="findByXmlshAndXmbh" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM PMS_XMYLX
+        WHERE XMLSH = #{xmlsh}
+        AND XMBH = #{xmbh}
+        AND DEL = 0
+    </select>
+
+    <!-- 根据项目流水号和项目编号删除项目预立项信息（逻辑删除） -->
+    <update id="delByXmlshAndXmbh">
+        UPDATE PMS_XMYLX
+        SET DEL = 1,
+            DEL_TIME = SYSDATE
+        WHERE XMLSH = #{xmlsh}
+        AND XMBH = #{xmbh}
+    </update>
+
+    <!-- 获取新的项目流水号 -->
+    <select id="getNewXmlsh" resultType="java.lang.Integer">
+        SELECT NVL(MAX(XMLSH), 0) + 1 AS newXmlsh
+        FROM PMS_XMYLX
+        WHERE GSDM = #{gsdm}
+        AND KJND = #{kjnd}
+    </select>
+
+    <!-- 分页查询项目预立项列表 -->
+    <select id="queryPreList" resultMap="BaseResultMap" parameterType="java.util.Map">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM PMS_XMYLX
+        WHERE GSDM = #{gsdm}
+        AND DEL = 0
+        <if test="kjnd != null and kjnd != ''">
+            AND KJND = #{kjnd}
+        </if>
+        <if test="xmbh != null and xmbh != ''">
+            AND XMBH LIKE '%' || #{xmbh} || '%'
+        </if>
+        <if test="xmmc != null and xmmc != ''">
+            AND XMMC LIKE '%' || #{xmmc} || '%'
+        </if>
+        <if test="jscybmmc != null and jscybmmc != ''">
+            AND JSCYBMMC LIKE '%' || #{jscybmmc} || '%'
+        </if>
+        <if test="xmfzrmc != null and xmfzrmc != ''">
+            AND XMFZRMC LIKE '%' || #{xmfzrmc} || '%'
+        </if>
+        <if test="sbzt != null and sbzt != ''">
+            AND SBZT = #{sbzt}
+        </if>
+        <if test="zxdm != null and zxdm != ''">
+            AND ZXDM = #{zxdm}
+        </if>
+        <if test="zxmc != null and zxmc != ''">
+            AND ZXMC LIKE '%' || #{zxmc} || '%'
+        </if>
+        <if test="zxlxdm != null and zxlxdm != ''">
+            AND ZXLXDM = #{zxlxdm}
+        </if>
+        <if test="zxlxmc != null and zxlxmc != ''">
+            AND ZXLXMC LIKE '%' || #{zxlxmc} || '%'
+        </if>
+        <if test="startTime != null">
+            AND SBSJ &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND SBSJ &lt;= #{endTime}
+        </if>
+        ORDER BY CREATE_TIME DESC, XMBH DESC
+    </select>
+
+</mapper>
+
+

@@ -22,8 +22,8 @@ public class PmsProjectSwitch extends BaseEntity
     private static final long serialVersionUID = 1L;
 
     /** 主键ID（自增） */
-    @TableId(value = "ID", type = IdType.AUTO)
-    private Long id;
+    @TableId(value = "PROJECT_SWITCH_ID")
+    private Long projectSwitchId;
 
     /** 公司/机构代码 */
     @TableField("GSDM")
@@ -31,7 +31,7 @@ public class PmsProjectSwitch extends BaseEntity
 
     /** 会计年度 */
     @TableField("KJND")
-    private Integer kjnd;
+    private String kjnd;
 
     /** 专项名称 */
     @TableField("SPECIAL_PROJECT_NAME")
@@ -51,12 +51,17 @@ public class PmsProjectSwitch extends BaseEntity
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date endDate;
 
-    /** 操作状态（0-关闭，1-开启） */
+    /** 操作状态（开启/关闭） */
     @TableField("OPERATION")
-    private Integer operation;
+    private String operation;
+
+    /** 计划外项目申报（开启/关闭） */
+    @TableField("PLAN_OUTSIDE_APPLY")
+    private String planOutsideApply;
 
     /** 删除标志（0-未删除，1-已删除） */
     @TableField("DEL")
+    @TableLogic(value = "0", delval = "1")
     private Integer del;
 
 }
