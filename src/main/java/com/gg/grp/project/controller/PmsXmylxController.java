@@ -3,6 +3,7 @@ package com.gg.grp.project.controller;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsXmylxDTO;
 import com.gg.grp.project.mapStruct.PmsFundsSourceDVMapStruct;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
+import com.gg.grp.base.common.enums.BillnoType;
 
 import java.util.List;
 
@@ -77,6 +79,7 @@ public class PmsXmylxController {
 
         param.setBaseInfo(baseInfoVO);
         param.setFundsSourceList(fundsSourceVOS);
+        UpdateAttachmentRelUtils.updateRel(BillnoType.PMS, newXmbh);
 
         return Result.success(param);
     }
@@ -124,7 +127,7 @@ public class PmsXmylxController {
         List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.updateList(fundsSourceDTOS, param.getBaseInfo().getXmlsh(), param.getBaseInfo().getXmbh());
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
         param.setFundsSourceList(fundsSourceVOS);
-
+        UpdateAttachmentRelUtils.updateRel(BillnoType.PMS, param.getBaseInfo().getXmbh());
         return Result.success(param);
     }
 

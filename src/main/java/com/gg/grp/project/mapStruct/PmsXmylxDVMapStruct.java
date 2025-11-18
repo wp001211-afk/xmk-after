@@ -5,8 +5,12 @@ import com.gg.grp.project.dto.PmsXmylxDTO;
 import com.gg.grp.project.vo.PmsXmylxVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 项目预立项DTO-VO转换器
@@ -30,17 +34,54 @@ public interface PmsXmylxDVMapStruct extends DtoMapper<PmsXmylxDTO, PmsXmylxVO> 
     @Mapping(target = "delPeopleName", ignore = true)
     @Mapping(target = "delTime", ignore = true)
     @Mapping(target = "del", ignore = true)
+    @Mapping(target = "xmxzdm", source = "xmxzdm", qualifiedByName = "listToString")
+    @Mapping(target = "xmxzmc", source = "xmxzmc", qualifiedByName = "listToString")
     PmsXmylxDTO toDTO(PmsXmylxVO vo);
 
     @Override
     List<PmsXmylxDTO> toDTO(List<PmsXmylxVO> vos);
 
     @Override
+    @Mapping(target = "xmxzdm", source = "xmxzdm", qualifiedByName = "stringToList")
+    @Mapping(target = "xmxzmc", source = "xmxzmc", qualifiedByName = "stringToList")
     PmsXmylxVO toVO(PmsXmylxDTO dto);
 
     @Override
     List<PmsXmylxVO> toVO(List<PmsXmylxDTO> dtos);
+
+    /**
+     * 将字符串转换为字符串列表
+     * 支持逗号分隔的字符串
+     */
+    @Named("stringToList")
+    default List<String> stringToList(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return new ArrayList<>();
+        }
+        // 按逗号分割字符串
+        return Arrays.stream(value.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 将字符串列表转换为字符串
+     * 使用逗号连接
+     */
+    @Named("listToString")
+    default String listToString(List<String> value) {
+        if (value == null || value.isEmpty()) {
+            return null;
+        }
+        return value.stream()
+                .filter(s -> s != null && !s.trim().isEmpty())
+                .collect(Collectors.joining(","));
+    }
 }
+
+
+
 
 
 
