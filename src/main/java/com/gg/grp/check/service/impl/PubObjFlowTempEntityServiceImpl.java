@@ -1,6 +1,7 @@
 package com.gg.grp.check.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.check.mapper.PubObjFlowTempEntityMapper;
 import com.gg.grp.check.model.PubObjFlowTempEntity;
 import com.gg.grp.check.service.PubObjFlowTempEntityService;
@@ -18,5 +19,10 @@ public class PubObjFlowTempEntityServiceImpl extends ServiceImpl<PubObjFlowTempE
     @Override
     public List<PubObjFlowTempEntity> selectListByDjlxid(Integer djlxid) {
         return baseMapper.selectListByDjlxid(djlxid);
+    }
+
+    @Override
+    public String selectJdmcByJddmAndDjlxid(Integer djlxid, Integer jddm) {
+        return baseMapper.selectJdmcByJddm(LoginInfo.getCurrCorpCode(), djlxid, jddm);
     }
 } 

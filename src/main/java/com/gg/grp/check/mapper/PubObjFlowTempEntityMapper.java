@@ -20,4 +20,13 @@ public interface PubObjFlowTempEntityMapper extends BaseMapper<PubObjFlowTempEnt
      * @return 流程模板列表
      */
     List<PubObjFlowTempEntity> selectListByDjlxid(@Param("djlxid") Integer djlxid);
-} 
+
+    /**
+     * 根据单据类型id, 节点代码查询节点名称
+     * @param gsdm 公司代码
+     * @param djlxid 单据类型id
+     * @param jddm 节点代码
+     * @return 节点名称(去重)
+     */
+    String selectJdmcByJddm(@Param("gsdm") String gsdm, @Param("djlxid") Integer djlxid, @Param("jddm") Integer jddm);
+}

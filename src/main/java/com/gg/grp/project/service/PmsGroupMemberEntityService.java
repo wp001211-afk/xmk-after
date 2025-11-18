@@ -27,10 +27,9 @@ public interface PmsGroupMemberEntityService extends IService<PmsGroupMemberEnti
 
     /**
      * 根据项目流水号查询项目小组成员列表
-     * @param xmlsh 项目流水号
      * @return 项目小组成员列表
      */
-    List<PmsGroupMemberDTO> findByBid(Integer xmlsh, String xmbh);
+    List<PmsGroupMemberDTO> findByBid(String xmbh);
 
     /**
      * 更新一组项目小组成员信息

@@ -5,15 +5,28 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.project.controller.PmsXmxxController;
+import com.gg.grp.project.dto.PmsFundsSourceDTO;
+import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.project.mapStruct.PmsFundsSourceDVMapStruct;
+import com.gg.grp.project.mapStruct.PmsGroupMemberDVMapStruct;
+import com.gg.grp.project.mapStruct.PmsXmxxDVMapStruct;
 import com.gg.grp.project.mapStruct.PmsXmxxEDMapStruct;
 import com.gg.grp.project.model.PmsXmxxEntity;
+import com.gg.grp.project.param.ProjectBillParam;
+import com.gg.grp.project.service.PmsFundsSourceEntityService;
+import com.gg.grp.project.service.PmsGroupMemberEntityService;
 import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.project.mapper.PmsXmxxEntityMapper;
+import com.gg.grp.project.vo.PmsFundsSourceVO;
+import com.gg.grp.project.vo.PmsGroupMemberVO;
+import com.gg.grp.project.vo.PmsXmxxVO;
 import com.gg.grp.projectLife.service.ProjectLifeService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +35,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
 * @author 123
@@ -35,6 +50,16 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
     @Autowired
     private PmsXmxxEDMapStruct pmsXmxxEDMapStruct;
+    @Autowired
+    private PmsFundsSourceEntityService pmsFundsSourceEntityService;
+    @Autowired
+    private PmsGroupMemberEntityService pmsGroupMemberEntityService;
+    @Autowired
+    private PmsXmxxDVMapStruct pmsXmxxDVMapStruct;
+    @Autowired
+    private PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
+    @Autowired
+    private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -69,10 +94,9 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PmsXmxxDTO findByXmlshAndXmbh(Integer xmlsh, String xmbh) {
+    public PmsXmxxDTO findByXmbh(String xmbh) {
         LambdaQueryWrapper<PmsXmxxEntity> ew = new LambdaQueryWrapper<>();
-        ew.eq(PmsXmxxEntity::getXmlsh, xmlsh)
-                .eq(PmsXmxxEntity::getXmbh, xmbh)
+        ew.eq(PmsXmxxEntity::getXmbh, xmbh)
                 .eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsXmxxEntity::getDel, 0)
                 .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
@@ -102,7 +126,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
         boolean updated = update(entity, ew);
         if (updated) {
-            return findByXmlshAndXmbh(xmlsh, xmbh);
+            return findByXmbh(xmbh);
         } else {
             throw new GlobalException("更新异常");
         }
@@ -164,31 +188,72 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     }
 
     @Override
-    public void updateState(AuditParam param, String flowcode, Integer shzt, Integer ashjd, Integer axshjd) {
-
+    public void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer  nextSHJD) {
+        PmsXmxxEntity entity = Optional.ofNullable(getById(param.getBillId())).orElseThrow(() -> new GlobalException("项目申报单不存在！"));
+        entity.setShzt(shzt);
+        entity.setCurrentShjd(currSHJD);
+        entity.setNextShjd(nextSHJD);
+        entity.setFlowCode(flowCode);
+        entity.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
+        entity.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
+        entity.setUpdateTime(LocalDateTime.now());
+        if (param.getCzmc().equals("提交")){
+            entity.setSsrid(LoginInfo.getCurrEmployeeCode());
+            entity.setSsrmc(LoginInfo.getCurrEmployeeName());
+            entity.setSsrq(LocalDateTime.now());
+        }
+        if(param.getCzmc().equals("审核")){
+            if (shzt == 4){
+                entity.setLczt(2);
+            }
+            entity.setShrid(LoginInfo.getCurrEmployeeCode());
+            entity.setShrmc(LoginInfo.getCurrEmployeeName());
+            entity.setShrq(LocalDateTime.now());
+        }
+        updateById(entity);
 
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Object getByIdOrBh(Long id, String bh) {
-
+        if (id != null){
+            return getById(id);
+        }
+        if (bh != null){
+            return findByXmbh(bh);
+        }
         return null;
     }
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return false;
+        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
     }
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return null;
+        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
     }
 
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Object getDetail(String projectId, Long moduleId, String moduleNO) {
-        return null;
+        PmsXmxxDTO pmsXmxxDTO = findByXmbh(moduleNO);
+        PmsXmxxVO pmsXmxxVO = pmsXmxxDVMapStruct.toVO(pmsXmxxDTO);
+
+        List<PmsFundsSourceDTO> fundsSourceDTOS = pmsFundsSourceEntityService.findByBid(moduleNO);
+        List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(fundsSourceDTOS);
+
+        List<PmsGroupMemberDTO> groupMemberDTOS = pmsGroupMemberEntityService.findByBid(moduleNO);
+        List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(groupMemberDTOS);
+
+        ProjectBillParam param = new ProjectBillParam();
+        param.setPmsXmxxVO(pmsXmxxVO);
+        param.setFundsSourceList(fundsSourceVOS);
+        param.setGroupMemberList(groupMemberVOS);
+        return Result.success(param);
     }
 }
 

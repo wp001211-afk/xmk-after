@@ -91,18 +91,17 @@ public class PmsXmxxController {
 
     /**
      * 根据项目流水号和项目编号查询项目信息
-     * @param xmlsh 项目流水号
      * @param xmbh 项目编号
      * @return 项目信息
      */
     @RequestMapping(value = "/findByXmbh",method = {RequestMethod.POST})
-    public Result<ProjectBillParam> findByXmbh(Integer xmlsh,String xmbh){
-        PmsXmxxDTO dto = pmsXmxxEntityService.findByXmlshAndXmbh(xmlsh, xmbh);
+    public Result<ProjectBillParam> findByXmbh(String xmbh){
+        PmsXmxxDTO dto = pmsXmxxEntityService.findByXmbh(xmbh);
         PmsXmxxVO pmsXmxxVO = pmsXmxxDVMapStruct.toVO(dto);
 
-        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(xmlsh, xmbh);
+        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(xmbh);
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
-        List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(xmlsh, xmbh);
+        List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(xmbh);
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
 
         ProjectBillParam param = new ProjectBillParam();

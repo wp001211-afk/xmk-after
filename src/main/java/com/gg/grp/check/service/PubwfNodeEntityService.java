@@ -12,9 +12,9 @@ public interface PubwfNodeEntityService extends IService<PubwfNodeEntity> {
 
     /**
      * 获取当前审核节点名称
-     * @param flowCode
-     * @param nodeCode
-     * @return
+     * @param flowCode 流程编号
+     * @param nodeCode 节点编号
+     * @return 节点名称
      */
     public String getNodeNameByNodeCode(String flowCode,Integer nodeCode);
 }

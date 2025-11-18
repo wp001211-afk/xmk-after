@@ -25,11 +25,10 @@ public interface PmsFundsSourceEntityService extends IService<PmsFundsSourceEnti
 
     /**
      * 根据项目流水号和项目编号查询资金来源信息
-     * @param xmlsh 项目流水号
      * @param xmbh 项目编号
      * @return 资金来源DTO列表
      */
-    List<PmsFundsSourceDTO> findByBid(Integer xmlsh, String xmbh);
+    List<PmsFundsSourceDTO> findByBid(String xmbh);
 
     /**
      * 批量更新资金来源信息

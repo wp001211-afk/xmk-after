@@ -19,5 +19,10 @@
         WHERE djlxid = #{djlxid}
         ORDER BY TO_NUMBER(xh)
     </select>
+    <select id="selectJdmcByJddm" resultType="java.lang.String">
+        select distinct jdmc
+        from PUB_OBJ_FLOW_TEMP
+        where gsdm = #{gsdm} and djlxid = #{djlxid} and jddm = #{jddm}
+    </select>
 
 </mapper> 

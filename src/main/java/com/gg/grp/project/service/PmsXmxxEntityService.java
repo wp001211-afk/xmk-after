@@ -19,11 +19,10 @@ public interface PmsXmxxEntityService extends IService<PmsXmxxEntity> {
 
     /**
      * 根据项目流水号和项目编号查询项目信息
-     * @param xmlsh 项目流水号
      * @param xmbh 项目编号
      * @return 项目信息DTO
      */
-    PmsXmxxDTO findByXmlshAndXmbh(Integer xmlsh, String xmbh);
+    PmsXmxxDTO findByXmbh(String xmbh);
 
     /**
      * 更新项目信息

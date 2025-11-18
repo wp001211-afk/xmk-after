@@ -3,6 +3,7 @@ package com.gg.grp.project.mapper;
 import com.alibaba.fastjson.JSONObject;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,26 @@ public interface PmsXmxxEntityMapper extends BaseMapper<PmsXmxxEntity> {
     List<PmsXmxxEntity> queryProjectCheckList(Map<String, Object> params);
     List<PmsXmxxEntity> queryProjectCheckedList(Map<String, Object> params);
     List<PmsXmxxEntity> queryCheckLogList(Map<String, Object> params);
+    /**
+     * 查询有效审核节点
+     * @param mlid
+     * @param jdshtj
+     * @param kjnd
+     * @param gsdm
+     * @return
+     */
+    Boolean validAuditNode(@Param("mlid") String mlid, @Param("con") String jdshtj, @Param("kjnd") String kjnd, @Param("gsdm") String gsdm);
+
+    /**
+     * 查询有效节点审核人
+     * @param mlid
+     * @param shtj
+     * @param kjnd
+     * @param gsdm
+     * @return
+     */
+    JSONObject findAuditorInfo(@Param("mlid") String mlid, @Param("con") String shtj, @Param("kjnd") String kjnd, @Param("gsdm") String gsdm);
+
 }
 
 

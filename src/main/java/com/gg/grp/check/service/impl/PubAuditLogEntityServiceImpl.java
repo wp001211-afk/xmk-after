@@ -9,6 +9,7 @@ import com.gg.grp.check.model.PubWorkFlowEntity;
 import com.gg.grp.check.service.PubAuditLogEntityService;
 import com.gg.grp.check.mapper.PubAuditLogEntityMapper;
 import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.check.service.PubObjFlowTempEntityService;
 import com.gg.grp.check.service.PubwfNodeEntityService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,7 +28,8 @@ import java.util.Date;
 public class PubAuditLogEntityServiceImpl extends ServiceImpl<PubAuditLogEntityMapper, PubAuditLogEntity>
         implements PubAuditLogEntityService{
 
-
+    @Autowired
+    private PubObjFlowTempEntityService pubObjFlowTempService;
     @Autowired
     private PubwfNodeEntityService pubwfNodeEntityService;
     @Override
@@ -60,9 +62,10 @@ public class PubAuditLogEntityServiceImpl extends ServiceImpl<PubAuditLogEntityM
         pubauditLogModel.setNodeseq(tempCurrentSHJD);
         // 获取当前审核节点名称
         if (nodeName == null) {
-            nodeName = pubwfNodeEntityService.getNodeNameByNodeCode(workflow.getFlowCode(), tempCurrentSHJD);
+//            nodeName = pubwfNodeEntityService.getNodeNameByNodeCode(workflow.getFlowCode(), tempCurrentSHJD);
+            nodeName = pubObjFlowTempService.selectJdmcByJddmAndDjlxid(billType.getCode(),
+                    tempCurrentSHJD);
         }
-
         pubauditLogModel.setNodename(nodeName);
         pubauditLogModel.setAuditorid(LoginInfo.getCurrEmployeeCode());
         pubauditLogModel.setAuditor(LoginInfo.getCurrEmployeeName());

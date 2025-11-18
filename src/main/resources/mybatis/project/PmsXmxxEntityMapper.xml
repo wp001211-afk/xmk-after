@@ -15,8 +15,8 @@
             <result property="zxmc" column="ZXMC" />
             <result property="zxlxdm" column="ZXLXDM" />
             <result property="zxlxmc" column="ZXLXMC" />
-            <result property="sbrdm" column="SBRDM" />
-            <result property="sbrmc" column="SBRMC" />
+            <result property="tbrdm" column="SBRDM" />
+            <result property="tbrmc" column="SBRMC" />
             <result property="sbnd" column="SBND" />
             <result property="sbbmdm" column="SBBMDM" />
             <result property="sbbmmc" column="SBBMMC" />
@@ -273,5 +273,30 @@
             and (a.ZXLXDM like '%' + #{zxlx} + '%' or a.ZXLXMC like '%' + #{zxlx} + '%')
         </if>
             ORDER BY ADATETIME DESC
+    </select>
+
+    <select id="validAuditNode" resultType="java.lang.Boolean">
+        select case when count(distinct ml.XMBH) = 1 then 1 else 0 end
+        from PMS_XMXX  ml
+        left join PUBBMXX  sbbm ON ml.gsdm = sbbm.gsdm and ml.kjnd = sbbm.kjnd and ml.SBBMDM = sbbm.bmdm
+        left join PUBBMXX  sybm ON ml.gsdm = sybm.gsdm and ml.kjnd = sybm.kjnd and  sybm.BMDM = ml.SYBMDM
+        left join PUBBMXX  jscybm ON ml.gsdm = jscybm.gsdm and ml.kjnd = jscybm.kjnd and  jscybm.BMDM = ml.JSCYBMDM
+        left join pubzyxx  sbzy ON sbbm.gsdm = sbzy.gsdm and sbbm.kjnd = sbzy.kjnd and sbbm.fzrdm = sbzy.zydm
+        left join pubzyxx  syzy ON sybm.gsdm = syzy.gsdm and sybm.kjnd = syzy.kjnd and sybm.fzrdm = syzy.zydm
+        left join pubzyxx  jscyzy ON jscyzy.gsdm = jscybm.gsdm and jscyzy.kjnd = jscybm.kjnd and jscyzy.fzrdm = jscybm.zydm
+        where ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd} and ml.XMBH = #{mlid}
+        <if test="con != null and con != ''">
+            and (${con})
+        </if>
+    </select>
+
+    <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
+        select top(1) shrdm, shrmc
+        from (
+                 ${con}
+                 ) a
+        where gsdm = #{gsdm}
+          and kjnd = #{kjnd}
+          and XMBH = #{mlid}
     </select>
 </mapper>

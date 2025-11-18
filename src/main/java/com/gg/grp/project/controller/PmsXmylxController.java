@@ -95,7 +95,7 @@ public class PmsXmylxController {
         PmsXmylxVO baseInfoVO = pmsXmylxDVMapStruct.toVO(dto);
 
         // 查询项目资金来源
-        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(xmlsh, xmbh);
+        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(xmbh);
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
 
         ProjectPreParam param = new ProjectPreParam();

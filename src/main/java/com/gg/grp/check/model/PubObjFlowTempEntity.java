@@ -41,4 +41,10 @@ public class PubObjFlowTempEntity {
 
     @TableField("DYNAMICACQUISITION")
     private String dynamicAcquisition;
+
+    /**
+     * 会签标识
+     */
+    @TableField(value = "COUNTERSIGN_FLAG")
+    private Boolean countersignFlag;
 } 

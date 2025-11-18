@@ -2,6 +2,7 @@ package com.gg.grp.base.common.aop;
 
 import com.alibaba.fastjson.JSONArray;
 import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.StringTool;
@@ -130,7 +131,7 @@ public class CommonAopConfig {
         String kjnd = LoginInfo.getCurrAccountantYear();
         BillnoType billType = (BillnoType) args[0];
         String mlid = args[1].toString();
-        pubObjFlowService.deleteByCon(billType.getModCode(), billType.getCode(), mlid);
+        Integer deleteCount = pubObjFlowService.deleteByCon(billType.getModCode(), billType.getCode(), mlid);
 
         Map<Integer, List<PubObjFlowTempEntity>> nodeMap = (Map<Integer, List<PubObjFlowTempEntity>>) pjp.proceed(args);
 
@@ -208,13 +209,15 @@ public class CommonAopConfig {
             pubObjFlowModel.setIsaudit("0");
             pubObjFlowModel.setSpecificCheckPerson("");
             pubObjFlowModel.setNodeName(models.get(0).getJdmc());
+            //设置会签标识
+            pubObjFlowModel.setCountersignFlag(models.get(0).getCountersignFlag());
             pubObjFlowService.insert(pubObjFlowModel);
             try {
                 if (i==0){
                     ProjectUpdateAudit projectUpdateAudit = (ProjectUpdateAudit) args[4];
                     AuditParam auditParam = (AuditParam) args[0];
                     if (!Objects.isNull(projectUpdateAudit)){
-                        projectUpdateAudit.updateState(auditParam, flowCode, 2, -9, Integer.valueOf(pubObjFlowModel.getAuditFlag()));
+                        projectUpdateAudit.updateState(auditParam, flowCode, BillCheckStatusEnum.COMMIT.getStatus(), -9, Integer.valueOf(pubObjFlowModel.getAuditFlag()));
                     }
                 }
             } catch (Exception e) {
@@ -229,7 +232,8 @@ public class CommonAopConfig {
                 paoShowModel.setCzyid("1");
                 paoShowModel.setCzyidcs("5");
                 paoShowModel.setCzyname("审批节点");
-                paoShowModel.setBizcode("LX" + org.apache.commons.lang3.StringUtils.leftPad(String.valueOf(billType.getCode()), 5, "0"));
+                paoShowModel.setBizcode(pubworkflowModel.getBizCode());
+//                paoShowModel.setBizcode("LX" + org.apache.commons.lang3.StringUtils.leftPad(String.valueOf(billType.getCode()), 5, "0"));
                 paoShowModel.setFlowcode(flowCode);
                 paoShowModel.setLnodeid(1);
                 paoShowModel.setLnodename("部门领导审批");

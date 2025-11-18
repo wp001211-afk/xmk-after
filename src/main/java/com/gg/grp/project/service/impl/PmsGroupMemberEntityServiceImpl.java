@@ -55,7 +55,7 @@ public class PmsGroupMemberEntityServiceImpl extends ServiceImpl<PmsGroupMemberE
             List<PmsGroupMemberEntity> entityList = pmsGroupMemberEDMapStruct.toEntity(dtos);
             boolean b = saveBatch(entityList);
             if (b) {
-                return findByBid(xmlsh, xmbh);
+                return findByBid(xmbh);
             }else {
                 throw new GlobalException("保存异常");
             }
@@ -66,10 +66,9 @@ public class PmsGroupMemberEntityServiceImpl extends ServiceImpl<PmsGroupMemberE
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public List<PmsGroupMemberDTO> findByBid(Integer xmlsh, String xmbh) {
+    public List<PmsGroupMemberDTO> findByBid(String xmbh) {
         LambdaQueryWrapper<PmsGroupMemberEntity> ew = new LambdaQueryWrapper<>();
-        ew.eq(PmsGroupMemberEntity::getXmlsh, xmlsh)
-                .eq(PmsGroupMemberEntity::getXmbh, xmbh)
+        ew.eq(PmsGroupMemberEntity::getXmbh, xmbh)
                 .eq(PmsGroupMemberEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsGroupMemberEntity::getDel, "0")
                 .eq(PmsGroupMemberEntity::getKjnd, LoginInfo.getCurrAccountantYear());
@@ -103,7 +102,7 @@ public class PmsGroupMemberEntityServiceImpl extends ServiceImpl<PmsGroupMemberE
         if (!map.get(false).isEmpty()){
             saveList(map.get(false), xmlsh, xmbh);
         }
-        return findByBid(xmlsh, xmbh);
+        return findByBid( xmbh);
     }
 
     @Override

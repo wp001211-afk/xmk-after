@@ -38,7 +38,7 @@ public interface AuditService {
     Map<Integer, List<PubObjFlowTempEntity>> commitProxy(BillnoType billType, String nild, Double v, String auditor, ProjectUpdateAudit objectService);
 
     /**
-     * 审核回调
+     * 收回
      * @param param 审核参数
      * @param status 单据状态
      * @param types 单据类型
@@ -47,7 +47,7 @@ public interface AuditService {
     Object callback(AuditParam param, DocumentStatus status, BillnoType types);
 
     /**
-     * 检查回调
+     * 退回制编人
      * @param param 审核参数
      * @param status 单据状态
      * @param types 单据类型
@@ -56,7 +56,7 @@ public interface AuditService {
     Object checkCallback(AuditParam param, DocumentStatus status, BillnoType types);
 
     /**
-     * 检查审核
+     * 审核
      * @param param 审核参数
      * @param types 单据类型
      * @param status 单据状态
@@ -65,7 +65,7 @@ public interface AuditService {
     Object check(AuditParam param, BillnoType types, DocumentStatus status);
 
     /**
-     * 跳过审核的检查回调
+     * 跳过审核的退回制编人
      * @param param 审核参数
      * @param types 单据类型
      * @param status 单据状态

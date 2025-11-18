@@ -12,6 +12,10 @@ import java.util.List;
 public interface PubObjFlowEntityService extends IService<PubObjFlowEntity> {
 
     /**
+     * 校验当前审核节点是否包含登录人 查看是否有权限审核
+     */
+    public boolean whetherHaveAuthorityToReview(String code, String employeeCode, String flowCode,String auditFlag);
+    /**
      * 根据单据号查询对象流程
      * @param billno 单据号
      * @return 对象流程列表
@@ -26,7 +30,31 @@ public interface PubObjFlowEntityService extends IService<PubObjFlowEntity> {
      * @return 当前审核节点
      */
     PubObjFlowEntity selectNowNodeByDjh(String modCode, String djlx, String djh);
-    
+
+    /**
+     * 查询
+     * @param flowCode 流程代码
+     * @param djlx 单据类型
+     * @param djh 单据号
+     * @param node 节点代码
+     * @return 节点信息
+     */
+    PubObjFlowEntity selectNowNodeByCon(String flowCode, String djlx, String djh, Integer node);
+
+    /**
+     * 更新
+     * @param model PubObjFlowModel模型
+     * @param flowCode 流程代码
+     * @param djlx 单据类型
+     * @param djh 单据号
+     * @param node 节点代码
+     */
+    void updateByCon(PubObjFlowEntity model, String flowCode, String djlx, String djh, Integer node);
+    /**
+     * 会签节点审核时字段矫正
+     * @param flowNode 会签审核节点
+     */
+    void countersignCorrect(PubObjFlowEntity flowNode);
     /**
      * 根据单据号删除对象流程
      * @param billno 单据号
@@ -46,7 +74,7 @@ public interface PubObjFlowEntityService extends IService<PubObjFlowEntity> {
      * @param modCode 模型代码
      * @param billType 单据类型代码
      * @param mlid 目录id
-     * @return
+     * @return 删除的记录数
      */
     Integer deleteByCon(String modCode, Integer billType, String mlid);
 } 

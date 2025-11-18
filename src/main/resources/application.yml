@@ -28,7 +28,7 @@ mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
   mapper-locations: classpath*:mybatis/**/*.xml
-  type-aliases-package: com.gg.grp.zcgl.model.pojo,com.gg.grp.projectBaseConfig.model.pojo
+  type-aliases-package: com.gg.grp.*.model.*,com.gg.grp.projectBaseConfig.model.pojo
 
 accessory:
   stockpile-url: /Users/ranmaoxin/IdeaProjects/hky-cg/src/main/resources/file/
