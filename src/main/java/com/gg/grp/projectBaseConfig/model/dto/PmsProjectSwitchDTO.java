@@ -1,6 +1,5 @@
 package com.gg.grp.projectBaseConfig.model.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.gg.grp.base.page.PageParams;
 import com.gg.grp.projectBaseConfig.model.pojo.PmsProjectSwitch;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -8,7 +7,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import javax.validation.constraints.NotBlank;
-import java.util.Date;
 
 /**
  * 项目库开关配置DTO
@@ -36,12 +34,10 @@ public class PmsProjectSwitchDTO extends PageParams<PmsProjectSwitch>{
     private String kjnd;
 
     @Schema(description = "开始日期")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date startDate;
+    private String startDate;
 
     @Schema(description = "截至日期")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date endDate;
+    private String endDate;
 
     @Schema(description = "操作状态（开启/关闭）")
     private String operation;
@@ -55,5 +51,7 @@ public class PmsProjectSwitchDTO extends PageParams<PmsProjectSwitch>{
     @Schema(description = "备注")
     private String remark;
 
+    @Schema(description = "同时模糊匹配：专项名称、类型名称")
+    private String keyword;
 
 }

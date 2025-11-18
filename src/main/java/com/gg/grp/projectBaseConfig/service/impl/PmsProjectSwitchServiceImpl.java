@@ -11,9 +11,9 @@ import com.gg.grp.projectBaseConfig.model.dto.PmsProjectSwitchDTO;
 import com.gg.grp.projectBaseConfig.model.pojo.PmsProjectSwitch;
 import com.gg.grp.projectBaseConfig.model.vo.PmsProjectSwitchVO;
 import com.gg.grp.projectBaseConfig.service.IPmsProjectSwitchService;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 
 import java.util.Arrays;
 import java.util.List;
@@ -39,17 +39,24 @@ public class PmsProjectSwitchServiceImpl extends ServiceImpl<PmsProjectSwitchMap
         // 创建分页对象
         Page<PmsProjectSwitch> page = dto.getPage();
         String gsdm = LoginInfo.getCurrCorpCode();
+        String keyword = dto.getKeyword();
+
         // 构建查询条件
         LambdaQueryWrapper<PmsProjectSwitch> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.like(StringUtils.hasText(dto.getSpecialProjectName()),
-                        PmsProjectSwitch::getSpecialProjectName, dto.getSpecialProjectName())
-                .like(StringUtils.hasText(dto.getTypeName()),
-                        PmsProjectSwitch::getTypeName, dto.getTypeName())
-                .eq(dto.getKjnd() != null,
-                        PmsProjectSwitch::getKjnd, dto.getKjnd())
-                .eq(StringUtils.hasText(dto.getOperation()),
+        // 关键字查询条件
+        if (StringUtils.isNotBlank(keyword)) {
+            String trimmedKeyword = keyword.trim();
+            queryWrapper.and(wrapper -> wrapper
+                    .like(PmsProjectSwitch::getSpecialProjectName, trimmedKeyword)
+                    .or()
+                    .like(PmsProjectSwitch::getTypeName, trimmedKeyword));
+        }
+
+        // 其他条件查询
+        queryWrapper.eq(dto.getKjnd() != null, PmsProjectSwitch::getKjnd, dto.getKjnd())
+                .eq(StringUtils.isNotBlank(dto.getOperation()),
                         PmsProjectSwitch::getOperation, dto.getOperation())
-                .eq(StringUtils.hasText(dto.getPlanOutsideApply()),
+                .eq(StringUtils.isNotBlank(dto.getPlanOutsideApply()),
                         PmsProjectSwitch::getPlanOutsideApply, dto.getPlanOutsideApply())
                 .ge(dto.getStartDate() != null,
                         PmsProjectSwitch::getStartDate, dto.getStartDate())
@@ -106,6 +113,12 @@ public class PmsProjectSwitchServiceImpl extends ServiceImpl<PmsProjectSwitchMap
      */
     @Override
     public boolean updatePmsProjectSwitch(PmsProjectSwitch pmsProjectSwitch) {
+        if (pmsProjectSwitch.getStartDate() == null) {
+            pmsProjectSwitch.setStartDate(" ");
+        }
+        if (pmsProjectSwitch.getEndDate() == null) {
+            pmsProjectSwitch.setEndDate(" ");
+        }
         pmsProjectSwitch.setUpdateBy(LoginInfo.getCurEmployeeCode());
         return this.updateById(pmsProjectSwitch);
     }

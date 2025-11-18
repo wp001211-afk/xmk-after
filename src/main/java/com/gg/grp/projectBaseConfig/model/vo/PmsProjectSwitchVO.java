@@ -1,10 +1,7 @@
 package com.gg.grp.projectBaseConfig.model.vo;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-
-import java.util.Date;
 
 /**
  * 项目库开关配置VO
@@ -29,12 +26,10 @@ public class PmsProjectSwitchVO {
     private String kjnd;
 
     @Schema(description = "开始日期")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date startDate;
+    private String startDate;
 
     @Schema(description = "截至日期")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date endDate;
+    private String endDate;
 
     @Schema(description = "操作状态（开启/关闭）")
     private String operation;

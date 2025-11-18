@@ -1,12 +1,12 @@
 package com.gg.grp.projectBaseConfig.model.pojo;
 
-import com.baomidou.mybatisplus.annotation.*;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.gg.grp.base.model.Entity.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
-import java.util.Date;
 
 /**
  * 项目库开关配置对象 pms_project_switch
@@ -43,13 +43,11 @@ public class PmsProjectSwitch extends BaseEntity
 
     /** 开始日期 */
     @TableField("START_DATE")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date startDate;
+    private String startDate;
 
     /** 截至日期 */
     @TableField("END_DATE")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date endDate;
+    private String endDate;
 
     /** 操作状态（开启/关闭） */
     @TableField("OPERATION")

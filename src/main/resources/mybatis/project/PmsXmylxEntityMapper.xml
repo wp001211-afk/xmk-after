@@ -30,6 +30,8 @@
         <result property="sybmdm" column="SYBMDM" />
         <result property="sybmmc" column="SYBMMC" />
         <result property="syzq" column="SYZQ" />
+        <result property="sylxdm" column="SYLXDM" />
+        <result property="sylxmc" column="SYLXMC" />
         <result property="ndxtglydm" column="NDXTGLYDM" />
         <result property="ndxtglymc" column="NDXTGLYMC" />
         <result property="xmsbsFileId" column="XMSBS_FILE_ID" />
@@ -54,7 +56,7 @@
         ZXDM,ZXMC,ZXLXDM,ZXLXMC,SBND,
         SBBH,SBZT,SBSJ,JSCYBMDM,JSCYBMMC,XMFZRDM,XMFZRMC,
         XMFZR_PHONE,XMXZDM,XMXZMC,ZJJHYS,SYBMDM,
-        SYBMMC,SYZQ,NDXTGLYDM,NDXTGLYMC,XMSBS_FILE_ID,
+        SYBMMC,SYZQ,SYLXDM,SYLXMC,NDXTGLYDM,NDXTGLYMC,XMSBS_FILE_ID,
         XMSBS_FILE_NAME,XMJYFA_FILE_ID,XMJYFA_FILE_NAME,REMARK,CREATE_PEOPLE_ID,
         CREATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,UPDATE_PEOPLE_NAME,UPDATE_TIME,
         DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME,DEL

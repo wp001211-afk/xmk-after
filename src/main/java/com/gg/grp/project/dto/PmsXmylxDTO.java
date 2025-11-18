@@ -141,6 +141,16 @@ public class PmsXmylxDTO {
     private String syzq;
 
     /**
+     * 使用类型代码
+     */
+    private String sylxdm;
+
+    /**
+     * 使用类型名称
+     */
+    private String sylxmc;
+
+    /**
      * 拟定系统管理员代码
      */
     private String ndxtglydm;
@@ -225,6 +235,9 @@ public class PmsXmylxDTO {
      */
     private Integer del;
 }
+
+
+
 
 
 

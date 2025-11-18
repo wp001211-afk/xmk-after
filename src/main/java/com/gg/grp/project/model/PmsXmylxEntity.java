@@ -1,5 +1,6 @@
 package com.gg.grp.project.model;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -167,6 +168,20 @@ public class PmsXmylxEntity {
     private String syzq;
 
     /**
+     * 使用类型代码
+     */
+    @TableField(value = "SYLXDM")
+    @JSONField(name = "sylxdm")
+    private String sylxdm;
+
+    /**
+     * 使用类型名称
+     */
+    @TableField(value = "SYLXMC")
+    @JSONField(name = "sylxmc")
+    private String sylxmc;
+
+    /**
      * 拟定系统管理员代码
      */
     @TableField(value = "NDXTGLYDM")
@@ -268,6 +283,9 @@ public class PmsXmylxEntity {
     @TableField(value = "DEL")
     private Integer del;
 }
+
+
+
 
 
 
