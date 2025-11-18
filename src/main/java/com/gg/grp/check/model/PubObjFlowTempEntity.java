@@ -1,4 +1,4 @@
-package com.gg.grp.base.model.pojo;
+package com.gg.grp.check.model;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -10,7 +10,7 @@ import lombok.Data;
  */
 @Data
 @TableName("PUB_OBJ_FLOW_TEMP")
-public class PubObjFlowTemp {
+public class PubObjFlowTempEntity {
 
     @TableField("GSDM")
     private String gsdm;

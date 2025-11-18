@@ -1,4 +1,4 @@
-package com.gg.grp.base.model.pojo;
+package com.gg.grp.check.model;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -11,7 +11,7 @@ import lombok.Data;
  */
 @Data
 @TableName("PUB_OBJ_FLOW")
-public class PubObjFlow {
+public class PubObjFlowEntity {
 
     @TableId("POF_ID")
     private String pofId;

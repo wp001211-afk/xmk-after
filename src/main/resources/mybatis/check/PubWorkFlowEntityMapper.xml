@@ -2,17 +2,17 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.gg.grp.base.mapper.PubworkflowEntityMapper">
+<mapper namespace="com.gg.grp.check.mapper.PubWorkFlowEntityMapper">
 
-    <resultMap id="BaseResultMap" type="com.gg.grp.base.model.pojo.PubworkflowEntity">
+    <resultMap id="BaseResultMap" type="com.gg.grp.check.model.PubWorkFlowEntity">
             <id property="gsdm" column="GSDM" />
             <id property="kjnd" column="KJND" />
-            <id property="flowcode" column="FLOWCODE" />
-            <result property="flowname" column="FLOWNAME" />
-            <result property="modname" column="MODNAME" />
-            <result property="bizcode" column="BIZCODE" />
-            <result property="bizname" column="BIZNAME" />
-            <result property="isstart" column="ISSTART" />
+            <id property="flowCode" column="FLOWCODE" />
+            <result property="flowName" column="FLOWNAME" />
+            <result property="modName" column="MODNAME" />
+            <result property="bizCode" column="BIZCODE" />
+            <result property="bizName" column="BIZNAME" />
+            <result property="isStart" column="ISSTART" />
             <result property="remark" column="REMARK" />
     </resultMap>
 
@@ -22,7 +22,7 @@
     </sql>
 
     <!-- 根据模块和业务代码查询工作流 -->
-    <select id="selectByModAndBiz" resultType="com.gg.grp.base.model.pojo.PubworkflowEntity">
+    <select id="selectByModAndBiz" resultType="com.gg.grp.check.model.PubWorkFlowEntity">
         SELECT
             GSDM as gsdm,
             KJND as kjnd,

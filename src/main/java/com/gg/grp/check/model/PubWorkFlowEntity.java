@@ -1,6 +1,5 @@
-package com.gg.grp.base.model.pojo;
+package com.gg.grp.check.model;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -12,7 +11,7 @@ import lombok.Data;
  */
 @TableName(value ="PUBWORKFLOW")
 @Data
-public class PubworkflowEntity {
+public class PubWorkFlowEntity {
     /**
      * 
      */
@@ -29,37 +28,37 @@ public class PubworkflowEntity {
      * 流程代码
      */
     @TableId(value = "FLOWCODE")
-    private String flowcode;
+    private String flowCode;
 
     /**
      * 流程名称
      */
     @TableField(value = "FLOWNAME")
-    private String flowname;
+    private String flowName;
 
     /**
      * 
      */
     @TableField(value = "MODNAME")
-    private String modname;
+    private String modName;
 
     /**
      * 
      */
     @TableField(value = "BIZCODE")
-    private String bizcode;
+    private String bizCode;
 
     /**
      * 
      */
     @TableField(value = "BIZNAME")
-    private String bizname;
+    private String bizName;
 
     /**
      * 
      */
     @TableField(value = "ISSTART")
-    private String isstart;
+    private String isStart;
 
     /**
      * 

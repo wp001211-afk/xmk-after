@@ -1,7 +1,7 @@
-package com.gg.grp.base.mapper;
+package com.gg.grp.check.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.gg.grp.base.model.pojo.PubObjFlowTemp;
+import com.gg.grp.check.model.PubObjFlowTempEntity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -12,12 +12,12 @@ import java.util.List;
  * @author rmx
  */
 @Mapper
-public interface PubObjFlowTempMapper extends BaseMapper<PubObjFlowTemp> {
+public interface PubObjFlowTempEntityMapper extends BaseMapper<PubObjFlowTempEntity> {
 
     /**
      * 根据单据类型ID查询流程模板
      * @param djlxid 单据类型ID
      * @return 流程模板列表
      */
-    List<PubObjFlowTemp> selectListByDjlxid(@Param("djlxid") Integer djlxid);
+    List<PubObjFlowTempEntity> selectListByDjlxid(@Param("djlxid") Integer djlxid);
 } 

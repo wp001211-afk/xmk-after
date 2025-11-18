@@ -53,6 +53,7 @@ public class ZjGrxxEntityServiceImpl extends ServiceImpl<ZjGrxxEntityMapper, ZjG
         zjGrxxDTO.setKjnd(currentKjnd);
         zjGrxxDTO.setCreatorPersonal(zyxm);
         ZjGrxxEntity zjGrxxEntity = zjGrxxEDMaoStruct.toEntity(zjGrxxDTO);
+        zjGrxxEntity.setZjgs(zjGrxxDTO.getZjgs().toString());
         return save(zjGrxxEntity);
     }
 ;

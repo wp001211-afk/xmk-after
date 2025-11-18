@@ -41,7 +41,7 @@
 //    private PubWorkflowMapper pubWorkflowMapper;
 //
 //    @Autowired
-//    private PubAuditLogMapper pubAuditLogMapper;
+//    private PubAuditLogEntityMapper pubAuditLogMapper;
 //
 //    @Autowired
 //    private ZcSqmlMapper zcSqmlMapper;
@@ -154,10 +154,10 @@
 //            }
 //
 //            // 2. 调用原始方法（更新状态等）
-//            Map<Integer, List<PubObjFlowTemp>> nodeMap = (Map<Integer, List<PubObjFlowTemp>>) pjp.proceed(args);
+//            Map<Integer, List<PubObjFlowTempEntity>> nodeMap = (Map<Integer, List<PubObjFlowTempEntity>>) pjp.proceed(args);
 //
 //            // 3. 处理工作流程模板节点，按节点代码排序
-//            Map<Integer, List<PubObjFlowTemp>> sortedNodeMap = new TreeMap<>(nodeMap);
+//            Map<Integer, List<PubObjFlowTempEntity>> sortedNodeMap = new TreeMap<>(nodeMap);
 //
 //            // 4. 查询工作流程配置
 //            PubWorkflow workflow = pubWorkflowMapper.selectByModAndBiz(gsdm, kjnd,
@@ -245,8 +245,8 @@
 //    @AfterReturning(value = "assetCommitCut()", returning = "res")
 //    public void assetCommitAfterAround(JoinPoint joinPoint, Object res) {
 //        try {
-//            Map<Integer, List<PubObjFlowTemp>> listMap = (Map<Integer, List<PubObjFlowTemp>>) res;
-//            Map<Integer, List<PubObjFlowTemp>> nodeMap = new TreeMap<>(listMap);
+//            Map<Integer, List<PubObjFlowTempEntity>> listMap = (Map<Integer, List<PubObjFlowTempEntity>>) res;
+//            Map<Integer, List<PubObjFlowTempEntity>> nodeMap = new TreeMap<>(listMap);
 //
 //            Object[] args = joinPoint.getArgs();
 //            BillnoType billnoType = (BillnoType) args[0];
@@ -387,13 +387,13 @@
 //    /**
 //     * 创建工作流程实例
 //     */
-//    private void createWorkflowInstance(Map<Integer, List<PubObjFlowTemp>> nodeMap,
+//    private void createWorkflowInstance(Map<Integer, List<PubObjFlowTempEntity>> nodeMap,
 //                                      BillnoType billType, String flowId, String flowCode,
 //                                      String gsdm, String kjnd) {
 //        List<Integer> keys = nodeMap.keySet().stream().sorted().collect(Collectors.toList());
 //
 //        for (int i = 0; i < keys.size(); i++) {
-//            List<PubObjFlowTemp> models = nodeMap.get(keys.get(i));
+//            List<PubObjFlowTempEntity> models = nodeMap.get(keys.get(i));
 //            StringBuilder shrid = new StringBuilder(",");
 //            StringBuilder shrxm = new StringBuilder(",");
 //
@@ -403,7 +403,7 @@
 //            });
 //
 //            // 创建工作流程实例
-//            PubObjFlow pubObjFlow = new PubObjFlow();
+//            PubObjFlowEntity pubObjFlow = new PubObjFlowEntity();
 //            pubObjFlow.setPofId(UUID.randomUUID().toString().replace("-", "").substring(0, 20));
 //            pubObjFlow.setGsdm(gsdm);
 //            pubObjFlow.setKjnd(kjnd);

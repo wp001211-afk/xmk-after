@@ -1,6 +1,6 @@
-package com.gg.grp.base.mapper;
+package com.gg.grp.check.mapper;
 
-import com.gg.grp.base.model.pojo.PubworkflowEntity;
+import com.gg.grp.check.model.PubWorkFlowEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -8,9 +8,9 @@ import org.apache.ibatis.annotations.Param;
 * @author 123
 * @description 针对表【PUBWORKFLOW(工作流程表)】的数据库操作Mapper
 * @createDate 2025-11-14 09:54:51
-* @Entity com.gg.grp.base.model.pojo.PubworkflowEntity
+* @Entity com.gg.grp.check.model.PubWorkFlowEntity
 */
-public interface PubworkflowEntityMapper extends BaseMapper<PubworkflowEntity> {
+public interface PubWorkFlowEntityMapper extends BaseMapper<PubWorkFlowEntity> {
 
     /**
      * 根据模块和业务代码查询工作流
@@ -20,7 +20,7 @@ public interface PubworkflowEntityMapper extends BaseMapper<PubworkflowEntity> {
      * @param bizcode 业务代码
      * @return 工作流配置
      */
-    PubworkflowEntity selectByModAndBiz(@Param("gsdm") String gsdm,
+    PubWorkFlowEntity selectByModAndBiz(@Param("gsdm") String gsdm,
                                         @Param("kjnd") String kjnd,
                                         @Param("modcode") String modcode,
                                         @Param("bizcode") String bizcode);

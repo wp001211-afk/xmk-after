@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.gg.grp.base.mapper.PubObjFlowMapper">
+<mapper namespace="com.gg.grp.check.mapper.PubObjFlowEntityMapper">
 
     <!-- 根据单据号查询对象流程 -->
-    <select id="selectByBillno" resultType="com.gg.grp.base.model.pojo.PubObjFlow">
+    <select id="selectByBillno" resultType="com.gg.grp.check.model.PubObjFlowEntity">
         SELECT 
             POF_ID as pofId,
             GSDM as gsdm,
@@ -25,7 +25,7 @@
     </select>
 
     <!-- 查询当前审核节点 -->
-    <select id="selectNowNodeByDjh" resultType="com.gg.grp.base.model.pojo.PubObjFlow">
+    <select id="selectNowNodeByDjh" resultType="com.gg.grp.check.model.PubObjFlowEntity">
         SELECT
             *
         FROM

@@ -1,10 +1,12 @@
 package com.gg.grp.expert.dto;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author: WangPeng
@@ -157,4 +159,7 @@ public class ZjGrxxDTO {
      */
     @TableField(value = "IS_OUT_SCHOOL")
     private String isOutSchool;
+
+    @JSONField(name = "zjgs")
+    private List<String> zjgs;
 }

@@ -1,7 +1,7 @@
-package com.gg.grp.base.mapper;
+package com.gg.grp.check.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.gg.grp.base.model.pojo.PubObjFlow;
+import com.gg.grp.check.model.PubObjFlowEntity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -12,14 +12,14 @@ import java.util.List;
  * @author rmx
  */
 @Mapper
-public interface PubObjFlowMapper extends BaseMapper<PubObjFlow> {
+public interface PubObjFlowEntityMapper extends BaseMapper<PubObjFlowEntity> {
 
     /**
      * 根据单据号查询对象流程
      * @param billno 单据号
      * @return 对象流程列表
      */
-    List<PubObjFlow> selectByBillno(@Param("billno") String billno);
+    List<PubObjFlowEntity> selectByBillno(@Param("billno") String billno);
 
     /**
      * 查询当前审核节点
@@ -28,9 +28,9 @@ public interface PubObjFlowMapper extends BaseMapper<PubObjFlow> {
      * @param djh 单据号
      * @return 当前审核节点
      */
-    PubObjFlow selectNowNodeByDjh(@Param("modCode") String modCode, 
-                                  @Param("djlx") String djlx, 
-                                  @Param("djh") String djh);
+    PubObjFlowEntity selectNowNodeByDjh(@Param("modCode") String modCode,
+                                        @Param("djlx") String djlx,
+                                        @Param("djh") String djh);
                                   
     /**
      * 根据单据号删除对象流程

@@ -77,16 +77,16 @@ public class PmsXmxxEntity {
     private String zxlxmc;
 
     /**
-     * 申报人代码
+     * 填报人代码
      */
-    @TableField(value = "SBRDM")
-    private String sbrdm;
+    @TableField(value = "TBRDM")
+    private String tbrdm;
 
     /**
-     * 申报人名称
+     * 填报人名称
      */
-    @TableField(value = "SBRMC")
-    private String sbrmc;
+    @TableField(value = "TBRMC")
+    private String tbrmc;
 
     /**
      * 申报年度

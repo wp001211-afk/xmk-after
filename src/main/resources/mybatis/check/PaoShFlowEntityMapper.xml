@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.check.mapper.PaoShFlowEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.check.model.PaoShFlowEntity">
+            <result property="sortid" column="SORTID" />
+            <result property="gsdm" column="GSDM" />
+            <result property="mxdh" column="MXDH" />
+            <result property="czyid" column="CZYID" />
+            <result property="czyidcs" column="CZYIDCS" />
+            <result property="czyname" column="CZYNAME" />
+            <result property="bizcode" column="BIZCODE" />
+            <result property="flowcode" column="FLOWCODE" />
+            <result property="lnodeid" column="LNODEID" />
+            <result property="lnodename" column="LNODENAME" />
+            <result property="lnodecondition" column="LNODECONDITION" />
+            <result property="lshrid" column="LSHRID" />
+            <result property="lshrname" column="LSHRNAME" />
+            <result property="lzt" column="LZT" />
+            <result property="rnodeid" column="RNODEID" />
+            <result property="rnodename" column="RNODENAME" />
+            <result property="rnodecondition" column="RNODECONDITION" />
+            <result property="rshrid" column="RSHRID" />
+            <result property="rshrname" column="RSHRNAME" />
+            <result property="rzt" column="RZT" />
+            <result property="opertype" column="OPERTYPE" />
+            <result property="fzrsign" column="FZRSIGN" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        SORTID,GSDM,MXDH,CZYID,CZYIDCS,CZYNAME,
+        BIZCODE,FLOWCODE,LNODEID,LNODENAME,LNODECONDITION,
+        LSHRID,LSHRNAME,LZT,RNODEID,RNODENAME,
+        RNODECONDITION,RSHRID,RSHRNAME,RZT,OPERTYPE,
+        FZRSIGN
+    </sql>
+    <delete id="deletePAOSHFlowByMXDH" parameterType="String">
+        delete from PAO_SHFlow
+        WHERE
+            MXDH = #{mxdh,jdbcType=VARCHAR}
+    </delete>
+</mapper>

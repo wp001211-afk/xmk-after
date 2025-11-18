@@ -76,7 +76,17 @@ public enum BillnoType {
                 .filter(item -> billType.equals(item.getBillType())).findFirst()
                 .orElseThrow(() -> new RuntimeException("未找到单据:" + billType + "请联系管理员"));
     }
-
+    /**
+     * 查询
+     *
+     * @param modeCode 描述
+     * @return BillnoType模型
+     */
+    public static BillnoType findByModeCode(String modeCode) {
+        return Stream.of(BillnoType.values())
+                .filter(item -> modeCode.equals(item.getModCode())).findFirst()
+                .orElseThrow(() -> new RuntimeException("未找到单据:" + modeCode + "请联系管理员"));
+    }
     /**
      * 查询
      *

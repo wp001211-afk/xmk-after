@@ -3,10 +3,13 @@ package com.gg.grp.expert.vo;
 import com.alibaba.fastjson.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JacksonStdImpl;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author: WangPeng
@@ -20,7 +23,7 @@ public class ZjGrxxVO {
     /**
      * 主键ID
      */
-    @JSONField(name = "id")
+    @JSONField(name = "uid")
     @Schema(description = "主键ID")
     private Long id;
 
@@ -99,6 +102,8 @@ public class ZjGrxxVO {
     @Schema(description = "身份证号")
     private String sfzh;
 
+    @JSONField(name = "zjgs")
+    private List<String> zjgs;
 //    /**
 //     * 是否删除
 //     */

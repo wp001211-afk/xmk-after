@@ -38,7 +38,7 @@ public class ZjGrxxController {
             return Result.success("新增保存成功。");
         }
     }
-    @RequestMapping(value = "delete/{zjId}", method = RequestMethod.DELETE)
+    @RequestMapping(value = "delete/{zjId}", method = RequestMethod.POST)
     public Result<String> delete(@PathVariable String zjId) {
         boolean delete = zjGrxxEntityService.delete(zjId);
         if (!delete) {

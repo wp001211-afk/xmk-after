@@ -1,0 +1,22 @@
+package com.gg.grp.check.service.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.check.mapper.PubObjFlowTempEntityMapper;
+import com.gg.grp.check.model.PubObjFlowTempEntity;
+import com.gg.grp.check.service.PubObjFlowTempEntityService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * 对象流程模板Service实现类
+ * @author rmx
+ */
+@Service
+public class PubObjFlowTempEntityServiceImpl extends ServiceImpl<PubObjFlowTempEntityMapper, PubObjFlowTempEntity> implements PubObjFlowTempEntityService {
+
+    @Override
+    public List<PubObjFlowTempEntity> selectListByDjlxid(Integer djlxid) {
+        return baseMapper.selectListByDjlxid(djlxid);
+    }
+} 

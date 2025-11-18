@@ -1,8 +1,13 @@
 package com.gg.grp.base.common.config;
 
+import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.alibaba.fastjson.support.config.FastJsonConfig;
+import com.alibaba.fastjson.support.spring.FastJsonHttpMessageConverter;
 import com.gg.grp.base.interceptor.LoginInfoClearInterceptor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.HandlerTypePredicate;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -12,6 +17,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import javax.annotation.PostConstruct;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Web MVC配置类
@@ -85,5 +93,58 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/static/**")
                 .addResourceLocations("classpath:/static/");
 
+    }
+
+    @Override
+    public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
+        // 1. 创建 FastJson 消息转换器
+        FastJsonHttpMessageConverter fastConverter = new FastJsonHttpMessageConverter();
+
+        // 2. 创建 FastJson 配置
+        FastJsonConfig fastJsonConfig = new FastJsonConfig();
+
+        // 3. 配置序列化规则
+        fastJsonConfig.setSerializerFeatures(
+                // 输出key时使用双引号
+                SerializerFeature.QuoteFieldNames,
+                SerializerFeature.PrettyFormat,    // 格式化输出
+                SerializerFeature.WriteMapNullValue,    // 输出空值字段
+                SerializerFeature.WriteNullStringAsEmpty, // String null -> ""
+                SerializerFeature.WriteNullListAsEmpty,    // List null -> []
+                SerializerFeature.WriteNullBooleanAsFalse, // Boolean null -> false
+                SerializerFeature.DisableCircularReferenceDetect, // 禁用循环引用
+                SerializerFeature.WriteDateUseDateFormat  // 使用日期格式
+        );
+
+        // 4. 设置日期格式
+        fastJsonConfig.setDateFormat("yyyy-MM-dd HH:mm:ss");
+
+        // 5. 设置字符集
+        fastConverter.setDefaultCharset(StandardCharsets.UTF_8);
+
+        // 6. 支持的类型
+        fastConverter.setSupportedMediaTypes(Arrays.asList(
+                MediaType.APPLICATION_JSON,
+                MediaType.APPLICATION_JSON_UTF8,
+                MediaType.APPLICATION_ATOM_XML,
+                MediaType.APPLICATION_FORM_URLENCODED,
+                MediaType.APPLICATION_OCTET_STREAM,
+                MediaType.APPLICATION_PDF,
+                MediaType.APPLICATION_RSS_XML,
+                MediaType.APPLICATION_XHTML_XML,
+                MediaType.APPLICATION_XML,
+                MediaType.IMAGE_GIF,
+                MediaType.IMAGE_JPEG,
+                MediaType.IMAGE_PNG,
+                MediaType.TEXT_HTML,
+                MediaType.TEXT_PLAIN,
+                MediaType.TEXT_XML
+        ));
+
+        // 7. 应用配置
+        fastConverter.setFastJsonConfig(fastJsonConfig);
+
+        // 8. 将FastJson转换器添加到转换器列表中，并优先使用
+        converters.add(0, fastConverter);
     }
 }

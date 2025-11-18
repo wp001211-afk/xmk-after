@@ -66,14 +66,14 @@ public class PmsXmxxDTO {
     private String zxlxmc;
 
     /**
-     * 申报人代码
+     * 填报人代码
      */
-    private String sbrdm;
+    private String tbrdm;
 
     /**
-     * 申报人名称
+     * 填报人名称
      */
-    private String sbrmc;
+    private String tbrmc;
 
     /**
      * 申报年度

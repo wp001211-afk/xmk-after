@@ -82,16 +82,16 @@ public class PmsXmxxVO {
     private String zxlxmc;
 
 //    /**
-//     * 申报人代码
+//     * 填报人代码
 //     */
 //    @JSONField(name = "sbrdm")
-//    private String sbrdm;
+//    private String tbrdm;
 //
 //    /**
-//     * 申报人名称
+//     * 填报人名称
 //     */
 //    @JSONField(name = "sbrmc")
-//    private String sbrmc;
+//    private String tbrmc;
 
     /**
      * 申报年度

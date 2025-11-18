@@ -157,4 +157,7 @@ public class ZjGrxxEntity {
      */
     @TableField(value = "IS_OUT_SCHOOL")
     private String isOutSchool;
+
+    @TableField(value = "ZjGS")
+    private String zjgs;
 }

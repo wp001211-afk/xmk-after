@@ -4,12 +4,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillnoType;
-import com.gg.grp.base.model.pojo.PubObjFlowTemp;
+import com.gg.grp.check.model.PubObjFlowTempEntity;
 import com.gg.grp.base.model.vo.BillTypeVO;
 import com.gg.grp.base.model.vo.CheckFlowTemplateBillVO;
 import com.gg.grp.base.model.vo.FlowTemplateAuditorVO;
 import com.gg.grp.base.model.vo.FlowTemplateNodeVO;
-import com.gg.grp.base.service.PubObjFlowTempService;
+import com.gg.grp.check.service.PubObjFlowTempEntityService;
 import com.gg.grp.base.utils.BeanConvertUtils;
 import com.gg.grp.base.utils.ConvertUtils;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,7 +36,7 @@ public class FlowTemplateController {
      * 审核流程模板表的编辑专用服务
      */
     @Autowired
-    private PubObjFlowTempService pubObjFlowTempService;
+    private PubObjFlowTempEntityService pubObjFlowTempService;
 
     // 添加缺失的Mapper注入
 //    @Autowired
@@ -80,17 +80,17 @@ public class FlowTemplateController {
         checkFlowTemplateBillVO.setBillTypeId(billTypeId);
         checkFlowTemplateBillVO.setBillTypeName(BillnoType.findByCode(billTypeId).getComment());
 
-        LambdaQueryWrapper<PubObjFlowTemp> pubObjFlowTempWrapper = new LambdaQueryWrapper<>();
-        pubObjFlowTempWrapper.eq(PubObjFlowTemp::getGsdm, LoginInfo.getCurrCorpCode());
-        pubObjFlowTempWrapper.eq(PubObjFlowTemp::getDjlxid, billTypeId);
-        pubObjFlowTempWrapper.orderByAsc(PubObjFlowTemp::getXh);
-        List<PubObjFlowTemp> pubObjFlowTempList = pubObjFlowTempService.list(pubObjFlowTempWrapper);
+        LambdaQueryWrapper<PubObjFlowTempEntity> pubObjFlowTempWrapper = new LambdaQueryWrapper<>();
+        pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getGsdm, LoginInfo.getCurrCorpCode());
+        pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getDjlxid, billTypeId);
+        pubObjFlowTempWrapper.orderByAsc(PubObjFlowTempEntity::getXh);
+        List<PubObjFlowTempEntity> pubObjFlowTempList = pubObjFlowTempService.list(pubObjFlowTempWrapper);
         List<FlowTemplateNodeVO> nodeVoList = new ArrayList<>();
 
         FlowTemplateNodeVO currentFlowTemplateNodeVO = null;
         String lastXh = null;
 
-        for (PubObjFlowTemp pubObjFlowTemp : pubObjFlowTempList) {
+        for (PubObjFlowTempEntity pubObjFlowTemp : pubObjFlowTempList) {
             String currentXh = pubObjFlowTemp.getXh();
 
             // 如果序号变化或当前节点为空，创建新节点
@@ -130,11 +130,11 @@ public class FlowTemplateController {
 //        templateTemporaryService.checkBeforeSave(nodeList);
 
         int count = 1;
-        List<PubObjFlowTemp> pubObjFlowTempList = new ArrayList<>();
+        List<PubObjFlowTempEntity> pubObjFlowTempList = new ArrayList<>();
         for (FlowTemplateNodeVO node : nodeList){
             int finalCount = count;
             node.getNodeAuditorList().forEach(auditor -> {
-                PubObjFlowTemp pubObjFlowTemp = new PubObjFlowTemp();
+                PubObjFlowTempEntity pubObjFlowTemp = new PubObjFlowTempEntity();
                 pubObjFlowTemp.setJddm(node.getJddm());
                 pubObjFlowTemp.setJdmc(node.getJdmc());
                 pubObjFlowTemp.setJdshtj(node.getJdshtj());
@@ -149,8 +149,8 @@ public class FlowTemplateController {
             });
             count++;
         }
-        LambdaQueryWrapper<PubObjFlowTemp> pubObjFlowTempWrapper = new LambdaQueryWrapper<>();
-        pubObjFlowTempWrapper.eq(PubObjFlowTemp::getDjlxid, templateBillVo.getBillTypeId());
+        LambdaQueryWrapper<PubObjFlowTempEntity> pubObjFlowTempWrapper = new LambdaQueryWrapper<>();
+        pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getDjlxid, templateBillVo.getBillTypeId());
         pubObjFlowTempService.remove(pubObjFlowTempWrapper);
         pubObjFlowTempService.saveBatch(pubObjFlowTempList);
         return Result.success("保存成功!", getNodes(templateBillVo.getBillTypeId()));
@@ -163,9 +163,9 @@ public class FlowTemplateController {
      */
     @PostMapping("/deleteNodes")
     public Result deleteNodes(@RequestBody CheckFlowTemplateBillVO templateBillVo) {
-        LambdaQueryWrapper<PubObjFlowTemp> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PubObjFlowTemp::getGsdm, LoginInfo.getCurrCorpCode());
-        wrapper.eq(PubObjFlowTemp::getDjlxid, templateBillVo.getBillTypeId());
+        LambdaQueryWrapper<PubObjFlowTempEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PubObjFlowTempEntity::getGsdm, LoginInfo.getCurrCorpCode());
+        wrapper.eq(PubObjFlowTempEntity::getDjlxid, templateBillVo.getBillTypeId());
         pubObjFlowTempService.remove(wrapper);
         return Result.success("删除成功!", getNodes(templateBillVo.getBillTypeId()));
     }

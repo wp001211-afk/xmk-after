@@ -1,16 +1,20 @@
 package com.gg.grp.project.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.StringTool;
+import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.mapStruct.PmsXmxxEDMapStruct;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.project.mapper.PmsXmxxEntityMapper;
+import com.gg.grp.projectLife.service.ProjectLifeService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,7 +31,7 @@ import java.util.Map;
 */
 @Service
 public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, PmsXmxxEntity>
-    implements PmsXmxxEntityService{
+    implements PmsXmxxEntityService, ProjectUpdateAudit, ProjectLifeService {
 
     @Autowired
     private PmsXmxxEDMapStruct pmsXmxxEDMapStruct;
@@ -44,8 +48,8 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
             pmsXmxxDTO.setCreateTime(LocalDateTime.now());
             pmsXmxxDTO.setXmlsh(xmlsh);
             pmsXmxxDTO.setXmbh(xmbh);
-            pmsXmxxDTO.setSbrdm(LoginInfo.getCurrEmployeeCode());
-            pmsXmxxDTO.setSbrmc(LoginInfo.getCurrEmployeeName());
+            pmsXmxxDTO.setTbrdm(LoginInfo.getCurrEmployeeCode());
+            pmsXmxxDTO.setTbrmc(LoginInfo.getCurrEmployeeName());
             pmsXmxxDTO.setLrrid(LoginInfo.getCurrEmployeeCode());
             pmsXmxxDTO.setLrrmc(LoginInfo.getCurrEmployeeName());
             pmsXmxxDTO.setLrrq(LocalDateTime.now());
@@ -159,6 +163,33 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         return newXmlsh;
     }
 
+    @Override
+    public void updateState(AuditParam param, String flowcode, Integer shzt, Integer ashjd, Integer axshjd) {
+
+
+    }
+
+    @Override
+    public Object getByIdOrBh(Long id, String bh) {
+
+        return null;
+    }
+
+    @Override
+    public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
+        return false;
+    }
+
+    @Override
+    public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
+        return null;
+    }
+
+
+    @Override
+    public Object getDetail(String projectId, Long moduleId, String moduleNO) {
+        return null;
+    }
 }
 
 

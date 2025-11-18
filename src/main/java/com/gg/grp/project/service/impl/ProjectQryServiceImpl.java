@@ -3,8 +3,8 @@ package com.gg.grp.project.service.impl;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.tool.StringTool;
-import com.gg.grp.base.model.pojo.PubworkflowEntity;
-import com.gg.grp.base.service.PubworkflowEntityService;
+import com.gg.grp.check.model.PubWorkFlowEntity;
+import com.gg.grp.check.service.PubWorkFlowEntityService;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.mapStruct.PmsXmxxEDMapStruct;
 import com.gg.grp.project.mapper.PmsXmxxEntityMapper;
@@ -37,7 +37,7 @@ public class ProjectQryServiceImpl implements ProjectQryService {
     @Autowired
     private PmsXmxxEDMapStruct pmsXmxxMapStruct;
     @Autowired
-    private PubworkflowEntityService pubworkflowEntityService;
+    private PubWorkFlowEntityService pubworkflowEntityService;
 
     private void buildCommonQueryParams(Map<String, Object> params, ProjectQueryParams queryParams) {
         // 通用参数处理逻辑
@@ -139,12 +139,12 @@ public class ProjectQryServiceImpl implements ProjectQryService {
     }
     @Override
     public PageInfo<PmsXmxxDTO> queryProjectCheckedList(ProjectQueryParams queryParams) {
-        PubworkflowEntity pubworkflow = pubworkflowEntityService.findByCon(BillnoType.PMS.getModCode(), BillnoType.PMS.getCode());
+        PubWorkFlowEntity pubworkflow = pubworkflowEntityService.findByCon(BillnoType.PMS.getModCode(), BillnoType.PMS.getCode());
         Map<String, Object> params = new HashMap<>();
         params.put("gsdm", LoginInfo.getCurrCorpCode());
         params.put("kjnd", LoginInfo.getCurrAccountantYear());
         params.put("auditorId", LoginInfo.getCurrEmployeeCode());
-        params.put("flowCode", pubworkflow.getFlowcode());
+        params.put("flowCode", pubworkflow.getFlowCode());
         params.put("modeName", "PMS");
         buildCommonQueryParams(params, queryParams);
         PageHelper.startPage(queryParams.getPageNum(), queryParams.getPageSize());
@@ -156,10 +156,10 @@ public class ProjectQryServiceImpl implements ProjectQryService {
 
     @Override
     public PageInfo<PmsXmxxDTO> queryCheckLogList(ProjectQueryParams queryParams) {
-        PubworkflowEntity pubworkflow = pubworkflowEntityService.findByCon(BillnoType.PMS.getModCode(), BillnoType.PMS.getCode());
+        PubWorkFlowEntity pubworkflow = pubworkflowEntityService.findByCon(BillnoType.PMS.getModCode(), BillnoType.PMS.getCode());
         Map<String, Object> params = new HashMap<>();
         params.put("gsdm", LoginInfo.getCurrCorpCode());
-        params.put("flowCode", pubworkflow.getFlowcode());
+        params.put("flowCode", pubworkflow.getFlowCode());
         params.put("modeName", "PMS");
         buildCommonQueryParams(params, queryParams);
         PageHelper.startPage(queryParams.getPageNum(), queryParams.getPageSize());
