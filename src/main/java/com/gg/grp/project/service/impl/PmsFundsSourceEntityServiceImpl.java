@@ -47,18 +47,21 @@ public class PmsFundsSourceEntityServiceImpl extends ServiceImpl<PmsFundsSourceE
                 item.setXmbh(xmbh);
                 item.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
                 item.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
-                item.setCreateTime(LocalDateTime.now());
                 item.setXh(xh.getAndIncrement());
             }).collect(Collectors.toList());
             List<PmsFundsSourceEntity> entityList = pmsFundsSourceEDMapStruct.toEntity(dtos);
-            boolean b = saveBatch(entityList);
+            boolean b = true;
+            for (PmsFundsSourceEntity entity : entityList) {
+                b = b && save(entity);
+            }
             if (b) {
                 return findByBid( xmbh);
             } else {
                 throw new GlobalException("保存异常");
             }
         } catch (Exception e) {
-            throw new GlobalException("保存异常");
+            e.printStackTrace();
+            throw new GlobalException("保存异常: " + e.getMessage(), e);
         }
     }
 
@@ -93,8 +96,7 @@ public class PmsFundsSourceEntityServiceImpl extends ServiceImpl<PmsFundsSourceE
                                 .eq(PmsFundsSourceEntity::getDel, 0)
                                 .eq(PmsFundsSourceEntity::getKjnd, kjnd)
                                 .set(PmsFundsSourceEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
-                                .set(PmsFundsSourceEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
-                                .set(PmsFundsSourceEntity::getUpdateTime, LocalDateTime.now());
+                                .set(PmsFundsSourceEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName());
                         update(item, ew);
                     });
         }
@@ -110,6 +112,23 @@ public class PmsFundsSourceEntityServiceImpl extends ServiceImpl<PmsFundsSourceE
         LambdaUpdateWrapper<PmsFundsSourceEntity> ew = new LambdaUpdateWrapper<>();
         ew.eq(PmsFundsSourceEntity::getXmlsh, xmlsh)
                 .eq(PmsFundsSourceEntity::getXmbh, xmbh)
+                .eq(PmsFundsSourceEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PmsFundsSourceEntity::getDel, 0)
+                .eq(PmsFundsSourceEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .set(PmsFundsSourceEntity::getDel, 1)
+                .set(PmsFundsSourceEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
+                .set(PmsFundsSourceEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())
+                .set(PmsFundsSourceEntity::getDelTime, LocalDateTime.now());
+        boolean update = update(ew);
+        if (!update) {
+            throw new GlobalException("删除异常");
+        }
+    }
+
+    @Override
+    public void del(String xmbh) {
+        LambdaUpdateWrapper<PmsFundsSourceEntity> ew = new LambdaUpdateWrapper<>();
+        ew.eq(PmsFundsSourceEntity::getXmbh, xmbh)
                 .eq(PmsFundsSourceEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsFundsSourceEntity::getDel, 0)
                 .eq(PmsFundsSourceEntity::getKjnd, LoginInfo.getCurrAccountantYear())

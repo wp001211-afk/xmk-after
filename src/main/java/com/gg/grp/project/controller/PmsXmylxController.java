@@ -86,15 +86,14 @@ public class PmsXmylxController {
 
     /**
      * 根据项目流水号和项目编号查询项目预立项信息
-     * @param xmlsh 项目流水号
      * @param xmbh 项目编号
      * @return 项目预立项信息
      */
     @Operation(summary = "查询项目预立项信息", description = "根据项目流水号和项目编号查询项目预立项详细信息")
     @RequestMapping(value = "/findByXmbh", method = {RequestMethod.POST})
-    public Result<ProjectPreParam> findByXmbh(Integer xmlsh, String xmbh) {
+    public Result<ProjectPreParam> findByXmbh(String xmbh) {
         // 查询项目预立项基本信息
-        PmsXmylxDTO dto = pmsXmylxEntityService.findByXmlshAndXmbh(xmlsh, xmbh);
+        PmsXmylxDTO dto = pmsXmylxEntityService.findByXmbh(xmbh);
         PmsXmylxVO baseInfoVO = pmsXmylxDVMapStruct.toVO(dto);
 
         // 查询项目资金来源
@@ -133,15 +132,15 @@ public class PmsXmylxController {
 
     /**
      * 删除项目预立项信息
-     * @param param 项目预立项参数
+     * @param xmbh 项目预立项参数
      * @return 删除结果
      */
     @Operation(summary = "删除项目预立项信息", description = "删除项目预立项基本信息和资金来源")
     @RequestMapping(value = "/delete", method = {RequestMethod.POST})
-    public Result<String> deleteOne(@RequestBody ProjectPreParam param) {
+    public Result<String> deleteOne(String xmbh) {
         try {
-            pmsXmylxEntityService.del(param.getBaseInfo().getXmlsh(), param.getBaseInfo().getXmbh());
-            pmsFundsSourceEntityService.del(param.getBaseInfo().getXmlsh(), param.getBaseInfo().getXmbh());
+            pmsXmylxEntityService.del(xmbh);
+            pmsFundsSourceEntityService.del(xmbh);
             return Result.success("删除成功");
         } catch (Exception e) {
             throw new GlobalException("系统异常，删除失败!");

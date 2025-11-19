@@ -18,7 +18,7 @@ public class PmsFundsSourceVO {
     /**
      * 主键ID
      */
-    @JSONField(name = "xh")
+    @JSONField(name = "uid")
     @Schema(description = "主键ID")
     private Long id;
 

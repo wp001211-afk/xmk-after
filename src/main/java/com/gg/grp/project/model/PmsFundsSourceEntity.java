@@ -4,10 +4,10 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import lombok.Data;
 
 /**
  * 项目申报——项目资金来源
@@ -19,7 +19,7 @@ public class PmsFundsSourceEntity {
     /**
      * 主键ID
      */
-    @TableId(value = "ID")
+    @TableId(value = "ID", type = IdType.AUTO)
     private Long id;
 
     /**

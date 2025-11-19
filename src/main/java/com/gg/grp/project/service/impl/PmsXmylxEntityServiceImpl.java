@@ -6,8 +6,8 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.project.dto.PmsXmylxDTO;
-import com.gg.grp.project.mapper.PmsXmylxEntityMapper;
 import com.gg.grp.project.mapStruct.PmsXmylxEDMapStruct;
+import com.gg.grp.project.mapper.PmsXmylxEntityMapper;
 import com.gg.grp.project.model.PmsXmylxEntity;
 import com.gg.grp.project.param.ProjectPreQueryParams;
 import com.gg.grp.project.service.PmsXmylxEntityService;
@@ -63,6 +63,18 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public PmsXmylxDTO findByXmbh(String xmbh) {
+        LambdaQueryWrapper<PmsXmylxEntity> ew = new LambdaQueryWrapper<>();
+        ew.eq(PmsXmylxEntity::getXmbh, xmbh)
+                .eq(PmsXmylxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PmsXmylxEntity::getDel, 0)
+                .eq(PmsXmylxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+        PmsXmylxEntity entity = getOne(ew);
+        return entity != null ? pmsXmylxEDMapStruct.toDTO(entity) : null;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public PmsXmylxDTO findByXmlshAndXmbh(Integer xmlsh, String xmbh) {
         LambdaQueryWrapper<PmsXmylxEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(PmsXmylxEntity::getXmlsh, xmlsh)
@@ -104,10 +116,9 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void del(Integer xmlsh, String xmbh) {
+    public void del(String xmbh) {
         LambdaUpdateWrapper<PmsXmylxEntity> ew = new LambdaUpdateWrapper<>();
-        ew.eq(PmsXmylxEntity::getXmlsh, xmlsh)
-                .eq(PmsXmylxEntity::getXmbh, xmbh)
+        ew.eq(PmsXmylxEntity::getXmbh, xmbh)
                 .eq(PmsXmylxEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsXmylxEntity::getDel, 0)
                 .eq(PmsXmylxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
