@@ -150,4 +150,10 @@ public class PubAuditLogEntity {
      */
     @TableField(value = "POF_ID")
     private String pofId;
+
+    /**
+     * 可审核人
+     */
+    @TableField(exist = false)
+    private String shrmc;
 }

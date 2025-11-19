@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.exception.GlobalException;
@@ -80,6 +81,9 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
             pmsXmxxDTO.setLrrq(LocalDateTime.now());
             pmsXmxxDTO.setShzt(1);
             pmsXmxxDTO.setLczt(1);
+            pmsXmxxDTO.setDel(0);
+            pmsXmxxDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
+            pmsXmxxDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
             PmsXmxxEntity entity = pmsXmxxEDMapStruct.toEntity(pmsXmxxDTO);
             boolean saved = save(entity);
             if (saved) {

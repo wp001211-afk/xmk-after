@@ -132,7 +132,7 @@ public class PmsXmxxController {
         return Result.success(param);
     }
     @RequestMapping(value = "/delete",method = {RequestMethod.POST})
-    public Result<ProjectBillParam> deleteOne(@RequestBody ProjectBillParam param){
+    public Result<ProjectBillParam> deleteOne(String xmbh){
         try {
             pmsXmxxEntityService.del(param.getPmsXmxxVO().getXmlsh(), param.getPmsXmxxVO().getXmbh());
             pmsFundsSourceEntityService.del(param.getPmsXmxxVO().getXmlsh(), param.getPmsXmxxVO().getXmbh());

@@ -122,4 +122,14 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
                 .eq(PubObjFlowEntity::getDjh, mlid);
         return remove(ew) ? 1 : 0;
     }
+    @Override
+    public List<PubObjFlowEntity> selectByCon(String billType, String mlid) {
+        LambdaQueryWrapper<PubObjFlowEntity> pofEw1 = new LambdaQueryWrapper<>();
+        pofEw1.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .eq(PubObjFlowEntity::getDjlx, billType)
+                .eq(PubObjFlowEntity::getDjh, mlid)
+                .orderByAsc(PubObjFlowEntity::getAuditFlag);
+        return list(pofEw1);
+    }
 } 

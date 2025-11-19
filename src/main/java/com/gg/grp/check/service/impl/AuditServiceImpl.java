@@ -2,12 +2,15 @@ package com.gg.grp.check.service.impl;
 
 import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.StringTool;
+import com.gg.grp.check.mapper.PubAuditLogEntityMapper;
 import com.gg.grp.check.model.PubAuditLogEntity;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.model.PubObjFlowTempEntity;
@@ -22,6 +25,7 @@ import com.gg.grp.check.service.AuditService;
 import com.gg.grp.projectLife.service.ProjectLifeService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -31,10 +35,7 @@ import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -80,12 +81,11 @@ public class AuditServiceImpl implements AuditService {
 
         // 不是指定状态 --> 提交给aop处理
         param.setCzmc("提交");
-        objectService.updateState(param, flowCode, BillCheckStatusEnum.COMMIT.getStatus(), -9, 1);
+        objectService.updateState(param, flowCode, BillCheckStatusEnum.COMMIT.getStatus(), AuditStatusConstants.START_CHECK_NODE, 1);
 
         // 触发app
         AuditServiceImpl auditService = applicationContext.getBean(AuditServiceImpl.class);
-        auditService.commitProxy(types, param.getBillNo(), param.getMoney().doubleValue(), param.getAuditor(), objectService);
-
+        Map<Integer, List<PubObjFlowTempEntity>> integerListMap = auditService.commitProxy(types, param.getBillNo(), param.getMoney().doubleValue(), param.getAuditor(), objectService);
         // 获取项目生命周期服务并返回详情
         ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
         return projectLifeService.getDetail(null, param.getBillId(), param.getBillNo());
@@ -148,7 +148,7 @@ public class AuditServiceImpl implements AuditService {
         String flowcode = workflow.getFlowCode();
         Class<?> objClass = obj.getClass();
 
-        objectService.updateState(param, flowcode, BillCheckStatusEnum.RETURN.getStatus(), 0, -9);
+        objectService.updateState(param, flowcode, BillCheckStatusEnum.RETURN.getStatus(), AuditStatusConstants.CURRENT_CHECK_NODE, AuditStatusConstants.START_CHECK_NODE);
 
         // 插入审核日志
         pubAuditLogEntityService.insertAuditLog(types, param, workflow,
@@ -160,7 +160,18 @@ public class AuditServiceImpl implements AuditService {
     @Override
     public Object checkCallback(AuditParam param, DocumentStatus status, BillnoType types) {
 
-        return null;
+        ProjectUpdateAudit objectService = Optional.ofNullable(projectUpdateAuditMap.get(status.getObjectServiceName()))
+                .orElseThrow(() -> new GlobalException("单据服务不存在，请联系管理员"));
+        //查询单据目前情况--判断单据是否存在
+        Object obj = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
+                .orElseThrow(() -> new GlobalException("单据不存在"));
+        PubWorkFlowEntity workFlowEntity = pubWorkFlowEntityService.findByCon(String.valueOf(types.getCode()), types.getCode());
+        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
+        String flowCode = workFlowEntity.getFlowCode();
+        Class<?> objClass = obj.getClass();
+        objectService.updateState(param, flowCode, BillCheckStatusEnum.RETURN.getStatus(),AuditStatusConstants.CURRENT_CHECK_NODE, AuditStatusConstants.START_CHECK_NODE);
+        pubAuditLogEntityService.insertAuditLog(types, param, workFlowEntity,getObjNextShjd(objClass, obj), param.getMoney(), "退回制编人", null);
+        return projectLifeService.getDetail(null, param.getBillId(), param.getBillNo());
     }
 
     @Override
@@ -202,10 +213,10 @@ public class AuditServiceImpl implements AuditService {
             tempCurrentSHJD = Integer.parseInt(pubObjFlowEntity.getAuditFlag());
             tempNextSHJD = Integer.parseInt(pubObjFlowEntity.getAuditAftFlag());
         }
-        int curShjd = tempNextSHJD == -1 ? 999 : tempCurrentSHJD;
-        Integer billState = tempNextSHJD == -1 ? BillCheckStatusEnum.REVIEWED.getStatus() : BillCheckStatusEnum.AUDIT.getStatus();
+        int curShjd = tempNextSHJD == AuditStatusConstants.END_CHECK_NODE ? AuditStatusConstants.FINAL_CHECK_NODE_FLAG : tempCurrentSHJD;
+        Integer billState = tempNextSHJD == AuditStatusConstants.END_CHECK_NODE ? BillCheckStatusEnum.REVIEWED.getStatus() : BillCheckStatusEnum.AUDIT.getStatus();
 
-        if(tempNextSHJD != -1 && StringUtils.isNotBlank(param.getAuditor())){
+        if(tempNextSHJD != AuditStatusConstants.END_CHECK_NODE && StringUtils.isNotBlank(param.getAuditor())){
             PubObjFlowEntity nextFlow = pubObjFlowEntityService.selectNowNodeByCon(flowcode, Integer.toString(types.getCode()),
                     param.getBillNo(), tempNextSHJD);
 
@@ -232,7 +243,83 @@ public class AuditServiceImpl implements AuditService {
 
     @Override
     public JSONObject queryCheckLog(AuditParam param, BillnoType types, DocumentStatus status) {
-        return null;
+        ProjectUpdateAudit objectService = Optional.ofNullable(projectUpdateAuditMap.get(status.getServiceName()))
+                .orElseThrow(() -> new GlobalException("单据服务不存在，请联系管理员"));
+        Object object = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
+                .orElseThrow(() -> new GlobalException("单据不存在，请联系管理员"));
+
+        List<PubObjFlowEntity> pubObjFlowModels = pubObjFlowEntityService.selectByCon(types.getCode().toString(),  param.getBillNo());
+        if(pubObjFlowModels.isEmpty()){
+            throw new GlobalException(400, "缺少审核流程");
+        }
+        List<Integer> auditFlagList = pubObjFlowModels.stream().map(item -> Integer.parseInt(item.getAuditFlag()))
+                .collect(Collectors.toList());
+        List<PubObjFlowTempEntity> pubObjFlowTempModels = pubObjFlowTempEntityService.selectByDjlxidInJddm(types.getCode(), auditFlagList);
+
+        List<JSONObject> logTitleList = new LinkedList<>();
+        pubObjFlowTempModels.forEach(model -> {
+            JSONObject result = new JSONObject();
+            result.put("nodename", model.getJdmc());
+            result.put("gsdm", LoginInfo.getCurrCorpCode());
+            result.put("nodeseq", model.getJddm());
+            result.put("kjnd", LoginInfo.getCurrAccountantYear());
+
+            PubObjFlowEntity pofm = pubObjFlowModels.stream()
+                    .filter(pubObjFlowModel -> pubObjFlowModel.getAuditFlag().equals(model.getJddm().toString()))
+                    .findFirst().orElse(null);
+            assert pofm != null;
+            result.put("isaudit", pofm.getIsaudit());
+            logTitleList.add(result);
+        });
+
+        //1.获取审批流id
+        PubWorkFlowEntity pubworkflowModel = pubWorkFlowEntityService.findByCon(types.getModCode(), types.getCode());
+        String flowCode = pubworkflowModel.getFlowCode();
+
+        LambdaQueryWrapper<PubAuditLogEntity> ew = new LambdaQueryWrapper<>();
+                ew.eq(PubAuditLogEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PubAuditLogEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .eq(PubAuditLogEntity::getBillid, param.getBillNo())
+                .eq(PubAuditLogEntity::getFlowcode, flowCode)
+                .orderByAsc(PubAuditLogEntity::getLogid);
+        List<PubAuditLogEntity> logList = pubAuditLogEntityService.list(ew);
+
+        for(int i = 0; i < logList.size(); i++){
+            PubAuditLogEntity model = logList.get(i);
+            if(!"退回编制人".equals(model.getAtype())){
+                String nextAuditor;
+                //后面是否还有节点(true-有, false-无)
+                boolean flag = i + 1 < logList.size();
+                if (model.getNodeseq() == -9 && !flag) {
+                    PubObjFlowEntity pubObjFlowModel = pubObjFlowModels.stream()
+                            .min(Comparator.comparingInt(pfm -> Integer.parseInt(pfm.getAuditFlag()))).orElse(null);
+                    nextAuditor = StringTool.getNextAuditorFromFlowModel(pubObjFlowModel);
+                }else if(!flag){
+                    //当前节点代码
+                    String nodeseq = String.valueOf(model.getNodeseq());
+                    //下一个节点代码
+                    String auditFlag = pubObjFlowModels.stream()
+                            .filter(flowModel -> nodeseq.equals(flowModel.getAuditFlag()))
+                            .map(PubObjFlowEntity::getAuditAftFlag)
+                            .findFirst()
+                            .orElse("0");
+                    PubObjFlowEntity pubObjFlowModel = pubObjFlowModels.stream()
+                            .filter(flowModel -> auditFlag.equals(flowModel.getAuditFlag())).findFirst().orElse(null);
+                    nextAuditor = StringTool.getNextAuditorFromFlowModel(pubObjFlowModel);
+                }else{
+                    PubAuditLogEntity afterModel = logList.get(i + 1);
+                    nextAuditor = afterModel.getAuditor();
+                }
+                model.setShrmc(nextAuditor);
+            }
+
+        }
+
+        com.alibaba.fastjson.JSONObject result = new com.alibaba.fastjson.JSONObject();
+        result.put("logList", logList);
+        result.put("logTitleList", logTitleList);
+
+        return result;
     }
     private static String getObjShzt(Class<?> objClass, Object obj) {
         try {

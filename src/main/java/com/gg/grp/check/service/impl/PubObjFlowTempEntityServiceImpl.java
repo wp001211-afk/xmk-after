@@ -25,4 +25,9 @@ public class PubObjFlowTempEntityServiceImpl extends ServiceImpl<PubObjFlowTempE
     public String selectJdmcByJddmAndDjlxid(Integer djlxid, Integer jddm) {
         return baseMapper.selectJdmcByJddm(LoginInfo.getCurrCorpCode(), djlxid, jddm);
     }
+
+    @Override
+    public List<PubObjFlowTempEntity> selectByDjlxidInJddm(Integer djlxid, List<Integer> jddm) {
+        return baseMapper.selectByDjlxIdInJddm(LoginInfo.getCurrCorpCode(), String.valueOf(djlxid), jddm);
+    }
 } 

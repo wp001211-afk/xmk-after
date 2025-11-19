@@ -51,37 +51,29 @@ public final class AuditStatusConstants {
      */
     public static final String BILL_STATUS_WITHDRAWN = "6";
 
-    // ==================== 审核节点状态 ====================
-
-    /**
-     * 节点审核状态 - 未审核
-     */
-    public static final String NODE_STATUS_UNAUDITED = "0";
-
-    /**
-     * 节点审核状态 - 已审核
-     */
-    public static final String NODE_STATUS_AUDITED = "1";
-
-    /**
-     * 节点审核状态 - 审核中
-     */
-    public static final String NODE_STATUS_AUDITING = "2";
-
-    /**
-     * 节点审核状态 - 跳过
-     */
-    public static final String NODE_STATUS_SKIPPED = "3";
 
     // ==================== 特殊节点标识 ====================
-
+    /**
+     * 初始状态 - 单据已保存但未提交
+     * 当前审核节点为初始值，等待用户提交进入审核流程
+     */
+    public static final int CURRENT_CHECK_NODE = 0;
+    /**
+     * 开始节点标识
+     * 在提交时作为当前审核节点，表示单据已进入审核流程
+     * 在保存时作为下一审核节点，表示下一步将进入审核流程
+     */
+    public static final int START_CHECK_NODE = -9;
     /**
      * 结束节点标识
+     * 审核完成状态 - 单据已完成所有审核流程
+     * 单据终审时 下一审核节点为完成状态，表示审核流程已结束
      */
-    public static final int END_CHECK_NODE_FLAG = -1;
+    public static final int END_CHECK_NODE = -1;
 
     /**
-     * 最终节点标识（用于特殊处理）
+     * 最终节点标识（用于特殊处理） - 审核流程的终点
+     * 当前节点为最终节点，表示已无后续审核步骤 审核结束
      */
     public static final int FINAL_CHECK_NODE_FLAG = 999;
 
@@ -198,7 +190,7 @@ public final class AuditStatusConstants {
      * 判断是否是结束节点
      */
     public static boolean isEndNode(int nextNode) {
-        return nextNode == END_CHECK_NODE_FLAG;
+        return nextNode == END_CHECK_NODE;
     }
 
     /**

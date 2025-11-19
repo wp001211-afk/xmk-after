@@ -77,4 +77,12 @@ public interface PubObjFlowEntityService extends IService<PubObjFlowEntity> {
      * @return 删除的记录数
      */
     Integer deleteByCon(String modCode, Integer billType, String mlid);
+
+    /**
+     * 查询
+     * @param billType 单据类型
+     * @param mlid 单据目录
+     * @return 审核流Model
+     */
+    List<PubObjFlowEntity> selectByCon(String billType, String mlid);
 } 

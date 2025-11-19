@@ -2,6 +2,7 @@ package com.gg.grp.base.common.tool;
 
 //import com.gg.grp.common.enums.BillnoType;
 
+import com.gg.grp.check.model.PubObjFlowEntity;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.helpers.FormattingTuple;
 import org.slf4j.helpers.MessageFormatter;
@@ -440,6 +441,63 @@ public class StringTool {
     public static String getPure0xUUID() {
         UUID uuid = UUID.randomUUID();
         return uuid.toString().replace("-", "");
+    }
+    /**
+     * 增强版本：处理更复杂的边界情况
+     * 从逗号分隔的字符串中删除指定的子字符串
+     * @param original 原始字符串
+     * @param toRemove 要删除的子字符串
+     * @return 处理后的字符串
+     */
+    public static String removeFromCommaSeparatedEnhanced(String original, String toRemove) {
+        if (original == null || original.isEmpty()) {
+            return original;
+        }
+
+        if (toRemove == null || toRemove.isEmpty()) {
+            return original;
+        }
+
+        // 特殊情况：如果要删除的就是整个字符串（去除边界逗号后）
+        String trimmedOriginal = original.replaceAll("^,|,$", "");
+        if (trimmedOriginal.equals(toRemove)) {
+            return "";
+        }
+
+        boolean startsWithComma = original.startsWith(",");
+        boolean endsWithComma = original.endsWith(",");
+
+        // 使用正则表达式更精确地处理
+        // 构建匹配模式：匹配目标字符串及其周围的逗号
+        String pattern = "(^|,)" + toRemove + "(,|$)";
+
+        // 替换匹配项
+        String result = original.replaceAll(pattern, "$1$2");
+
+        // 清理可能出现的连续逗号
+        result = result.replaceAll(",,", ",");
+
+        // 处理开头或结尾的连续逗号
+        result = result.replaceAll("^,|,$", "");
+
+        // 恢复原始格式
+        if (startsWithComma) {
+            result = "," + result;
+        }
+        if (endsWithComma) {
+            result = result + ",";
+        }
+
+        return result;
+    }
+
+    // 查询审核日志时，获取下一个审核人的公共方法
+    public static String getNextAuditorFromFlowModel(PubObjFlowEntity pubObjFlowModel) {
+        if (pubObjFlowModel == null) {
+            return null;
+        }
+        String specificCheckPerson = pubObjFlowModel.getSpecificCheckPerson();
+        return removeFromCommaSeparatedEnhanced(pubObjFlowModel.getShrmc(), specificCheckPerson);
     }
 
 }

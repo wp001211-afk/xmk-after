@@ -25,4 +25,13 @@
         where gsdm = #{gsdm} and djlxid = #{djlxid} and jddm = #{jddm}
     </select>
 
+    <select id="selectByDjlxIdInJddm" resultType="com.gg.grp.check.model.PubObjFlowTempEntity">
+        select distinct jddm, jdmc
+        from PUB_OBJ_FLOW_TEMP
+        where gsdm = #{gsdm} and djlxid =#{djlxid}
+        and jddm in
+        <foreach collection="jddm" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
 </mapper> 
