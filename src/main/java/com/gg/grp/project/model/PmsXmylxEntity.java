@@ -1,6 +1,7 @@
 package com.gg.grp.project.model;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -20,7 +21,7 @@ public class PmsXmylxEntity {
     /**
      * 主键ID
      */
-    @TableId(value = "ID")
+    @TableId(value = "ID", type = IdType.AUTO)
     private Long id;
 
     /**
@@ -100,6 +101,20 @@ public class PmsXmylxEntity {
      */
     @TableField(value = "SBSJ")
     private LocalDate sbsj;
+
+    /**
+     * 申报部门代码
+     */
+    @TableField(value = "SBBMDM")
+    @JSONField(name = "sbbmdm")
+    private String sbbmdm;
+
+    /**
+     * 申报部门名称
+     */
+    @TableField(value = "SBBMMC")
+    @JSONField(name = "sbbmmc")
+    private String sbbmmc;
 
     /**
      * 建设参与部门代码

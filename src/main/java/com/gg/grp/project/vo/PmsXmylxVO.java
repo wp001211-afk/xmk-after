@@ -106,6 +106,20 @@ public class PmsXmylxVO {
     private LocalDate sbsj;
 
     /**
+     * 申报部门代码
+     */
+    @Schema(description = "申报部门代码")
+    @JSONField(name = "sbbmdm")
+    private String sbbmdm;
+
+    /**
+     * 申报部门名称
+     */
+    @Schema(description = "申报部门名称")
+    @JSONField(name = "sbbmmc")
+    private String sbbmmc;
+
+    /**
      * 建设参与部门代码
      */
     @Schema(description = "建设参与部门代码")

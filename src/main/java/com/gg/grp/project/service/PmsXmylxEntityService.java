@@ -23,6 +23,13 @@ public interface PmsXmylxEntityService extends IService<PmsXmylxEntity> {
     PmsXmylxDTO saveOne(PmsXmylxDTO dto, Integer xmlsh, String xmbh);
 
     /**
+     * 项目编号查询项目信息
+     * @param xmbh 项目编号
+     * @return 项目信息DTO
+     */
+    PmsXmylxDTO findByXmbh(String xmbh);
+
+    /**
      * 根据项目流水号和项目编号查询项目预立项信息
      * @param xmlsh 项目流水号
      * @param xmbh 项目编号
@@ -41,10 +48,9 @@ public interface PmsXmylxEntityService extends IService<PmsXmylxEntity> {
 
     /**
      * 根据项目流水号和项目编号删除项目预立项信息（逻辑删除）
-     * @param xmlsh 项目流水号
      * @param xmbh 项目编号
      */
-    void del(Integer xmlsh, String xmbh);
+    void del(String xmbh);
 
     /**
      * 获取新的项目流水号
@@ -69,6 +75,8 @@ public interface PmsXmylxEntityService extends IService<PmsXmylxEntity> {
      */
     PageInfo<PmsXmylxDTO> queryPreList(ProjectPreQueryParams queryParams);
 }
+
+
 
 
 

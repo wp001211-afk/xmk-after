@@ -46,5 +46,10 @@ public interface PmsFundsSourceEntityService extends IService<PmsFundsSourceEnti
      */
     void del(Integer xmlsh, String xmbh);
 
+    /**
+     * 根据项目编号删除资金来源信息
+     * @param xmbh 项目编号
+     */
+    void del(String xmbh);
 
 }

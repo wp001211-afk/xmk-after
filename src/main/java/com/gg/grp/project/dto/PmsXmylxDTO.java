@@ -86,6 +86,16 @@ public class PmsXmylxDTO {
     private LocalDate sbsj;
 
     /**
+     * 申报部门代码
+     */
+    private String sbbmdm;
+
+    /**
+     * 申报部门名称
+     */
+    private String sbbmmc;
+
+    /**
      * 建设参与部门代码
      */
     private String jscybmdm;
