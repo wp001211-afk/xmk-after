@@ -66,5 +66,8 @@ public class PmsYearlySpecialProjectDTO extends PageParams<PmsYearlySpecialProje
 
     @Schema(description = "备注")
     private String remark;
+
+    @Schema(description = "关键字")
+    private String keyword;
 }
 

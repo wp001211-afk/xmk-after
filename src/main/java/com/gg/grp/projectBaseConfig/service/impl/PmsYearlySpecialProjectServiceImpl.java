@@ -38,10 +38,20 @@ public class PmsYearlySpecialProjectServiceImpl extends ServiceImpl<PmsYearlySpe
     public IPage<PmsYearlySpecialProjectVO> selectPmsYearlySpecialProjectPage(PmsYearlySpecialProjectDTO dto) {
         // 创建分页对象
         Page<PmsYearlySpecialProject> page = dto.getPage();
+        String keyword = dto.getKeyword();
         String gsdm = LoginInfo.getCurrCorpCode();
 
         // 构建查询条件
         LambdaQueryWrapper<PmsYearlySpecialProject> queryWrapper = new LambdaQueryWrapper<>();
+
+        // 如果keyword不为空，则模糊查询typeName和specialProjectName
+        if (StringUtils.hasText(keyword)) {
+            queryWrapper.and(wrapper ->
+                    wrapper.like(PmsYearlySpecialProject::getTypeName, keyword)
+                    .or()
+                    .like(PmsYearlySpecialProject::getSpecialProjectName, keyword));
+        }
+
         queryWrapper.eq(dto.getKjnd() != null,
                        PmsYearlySpecialProject::getKjnd, dto.getKjnd())
                    .like(StringUtils.hasText(dto.getSpecialProjectName()), 
