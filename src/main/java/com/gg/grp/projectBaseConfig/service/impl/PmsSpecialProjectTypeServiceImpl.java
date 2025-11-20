@@ -161,7 +161,7 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
         
         // 批量插入新数据
         List<PmsSpecialProjectType> entities = typeList.stream().filter(dto ->
-            StringUtils.hasText(dto.getCode()) && StringUtils.hasText(dto.getName())
+            StringUtils.hasText(dto.getCode()) || StringUtils.hasText(dto.getName())
         ).map(dto -> {
             dto.setSpecialProjectTypeId(null);
             PmsSpecialProjectType entity = new PmsSpecialProjectType();

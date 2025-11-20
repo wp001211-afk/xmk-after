@@ -16,13 +16,25 @@ public class ProjectStatisticsVO {
      */
     private String projectName;
     /**
+     * 专项名称
+     */
+    private String specialProjectName;
+    /**
+     * 年度
+     */
+    private String kjnd;
+    /**
+     * 项目类型
+     */
+    private String projectType;
+    /**
      * 预立项项目数
      */
     private Integer preApprovedCount;
     /**
-     * 申报中项目数
+     * 未申报项目数
      */
-    private Integer applyingCount;
+    private Integer notAppliedCount;
     /**
      * 剩余时间（天）
      */

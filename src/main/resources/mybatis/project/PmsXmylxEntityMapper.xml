@@ -136,32 +136,34 @@
     </select>
 
     <select id="queryProjectStatistics" resultType="com.gg.grp.project.vo.ProjectStatisticsVO">
-        SELECT PYSP.KJND || '年度财政专项(' || PYSP.TYPE_NAME || ')'                  AS projectName,
-               PYSP.START_DATE                                                        AS applyStartDate,
-               PYSP.END_DATE                                                          AS applyEndDate,
-               COUNT(CASE WHEN PX.SBZT = '已申报' THEN 1 END)                         AS applyingCount,
-               COUNT(PX.ZXLXMC)                                                       AS preApprovedCount,
-               CONCAT(
-                       ROUND(
-                               CASE
-                                   WHEN COUNT(PX.ZXLXMC) > 0 THEN
-                                       COUNT(CASE WHEN PX.SBZT = '未申报' THEN 1 END) * 100.0 / COUNT(PX.ZXLXMC)
-                                   ELSE 0
-                                   END
-                       ), '%'
+        SELECT PYSP.KJND || '年度'|| PYSP.SPECIAL_PROJECT_NAME ||'(' || PYSP.TYPE_NAME || ')'  AS projectName,
+               PYSP.SPECIAL_PROJECT_NAME                                             AS specialProjectName,
+               PYSP.KJND                                            AS kjnd,
+               PYSP.TYPE_NAME                                        AS projectType,
+               PYSP.START_DATE                                       AS applyStartDate,
+               PYSP.END_DATE                                         AS applyEndDate,
+               COUNT(CASE WHEN PX.SBZT = '未申报' THEN 1 END)        AS notAppliedCount,
+               COUNT(PX.ZXLXMC)                                      AS preApprovedCount,
+               ROUND(
+                       CASE
+                           WHEN COUNT(PX.ZXLXMC) > 0 THEN
+                               COUNT(CASE WHEN PX.SBZT = '已申报' THEN 1 END) * 100.0 / COUNT(PX.ZXLXMC)
+                           ELSE 0
+                           END
                )                                                                      AS progressPercent,
                TO_CHAR(TRUNC(TO_DATE(PYSP.END_DATE, 'YYYY-MM-DD') - SYSDATE)) || '天' AS remainingDays
         FROM PMS_YEARLY_SPECIAL_PROJECT PYSP
-                 LEFT JOIN PMS_XMYLX PX
-                           ON PYSP.TYPE_NAME = PX.ZXLXMC
-                               AND PYSP.KJND = PX.KJND
-                               AND PYSP.GSDM = PX.GSDM
-                               AND PX.DEL = 0
+            LEFT JOIN PMS_XMYLX PX
+        ON PYSP.TYPE_NAME = PX.ZXLXMC
+            AND PYSP.KJND = PX.KJND
+            AND PYSP.GSDM = PX.GSDM
+            AND PX.DEL = 0
         WHERE PYSP.TYPE_NAME IS NOT NULL
           AND PYSP.DEL = 0
           AND PYSP.END_DATE IS NOT NULL
+<!--          AND PYSP.OPERATION = '开启'-->
           AND TRUNC(TO_DATE(PYSP.END_DATE, 'YYYY-MM-DD')) &gt; TRUNC(SYSDATE)
-        GROUP BY PYSP.KJND, PYSP.TYPE_NAME, PYSP.START_DATE, PYSP.END_DATE
+        GROUP BY PYSP.KJND, PYSP.TYPE_NAME, PYSP.SPECIAL_PROJECT_NAME, PYSP.START_DATE, PYSP.END_DATE
     </select>
 </mapper>
 
