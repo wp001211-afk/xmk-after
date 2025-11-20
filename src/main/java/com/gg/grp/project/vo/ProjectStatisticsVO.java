@@ -1,11 +1,14 @@
 package com.gg.grp.project.vo;
 
+import lombok.Data;
+
 /**
  * @author: shan
  * @createTime: 2025/11/19 15:20
  * @description:
  * @version: v1.0
  */
+@Data
 public class ProjectStatisticsVO {
 
     /**
@@ -23,11 +26,11 @@ public class ProjectStatisticsVO {
     /**
      * 剩余时间（天）
      */
-    private Integer remainingDays;
+    private String remainingDays;
     /**
      * 进度百分比
      */
-    private Integer progressPercent;
+    private String progressPercent;
     /**
      * 项目状态
      */

@@ -150,10 +150,11 @@ public class PmsSpecialProjectMainServiceImpl extends ServiceImpl<PmsSpecialProj
         if (!mainResult) {
             throw new RuntimeException("更新专项维护失败");
         }
-        
-        // 更新从表
+
+        // 保存从表
         if (dto.getPmsSpecialProjectTypeDTOList() != null) {
-            boolean typeResult = pmsSpecialProjectTypeService.saveOrUpdateTypeList(
+        pmsSpecialProjectTypeService.deleteBySpecialProjectId(entity.getSpecialProjectMainId());
+            boolean typeResult = pmsSpecialProjectTypeService.saveTypeList(
                     dto.getPmsSpecialProjectTypeDTOList(),
                     entity.getSpecialProjectMainId(),
                     gsdm,
