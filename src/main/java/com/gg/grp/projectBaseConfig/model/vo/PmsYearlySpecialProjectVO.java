@@ -30,19 +30,46 @@ public class PmsYearlySpecialProjectVO {
     @Schema(description = "类型名称")
     private String typeName;
 
-    @Schema(description = "预算总资金额")
-    private BigDecimal budgetTotalAmount;
-
-    @Schema(description = "预算内资金")
-    private BigDecimal budgetInnerAmount;
-
-    @Schema(description = "预算外资金")
-    private BigDecimal budgetOuterAmount;
-
     @Schema(description = "项目编号")
     private String projectNumber;
 
     @Schema(description = "项目名称")
     private String projectName;
+
+    @Schema(description = "预算总资金(元)")
+    private BigDecimal budgetTotal;
+
+    @Schema(description = "预算内资金(元)")
+    private BigDecimal budgetInside;
+
+    @Schema(description = "预算外资金(元)")
+    private BigDecimal budgetOutside;
+
+    @Schema(description = "开始日期（格式：YYYY-MM-DD）")
+    private String startDate;
+
+    @Schema(description = "截至日期（格式：YYYY-MM-DD）")
+    private String endDate;
+
+    @Schema(description = "操作状态（开启/关闭）")
+    private String operation;
+
+    @Schema(description = "计划外项目申报（开启/关闭）")
+    private String planOutsideApply;
+
+    @Schema(description = "备注")
+    private String remark;
+
+    @Schema(description = "创建人")
+    private String createBy;
+
+    @Schema(description = "创建时间")
+    private String createTime;
+
+    @Schema(description = "更新人")
+    private String updateBy;
+
+    @Schema(description = "更新时间")
+    private String updateTime;
 }
 

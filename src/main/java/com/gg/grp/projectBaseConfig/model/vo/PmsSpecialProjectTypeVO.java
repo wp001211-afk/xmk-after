@@ -14,7 +14,7 @@ import lombok.Data;
 public class PmsSpecialProjectTypeVO {
 
     @Schema(description = "主键ID")
-    private Long specialProjectTypeId;
+    private String specialProjectTypeId;
 
     @Schema(description = "公司/机构代码")
     private String gsdm;
@@ -23,7 +23,7 @@ public class PmsSpecialProjectTypeVO {
     private String kjnd;
 
     @Schema(description = "关联专项维护主表ID")
-    private Long specialProjectId;
+    private String specialProjectId;
     
     @Schema(description = "专项名称")
     private String specialProjectName;

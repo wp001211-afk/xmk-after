@@ -119,5 +119,23 @@ public class PmsYearlySpecialProjectController {
         }
         return Result.error("删除失败");
     }
+
+    /**
+     * 切换操作状态（开启/关闭）
+     */
+    @Operation(summary = "切换操作状态")
+    @PostMapping("/toggleStatus/{id}")
+    public Result<String> toggleStatus(
+            @Parameter(description = "年度专项信息ID") @PathVariable Long id,
+            @Parameter(description = "操作状态（开启/关闭）") @RequestParam String operation) {
+        PmsYearlySpecialProject entity = new PmsYearlySpecialProject();
+        entity.setYearlySpecialProjectId(id);
+        entity.setOperation(operation);
+        boolean result = pmsYearlySpecialProjectService.updateOperation(entity);
+        if (result) {
+            return Result.success("状态切换成功");
+        }
+        return Result.error("状态切换失败");
+    }
 }
 

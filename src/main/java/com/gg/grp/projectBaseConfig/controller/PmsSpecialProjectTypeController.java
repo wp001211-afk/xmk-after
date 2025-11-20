@@ -44,7 +44,7 @@ public class PmsSpecialProjectTypeController {
     @Operation(summary = "获取专项类型配置详情")
     @GetMapping("/{specialProjectTypeId}")
     public Result<PmsSpecialProjectTypeVO> getInfo(
-            @Parameter(description = "专项类型配置ID") @PathVariable("specialProjectTypeId") Long specialProjectTypeId) {
+            @Parameter(description = "专项类型配置ID") @PathVariable("specialProjectTypeId") String specialProjectTypeId) {
         PmsSpecialProjectTypeVO vo = pmsSpecialProjectTypeService.selectPmsSpecialProjectTypeById(specialProjectTypeId);
         if (vo == null) {
             return Result.error("专项类型配置不存在");
@@ -95,7 +95,7 @@ public class PmsSpecialProjectTypeController {
      */
     @Operation(summary = "批量删除专项类型配置")
     @PostMapping("/delete")
-    public Result<String> remove(@RequestBody Long[] ids) {
+    public Result<String> remove(@RequestBody String[] ids) {
         if (ids == null || ids.length == 0) {
             return Result.error("请选择要删除的数据");
         }
@@ -112,7 +112,7 @@ public class PmsSpecialProjectTypeController {
     @Operation(summary = "删除单个专项类型配置")
     @PostMapping("/delete/{id}")
     public Result<String> removeOne(
-            @Parameter(description = "专项类型配置ID") @PathVariable Long id) {
+            @Parameter(description = "专项类型配置ID") @PathVariable String id) {
         boolean result = pmsSpecialProjectTypeService.deletePmsSpecialProjectTypeById(id);
         if (result) {
             return Result.success("删除成功");

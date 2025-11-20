@@ -37,19 +37,34 @@ public class PmsYearlySpecialProjectDTO extends PageParams<PmsYearlySpecialProje
     @NotBlank(message = "类型名称不能为空")
     private String typeName;
 
-    @Schema(description = "预算总资金额")
-    private BigDecimal budgetTotalAmount;
-
-    @Schema(description = "预算内资金")
-    private BigDecimal budgetInnerAmount;
-
-    @Schema(description = "预算外资金")
-    private BigDecimal budgetOuterAmount;
-
     @Schema(description = "项目编号")
     private String projectNumber;
 
     @Schema(description = "项目名称")
     private String projectName;
+
+    @Schema(description = "预算总资金(元)")
+    private BigDecimal budgetTotal;
+
+    @Schema(description = "预算内资金(元)")
+    private BigDecimal budgetInside;
+
+    @Schema(description = "预算外资金(元)")
+    private BigDecimal budgetOutside;
+
+    @Schema(description = "开始日期（格式：YYYY-MM-DD）")
+    private String startDate;
+
+    @Schema(description = "截至日期（格式：YYYY-MM-DD）")
+    private String endDate;
+
+    @Schema(description = "操作状态（开启/关闭）")
+    private String operation;
+
+    @Schema(description = "计划外项目申报（开启/关闭）")
+    private String planOutsideApply;
+
+    @Schema(description = "备注")
+    private String remark;
 }
 

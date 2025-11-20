@@ -27,11 +27,10 @@ public interface PmsXmxxEntityService extends IService<PmsXmxxEntity> {
     /**
      * 更新项目信息
      * @param pmsXmxxDTO 项目信息DTO
-     * @param xmlsh 项目流水号
      * @param xmbh 项目编号
      * @return 更新后的项目信息DTO
      */
-    PmsXmxxDTO updateOne(PmsXmxxDTO pmsXmxxDTO, Integer xmlsh, String xmbh);
+    PmsXmxxDTO updateOne(PmsXmxxDTO pmsXmxxDTO, String xmbh);
 
     /**
      * 根据项目流水号和项目编号删除项目信息

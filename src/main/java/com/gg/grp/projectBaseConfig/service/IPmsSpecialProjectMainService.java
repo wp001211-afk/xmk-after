@@ -28,7 +28,7 @@ public interface IPmsSpecialProjectMainService extends IService<PmsSpecialProjec
      * @param id 专项维护主键
      * @return 专项维护VO
      */
-    PmsSpecialProjectMainVO selectPmsSpecialProjectMainById(Long id);
+    PmsSpecialProjectMainVO selectPmsSpecialProjectMainById(String id);
 
     /**
      * 新增专项维护
@@ -52,7 +52,7 @@ public interface IPmsSpecialProjectMainService extends IService<PmsSpecialProjec
      * @param ids 需要删除的专项维护主键集合
      * @return 结果
      */
-    boolean deletePmsSpecialProjectMainByIds(Long[] ids);
+    boolean deletePmsSpecialProjectMainByIds(String[] ids);
 
     /**
      * 删除专项维护信息（逻辑删除）
@@ -60,6 +60,6 @@ public interface IPmsSpecialProjectMainService extends IService<PmsSpecialProjec
      * @param id 专项维护主键
      * @return 结果
      */
-    boolean deletePmsSpecialProjectMainById(Long id);
+    boolean deletePmsSpecialProjectMainById(String id);
 }
 

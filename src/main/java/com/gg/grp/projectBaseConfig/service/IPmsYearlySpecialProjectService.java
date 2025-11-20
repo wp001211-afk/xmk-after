@@ -61,5 +61,13 @@ public interface IPmsYearlySpecialProjectService extends IService<PmsYearlySpeci
      * @return 结果
      */
     boolean deletePmsYearlySpecialProjectById(Long id);
+
+    /**
+     * Entity转VO
+     *
+     * @param entity 实体对象
+     * @return VO对象
+     */
+    boolean updateOperation(PmsYearlySpecialProject entity);
 }
 

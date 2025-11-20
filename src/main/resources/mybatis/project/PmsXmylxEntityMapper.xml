@@ -135,6 +135,9 @@
         ORDER BY CREATE_TIME DESC, XMBH DESC
     </select>
 
+    <select id="queryProjectStatistics" resultType="com.gg.grp.project.vo.ProjectStatisticsVO">
+
+    </select>
 </mapper>
 
 

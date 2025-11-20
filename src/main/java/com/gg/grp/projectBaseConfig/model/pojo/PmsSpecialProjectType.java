@@ -20,7 +20,7 @@ public class PmsSpecialProjectType extends BaseEntity {
 
     /** 主键ID */
     @TableId(value = "SPECIAL_PROJECT_TYPE_ID")
-    private Long specialProjectTypeId;
+    private String specialProjectTypeId;
 
     /** 公司/机构代码 */
     @TableField("GSDM")
@@ -32,7 +32,7 @@ public class PmsSpecialProjectType extends BaseEntity {
 
     /** 关联专项维护主表ID */
     @TableField("SPECIAL_PROJECT_ID")
-    private Long specialProjectId;
+    private String specialProjectId;
 
     /** 类型编码 */
     @TableField("CODE")

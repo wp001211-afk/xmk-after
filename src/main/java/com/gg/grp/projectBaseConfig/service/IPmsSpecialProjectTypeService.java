@@ -28,7 +28,7 @@ public interface IPmsSpecialProjectTypeService extends IService<PmsSpecialProjec
      * @param id 专项类型配置主键
      * @return 专项类型配置VO
      */
-    PmsSpecialProjectTypeVO selectPmsSpecialProjectTypeById(Long id);
+    PmsSpecialProjectTypeVO selectPmsSpecialProjectTypeById(String id);
 
     /**
      * 新增专项类型配置
@@ -52,7 +52,7 @@ public interface IPmsSpecialProjectTypeService extends IService<PmsSpecialProjec
      * @param ids 需要删除的专项类型配置主键集合
      * @return 结果
      */
-    boolean deletePmsSpecialProjectTypeByIds(Long[] ids);
+    boolean deletePmsSpecialProjectTypeByIds(String[] ids);
 
     /**
      * 删除专项类型配置信息（逻辑删除）
@@ -60,7 +60,7 @@ public interface IPmsSpecialProjectTypeService extends IService<PmsSpecialProjec
      * @param id 专项类型配置主键
      * @return 结果
      */
-    boolean deletePmsSpecialProjectTypeById(Long id);
+    boolean deletePmsSpecialProjectTypeById(String id);
 
     /**
      * 批量保存专项类型配置
@@ -71,7 +71,7 @@ public interface IPmsSpecialProjectTypeService extends IService<PmsSpecialProjec
      * @param kjnd 会计年度
      * @return 结果
      */
-    boolean saveTypeList(java.util.List<PmsSpecialProjectTypeDTO> typeList, Long specialProjectId, String gsdm, String kjnd);
+    boolean saveTypeList(java.util.List<PmsSpecialProjectTypeDTO> typeList, String specialProjectId, String gsdm, String kjnd);
 
     /**
      * 根据专项主表ID查询类型列表
@@ -79,7 +79,7 @@ public interface IPmsSpecialProjectTypeService extends IService<PmsSpecialProjec
      * @param specialProjectId 专项主表ID
      * @return 类型列表
      */
-    java.util.List<PmsSpecialProjectTypeVO> selectBySpecialProjectId(Long specialProjectId);
+    java.util.List<PmsSpecialProjectTypeVO> selectBySpecialProjectId(String specialProjectId);
 
     /**
      * 根据专项主表ID删除类型配置（逻辑删除）
@@ -87,6 +87,17 @@ public interface IPmsSpecialProjectTypeService extends IService<PmsSpecialProjec
      * @param specialProjectId 专项主表ID
      * @return 结果
      */
-    boolean deleteBySpecialProjectId(Long specialProjectId);
+    boolean deleteBySpecialProjectId(String specialProjectId);
+
+    /**
+     * 批量保存或更新专项类型配置（有id则更新，无id则新增）
+     * 
+     * @param typeList 专项类型配置列表
+     * @param specialProjectId 关联的专项主表ID
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @return 结果
+     */
+    boolean saveOrUpdateTypeList(java.util.List<PmsSpecialProjectTypeDTO> typeList, String specialProjectId, String gsdm, String kjnd);
 }
 

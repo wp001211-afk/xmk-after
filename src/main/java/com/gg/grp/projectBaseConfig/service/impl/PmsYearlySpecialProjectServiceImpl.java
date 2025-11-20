@@ -101,6 +101,12 @@ public class PmsYearlySpecialProjectServiceImpl extends ServiceImpl<PmsYearlySpe
      */
     @Override
     public boolean updatePmsYearlySpecialProject(PmsYearlySpecialProject pmsYearlySpecialProject) {
+        if (pmsYearlySpecialProject.getStartDate() == null) {
+            pmsYearlySpecialProject.setStartDate("");
+        }
+        if (pmsYearlySpecialProject.getEndDate() == null) {
+            pmsYearlySpecialProject.setEndDate("");
+        }
         pmsYearlySpecialProject.setUpdateBy(LoginInfo.getCurEmployeeCode());
         return this.updateById(pmsYearlySpecialProject);
     }
@@ -135,6 +141,12 @@ public class PmsYearlySpecialProjectServiceImpl extends ServiceImpl<PmsYearlySpe
                 .set(PmsYearlySpecialProject::getUpdateBy, employeeCode)
                 .eq(PmsYearlySpecialProject::getYearlySpecialProjectId, id);
         return this.update(null, updateWrapper);
+    }
+
+    @Override
+    public boolean updateOperation(PmsYearlySpecialProject pmsYearlySpecialProject) {
+        pmsYearlySpecialProject.setUpdateBy(LoginInfo.getCurEmployeeCode());
+        return this.updateById(pmsYearlySpecialProject);
     }
 
     /**

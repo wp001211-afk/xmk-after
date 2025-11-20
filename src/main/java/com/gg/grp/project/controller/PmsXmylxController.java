@@ -2,6 +2,7 @@ package com.gg.grp.project.controller;
 
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
@@ -14,15 +15,12 @@ import com.gg.grp.project.service.PmsFundsSourceEntityService;
 import com.gg.grp.project.service.PmsXmylxEntityService;
 import com.gg.grp.project.vo.PmsFundsSourceVO;
 import com.gg.grp.project.vo.PmsXmylxVO;
+import com.gg.grp.project.vo.ProjectStatisticsVO;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
-import com.gg.grp.base.common.enums.BillnoType;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -166,6 +164,17 @@ public class PmsXmylxController {
         result.setList(pmsXmylxDVMapStruct.toVO(pageInfo.getList()));
         
         return Result.success(result);
+    }
+
+    /**
+     * 查询预立项项目统计列表
+     * @return 包含所有预立项项目统计信息的结果集
+     */
+    @Operation(summary = "查询预立项项目统计列表", description = "查询所有预立项项目的统计信息，剩余时间、进度等")
+    @GetMapping(value = "/statistics")
+    public Result<List<ProjectStatisticsVO>> queryProjectStatistics() {
+        List<ProjectStatisticsVO> stats = pmsXmylxEntityService.queryProjectStatistics();
+        return Result.success(stats);
     }
 }
 

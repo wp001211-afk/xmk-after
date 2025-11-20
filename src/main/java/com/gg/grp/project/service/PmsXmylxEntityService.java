@@ -4,15 +4,19 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.gg.grp.project.dto.PmsXmylxDTO;
 import com.gg.grp.project.model.PmsXmylxEntity;
 import com.gg.grp.project.param.ProjectPreQueryParams;
+import com.gg.grp.project.vo.ProjectStatisticsVO;
 import com.github.pagehelper.PageInfo;
 
+import java.util.List;
+
 /**
- * 项目预立项Service
+ * 项目预立项Service接口
  * @author: shan
  * @description 针对表【PMS_XMYLX(项目预立项表)】的数据库操作Service
  * @createDate 2025-11-14
  */
 public interface PmsXmylxEntityService extends IService<PmsXmylxEntity> {
+
     /**
      * 保存项目预立项信息
      * @param dto 项目预立项DTO
@@ -23,9 +27,9 @@ public interface PmsXmylxEntityService extends IService<PmsXmylxEntity> {
     PmsXmylxDTO saveOne(PmsXmylxDTO dto, Integer xmlsh, String xmbh);
 
     /**
-     * 项目编号查询项目信息
+     * 根据项目编号查询项目预立项信息
      * @param xmbh 项目编号
-     * @return 项目信息DTO
+     * @return 项目预立项DTO
      */
     PmsXmylxDTO findByXmbh(String xmbh);
 
@@ -47,18 +51,10 @@ public interface PmsXmylxEntityService extends IService<PmsXmylxEntity> {
     PmsXmylxDTO updateOne(PmsXmylxDTO dto, Integer xmlsh, String xmbh);
 
     /**
-     * 根据项目流水号和项目编号删除项目预立项信息（逻辑删除）
+     * 删除项目预立项信息（逻辑删除）
      * @param xmbh 项目编号
      */
     void del(String xmbh);
-
-    /**
-     * 获取新的项目流水号
-     * @param gsdm 公司代码
-     * @param kjnd 会计年度
-     * @return 新的项目流水号
-     */
-    Integer getNewXmlsh(String gsdm, String kjnd);
 
     /**
      * 获取新的项目编号
@@ -69,18 +65,23 @@ public interface PmsXmylxEntityService extends IService<PmsXmylxEntity> {
     String getNewXmbh(String gsdm, String kjnd);
 
     /**
+     * 获取新的项目流水号
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @return 新的项目流水号
+     */
+    Integer getNewXmlsh(String gsdm, String kjnd);
+
+    /**
      * 分页查询项目预立项列表
      * @param queryParams 查询参数
      * @return 分页结果
      */
     PageInfo<PmsXmylxDTO> queryPreList(ProjectPreQueryParams queryParams);
+
+    /**
+     * 查询项目统计列表
+     * @return 项目统计列表
+     */
+    List<ProjectStatisticsVO> queryProjectStatistics();
 }
-
-
-
-
-
-
-
-
-

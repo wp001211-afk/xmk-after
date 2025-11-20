@@ -21,7 +21,7 @@ import java.util.List;
 public class PmsSpecialProjectMainDTO extends PageParams<PmsSpecialProjectMain> {
 
     @Schema(description = "主键ID")
-    private Long specialProjectMainId;
+    private String specialProjectMainId;
 
     @Schema(description = "公司/机构代码")
     private String gsdm;

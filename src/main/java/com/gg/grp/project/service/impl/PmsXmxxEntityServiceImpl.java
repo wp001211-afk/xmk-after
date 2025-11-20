@@ -8,9 +8,10 @@ import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.exception.GlobalException;
-import com.gg.grp.base.common.tool.AmountToChineseUtil;
+import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.project.controller.PmsXmxxController;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
@@ -78,7 +79,6 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
             pmsXmxxDTO.setLrrid(LoginInfo.getCurrEmployeeCode());
             pmsXmxxDTO.setLrrmc(LoginInfo.getCurrEmployeeName());
             pmsXmxxDTO.setLrrq(LocalDateTime.now());
-            pmsXmxxDTO.setJedx(AmountToChineseUtil.convert(pmsXmxxDTO.getSbje()));
             pmsXmxxDTO.setShzt(1);
             pmsXmxxDTO.setLczt(1);
             pmsXmxxDTO.setDel(0);
@@ -110,7 +110,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PmsXmxxDTO updateOne(PmsXmxxDTO pmsXmxxDTO, Integer xmlsh, String xmbh) {
+    public PmsXmxxDTO updateOne(PmsXmxxDTO pmsXmxxDTO, String xmbh) {
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
 
@@ -122,8 +122,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         PmsXmxxEntity entity = pmsXmxxEDMapStruct.toEntity(pmsXmxxDTO);
 
         LambdaUpdateWrapper<PmsXmxxEntity> ew = new LambdaUpdateWrapper<>();
-        ew.eq(PmsXmxxEntity::getXmlsh, xmlsh)
-                .eq(PmsXmxxEntity::getXmbh, xmbh)
+        ew.eq(PmsXmxxEntity::getXmbh, xmbh)
                 .eq(PmsXmxxEntity::getGsdm, gsdm)
                 .eq(PmsXmxxEntity::getDel, 0)
                 .eq(PmsXmxxEntity::getKjnd, kjnd);

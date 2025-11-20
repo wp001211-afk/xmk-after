@@ -11,6 +11,7 @@ import com.gg.grp.project.mapper.PmsXmylxEntityMapper;
 import com.gg.grp.project.model.PmsXmylxEntity;
 import com.gg.grp.project.param.ProjectPreQueryParams;
 import com.gg.grp.project.service.PmsXmylxEntityService;
+import com.gg.grp.project.vo.ProjectStatisticsVO;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
@@ -45,7 +46,6 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
             dto.setKjnd(LoginInfo.getCurrAccountantYear());
             dto.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
             dto.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
-            dto.setCreateTime(LocalDateTime.now());
             dto.setXmlsh(xmlsh);
             dto.setXmbh(xmbh);
 
@@ -95,7 +95,6 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         // 设置更新相关信息
         dto.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
         dto.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
-        dto.setUpdateTime(LocalDateTime.now());
 
         PmsXmylxEntity entity = pmsXmylxEDMapStruct.toEntity(dto);
 
@@ -225,6 +224,11 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         result.setList(pmsXmylxEDMapStruct.toDTO(entities));
         
         return result;
+    }
+
+    @Override
+    public List<ProjectStatisticsVO> queryProjectStatistics() {
+        return baseMapper.queryProjectStatistics();
     }
 }
 

@@ -2,6 +2,7 @@ package com.gg.grp.project.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.gg.grp.project.model.PmsXmylxEntity;
+import com.gg.grp.project.vo.ProjectStatisticsVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -47,6 +48,12 @@ public interface PmsXmylxEntityMapper extends BaseMapper<PmsXmylxEntity> {
      * @return 项目预立项列表
      */
     List<PmsXmylxEntity> queryPreList(Map<String, Object> params);
+
+    /**
+     * 查询项目统计信息
+     * @return 项目统计信息
+     */
+    List<ProjectStatisticsVO> queryProjectStatistics();
 }
 
 

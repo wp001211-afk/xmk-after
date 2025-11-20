@@ -112,15 +112,10 @@ public class PmsXmxxController {
 
     }
 
-    /**
-     * 更新项目信息
-     * @param param 项目信息参数
-     * @return 更新结果
-     */
     @RequestMapping(value = "/update",method = {RequestMethod.POST})
     public Result<ProjectBillParam> updateOne(@RequestBody ProjectBillParam param){
         PmsXmxxDTO dto = pmsXmxxDVMapStruct.toDTO(param.getPmsXmxxVO());
-        dto = pmsXmxxEntityService.updateOne(dto, param.getPmsXmxxVO().getXmlsh(), param.getPmsXmxxVO().getXmbh());
+        dto = pmsXmxxEntityService.updateOne(dto, param.getPmsXmxxVO().getXmbh());
         PmsXmxxVO pmsXmxxVO = pmsXmxxDVMapStruct.toVO(dto);
         param.setPmsXmxxVO(pmsXmxxVO);
 

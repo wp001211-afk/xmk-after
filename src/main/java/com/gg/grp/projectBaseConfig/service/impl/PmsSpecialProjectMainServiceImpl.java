@@ -78,19 +78,13 @@ public class PmsSpecialProjectMainServiceImpl extends ServiceImpl<PmsSpecialProj
      * @return 专项维护VO
      */
     @Override
-    public PmsSpecialProjectMainVO selectPmsSpecialProjectMainById(Long id) {
+    public PmsSpecialProjectMainVO selectPmsSpecialProjectMainById(String id) {
         PmsSpecialProjectMain entity = this.getById(id);
         if (entity == null) {
             return null;
         }
-        
-        PmsSpecialProjectMainVO vo = convertToVO(entity);
-        
-        // 查询关联的专项类型配置列表
-        List<PmsSpecialProjectTypeVO> typeList = pmsSpecialProjectTypeService.selectBySpecialProjectId(id);
-        vo.setPmsSpecialProjectTypeVOList(typeList);
-        
-        return vo;
+
+        return convertToVO(entity);
     }
 
     /**
@@ -145,6 +139,7 @@ public class PmsSpecialProjectMainServiceImpl extends ServiceImpl<PmsSpecialProj
     public boolean updatePmsSpecialProjectMain(PmsSpecialProjectMainDTO dto) {
         String gsdm = LoginInfo.getCurrCorpCode();
         String employeeCode = LoginInfo.getCurEmployeeCode();
+        String kjnd = String.valueOf(java.time.LocalDate.now().getYear());
         
         // 更新主表
         PmsSpecialProjectMain entity = new PmsSpecialProjectMain();
@@ -156,13 +151,13 @@ public class PmsSpecialProjectMainServiceImpl extends ServiceImpl<PmsSpecialProj
             throw new RuntimeException("更新专项维护失败");
         }
         
-        // 更新从表（先删除后新增）
+        // 更新从表
         if (dto.getPmsSpecialProjectTypeDTOList() != null) {
-            boolean typeResult = pmsSpecialProjectTypeService.saveTypeList(
+            boolean typeResult = pmsSpecialProjectTypeService.saveOrUpdateTypeList(
                     dto.getPmsSpecialProjectTypeDTOList(),
                     entity.getSpecialProjectMainId(),
                     gsdm,
-                    dto.getKjnd()
+                    kjnd
             );
             if (!typeResult) {
                 throw new RuntimeException("更新专项类型配置失败");
@@ -180,7 +175,7 @@ public class PmsSpecialProjectMainServiceImpl extends ServiceImpl<PmsSpecialProj
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean deletePmsSpecialProjectMainByIds(Long[] ids) {
+    public boolean deletePmsSpecialProjectMainByIds(String[] ids) {
         if (ids == null || ids.length == 0) {
             return true;
         }
@@ -194,7 +189,7 @@ public class PmsSpecialProjectMainServiceImpl extends ServiceImpl<PmsSpecialProj
         boolean mainResult = this.update(null, updateWrapper);
         
         // 删除从表
-        for (Long id : ids) {
+        for (String id : ids) {
             pmsSpecialProjectTypeService.deleteBySpecialProjectId(id);
         }
         
@@ -209,7 +204,7 @@ public class PmsSpecialProjectMainServiceImpl extends ServiceImpl<PmsSpecialProj
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean deletePmsSpecialProjectMainById(Long id) {
+    public boolean deletePmsSpecialProjectMainById(String id) {
         // 删除主表
         String employeeCode = LoginInfo.getCurEmployeeCode();
         LambdaUpdateWrapper<PmsSpecialProjectMain> updateWrapper = new LambdaUpdateWrapper<>();
@@ -233,6 +228,14 @@ public class PmsSpecialProjectMainServiceImpl extends ServiceImpl<PmsSpecialProj
     private PmsSpecialProjectMainVO convertToVO(PmsSpecialProjectMain entity) {
         PmsSpecialProjectMainVO vo = new PmsSpecialProjectMainVO();
         BeanUtils.copyProperties(entity, vo);
+        
+        // 查询关联的专项类型配置列表
+        if (entity.getSpecialProjectMainId() != null) {
+            List<PmsSpecialProjectTypeVO> typeList = pmsSpecialProjectTypeService.selectBySpecialProjectId(
+                    entity.getSpecialProjectMainId());
+            vo.setPmsSpecialProjectTypeVOList(typeList);
+        }
+        
         return vo;
     }
 }

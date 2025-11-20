@@ -20,7 +20,8 @@ import javax.validation.constraints.NotBlank;
 public class PmsSpecialProjectTypeDTO extends PageParams<PmsSpecialProjectType> {
 
     @Schema(description = "主键ID")
-    private Long specialProjectTypeId;
+    private String specialProjectTypeId;
+    
     @Schema(description = "公司/机构代码")
     private String gsdm;
 
@@ -28,7 +29,7 @@ public class PmsSpecialProjectTypeDTO extends PageParams<PmsSpecialProjectType> 
     private String kjnd;
 
     @Schema(description = "关联专项维护主表ID")
-    private Long specialProjectId;
+    private String specialProjectId;
 
     @Schema(description = "类型编码", required = true)
     @NotBlank(message = "类型编码不能为空")

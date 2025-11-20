@@ -82,7 +82,7 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
      * @return 专项类型配置VO
      */
     @Override
-    public PmsSpecialProjectTypeVO selectPmsSpecialProjectTypeById(Long id) {
+    public PmsSpecialProjectTypeVO selectPmsSpecialProjectTypeById(String id) {
         PmsSpecialProjectType entity = this.getById(id);
         return entity != null ? convertToVO(entity) : null;
     }
@@ -121,7 +121,7 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
      * @return 结果
      */
     @Override
-    public boolean deletePmsSpecialProjectTypeByIds(Long[] ids) {
+    public boolean deletePmsSpecialProjectTypeByIds(String[] ids) {
         String employeeCode = LoginInfo.getCurEmployeeCode();
         LambdaUpdateWrapper<PmsSpecialProjectType> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.set(PmsSpecialProjectType::getDel, 1)
@@ -137,7 +137,7 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
      * @return 结果
      */
     @Override
-    public boolean deletePmsSpecialProjectTypeById(Long id) {
+    public boolean deletePmsSpecialProjectTypeById(String id) {
         String employeeCode = LoginInfo.getCurEmployeeCode();
         LambdaUpdateWrapper<PmsSpecialProjectType> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.set(PmsSpecialProjectType::getDel, 1)
@@ -157,15 +157,12 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean saveTypeList(List<PmsSpecialProjectTypeDTO> typeList, Long specialProjectId, String gsdm, String kjnd) {
+    public boolean saveTypeList(List<PmsSpecialProjectTypeDTO> typeList, String specialProjectId, String gsdm, String kjnd) {
         if (typeList == null || typeList.isEmpty()) {
             return true;
         }
         
         String employeeCode = LoginInfo.getCurEmployeeCode();
-        
-        // 先删除旧数据
-        deleteBySpecialProjectId(specialProjectId);
         
         // 批量插入新数据
         List<PmsSpecialProjectType> entities = typeList.stream().map(dto -> {
@@ -189,7 +186,7 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
      * @return 类型列表
      */
     @Override
-    public List<PmsSpecialProjectTypeVO> selectBySpecialProjectId(Long specialProjectId) {
+    public List<PmsSpecialProjectTypeVO> selectBySpecialProjectId(String specialProjectId) {
         LambdaQueryWrapper<PmsSpecialProjectType> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(PmsSpecialProjectType::getSpecialProjectId, specialProjectId)
                    .orderByAsc(PmsSpecialProjectType::getCreateTime);
@@ -208,13 +205,59 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean deleteBySpecialProjectId(Long specialProjectId) {
+    public boolean deleteBySpecialProjectId(String specialProjectId) {
         String employeeCode = LoginInfo.getCurEmployeeCode();
         LambdaUpdateWrapper<PmsSpecialProjectType> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.set(PmsSpecialProjectType::getDel, 1)
                 .set(PmsSpecialProjectType::getUpdateBy, employeeCode)
                 .eq(PmsSpecialProjectType::getSpecialProjectId, specialProjectId);
         return this.update(null, updateWrapper);
+    }
+
+    /**
+     * 批量保存或更新专项类型配置（有id则更新，无id则新增）
+     *
+     * @param typeList 专项类型配置列表
+     * @param specialProjectId 关联的专项主表ID
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @return 结果
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveOrUpdateTypeList(List<PmsSpecialProjectTypeDTO> typeList, String specialProjectId, String gsdm, String kjnd) {
+        if (typeList == null || typeList.isEmpty()) {
+            return true;
+        }
+        
+        String employeeCode = LoginInfo.getCurEmployeeCode();
+        
+        for (PmsSpecialProjectTypeDTO dto : typeList) {
+            PmsSpecialProjectType entity = new PmsSpecialProjectType();
+            BeanUtils.copyProperties(dto, entity);
+            entity.setSpecialProjectId(specialProjectId);
+            entity.setGsdm(gsdm);
+            entity.setKjnd(kjnd);
+            
+            // 判断是否有id
+            if (StringUtils.hasText(dto.getSpecialProjectTypeId())) {
+                // 有id，执行更新操作
+                entity.setUpdateBy(employeeCode);
+                boolean updateResult = this.updateById(entity);
+                if (!updateResult) {
+                    throw new RuntimeException("更新专项类型配置失败，ID: " + dto.getSpecialProjectTypeId());
+                }
+            } else {
+                // 无id，执行新增操作
+                entity.setCreateBy(employeeCode);
+                boolean saveResult = this.save(entity);
+                if (!saveResult) {
+                    throw new RuntimeException("新增专项类型配置失败");
+                }
+            }
+        }
+        
+        return true;
     }
 
     /**
