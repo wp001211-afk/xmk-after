@@ -16,6 +16,8 @@
         <result property="zxlxdm" column="ZXLXDM" />
         <result property="zxlxmc" column="ZXLXMC" />
         <result property="sbnd" column="SBND" />
+        <result property="sbbmdm" column="SBBMDM" />
+        <result property="sbbmmc" column="SBBMMC" />
         <result property="sbbh" column="SBBH" />
         <result property="sbzt" column="SBZT" />
         <result property="sbsj" column="SBSJ" />
@@ -53,7 +55,7 @@
 
     <sql id="Base_Column_List">
         ID,GSDM,KJND,XMLSH,XMBH,XMMC,
-        ZXDM,ZXMC,ZXLXDM,ZXLXMC,SBND,
+        ZXDM,ZXMC,ZXLXDM,ZXLXMC,SBND,SBBMDM,SBBMMC,
         SBBH,SBZT,SBSJ,JSCYBMDM,JSCYBMMC,XMFZRDM,XMFZRMC,
         XMFZR_PHONE,XMXZDM,XMXZMC,ZJJHYS,SYBMDM,
         SYBMMC,SYZQ,SYLXDM,SYLXMC,NDXTGLYDM,NDXTGLYMC,XMSBS_FILE_ID,
