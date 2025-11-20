@@ -6,6 +6,7 @@ import com.gg.grp.project.model.PmsXmylxEntity;
 import com.gg.grp.project.param.ProjectPreQueryParams;
 import com.gg.grp.project.vo.ProjectStatisticsVO;
 import com.github.pagehelper.PageInfo;
+import io.lettuce.core.ConnectionId;
 
 import java.util.List;
 
@@ -49,6 +50,13 @@ public interface PmsXmylxEntityService extends IService<PmsXmylxEntity> {
      * @return 更新后的项目预立项DTO
      */
     PmsXmylxDTO updateOne(PmsXmylxDTO dto, Integer xmlsh, String xmbh);
+
+    /**
+     * 更新预立项项目状态
+     * @param xmbh 项目编号
+     * @param status 项目状态
+     */
+    void updateSbzt(String xmbh, String status);
 
     /**
      * 删除项目预立项信息（逻辑删除）

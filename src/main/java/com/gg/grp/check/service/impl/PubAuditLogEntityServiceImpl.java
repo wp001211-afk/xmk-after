@@ -1,5 +1,6 @@
 package com.gg.grp.check.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillnoType;
@@ -19,6 +20,7 @@ import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -101,15 +103,24 @@ public class PubAuditLogEntityServiceImpl extends ServiceImpl<PubAuditLogEntityM
 
     @Override
     public PubAuditLogEntity findLastAudit( String flowCode,  String mlid, Integer node) {
-        return this.lambdaQuery()
-                .eq(PubAuditLogEntity::getGsdm, LoginInfo.getCurrCorpCode())
+        LambdaQueryWrapper<PubAuditLogEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PubAuditLogEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PubAuditLogEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubAuditLogEntity::getBillid, mlid)
                 .eq(PubAuditLogEntity::getFlowcode, flowCode)
                 .eq(PubAuditLogEntity::getAtype, "已审核")
                 .eq(node != null, PubAuditLogEntity::getNodeseq, node)
-                .orderByDesc(PubAuditLogEntity::getLogid)
-                .one();
+                .orderByDesc(PubAuditLogEntity::getLogid);
+        return list(wrapper).get(0);
+//        return this.lambdaQuery()
+//                .eq(PubAuditLogEntity::getGsdm, LoginInfo.getCurrCorpCode())
+//                .eq(PubAuditLogEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubAuditLogEntity::getBillid, mlid)
+//                .eq(PubAuditLogEntity::getFlowcode, flowCode)
+//                .eq(PubAuditLogEntity::getAtype, "已审核")
+//                .eq(node != null, PubAuditLogEntity::getNodeseq, node)
+//                .orderByDesc(PubAuditLogEntity::getLogid)
+//                .one();
     }
 }
 

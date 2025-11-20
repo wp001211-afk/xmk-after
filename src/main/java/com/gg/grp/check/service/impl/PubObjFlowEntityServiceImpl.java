@@ -44,7 +44,11 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
     }
     @Override
     public List<PubObjFlowEntity> selectByBillno(String billno) {
-        return baseMapper.selectByBillno(billno);
+        LambdaQueryWrapper<PubObjFlowEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .eq(PubObjFlowEntity::getDjh, billno);
+        return list(wrapper);
     }
 
     @Override

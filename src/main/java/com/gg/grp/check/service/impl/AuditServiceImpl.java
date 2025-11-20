@@ -324,7 +324,7 @@ public class AuditServiceImpl implements AuditService {
 
         }
 
-        com.alibaba.fastjson.JSONObject result = new com.alibaba.fastjson.JSONObject();
+        JSONObject result = new JSONObject();
         result.put("logList", logList);
         result.put("logTitleList", logTitleList);
 
@@ -344,8 +344,12 @@ public class AuditServiceImpl implements AuditService {
         ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
         String flowCode = workflow.getFlowCode();
         Class<?> objClass = obj.getClass();
+        //获取各个节点信息
+        Integer beforeNode = 0;
         Integer nowNode = getObjCurrShjd(objClass, obj);
+        Integer nextNode = getObjNextShjd(objClass, obj);
         String shzt = getObjShzt(objClass, obj);
+        //销审的校验
         if (shzt != null) {
             //审核状态要对应 BillCheckStatusEnum 枚举的状态
             switch (shzt) {
@@ -360,8 +364,8 @@ public class AuditServiceImpl implements AuditService {
                 throw new GlobalException(400, "单子处于终审状态，不能销审");
             }
         }
-        //获取审核最新的一条日志记录id 只有审核人才能进行销审
-        PubAuditLogEntity pubauditlogModel = pubAuditLogEntityService.findLastAudit(flowCode, param.getBillNo(), null);
+        //获取审核最新的一条日志记录id 只有自己审核的节点才能进行销审
+        PubAuditLogEntity pubauditlogModel = pubAuditLogEntityService.findLastAudit(flowCode, param.getBillNo(), nowNode);
         if (pubauditlogModel == null) {
             throw new GlobalException(400, "未找到对应的审核记录，无法进行销审操作");
         } else if (!Objects.equals(LoginInfo.getCurrEmployeeCode(), pubauditlogModel.getAuditorid())) {
@@ -381,45 +385,27 @@ public class AuditServiceImpl implements AuditService {
         PubObjFlowEntity beforeFlow = pubObjFlowModels.stream()
                 .filter(item -> finalNowNode == Integer.parseInt(item.getAuditAftFlag()))
                 .findFirst().orElse(null);
-        //TODO 会签的销审待完善 目前是会签不允许销审
-        if (beforeFlow != null && beforeFlow.getCountersignFlag()){
-//            String specificCheckPerson = beforeFlow.getSpecificCheckPerson();
-//            if (StringUtils.isNotBlank(specificCheckPerson)) {
-//                // 解析已审核人员列表
-//                List<String> approvedReviewers = Arrays.asList(
-//                        specificCheckPerson.replaceAll("[\"|\\]|\\[]", "").split(",")
-//                );
-//
-//                // 过滤掉空字符串
-//                approvedReviewers = approvedReviewers.stream()
-//                        .filter(StringUtils::isNotBlank)
-//                        .collect(Collectors.toList());
-//
-//                // 如果只有一个审核人或没有审核人，执行正常的节点回退
-//                if (approvedReviewers.size() <= 1) {
-//                    // 继续执行正常销审逻辑 - 回退节点
-//                    // 现有的后续逻辑会处理节点回退
-//                } else {
-//                    // 多个审核人 - 只从列表中移除当前审核人
-//                    List<String> updatedReviewers = approvedReviewers.stream()
-//                            .filter(reviewer -> !reviewer.equals(LoginInfo.getCurrEmployeeName()))
-//                            .collect(Collectors.toList());
-//
-//                    String updatedReviewerStr = updatedReviewers.isEmpty() ? "" :
-//                            "\"" + String.join(",", updatedReviewers) + "\"";
-//
-//                    // 仅更新 specificCheckPerson 字段
-//                    pubObjFlowEntityService.updateIsAuditAndSpecificCheckPerson(
-//                            flowCode, types.getCode().toString(), param.getBillNo(),
-//                            Integer.parseInt(beforeFlow.getAuditFlag()),
-//                            beforeFlow.getIsaudit(), // 保持相同的 isaudit 状态
-//                            updatedReviewerStr);
-//                }
-//            }
-            throw new GlobalException(400, "当前节点为会签节点，不能进行销审操作");
+        // 获取当前审核节点
+        PubObjFlowEntity pubObjFlowEntity = Optional.ofNullable(
+                pubObjFlowEntityService.selectNowNodeByCon(flowCode,
+                        Integer.toString(types.getCode()), param.getBillNo(), nextNode)
+        ).orElseThrow(() -> new GlobalException("审核任务不存在"));
+        //TODO 会签的销审
+        if (pubObjFlowEntity != null && pubObjFlowEntity.getCountersignFlag()){
+            //不需要修改节点信息 把节点信息在改回来
+            beforeNode = nowNode;
+            nowNode = nextNode;
+            //获取当前已审核人
+            String specificCheckPerson = pubObjFlowEntity.getSpecificCheckPerson();
+            // 会签去除自己的审核 保留其他人的审核
+            String newSpecificCheckPerson = StringTool.removeFromCommaSeparatedEnhanced(specificCheckPerson, LoginInfo.getCurrEmployeeName());
+            // 更新 specificCheckPerson 字段
+            pubObjFlowEntityService.updateIsAuditAndSpecificCheckPerson(flowCode, types.getCode().toString(), param.getBillNo(),
+                    Integer.valueOf(pubObjFlowEntity.getAuditFlag()), "0", newSpecificCheckPerson);
+        }else {
+             beforeNode = beforeFlow != null ? Integer.parseInt(beforeFlow.getAuditFlag()) : -9;
+            pubObjFlowEntityService.updateIsAuditAndSpecificCheckPerson(flowCode, types.getCode().toString(),param.getBillNo(), nowNode, "0", "");
         }
-        int beforeNode = beforeFlow != null ? Integer.parseInt(beforeFlow.getAuditFlag()) : -9;
-        pubObjFlowEntityService.updateIsAuditAndSpecificCheckPerson(flowCode, types.getCode().toString(),param.getBillNo(), nowNode, "0", "");
         if(beforeNode == -9){
             objectService.updateState(param, flowCode, BillCheckStatusEnum.COMMIT.getStatus(), beforeNode, nowNode);
         }

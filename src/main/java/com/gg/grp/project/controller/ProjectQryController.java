@@ -7,6 +7,7 @@ import com.gg.grp.project.param.ProjectQueryParams;
 import com.gg.grp.project.service.ProjectQryService;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.github.pagehelper.PageInfo;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/project/qry")
+@Tag(name = "项目申报查询", description = "项目申报查询接口")
 public class ProjectQryController {
     @Autowired
     private  ProjectQryService service;
