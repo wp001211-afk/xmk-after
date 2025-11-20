@@ -1,5 +1,6 @@
 package com.gg.grp.check.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.check.mapper.PubObjFlowTempEntityMapper;
@@ -18,7 +19,10 @@ public class PubObjFlowTempEntityServiceImpl extends ServiceImpl<PubObjFlowTempE
 
     @Override
     public List<PubObjFlowTempEntity> selectListByDjlxid(Integer djlxid) {
-        return baseMapper.selectListByDjlxid(djlxid);
+        LambdaQueryWrapper<PubObjFlowTempEntity> ew = new LambdaQueryWrapper<>();
+        ew.eq(PubObjFlowTempEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PubObjFlowTempEntity::getDjlxid, djlxid);
+        return list(ew);
     }
 
     @Override

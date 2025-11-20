@@ -132,4 +132,18 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
                 .orderByAsc(PubObjFlowEntity::getAuditFlag);
         return list(pofEw1);
     }
+    @Override
+    public void updateIsAuditAndSpecificCheckPerson(String flowCode, String djlx, String djh, Integer node,
+                                                    String isAudit, String auditName) {
+        LambdaUpdateWrapper<PubObjFlowEntity> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .eq(PubObjFlowEntity::getFlowcode, flowCode)
+                .eq(PubObjFlowEntity::getDjlx, djlx)
+                .eq(PubObjFlowEntity::getDjh, djh)
+                .eq(PubObjFlowEntity::getAuditFlag, node)
+                .set(PubObjFlowEntity::getIsaudit, isAudit)
+                .set(PubObjFlowEntity::getSpecificCheckPerson, auditName);
+        update(null, updateWrapper);
+    }
 } 

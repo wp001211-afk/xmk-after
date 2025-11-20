@@ -35,10 +35,9 @@ public interface PmsXmxxEntityService extends IService<PmsXmxxEntity> {
 
     /**
      * 根据项目流水号和项目编号删除项目信息
-     * @param xmlsh 项目流水号
      * @param xmbh 项目编号
      */
-    void del(Integer xmlsh, String xmbh);
+    void del(String xmbh);
 
     /**
      * 查询项目流水号

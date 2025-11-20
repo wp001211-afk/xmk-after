@@ -106,10 +106,9 @@ public class PmsGroupMemberEntityServiceImpl extends ServiceImpl<PmsGroupMemberE
     }
 
     @Override
-    public void del(Integer xmlsh, String xmbh) {
+    public void del( String xmbh) {
         LambdaUpdateWrapper<PmsGroupMemberEntity> ew = new LambdaUpdateWrapper<>();
-        ew.eq(PmsGroupMemberEntity::getXmlsh, xmlsh)
-                .eq(PmsGroupMemberEntity::getXmbh, xmbh)
+        ew.eq(PmsGroupMemberEntity::getXmbh, xmbh)
                 .eq(PmsGroupMemberEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsGroupMemberEntity::getDel, "0")
                 .eq(PmsGroupMemberEntity::getKjnd, LoginInfo.getCurrAccountantYear())

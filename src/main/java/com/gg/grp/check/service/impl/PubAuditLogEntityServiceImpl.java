@@ -11,6 +11,7 @@ import com.gg.grp.check.mapper.PubAuditLogEntityMapper;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.service.PubObjFlowTempEntityService;
 import com.gg.grp.check.service.PubwfNodeEntityService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,7 @@ import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.UUID;
 
 /**
  * @author 123
@@ -51,6 +53,7 @@ public class PubAuditLogEntityServiceImpl extends ServiceImpl<PubAuditLogEntityM
         }
 
         pubauditLogModel.setLogid(newLogID);
+        pubauditLogModel.setLogseq(newLogID);
         // 储存网页端的单据编号
         pubauditLogModel.setBillid(param.getBillNo());
         pubauditLogModel.setBillname(workflow.getBizName());
@@ -77,6 +80,8 @@ public class PubAuditLogEntityServiceImpl extends ServiceImpl<PubAuditLogEntityM
         pubauditLogModel.setAmt(money);
         pubauditLogModel.setRemark(param.getOpinion());
         pubauditLogModel.setAtype(atype);
+        String pofId = UUID.randomUUID().toString();
+        pubauditLogModel.setPofId(pofId);
 
         SimpleDateFormat df2 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         pubauditLogModel.setServDateTime(df2.format(new Date()));
@@ -92,6 +97,19 @@ public class PubAuditLogEntityServiceImpl extends ServiceImpl<PubAuditLogEntityM
 
         baseMapper.insert(pubauditLogModel);
 
+    }
+
+    @Override
+    public PubAuditLogEntity findLastAudit( String flowCode,  String mlid, Integer node) {
+        return this.lambdaQuery()
+                .eq(PubAuditLogEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PubAuditLogEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .eq(PubAuditLogEntity::getBillid, mlid)
+                .eq(PubAuditLogEntity::getFlowcode, flowCode)
+                .eq(PubAuditLogEntity::getAtype, "已审核")
+                .eq(node != null, PubAuditLogEntity::getNodeseq, node)
+                .orderByDesc(PubAuditLogEntity::getLogid)
+                .one();
     }
 }
 

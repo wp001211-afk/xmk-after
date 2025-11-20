@@ -83,6 +83,15 @@ public interface AuditService {
     JSONObject queryCheckLog(AuditParam param, BillnoType types, DocumentStatus status);
 
     /**
+     * 销审
+     * @param param 免审核参数
+     * @param types 单据类型
+     * @param status 单据状态
+     * @return 审核结果
+     */
+    Object noAudit(AuditParam param,BillnoType types,DocumentStatus status);
+
+    /**
      * 查询用户审核日志
      * @param params 日志参数
      * @param types 单据类型

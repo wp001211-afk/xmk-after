@@ -85,4 +85,16 @@ public interface PubObjFlowEntityService extends IService<PubObjFlowEntity> {
      * @return 审核流Model
      */
     List<PubObjFlowEntity> selectByCon(String billType, String mlid);
+
+    /**
+     * 修改节点是否完结, 审核人
+     * @param flowCode 流程代码
+     * @param djlx 单据类型
+     * @param djh 单据号
+     * @param node 节点代码
+     * @param isAudit 是否完结(修改)
+     * @param auditName 审核人(修改)
+     */
+    void updateIsAuditAndSpecificCheckPerson(String flowCode, String djlx, String djh, Integer node,
+                                             String isAudit, String auditName);
 } 

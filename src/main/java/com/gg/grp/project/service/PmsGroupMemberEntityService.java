@@ -41,8 +41,7 @@ public interface PmsGroupMemberEntityService extends IService<PmsGroupMemberEnti
 
     /**
      * 删除指定项目流水号下的所有项目小组成员信息
-     * @param xmlsh 项目流水号
      */
-    void del(Integer xmlsh,String xmbh);
+    void del(String xmbh);
 
 }

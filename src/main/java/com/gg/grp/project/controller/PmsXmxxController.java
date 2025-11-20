@@ -59,8 +59,8 @@ public class PmsXmxxController {
     public Result<ProjectBillParam> saveOne(@RequestBody ProjectBillParam param){
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
-        String newXmbh = pmsXmxxEntityService.getNewXmbh(gsdm, kjnd);
-        Integer newXmlsh = pmsXmxxEntityService.getNewXmlsh(gsdm, kjnd);
+        String newXmbh = param.getPmsXmxxVO().getXmbh();
+        Integer newXmlsh = param.getPmsXmxxVO().getXmlsh();
 
         PmsXmxxDTO dto = pmsXmxxDVMapStruct.toDTO(param.getPmsXmxxVO());
         dto = pmsXmxxEntityService.saveOne(dto, newXmlsh, newXmbh);
@@ -112,6 +112,11 @@ public class PmsXmxxController {
 
     }
 
+    /**
+     * 更新项目信息
+     * @param param 项目信息参数
+     * @return 更新结果
+     */
     @RequestMapping(value = "/update",method = {RequestMethod.POST})
     public Result<ProjectBillParam> updateOne(@RequestBody ProjectBillParam param){
         PmsXmxxDTO dto = pmsXmxxDVMapStruct.toDTO(param.getPmsXmxxVO());
@@ -131,12 +136,18 @@ public class PmsXmxxController {
 
         return Result.success(param);
     }
+
+    /**
+     * 删除项目信息
+     * @param xmbh 项目编号
+     * @return 删除结果
+     */
     @RequestMapping(value = "/delete",method = {RequestMethod.POST})
     public Result<ProjectBillParam> deleteOne(String xmbh){
         try {
-            pmsXmxxEntityService.del(param.getPmsXmxxVO().getXmlsh(), param.getPmsXmxxVO().getXmbh());
-            pmsFundsSourceEntityService.del(param.getPmsXmxxVO().getXmlsh(), param.getPmsXmxxVO().getXmbh());
-            pmsGroupMemberEntityService.del(param.getPmsXmxxVO().getXmlsh(), param.getPmsXmxxVO().getXmbh());
+            pmsXmxxEntityService.del(xmbh);
+            pmsFundsSourceEntityService.del(xmbh);
+            pmsGroupMemberEntityService.del(xmbh);
             return Result.success("删除成功");
         } catch (Exception e) {
             throw new GlobalException("系统异常，删除失败!");

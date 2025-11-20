@@ -74,7 +74,7 @@
     <!-- 查询最大日志ID -->
     <select id="selectMaxLogID" resultType="java.lang.Integer">
         SELECT
-            NVL(MAX(TO_NUMBER(LOGID)), 0) as maxLogID
+            NVL(MAX(TO_NUMBER(LOGID))+1, 0) as maxLogID
         FROM PUBAUDITLOG
     </select>
 </mapper>

@@ -8,10 +8,9 @@ import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.exception.GlobalException;
-import com.gg.grp.base.common.tool.StringTool;
+import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
-import com.gg.grp.project.controller.PmsXmxxController;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
@@ -45,7 +44,7 @@ import java.util.Optional;
 * @description 针对表【PMS_XMXX(项目申报——项目信息主表)】的数据库操作Service实现
 * @createDate 2025-11-12 11:32:14
 */
-@Service
+@Service("pmsXmxxEntityServiceImpl")
 public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, PmsXmxxEntity>
     implements PmsXmxxEntityService, ProjectUpdateAudit, ProjectLifeService {
 
@@ -79,6 +78,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
             pmsXmxxDTO.setLrrid(LoginInfo.getCurrEmployeeCode());
             pmsXmxxDTO.setLrrmc(LoginInfo.getCurrEmployeeName());
             pmsXmxxDTO.setLrrq(LocalDateTime.now());
+            pmsXmxxDTO.setJedx(AmountToChineseUtil.convert(pmsXmxxDTO.getSbje()));
             pmsXmxxDTO.setShzt(1);
             pmsXmxxDTO.setLczt(1);
             pmsXmxxDTO.setDel(0);
@@ -138,10 +138,9 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void del(Integer xmlsh, String xmbh) {
+    public void del(String xmbh) {
         LambdaUpdateWrapper<PmsXmxxEntity> ew = new LambdaUpdateWrapper<>();
-        ew.eq(PmsXmxxEntity::getXmlsh, xmlsh)
-                .eq(PmsXmxxEntity::getXmbh, xmbh)
+        ew.eq(PmsXmxxEntity::getXmbh, xmbh)
                 .eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsXmxxEntity::getDel, 0)
                 .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
@@ -201,18 +200,24 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         entity.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
         entity.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
         entity.setUpdateTime(LocalDateTime.now());
-        if (param.getCzmc().equals("提交")){
-            entity.setSsrid(LoginInfo.getCurrEmployeeCode());
-            entity.setSsrmc(LoginInfo.getCurrEmployeeName());
-            entity.setSsrq(LocalDateTime.now());
-        }
-        if(param.getCzmc().equals("审核")){
-            if (shzt == 4){
-                entity.setLczt(2);
+        if (StringUtils.isNotBlank(param.getCzmc())) {
+            switch (param.getCzmc()) {
+                case "提交":
+                    entity.setSsrid(LoginInfo.getCurrEmployeeCode());
+                    entity.setSsrmc(LoginInfo.getCurrEmployeeName());
+                    entity.setSsrq(LocalDateTime.now());
+                    break;
+                case "审核":
+                    if (shzt == 4) {
+                        entity.setLczt(2);
+                    }
+                    entity.setShrid(LoginInfo.getCurrEmployeeCode());
+                    entity.setShrmc(LoginInfo.getCurrEmployeeName());
+                    entity.setShrq(LocalDateTime.now());
+                    break;
+                default:
+                    break;
             }
-            entity.setShrid(LoginInfo.getCurrEmployeeCode());
-            entity.setShrmc(LoginInfo.getCurrEmployeeName());
-            entity.setShrq(LocalDateTime.now());
         }
         updateById(entity);
 

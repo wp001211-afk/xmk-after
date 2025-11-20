@@ -13,7 +13,7 @@ import java.util.stream.Stream;
  */
 @Getter
 public enum DocumentStatus {
-    PHS("000013", "PHSService", "PHSService", "项目申报", "PHS", 1),
+    PMS("000101", "pmsXmxxEntityServiceImpl", "pmsXmxxEntityServiceImpl", "项目申报", "PMS", 1),
     HB6("000014", "ProjectFundService", "GBSService", "预算申报", "GBS", 2),
     G6("", "", "GBService", "采购阶段", "CG", 5),
     C6LX("000018", "PurchaseService", "C6LXService", "采购方式", "C6LX", 5),

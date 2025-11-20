@@ -76,16 +76,23 @@ public class AuditServiceImpl implements AuditService {
 
         // 获取工作流实体
         PubWorkFlowEntity workflow = pubWorkFlowEntityService
-                .findByCon(String.valueOf(types.getCode()), types.getCode());
+                .findByCon(types.getModCode(), types.getCode());
         String flowCode = workflow.getFlowCode();
-
-        // 不是指定状态 --> 提交给aop处理
-        param.setCzmc("提交");
-        objectService.updateState(param, flowCode, BillCheckStatusEnum.COMMIT.getStatus(), AuditStatusConstants.START_CHECK_NODE, 1);
 
         // 触发app
         AuditServiceImpl auditService = applicationContext.getBean(AuditServiceImpl.class);
         Map<Integer, List<PubObjFlowTempEntity>> integerListMap = auditService.commitProxy(types, param.getBillNo(), param.getMoney().doubleValue(), param.getAuditor(), objectService);
+
+        Integer beginSHJD = integerListMap.keySet().stream()
+                .min(Integer::compareTo)
+                .map(integerListMap::get)
+                .filter(list -> !list.isEmpty())
+                .map(list -> list.get(0).getJddm())
+                .orElse(null);
+        // 不是指定状态 --> 提交给aop处理
+        param.setCzmc("提交");
+        objectService.updateState(param, flowCode, BillCheckStatusEnum.COMMIT.getStatus(), AuditStatusConstants.START_CHECK_NODE, beginSHJD);
+
         // 获取项目生命周期服务并返回详情
         ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
         return projectLifeService.getDetail(null, param.getBillId(), param.getBillNo());
@@ -142,17 +149,18 @@ public class AuditServiceImpl implements AuditService {
 
         // 获取工作流实体
         PubWorkFlowEntity workflow = pubWorkFlowEntityService
-                .findByCon(String.valueOf(types.getCode()), types.getCode());
+                .findByCon(types.getModCode(), types.getCode());
 
         ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
         String flowcode = workflow.getFlowCode();
         Class<?> objClass = obj.getClass();
 
+        param.setCzmc("收回");
         objectService.updateState(param, flowcode, BillCheckStatusEnum.RETURN.getStatus(), AuditStatusConstants.CURRENT_CHECK_NODE, AuditStatusConstants.START_CHECK_NODE);
 
         // 插入审核日志
         pubAuditLogEntityService.insertAuditLog(types, param, workflow,
-                getObjNextShjd(objClass, obj), param.getMoney(), "收回", null);
+                getObjNextShjd(objClass, obj), param.getMoney(), "收回", "送审人");
 
         return projectLifeService.getDetail(null, param.getBillId(), param.getBillNo());
     }
@@ -165,7 +173,7 @@ public class AuditServiceImpl implements AuditService {
         //查询单据目前情况--判断单据是否存在
         Object obj = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
                 .orElseThrow(() -> new GlobalException("单据不存在"));
-        PubWorkFlowEntity workFlowEntity = pubWorkFlowEntityService.findByCon(String.valueOf(types.getCode()), types.getCode());
+        PubWorkFlowEntity workFlowEntity = pubWorkFlowEntityService.findByCon(types.getModCode(), types.getCode());
         ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
         String flowCode = workFlowEntity.getFlowCode();
         Class<?> objClass = obj.getClass();
@@ -183,7 +191,7 @@ public class AuditServiceImpl implements AuditService {
         Object obj = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
                 .orElseThrow(() -> new GlobalException("单据不存在"));
 
-        PubWorkFlowEntity workflow = pubWorkFlowEntityService.findByCon(String.valueOf(types.getCode()), types.getCode());
+        PubWorkFlowEntity workflow = pubWorkFlowEntityService.findByCon(types.getModCode(), types.getCode());
         ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
         String flowcode = workflow.getFlowCode();
         Class<?> objClass = obj.getClass();
@@ -206,6 +214,7 @@ public class AuditServiceImpl implements AuditService {
        // 注：这里审核状态使审核节点一步
         int tempCurrentSHJD = getObjCurrShjd(objClass, obj);
         int tempNextSHJD = getObjNextShjd(objClass, obj);
+        //会审校验
         pubObjFlowEntityService.countersignCorrect(pubObjFlowEntity);
         pubObjFlowEntityService.updateByCon(pubObjFlowEntity, flowcode, Integer.toString(types.getCode()), param.getBillNo(), tempNextSHJD);
         if ("1".equals(pubObjFlowEntity.getIsaudit())){
@@ -320,6 +329,116 @@ public class AuditServiceImpl implements AuditService {
         result.put("logTitleList", logTitleList);
 
         return result;
+    }
+
+    @Override
+    public Object noAudit(AuditParam param, BillnoType types, DocumentStatus status) {
+        //获取单据对应的服务层
+        ProjectUpdateAudit objectService = Optional.ofNullable(projectUpdateAuditMap.get(status.getObjectServiceName()))
+                .orElseThrow(() -> new GlobalException("单据服务不存在，请联系管理员"));
+        // 查询单据目前情况--判断单据是否存在
+        Object obj = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
+                .orElseThrow(() -> new GlobalException("单据不存在"));
+        //获取审批流id
+        PubWorkFlowEntity workflow = pubWorkFlowEntityService.findByCon(types.getModCode(), types.getCode());
+        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
+        String flowCode = workflow.getFlowCode();
+        Class<?> objClass = obj.getClass();
+        Integer nowNode = getObjCurrShjd(objClass, obj);
+        String shzt = getObjShzt(objClass, obj);
+        if (shzt != null) {
+            //审核状态要对应 BillCheckStatusEnum 枚举的状态
+            switch (shzt) {
+                case "1":
+                    throw new GlobalException(400, "单子处于保存状态，不能销审");
+                case "2":
+                    throw new GlobalException(400, "单子处于送审状态，不能销审");
+                case "5":
+                    throw new GlobalException(400, "单子处于退回状态，不能销审");
+                //TODO 这里是加了终审后的判断，如果单子处于终审状态，不能销审 不需要去掉即可 不用改后面的判断逻辑
+                case "4":
+                throw new GlobalException(400, "单子处于终审状态，不能销审");
+            }
+        }
+        //获取审核最新的一条日志记录id 只有审核人才能进行销审
+        PubAuditLogEntity pubauditlogModel = pubAuditLogEntityService.findLastAudit(flowCode, param.getBillNo(), null);
+        if (pubauditlogModel == null) {
+            throw new GlobalException(400, "未找到对应的审核记录，无法进行销审操作");
+        } else if (!Objects.equals(LoginInfo.getCurrEmployeeCode(), pubauditlogModel.getAuditorid())) {
+            throw new GlobalException(400, "当前用户：" + LoginInfo.getCurrEmployeeCode() + "不是审核人" + pubauditlogModel.getAuditorid() + "，无权执行销审操作");
+        }
+        List<PubObjFlowEntity> pubObjFlowModels = pubObjFlowEntityService.selectByBillno(param.getBillNo());
+        //TODO 如果终审后需要销审，要走这个判断，现在是在前面加了校验 终审后不能销审如需要去掉前面的校验 这个地方不用改动 进入判断即可
+        if (nowNode.equals(AuditStatusConstants.FINAL_CHECK_NODE_FLAG)) {
+            PubObjFlowEntity nowFlow = pubObjFlowModels.stream()
+//                    .filter(a -> "1".equals(a.getIsaudit()))
+                    .max(Comparator.comparingInt(a -> Integer.parseInt(a.getAuditFlag())))
+                    .orElseThrow(() -> new GlobalException(400, "未找到单据:" + param.getBillNo() + "的审核流程"));
+            nowNode = Integer.parseInt(nowFlow.getAuditFlag());
+        }
+        //查询上一个审核节点及日志
+        Integer finalNowNode = nowNode;
+        PubObjFlowEntity beforeFlow = pubObjFlowModels.stream()
+                .filter(item -> finalNowNode == Integer.parseInt(item.getAuditAftFlag()))
+                .findFirst().orElse(null);
+        //TODO 会签的销审待完善 目前是会签不允许销审
+        if (beforeFlow != null && beforeFlow.getCountersignFlag()){
+//            String specificCheckPerson = beforeFlow.getSpecificCheckPerson();
+//            if (StringUtils.isNotBlank(specificCheckPerson)) {
+//                // 解析已审核人员列表
+//                List<String> approvedReviewers = Arrays.asList(
+//                        specificCheckPerson.replaceAll("[\"|\\]|\\[]", "").split(",")
+//                );
+//
+//                // 过滤掉空字符串
+//                approvedReviewers = approvedReviewers.stream()
+//                        .filter(StringUtils::isNotBlank)
+//                        .collect(Collectors.toList());
+//
+//                // 如果只有一个审核人或没有审核人，执行正常的节点回退
+//                if (approvedReviewers.size() <= 1) {
+//                    // 继续执行正常销审逻辑 - 回退节点
+//                    // 现有的后续逻辑会处理节点回退
+//                } else {
+//                    // 多个审核人 - 只从列表中移除当前审核人
+//                    List<String> updatedReviewers = approvedReviewers.stream()
+//                            .filter(reviewer -> !reviewer.equals(LoginInfo.getCurrEmployeeName()))
+//                            .collect(Collectors.toList());
+//
+//                    String updatedReviewerStr = updatedReviewers.isEmpty() ? "" :
+//                            "\"" + String.join(",", updatedReviewers) + "\"";
+//
+//                    // 仅更新 specificCheckPerson 字段
+//                    pubObjFlowEntityService.updateIsAuditAndSpecificCheckPerson(
+//                            flowCode, types.getCode().toString(), param.getBillNo(),
+//                            Integer.parseInt(beforeFlow.getAuditFlag()),
+//                            beforeFlow.getIsaudit(), // 保持相同的 isaudit 状态
+//                            updatedReviewerStr);
+//                }
+//            }
+            throw new GlobalException(400, "当前节点为会签节点，不能进行销审操作");
+        }
+        int beforeNode = beforeFlow != null ? Integer.parseInt(beforeFlow.getAuditFlag()) : -9;
+        pubObjFlowEntityService.updateIsAuditAndSpecificCheckPerson(flowCode, types.getCode().toString(),param.getBillNo(), nowNode, "0", "");
+        if(beforeNode == -9){
+            objectService.updateState(param, flowCode, BillCheckStatusEnum.COMMIT.getStatus(), beforeNode, nowNode);
+        }
+        // 插入审核日志
+        param.setCzmc("销审");
+        objectService.updateState(param, flowCode, BillCheckStatusEnum.AUDIT.getStatus(), beforeNode, nowNode);
+        pubAuditLogEntityService.insertAuditLog(types, param, workflow,
+                beforeNode, param.getMoney(), "退回上一步", "销审");
+        return  projectLifeService.getDetail(null,param.getBillId(),param.getBillNo());
+    }
+
+    private static String getObtFlowCode(Class<?> objClass, Object obj) {
+        try {
+            Field field = objClass.getDeclaredField("flowCode");
+            field.setAccessible(true);
+            return String.valueOf(field.get(obj));
+        } catch (Exception e) {
+            throw new GlobalException("单据未拥有填报人字段，请联系管理员查看");
+        }
     }
     private static String getObjShzt(Class<?> objClass, Object obj) {
         try {

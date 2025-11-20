@@ -212,17 +212,6 @@ public class CommonAopConfig {
             //设置会签标识
             pubObjFlowModel.setCountersignFlag(models.get(0).getCountersignFlag());
             pubObjFlowService.insert(pubObjFlowModel);
-            try {
-                if (i==0){
-                    ProjectUpdateAudit projectUpdateAudit = (ProjectUpdateAudit) args[4];
-                    AuditParam auditParam = (AuditParam) args[0];
-                    if (!Objects.isNull(projectUpdateAudit)){
-                        projectUpdateAudit.updateState(auditParam, flowCode, BillCheckStatusEnum.COMMIT.getStatus(), -9, Integer.valueOf(pubObjFlowModel.getAuditFlag()));
-                    }
-                }
-            } catch (Exception e) {
-                throw new GlobalException("提交时单据类型异常，请联系管理员！");
-            }
             //只插入向 PAO_SHFlow 插入最后一条审核信息
             if(i==(nodes.size()-1)) {
                 paoSHFlowMapper.deletePAOSHFlowByMXDH(mlid);
@@ -260,6 +249,7 @@ public class CommonAopConfig {
             newLogID = 1;
         }
         pubauditlogModel.setLogid(newLogID);
+        pubauditlogModel.setLogseq(newLogID);
         //储存网页端的单据编号
         pubauditlogModel.setBillid(mlid);
         pubauditlogModel.setBillname(pubworkflowModel.getBizName());
@@ -278,6 +268,8 @@ public class CommonAopConfig {
         pubauditlogModel.setAuditor(LoginInfo.getCurrEmployeeName());
         pubauditlogModel.setCertigierid(0);
         pubauditlogModel.setCertigier("");
+        String pofId = UUID.randomUUID().toString();
+        pubauditlogModel.setPofId(pofId);
         //设置日期格式
         SimpleDateFormat df1 = new SimpleDateFormat("yyyyMMddHHmmss");
         pubauditlogModel.setAdatetime(df1.format(new Date()));
