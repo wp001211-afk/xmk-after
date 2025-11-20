@@ -41,10 +41,5 @@ public class PmsSpecialProjectType extends BaseEntity {
     /** 类型名称 */
     @TableField("NAME")
     private String name;
-
-    /** 删除标志（0-未删除，1-已删除） */
-    @TableField("DEL")
-    @TableLogic(value = "0", delval = "1")
-    private Integer del;
 }
 

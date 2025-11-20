@@ -1,7 +1,6 @@
 package com.gg.grp.projectBaseConfig.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -115,35 +114,31 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
     }
 
     /**
-     * 批量删除专项类型配置（逻辑删除）
+     * 批量删除专项类型配置
      *
      * @param ids 需要删除的专项类型配置主键
      * @return 结果
      */
     @Override
     public boolean deletePmsSpecialProjectTypeByIds(String[] ids) {
-        String employeeCode = LoginInfo.getCurEmployeeCode();
-        LambdaUpdateWrapper<PmsSpecialProjectType> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.set(PmsSpecialProjectType::getDel, 1)
-                .set(PmsSpecialProjectType::getUpdateBy, employeeCode)
-                .in(ids.length > 0, PmsSpecialProjectType::getSpecialProjectTypeId, Arrays.asList(ids));
-        return this.update(null, updateWrapper);
+        if (ids == null || ids.length == 0) {
+            return false;
+        }
+        return this.removeByIds(Arrays.asList(ids));
     }
 
     /**
-     * 删除专项类型配置信息（逻辑删除）
+     * 删除专项类型配置信息
      *
      * @param id 专项类型配置主键
      * @return 结果
      */
     @Override
     public boolean deletePmsSpecialProjectTypeById(String id) {
-        String employeeCode = LoginInfo.getCurEmployeeCode();
-        LambdaUpdateWrapper<PmsSpecialProjectType> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.set(PmsSpecialProjectType::getDel, 1)
-                .set(PmsSpecialProjectType::getUpdateBy, employeeCode)
-                .eq(PmsSpecialProjectType::getSpecialProjectTypeId, id);
-        return this.update(null, updateWrapper);
+        if (!StringUtils.hasText(id)) {
+            return false;
+        }
+        return this.removeById(id);
     }
 
     /**
@@ -165,17 +160,22 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
         String employeeCode = LoginInfo.getCurEmployeeCode();
         
         // 批量插入新数据
-        List<PmsSpecialProjectType> entities = typeList.stream().map(dto -> {
+        List<PmsSpecialProjectType> entities = typeList.stream().filter(dto ->
+            StringUtils.hasText(dto.getCode()) || StringUtils.hasText(dto.getName())
+        ).map(dto -> {
+            dto.setSpecialProjectTypeId(null);
             PmsSpecialProjectType entity = new PmsSpecialProjectType();
             BeanUtils.copyProperties(dto, entity);
             entity.setSpecialProjectId(specialProjectId);
             entity.setGsdm(gsdm);
             entity.setKjnd(kjnd);
             entity.setCreateBy(employeeCode);
-            entity.setDel(0);
             return entity;
         }).collect(Collectors.toList());
         
+        if (entities.isEmpty()) {
+            return true;
+        }
         return this.saveBatch(entities);
     }
 
@@ -189,7 +189,7 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
     public List<PmsSpecialProjectTypeVO> selectBySpecialProjectId(String specialProjectId) {
         LambdaQueryWrapper<PmsSpecialProjectType> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(PmsSpecialProjectType::getSpecialProjectId, specialProjectId)
-                   .orderByAsc(PmsSpecialProjectType::getCreateTime);
+                   .orderByDesc(PmsSpecialProjectType::getCreateTime);
         
         List<PmsSpecialProjectType> entities = this.list(queryWrapper);
         return entities.stream()
@@ -198,7 +198,7 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
     }
 
     /**
-     * 根据专项主表ID删除类型配置（逻辑删除）
+     * 根据专项主表ID删除类型配置
      *
      * @param specialProjectId 专项主表ID
      * @return 结果
@@ -206,16 +206,16 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteBySpecialProjectId(String specialProjectId) {
-        String employeeCode = LoginInfo.getCurEmployeeCode();
-        LambdaUpdateWrapper<PmsSpecialProjectType> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.set(PmsSpecialProjectType::getDel, 1)
-                .set(PmsSpecialProjectType::getUpdateBy, employeeCode)
-                .eq(PmsSpecialProjectType::getSpecialProjectId, specialProjectId);
-        return this.update(null, updateWrapper);
+        if (!StringUtils.hasText(specialProjectId)) {
+            return false;
+        }
+        LambdaQueryWrapper<PmsSpecialProjectType> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(PmsSpecialProjectType::getSpecialProjectId, specialProjectId);
+        return this.remove(queryWrapper);
     }
 
     /**
-     * 批量保存或更新专项类型配置（有id则更新，无id则新增）
+     * 批量保存或更新专项类型配置
      *
      * @param typeList 专项类型配置列表
      * @param specialProjectId 关联的专项主表ID
