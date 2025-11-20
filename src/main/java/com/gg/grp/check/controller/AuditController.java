@@ -6,6 +6,7 @@ import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.tool.FieldValidator;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.service.AuditService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping(value = "/api/audit")
 @RequiredArgsConstructor
+@Tag(name = "审核接口管理", description = "审核相关管理接口")
 public class AuditController {
     @Autowired
     private AuditService auditService;
@@ -115,6 +117,14 @@ public class AuditController {
         return Result.success(object);
     }
 
+    @PostMapping("/{djbs}/noAudit")
+    public Result<Object> noAudit(@PathVariable("djbs") String djbs,@RequestBody AuditParam param) {
+        param.validateParam();
+        DocumentStatus status = DocumentStatus.findByModeCode(djbs);
+        BillnoType types = BillnoType.findByModeCode(djbs);
+        Object object = auditService.noAudit(param, types, status);
+        return Result.success(object);
+    }
 //    /**
 //     * 批量提交
 //     * @param djbs 单据类型

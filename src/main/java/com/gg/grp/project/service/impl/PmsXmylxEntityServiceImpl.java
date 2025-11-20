@@ -114,6 +114,18 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
     }
 
     @Override
+    public void updateSbzt(String xmbh, String status) {
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        LambdaUpdateWrapper<PmsXmylxEntity> ew = new LambdaUpdateWrapper<>();
+        ew .eq(PmsXmylxEntity::getXmbh, xmbh)
+                .eq(PmsXmylxEntity::getGsdm, gsdm)
+                .eq(PmsXmylxEntity::getDel, 0)
+                .eq(PmsXmylxEntity::getKjnd, kjnd)
+                .set(PmsXmylxEntity::getSbzt, status);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void del(String xmbh) {
         LambdaUpdateWrapper<PmsXmylxEntity> ew = new LambdaUpdateWrapper<>();

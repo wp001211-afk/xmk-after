@@ -18,6 +18,7 @@ import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.project.vo.PmsFundsSourceVO;
 import com.gg.grp.project.vo.PmsGroupMemberVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,6 +37,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/project")
+@Tag(name = "项目申报管理", description = "项目申报管理接口")
 public class PmsXmxxController {
 
     @Autowired
@@ -90,7 +92,7 @@ public class PmsXmxxController {
     }
 
     /**
-     * 根据项目流水号和项目编号查询项目信息
+     * 根据项目编号查询项目信息
      * @param xmbh 项目编号
      * @return 项目信息
      */
@@ -112,6 +114,11 @@ public class PmsXmxxController {
 
     }
 
+    /**
+     * 修改项目信息
+     * @param param 项目信息参数
+     * @return 修改结果
+     */
     @RequestMapping(value = "/update",method = {RequestMethod.POST})
     public Result<ProjectBillParam> updateOne(@RequestBody ProjectBillParam param){
         PmsXmxxDTO dto = pmsXmxxDVMapStruct.toDTO(param.getPmsXmxxVO());

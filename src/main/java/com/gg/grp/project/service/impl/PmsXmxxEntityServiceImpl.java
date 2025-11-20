@@ -25,6 +25,7 @@ import com.gg.grp.project.service.PmsFundsSourceEntityService;
 import com.gg.grp.project.service.PmsGroupMemberEntityService;
 import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.project.mapper.PmsXmxxEntityMapper;
+import com.gg.grp.project.service.PmsXmylxEntityService;
 import com.gg.grp.project.vo.PmsFundsSourceVO;
 import com.gg.grp.project.vo.PmsGroupMemberVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
@@ -61,6 +62,8 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     private PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
     @Autowired
     private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
+    @Autowired
+    private PmsXmylxEntityService pmsXmylxEntityService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -87,6 +90,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
             PmsXmxxEntity entity = pmsXmxxEDMapStruct.toEntity(pmsXmxxDTO);
             boolean saved = save(entity);
             if (saved) {
+                pmsXmylxEntityService.updateSbzt(xmbh,"已申报");
                 return pmsXmxxEDMapStruct.toDTO(entity);
             } else {
                 throw new GlobalException("保存异常");
@@ -148,6 +152,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
                 .set(PmsXmxxEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())
                 .set(PmsXmxxEntity::getDelTime, LocalDateTime.now());
         boolean updated = update(ew);
+        pmsXmylxEntityService.updateSbzt(xmbh,"未申报");
         if (!updated) {
             throw new GlobalException("删除异常");
         }
@@ -261,7 +266,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         param.setPmsXmxxVO(pmsXmxxVO);
         param.setFundsSourceList(fundsSourceVOS);
         param.setGroupMemberList(groupMemberVOS);
-        return Result.success(param);
+        return param;
     }
 }
 
