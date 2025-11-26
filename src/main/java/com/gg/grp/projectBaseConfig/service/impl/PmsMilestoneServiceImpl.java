@@ -38,8 +38,7 @@ public class PmsMilestoneServiceImpl extends ServiceImpl<PmsMilestoneMapper, Pms
         queryWrapper.eq(StringUtils.hasText(dto.getKjnd()), PmsMilestone::getKjnd, dto.getKjnd())
                 .like(StringUtils.hasText(dto.getMilestoneCode()), PmsMilestone::getMilestoneCode, dto.getMilestoneCode())
                 .like(StringUtils.hasText(dto.getStatusName()), PmsMilestone::getStatusName, dto.getStatusName())
-                .eq(PmsMilestone::getGsdm, gsdm)
-                .orderByDesc(PmsMilestone::getMilestoneCode);
+                .eq(PmsMilestone::getGsdm, gsdm);
 
         IPage<PmsMilestone> entityPage = this.page(page, queryWrapper);
         Page<PmsMilestoneVO> voPage = new Page<>(entityPage.getCurrent(), entityPage.getSize(), entityPage.getTotal());
