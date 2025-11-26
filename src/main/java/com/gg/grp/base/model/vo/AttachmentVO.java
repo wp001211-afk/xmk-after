@@ -1,5 +1,7 @@
 package com.gg.grp.base.model.vo;
 
+import com.alibaba.fastjson.annotation.JSONField;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
@@ -73,6 +75,21 @@ public class AttachmentVO {
      */
     @JsonProperty("djh")
     private String djh;
+
+    /**
+     * 一级附件类型
+     */
+    @JSONField(name = "levelOneType")
+    private String levelOneType;
+
+    /**
+     * 二级附件分类
+     */
+    @JSONField(name = "levelTwoType")
+    private String levelTwoType;
+
+    @JSONField(name = "name")
+    private String name;
     
     /**
      * 是否明细 "0"-否，"1"-是

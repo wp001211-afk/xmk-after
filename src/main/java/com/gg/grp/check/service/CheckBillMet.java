@@ -1,0 +1,38 @@
+package com.gg.grp.check.service;
+
+import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.check.vo.CheckBillVO;
+
+import java.util.List;
+
+/**
+ * @author: WangPeng
+ * @createTime: 2025/11/25 20:14
+ * @description:
+ * @version: v1.0
+ */
+public interface CheckBillMet {
+    /**
+     * 审核简易信息
+     * @param param QuerySimpleParam模型
+     * @return BillSimpleCustom模型
+     */
+    List<CheckBillVO> queryCheckBill(QueryCheckParam param);
+
+    /**
+     * 查询简易信息
+     * @param param QuerySimpleParam模型
+     * @param rn 记录序号
+     * @param total 当前结果数量
+     * @return BillSimpleCustom模型
+     */
+    List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total);
+
+    /**
+     * 查询审核日志总数
+     * @param param QuerySimpleParam模型
+     * @return 总数
+     */
+    Long findLogTotal(QueryCheckParam param);
+}
+

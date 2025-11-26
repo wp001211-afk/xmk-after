@@ -7,18 +7,23 @@
         SELECT 
             a.FJID as fjid,
             a.FJMC as fjmc,
+            a.FJMC as name,
             a.FJLX as fjlx,
             a.FJDX as fjdx,
             a.LRR as lrr,
             a.LR_RQ as lrRq,
             r.DJLX as djlx,
-            r.DJH as djh
+            r.DJH as djh,
+            r.LEVEL_TWO_TYPE,
+            r.LEVEL_ONE_TYPE
         FROM GPM_ATTACHMENT a
         INNER JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
         WHERE r.GSDM = #{gsdm}
           AND r.KJND = #{kjnd}
           AND r.DJLX = #{djlx}
           AND r.DJH = #{djh}
+        AND r.LEVEL_ONE_TYPE = #{levelOneType}
+        and r.LEVEL_TWO_TYPE = #{levelTwoType}
         ORDER BY a.LR_RQ DESC
     </select>
     
@@ -62,18 +67,27 @@
         SELECT
             a.FJID as fjid,
             a.FJMC as fjmc,
+            a.FJMC as name,
             a.FJLX as fjlx,
             a.FJDX as fjdx,
             a.LRR as lrr,
             a.LR_RQ as lrRq,
             r.DJLX as djlx,
-            r.DJH as djh
+            r.DJH as djh,
+            r.LEVEL_TWO_TYPE,
+            r.LEVEL_ONE_TYPE
         FROM GPM_ATTACHMENT a
         LEFT JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
         WHERE r.GSDM = #{gsdm}
           AND r.KJND = #{kjnd}
           AND r.DJLX = #{djlx}
           AND a.LRR_ID = #{zydm}
+        <if test="levelOneType != null and levelOneType != '' ">
+              AND r.LEVEL_ONE_TYPE = #{levelOneType}
+        </if>
+        <if test="levelTwoType != null and levelTwoType != '' ">
+            AND r.LEVEL_TWO_TYPE = #{levelTwoType}
+        </if>
           AND (r.DJH = '' OR r.DJH IS NULL)
         ORDER BY a.LR_RQ DESC
     </select>

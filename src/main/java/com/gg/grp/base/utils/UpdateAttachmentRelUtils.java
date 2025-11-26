@@ -29,7 +29,7 @@ public class UpdateAttachmentRelUtils {
     }
 
     public static boolean updateRel(BillnoType billnoType, String djh) {
-        List<AttachmentVO> attachmentlist = attachmentService.getAttachmentlist(billnoType.getBillType());
+        List<AttachmentVO> attachmentlist = attachmentService.getAttachmentlist(billnoType.getBillType(),"","");
         if (attachmentlist != null && !attachmentlist.isEmpty()) {
             for (AttachmentVO attachmentVO : attachmentlist) {
                 LambdaUpdateWrapper<GpmAttachmentRel> attachmentUpdateWrapper = new LambdaUpdateWrapper<>();

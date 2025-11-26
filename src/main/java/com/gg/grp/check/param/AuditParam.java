@@ -51,7 +51,7 @@ public class AuditParam {
      */
     public void validateParam() {
         FieldValidator.requireNonBlank(this.getBillNo(), "单据编号");
-        FieldValidator.requireNonNull(this.getBillId(), "单据ID");
+//        FieldValidator.requireNonNull(this.getBillId(), "单据ID");
         FieldValidator.requireNonNull(this.getMoney(), "金额");
     }
 

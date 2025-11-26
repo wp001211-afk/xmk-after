@@ -104,12 +104,14 @@ public class AttachmentController {
 
             // 调用服务查询附件列表
             if (StringUtils.isBlank(attachmentUploadDTO.getDjh())) {
-                List<AttachmentVO> result = attachmentService.getAttachmentlist(attachmentUploadDTO.getDjlx());
+                List<AttachmentVO> result = attachmentService.getAttachmentlist(attachmentUploadDTO.getDjlx()
+                        ,attachmentUploadDTO.getLevelOneType(),attachmentUploadDTO.getLevelTwoType());
                 log.info("查询单据关联的附件列表成功，数量：{}", result.size());
                 return Result.success(result);
             }else {
                 // 调用服务查询附件列表
-                List<AttachmentVO> result = attachmentService.queryAttachmentsByBill(attachmentUploadDTO.getDjlx(), attachmentUploadDTO.getDjh());
+                List<AttachmentVO> result = attachmentService.queryAttachmentsByBill(attachmentUploadDTO.getDjlx(), attachmentUploadDTO.getDjh()
+                        ,attachmentUploadDTO.getLevelOneType(),attachmentUploadDTO.getLevelTwoType());
                 log.info("查询单据关联的附件列表成功，数量：{}", result.size());
                 return Result.success(result);
             }

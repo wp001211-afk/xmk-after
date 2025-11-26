@@ -12,6 +12,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author: WangPeng
@@ -151,7 +152,7 @@ public class PmsXmxxVO {
      * 项目性质名称
      */
     @JSONField(name = "xmxzmc")
-    private String xmxzmc;
+    private List<String> xmxzmc;
 
     /**
      * 资金计划预算
@@ -163,8 +164,6 @@ public class PmsXmxxVO {
      * 申报时间
      */
     @JSONField(name = "sbsj")
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime sbsj;
 
     /**

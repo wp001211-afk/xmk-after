@@ -156,7 +156,7 @@ public class AuditServiceImpl implements AuditService {
         Class<?> objClass = obj.getClass();
 
         param.setCzmc("收回");
-        objectService.updateState(param, flowcode, BillCheckStatusEnum.RETURN.getStatus(), AuditStatusConstants.CURRENT_CHECK_NODE, AuditStatusConstants.START_CHECK_NODE);
+        objectService.updateState(param, flowcode, BillCheckStatusEnum.ACCOUNTED.getStatus(), AuditStatusConstants.CURRENT_CHECK_NODE, AuditStatusConstants.START_CHECK_NODE);
 
         // 插入审核日志
         pubAuditLogEntityService.insertAuditLog(types, param, workflow,
@@ -278,6 +278,7 @@ public class AuditServiceImpl implements AuditService {
                     .findFirst().orElse(null);
             assert pofm != null;
             result.put("isaudit", pofm.getIsaudit());
+            result.put("auditor",pofm.getShrmc());
             logTitleList.add(result);
         });
 

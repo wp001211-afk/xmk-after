@@ -35,4 +35,9 @@ public class ProjectBillParam {
     @JSONField(name = "groupMemberList")
     private List<PmsGroupMemberVO> groupMemberList;
 
+    /**
+     * 申报类型 区分计划内申报-1和计划外申报-2
+     */
+    private Integer sblx;
+
 }

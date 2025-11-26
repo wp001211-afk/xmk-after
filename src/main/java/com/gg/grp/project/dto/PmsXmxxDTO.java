@@ -6,6 +6,7 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author: WangPeng
@@ -123,7 +124,7 @@ public class PmsXmxxDTO {
     /**
      * 项目性质名称
      */
-    private String xmxzmc;
+    private List<String> xmxzmc;
 
     /**
      * 资金计划预算

@@ -1,10 +1,15 @@
 package com.gg.grp.project.service.impl;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.check.model.PubWorkFlowEntity;
+import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.check.service.CheckBillFactory;
+import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.service.PubWorkFlowEntityService;
+import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.mapStruct.PmsXmxxEDMapStruct;
 import com.gg.grp.project.mapper.PmsXmxxEntityMapper;
@@ -18,9 +23,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @author: WangPeng
@@ -30,7 +37,7 @@ import java.util.Map;
  */
 @Transactional
 @Service
-public class ProjectQryServiceImpl implements ProjectQryService {
+public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
 
     @Autowired
     private PmsXmxxEntityMapper pmsXmxxMapper;
@@ -168,5 +175,25 @@ public class ProjectQryServiceImpl implements ProjectQryService {
         pageInfo.setList(pmsXmxxMapStruct.toDTO(entities));
         return pageInfo;
 
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
+        return queryCheckBill(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
+        List<CheckBillVO> list = pmsXmxxMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(), LoginInfo.getCurrEmployeeName()).stream()
+                .peek(item -> item.setBillType(BillnoType.PMS.getModCode())).collect(Collectors.toList());
+        return pmsXmxxMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .peek(item -> item.setBillType(BillnoType.PMS.getModCode())).collect(Collectors.toList());
+    }
+
+    @Override
+    public Long findLogTotal(QueryCheckParam param) {
+        return 0L;
     }
 }

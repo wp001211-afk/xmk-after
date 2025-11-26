@@ -19,7 +19,6 @@ public enum BillnoType {
     /**
      * 资产申请目录
      */
-    ZCSQ(301, "ASSET", "ZCSQ", "资产申请", "asset-01"),
     PMS(101, "PMS", "PMS", "项目申报","pms-01");
 
     /**

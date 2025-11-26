@@ -3,7 +3,9 @@ package com.gg.grp.project.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
@@ -15,6 +17,7 @@ import com.gg.grp.project.param.ProjectBillParam;
 import com.gg.grp.project.service.PmsFundsSourceEntityService;
 import com.gg.grp.project.service.PmsGroupMemberEntityService;
 import com.gg.grp.project.service.PmsXmxxEntityService;
+import com.gg.grp.project.service.PmsXmylxEntityService;
 import com.gg.grp.project.vo.PmsFundsSourceVO;
 import com.gg.grp.project.vo.PmsGroupMemberVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
@@ -26,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -52,6 +56,8 @@ public class PmsXmxxController {
     private PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
     @Autowired
     private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
+    @Autowired
+    private PmsXmylxEntityService pmsXmylxEntityService;
     /**
      * 保存项目信息
      * @param param 项目信息参数
@@ -61,20 +67,35 @@ public class PmsXmxxController {
     public Result<ProjectBillParam> saveOne(@RequestBody ProjectBillParam param){
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
-        String newXmbh = param.getPmsXmxxVO().getXmbh();
-        Integer newXmlsh = param.getPmsXmxxVO().getXmlsh();
-
-        PmsXmxxDTO dto = pmsXmxxDVMapStruct.toDTO(param.getPmsXmxxVO());
-        dto = pmsXmxxEntityService.saveOne(dto, newXmlsh, newXmbh);
-        PmsXmxxVO pmsXmxxVO = pmsXmxxDVMapStruct.toVO(dto);
-
+        String newXmbh = "";
+        Integer newXmlsh =0;
         List<PmsFundsSourceVO> fundsSourceList = param.getFundsSourceList();
         if (fundsSourceList.isEmpty()){
             throw new RuntimeException("请填写资金来源");
         }
         List<PmsFundsSourceDTO> fundsSourceDTOS = pmsFundsSourceDVMapStruct.toDTO(fundsSourceList);
-        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.saveList(fundsSourceDTOS, newXmlsh, newXmbh);
+        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = new ArrayList<>();
+        if (param.getSblx()==1){
+            newXmbh = param.getPmsXmxxVO().getXmbh();
+            newXmlsh = param.getPmsXmxxVO().getXmlsh();
+            pmsFundsSourceDTOS = pmsFundsSourceEntityService.updateList(fundsSourceDTOS, newXmlsh, newXmbh);
+        }
+       if (param.getSblx()==2){
+           newXmbh = pmsXmxxEntityService.getNewXmbh(gsdm, kjnd);
+           pmsFundsSourceDTOS = pmsFundsSourceEntityService.saveList(fundsSourceDTOS, newXmlsh, newXmbh);
+       }
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
+        PmsXmxxDTO dto = pmsXmxxDVMapStruct.toDTO(param.getPmsXmxxVO());
+        dto = pmsXmxxEntityService.saveOne(dto, newXmlsh, newXmbh);
+        PmsXmxxVO pmsXmxxVO = pmsXmxxDVMapStruct.toVO(dto);
+
+//        List<PmsFundsSourceVO> fundsSourceList = param.getFundsSourceList();
+//        if (fundsSourceList.isEmpty()){
+//            throw new RuntimeException("请填写资金来源");
+//        }
+//        List<PmsFundsSourceDTO> fundsSourceDTOS = pmsFundsSourceDVMapStruct.toDTO(fundsSourceList);
+//        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.saveList(fundsSourceDTOS, newXmlsh, newXmbh);
+//        List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
 
         List<PmsGroupMemberVO> groupMemberList = param.getGroupMemberList();
         if (groupMemberList.isEmpty()){
@@ -84,6 +105,10 @@ public class PmsXmxxController {
         List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.saveList(groupMemberDTOS, newXmlsh, newXmbh);
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
 
+        if (param.getSblx()==2){
+            UpdateAttachmentRelUtils.updateRel(BillnoType.PMS, newXmbh);
+        }
+        pmsXmylxEntityService.updateSbzt(newXmbh, "已申报");
         param.setPmsXmxxVO(pmsXmxxVO);
         param.setFundsSourceList(fundsSourceVOS);
         param.setGroupMemberList(groupMemberVOS);
@@ -131,6 +156,7 @@ public class PmsXmxxController {
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
         param.setFundsSourceList(fundsSourceVOS);
 
+        UpdateAttachmentRelUtils.updateRel(BillnoType.PMS, param.getPmsXmxxVO().getXmbh());
         List<PmsGroupMemberDTO> groupMemberDTOS = pmsGroupMemberDVMapStruct.toDTO(param.getGroupMemberList());
         List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.updateList(groupMemberDTOS, param.getPmsXmxxVO().getXmlsh(), param.getPmsXmxxVO().getXmbh());
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);

@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
@@ -36,10 +37,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 /**
 * @author 123
@@ -88,6 +86,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
             pmsXmxxDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
             pmsXmxxDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
             PmsXmxxEntity entity = pmsXmxxEDMapStruct.toEntity(pmsXmxxDTO);
+            entity.setId(null);
             boolean saved = save(entity);
             if (saved) {
                 pmsXmylxEntityService.updateSbzt(xmbh,"已申报");
@@ -122,6 +121,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         pmsXmxxDTO.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
         pmsXmxxDTO.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
         pmsXmxxDTO.setUpdateTime(LocalDateTime.now());
+        pmsXmxxDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
 
         PmsXmxxEntity entity = pmsXmxxEDMapStruct.toEntity(pmsXmxxDTO);
 
@@ -165,21 +165,30 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     @Override
     public String getNewXmbh(String gsdm,String kjnd){
 
-        String newXmbh = "PMS"+LoginInfo.getCurrAccountantYear();
+        StringBuilder bef = new StringBuilder("PMS-JHW");
+        LambdaQueryWrapper<PmsXmxxEntity> ew = new LambdaQueryWrapper<>();
+        int maxBillCode = 0;
+        ew.eq(PmsXmxxEntity::getGsdm, gsdm)
+                .eq(PmsXmxxEntity::getKjnd, kjnd)
+                        .likeRight(PmsXmxxEntity::getXmbh, bef.append(kjnd))
+                                .orderByDesc(PmsXmxxEntity::getXmbh);
 
-        Map<String, Object> params = new HashMap<>();
-        params.put("gsdm", gsdm);
-        params.put("kjnd",kjnd);
-        Integer newXmlsh = baseMapper.getNewXmlsh(params);
-
-        if(newXmlsh == null){
-            newXmbh = newXmbh.concat("000001");
-        }else {
-            newXmbh = newXmbh.concat(StringUtils.leftPad(String.valueOf(newXmlsh), 6, "0"));
-
+        List<PmsXmxxEntity> list = list(ew);
+        if(!list.isEmpty()){
+            PmsXmxxEntity pmsXmxxEntity = list.get(0);
+            maxBillCode = Integer.parseInt(pmsXmxxEntity.getXmbh().substring(pmsXmxxEntity.getXmbh().length()-6, pmsXmxxEntity.getXmbh().length()));
+        }
+        int newBillCode = maxBillCode +1;
+        String billCode = String.valueOf(newBillCode);
+        while(true){
+            if(billCode.length() == 6){
+                break;
+            }else{
+                billCode = "0"+billCode;
+            }
         }
 
-        return newXmbh;
+        return bef.append("-").append(billCode).toString();
     }
     @Override
     public Integer getNewXmlsh(String gsdm, String kjnd) {
@@ -196,7 +205,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
     @Override
     public void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer  nextSHJD) {
-        PmsXmxxEntity entity = Optional.ofNullable(getById(param.getBillId())).orElseThrow(() -> new GlobalException("项目申报单不存在！"));
+        PmsXmxxDTO entity = Optional.ofNullable(findByXmbh(param.getBillNo())).orElseThrow(() -> new GlobalException("项目申报单不存在！"));
         entity.setShzt(shzt);
         entity.setCurrentShjd(currSHJD);
         entity.setNextShjd(nextSHJD);
@@ -223,7 +232,8 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
                     break;
             }
         }
-        updateById(entity);
+        PmsXmxxEntity xmxxEntity = pmsXmxxEDMapStruct.toEntity(entity);
+        updateById(xmxxEntity);
 
     }
 

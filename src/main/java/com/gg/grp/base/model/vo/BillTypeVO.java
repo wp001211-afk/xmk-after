@@ -1,5 +1,6 @@
 package com.gg.grp.base.model.vo;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
@@ -12,6 +13,6 @@ public class BillTypeVO {
     /**
      * 名称
      */
-    @JsonProperty("name")
+    @JSONField(name = "name")
     private String comment;
 }

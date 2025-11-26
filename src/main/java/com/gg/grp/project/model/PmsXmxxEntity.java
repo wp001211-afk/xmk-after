@@ -19,7 +19,7 @@ public class PmsXmxxEntity {
     /**
      * 主键ID
      */
-    @TableId(value = "ID")
+    @TableId(value = "ID", type = IdType.AUTO)
     private Long id;
 
     /**

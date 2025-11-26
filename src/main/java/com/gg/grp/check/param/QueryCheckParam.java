@@ -1,0 +1,59 @@
+package com.gg.grp.check.param;
+
+import com.alibaba.fastjson.annotation.JSONField;
+import com.gg.grp.base.common.enums.BillnoType;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+/**
+ * @author: WangPeng
+ * @createTime: 2025/11/25 20:17
+ * @description:
+ * @version: v1.0
+ */
+@Data
+public class QueryCheckParam {
+
+    /**
+     * 页码
+     */
+    @JSONField(name = "pageNum")
+    private Integer pageNum;
+
+    /**
+     * 每页数量
+     */
+    @JSONField(name = "pageSize")
+    private Integer pageSize;
+
+    /**
+     * 开始时间
+     */
+    @JSONField(name = "startTime")
+    private LocalDateTime startTime;
+
+    /**
+     * 结束时间
+     */
+    @JSONField(name = "endTime")
+    private LocalDateTime endTime;
+    /**
+     * 单据类型
+     */
+//    @JSONField(deserializeUsing = BillTypeByModeDeserializer.class)
+    @JSONField(name = "billType")
+    protected BillnoType billType;
+
+    /**
+     * 单据编号
+     */
+    @JSONField(name = "billNo")
+    protected String billNo;
+
+    /**
+     * 状态
+     */
+//    @JSONField(serialize = false, deserializeUsing = StatusDeserializer.class)
+    protected Integer status;
+}

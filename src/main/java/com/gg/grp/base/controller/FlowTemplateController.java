@@ -83,15 +83,15 @@ public class FlowTemplateController {
         LambdaQueryWrapper<PubObjFlowTempEntity> pubObjFlowTempWrapper = new LambdaQueryWrapper<>();
         pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getGsdm, LoginInfo.getCurrCorpCode());
         pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getDjlxid, billTypeId);
-        pubObjFlowTempWrapper.orderByAsc(PubObjFlowTempEntity::getXh);
+        pubObjFlowTempWrapper.orderByAsc(PubObjFlowTempEntity::getJdmc);
         List<PubObjFlowTempEntity> pubObjFlowTempList = pubObjFlowTempService.list(pubObjFlowTempWrapper);
         List<FlowTemplateNodeVO> nodeVoList = new ArrayList<>();
 
         FlowTemplateNodeVO currentFlowTemplateNodeVO = null;
-        String lastXh = null;
+        Integer lastXh = null;
 
         for (PubObjFlowTempEntity pubObjFlowTemp : pubObjFlowTempList) {
-            String currentXh = pubObjFlowTemp.getXh();
+            Integer currentXh = pubObjFlowTemp.getJddm();
 
             // 如果序号变化或当前节点为空，创建新节点
             if (currentFlowTemplateNodeVO == null || !currentXh.equals(lastXh)) {

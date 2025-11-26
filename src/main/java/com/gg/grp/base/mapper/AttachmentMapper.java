@@ -23,7 +23,8 @@ public interface AttachmentMapper extends BaseMapper<GpmAttachment> {
      * @param djh 单据号
      * @return 附件列表
      */
-    List<AttachmentVO> queryAttachmentsByBill(
+    List<AttachmentVO> queryAttachmentsByBill(@Param("levelOneType")String levelOneType,
+                                              @Param("levelTwoType") String levelTwoType,
             @Param("gsdm") String gsdm,
             @Param("kjnd") String kjnd,
             @Param("djlx") String djlx,
@@ -67,5 +68,10 @@ public interface AttachmentMapper extends BaseMapper<GpmAttachment> {
      */
     GpmAttachment getAttachmentById(@Param("fjid") String fjid);
 
-    List<AttachmentVO> getAttachmentlist(@Param("djlx") String djlx, @Param("zydm") String currEmployeeCode, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
+    List<AttachmentVO> getAttachmentlist(@Param("levelOneType")String levelOneType,
+                                         @Param("levelTwoType") String levelTwoType,
+                                         @Param("djlx") String djlx,
+                                         @Param("zydm") String currEmployeeCode,
+                                         @Param("gsdm") String gsdm,
+                                         @Param("kjnd") String kjnd);
 }

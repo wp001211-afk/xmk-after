@@ -48,6 +48,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
             dto.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
             dto.setXmlsh(xmlsh);
             dto.setXmbh(xmbh);
+            dto.setSbzt("未申报");
 
             PmsXmylxEntity entity = pmsXmylxEDMapStruct.toEntity(dto);
             boolean saved = save(entity);
@@ -123,6 +124,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
                 .eq(PmsXmylxEntity::getDel, 0)
                 .eq(PmsXmylxEntity::getKjnd, kjnd)
                 .set(PmsXmylxEntity::getSbzt, status);
+        update(ew);
     }
 
     @Override

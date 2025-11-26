@@ -17,6 +17,16 @@ public class AttachmentUploadDTO {
      * 单据号
      */
     private String djh;
+
+    /**
+     * 一级附件类型
+     */
+    private String levelOneType;
+
+    /**
+     * 二级附件类型
+     */
+    private String levelTwoType;
     
     /**
      * 是否明细 "0"-否，"1"-是

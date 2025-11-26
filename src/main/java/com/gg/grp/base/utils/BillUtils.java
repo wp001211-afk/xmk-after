@@ -52,9 +52,9 @@ public class BillUtils {
      */
     public static String generateBillNo(BillnoType billnoType) {
         // 如果是资产申请目录，使用特殊格式：ZCSQ年月日0001
-        if (billnoType == BillnoType.ZCSQ) {
-            return generateZcSqmlBillNo();
-        }
+//        if (billnoType == BillnoType.ZCSQ) {
+//            return generateZcSqmlBillNo();
+//        }
         
         // 如果是资产申请明细，使用特殊格式：ZCSQMX年月日0001
 //        if (billnoType == BillnoType.ZCSQMX) {

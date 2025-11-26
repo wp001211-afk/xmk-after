@@ -1,10 +1,13 @@
 package com.gg.grp.project.mapper;
 
 import com.alibaba.fastjson.JSONObject;
+import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -17,6 +20,8 @@ import java.util.Map;
 public interface PmsXmxxEntityMapper extends BaseMapper<PmsXmxxEntity> {
 
     Integer getNewXmlsh(Map<String, Object> params);
+
+     String getNewXmbh(Map<String, Object> params);
 
     List<PmsXmxxEntity> queryProjectList(Map<String, Object> params);
 
@@ -43,6 +48,20 @@ public interface PmsXmxxEntityMapper extends BaseMapper<PmsXmxxEntity> {
      */
     JSONObject findAuditorInfo(@Param("mlid") String mlid, @Param("con") String shtj, @Param("kjnd") String kjnd, @Param("gsdm") String gsdm);
 
+
+    /**
+     * 审核简易信息
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param param QuerySimpleParam模型
+     * @param rn 记录序号
+     * @param total 当前结果数量
+     * @param proposer 审核人
+     * @return BillSimpleCustom模型
+     */
+    List<CheckBillVO> queryCheckBill(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                                  @Param("p") QueryCheckParam param, @Param("rn") Long rn,
+                                  @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 }
 
 

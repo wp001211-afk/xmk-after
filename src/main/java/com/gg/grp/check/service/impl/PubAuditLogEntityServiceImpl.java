@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -86,7 +87,7 @@ public class PubAuditLogEntityServiceImpl extends ServiceImpl<PubAuditLogEntityM
         pubauditLogModel.setPofId(pofId);
 
         SimpleDateFormat df2 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        pubauditLogModel.setServDateTime(df2.format(new Date()));
+        pubauditLogModel.setServDateTime(LocalDateTime.now());
         //获取本机信息
         try {
             String computerMsg = InetAddress.getLocalHost().getHostName()

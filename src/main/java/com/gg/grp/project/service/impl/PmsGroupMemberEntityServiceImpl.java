@@ -49,11 +49,13 @@ public class PmsGroupMemberEntityServiceImpl extends ServiceImpl<PmsGroupMemberE
                 item.setXmbh(xmbh);
                 item.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
                 item.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
-                item.setCreateTime(LocalDateTime.now());
                 item.setXh(xh.getAndIncrement());
             }).collect(Collectors.toList());
             List<PmsGroupMemberEntity> entityList = pmsGroupMemberEDMapStruct.toEntity(dtos);
-            boolean b = saveBatch(entityList);
+            boolean b = true;
+            for (PmsGroupMemberEntity entity : entityList){
+                 b = b && save(entity);
+            }
             if (b) {
                 return findByBid(xmbh);
             }else {
@@ -88,8 +90,7 @@ public class PmsGroupMemberEntityServiceImpl extends ServiceImpl<PmsGroupMemberE
             pmsGroupMemberEDMapStruct.toEntity(updatePmsGroupMemberDTOS1)
                     .forEach(item -> {
                         LambdaUpdateWrapper<PmsGroupMemberEntity> ew = new LambdaUpdateWrapper<>();
-                        ew.eq(PmsGroupMemberEntity::getXmlsh, xmlsh)
-                                .eq(PmsGroupMemberEntity::getXmbh, xmbh)
+                        ew.eq(PmsGroupMemberEntity::getXmbh, xmbh)
                                 .eq(PmsGroupMemberEntity::getGsdm, gsdm)
                                 .eq(PmsGroupMemberEntity::getDel, "0")
                                 .eq(PmsGroupMemberEntity::getKjnd, kjnd)

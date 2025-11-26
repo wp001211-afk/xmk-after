@@ -53,4 +53,16 @@ public class GpmAttachmentRel {
      */
     @TableField("SFMX")
     private String sfmx;
+
+    /**
+     * 一级分类
+     */
+    @TableField("LEVEL_ONE_TYPE")
+    private String levelOneType;
+
+    /**
+     * 二级分类
+     */
+    @TableField("LEVEL_TWO_TYPE")
+    private String levelTwoType;
 } 

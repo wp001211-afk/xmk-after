@@ -70,8 +70,8 @@
 
     <sql id="Base_Column_List">
         ID,GSDM,KJND,XMLSH,XMBH,XMMC,
-        ZXDM,ZXMC,ZXLXDM,ZXLXMC,SBRDM,
-        SBRMC,SBND,SBBMDM,SBBMMC,JSCYBMDM,
+        ZXDM,ZXMC,ZXLXDM,ZXLXMC,TBRDM,
+        TBRMC,SBND,SBBMDM,SBBMMC,JSCYBMDM,
         JSCYBMMC,XMFZRDM,XMFZRMC,XMFZR_PHONE,XMXZDM,
         XMXZMC,ZJJHYS,SBSJ,SBJE,JEDX,
         PROJECT_BEGIN_TIME,PROJECT_END_TIME,XMZQ,SYLXDM,SYLXMC,
@@ -88,14 +88,20 @@
         where GSDM = #{gsdm}
           and KJND = #{kjnd}
     </select>
+    <select id="getNewXmbh" resultType="java.lang.String">
+        select max() + 1 as newXmlsh
+        from PMS_XMXX
+        where GSDM = #{gsdm}
+          and KJND = #{kjnd}
+    </select>
     <select id="queryProjectList" resultType="com.gg.grp.project.model.PmsXmxxEntity">
         select
         <include refid="Base_Column_List"/>
         from PMS_XMXX a
         where a.GSDM = #{gsdm}
-        and SBRDM = #{sbrdm}
+          AND a.DEL = 0
         <if test="sbrdm != null and sbrdm !=''">
-            and a.SBRDM = #{sbrdm}
+            and a.TBRDM = #{sbrdm}
         </if>
         <if test="startTime != null ">
             and a.SBSJ &gt;= #{startTime}
@@ -114,7 +120,7 @@
         </if>
         <if test="sbbm != null and sbbm != ''">
 <!--             and (a.SBBMDM like '%' + #{sbbm} + '%' or a.SBBMMC like '%' + #{sbbm} + '%')-->
-            and (a.SBBMDM = #{sbbm} + '%')
+            and (a.SBBMDM = #{sbbm})
         </if>
         <if test="shzt != null and shzt != ''">
             and a.SHZT = #{shzt}
@@ -135,18 +141,80 @@
     </select>
     <select id="queryProjectCheckList" resultType="com.gg.grp.project.model.PmsXmxxEntity">
         select
-        <include refid="Base_Column_List"/>
+        a.ID,
+        a.GSDM,
+        a.KJND,
+        a.XMLSH,
+        a.XMBH,
+        a.XMMC,
+        a.ZXDM,
+        a.ZXMC,
+        a.ZXLXDM,
+        a.ZXLXMC,
+        a.TBRDM,
+        a.TBRMC,
+        a.SBND,
+        a.SBBMDM,
+        a.SBBMMC,
+        a.JSCYBMDM,
+        a.JSCYBMMC,
+        a.XMFZRDM,
+        a.XMFZRMC,
+        a.XMFZR_PHONE,
+        a.XMXZDM,
+        a.XMXZMC,
+        a.ZJJHYS,
+        a.SBSJ,
+        a.SBJE,
+        a.JEDX,
+        a.PROJECT_BEGIN_TIME,
+        a.PROJECT_END_TIME,
+        a.XMZQ,
+        a.SYLXDM,
+        a.SYLXMC,
+        a.SYBMDM,
+        a.SYBMMC,
+        a.NDXTGLYDM,
+        a.NDXTGLYMC,
+        a.IS_NEED_FWQ,
+        a.GLFWQ,
+        a.REMARK,
+        a.LRRID,
+        a.LRRMC,
+        a.LRRQ,
+        a.SSRID,
+        a.SSRMC,
+        a.SSRQ,
+        a.FLOW_CODE,
+        a.CURRENT_SHJD,
+        a.NEXT_SHJD,
+        a.SHRID,
+        a.SHRMC,
+        a.SHRQ,
+        a.SHZT,
+        a.LCZT,
+        a.CREATE_PEOPLE_ID,
+        a.CREATE_PEOPLE_NAME,
+        a.CREATE_TIME,
+        a.UPDATE_PEOPLE_ID,
+        a.UPDATE_PEOPLE_NAME,
+        a.UPDATE_TIME,
+        a.DEL_PEOPLE_ID,
+        a.DEL_PEOPLE_NAME,
+        a.DEL_TIME
         ,flow.shr as shrList
         , (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
         from PMS_XMXX a
         right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.XMBH = flow.DJH and
         a.NEXT_SHJD = flow.AUDIT_FLAG
         where a.GSDM = #{gsdm}
+        AND a.DEL = 0
         and a.shzt in (2,3)
+          and flow.ISAUDIT = 0
         AND INSTR(flow.shr, #{proposer}) > 0
-        AND INSTR(flow.specificCheckPerson, #{zyxm}) = 0
+        AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
         <if test="sbrdm != null and sbrdm !=''">
-            and a.SBRDM = #{sbrdm}
+            and a.TBRDM = #{sbrdm}
         </if>
         <if test="startTime != null ">
             and a.SBSJ &gt;= #{startTime}
@@ -188,10 +256,11 @@
         <include refid="Base_Column_List"/>
         FROM
         PUBAUDITLOG  aud
-        LEFT JOIN PMS_XMXX  ON AUD.GSDM = .GSDM AND AUD.KJND = .KJND AND AUD.DJH = .XMBH
+        LEFT JOIN PMS_XMXX  a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND AND AUD.DJH = a.XMBH
         WHERE aud.gsdm = #{gsdm}
         AND  MODNAME = #{modeName}
         AND  aud.FLOWCODE = #{flowcode}
+        AND a.DEL = 0
         <if test="startTime != null ">
             and a.ADATETIME &gt;= #{startTime}
         </if>
@@ -229,24 +298,85 @@
     </select>
     <select id="queryProjectCheckedList" resultType="com.gg.grp.project.model.PmsXmxxEntity">
         select
-            <include refid="Base_Column_List"/>
+        a.ID,
+        a.GSDM,
+        a.KJND,
+        a.XMLSH,
+        a.XMBH,
+        a.XMMC,
+        a.ZXDM,
+        a.ZXMC,
+        a.ZXLXDM,
+        a.ZXLXMC,
+        a.TBRDM,
+        a.TBRMC,
+        a.SBND,
+        a.SBBMDM,
+        a.SBBMMC,
+        a.JSCYBMDM,
+        a.JSCYBMMC,
+        a.XMFZRDM,
+        a.XMFZRMC,
+        a.XMFZR_PHONE,
+        a.XMXZDM,
+        a.XMXZMC,
+        a.ZJJHYS,
+        a.SBSJ,
+        a.SBJE,
+        a.JEDX,
+        a.PROJECT_BEGIN_TIME,
+        a.PROJECT_END_TIME,
+        a.XMZQ,
+        a.SYLXDM,
+        a.SYLXMC,
+        a.SYBMDM,
+        a.SYBMMC,
+        a.NDXTGLYDM,
+        a.NDXTGLYMC,
+        a.IS_NEED_FWQ,
+        a.GLFWQ,
+        a.REMARK,
+        a.LRRID,
+        a.LRRMC,
+        a.LRRQ,
+        a.SSRID,
+        a.SSRMC,
+        a.SSRQ,
+        a.FLOW_CODE,
+        a.CURRENT_SHJD,
+        a.NEXT_SHJD,
+        a.SHRID,
+        a.SHRMC,
+        a.SHRQ,
+        a.SHZT,
+        a.LCZT,
+        a.CREATE_PEOPLE_ID,
+        a.CREATE_PEOPLE_NAME,
+        a.CREATE_TIME,
+        a.UPDATE_PEOPLE_ID,
+        a.UPDATE_PEOPLE_NAME,
+        a.UPDATE_TIME,
+        a.DEL_PEOPLE_ID,
+        a.DEL_PEOPLE_NAME,
+        a.DEL_TIME
         FROM
-        PUBAUDITLOG  aud
-        LEFT JOIN PMS_XMXX  ON AUD.GSDM = .GSDM AND AUD.KJND = .KJND AND AUD.DJH = .XMBH
-        WHERE aud.gsdm = #{gsdm}
-        AND  aud.kjnd = #{kjnd}
-        AND  AUDITORID = #{auditorId}
-        AND  MODNAME = #{modeName}
-        AND  aud.FLOWCODE = #{flowcode}
-        AND  ATYPE IN ( '已审核', '退回编制人' )
+        PUBAUDITLOG  AUD
+        LEFT JOIN PMS_XMXX  a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND AND AUD.BILLID = a.XMBH
+        WHERE AUD.gsdm = #{gsdm}
+        AND  AUD.kjnd = #{kjnd}
+        AND  AUD.AUDITORID = #{auditorId}
+        AND  AUD.MODNAME = #{modeName}
+        AND  AUD.FLOWCODE = #{flowCode}
+        AND  AUD.ATYPE IN ( '已审核', '退回编制人' )
+          AND a.DEL = 0
         <if test="startTime != null ">
-            and a.ADATETIME &gt;= #{startTime}
+            and AUD.SERVDATETIME &gt;= #{startTime}
         </if>
         <if test="endTime != null ">
-            and a.ADATETIME &lt;= #{endTime}
+            and AUD.SERVDATETIME &lt;= #{endTime}
         </if>
-        <if test = "shzt != null and shzt!='" >
-            AND ATYPE = #{shzt}
+        <if test = "shzt != null and shzt != '' " >
+            AND AUD.ATYPE = #{shzt}
         </if>
         <if test="sbrdm != null and sbrdm !=''">
             and a.SBRDM = #{sbrdm}
@@ -298,5 +428,43 @@
         where gsdm = #{gsdm}
           and kjnd = #{kjnd}
           and XMBH = #{mlid}
+    </select>
+    <select id="queryCheckBill" resultType="com.gg.grp.check.vo.CheckBillVO">
+        select * from(
+            select
+            a.ID,
+            a.GSDM,
+            a.KJND,
+            a.XMLSH,
+            a.XMBH,
+            a.XMMC,
+            a.ZXDM,
+            a.ZXMC,
+            flow.shr as shrList,
+            (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
+            from PMS_XMXX a
+            right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.XMBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+            where a.DEL = 0
+            AND a.shzt in (2,3)
+            AND flow.ISAUDIT = 0
+            AND a.GSDM = #{gsdm}
+            AND a.KJND = #{kjnd}
+            AND INSTR(flow.shr, #{proposer}) > 0
+            AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
+            <if test="p.billNo != null and p.billNo != ''">
+               and a.XMBH = #{p.billNo}
+            </if>
+            <if test="p.status != null and p.status != ''">
+               and a.SHZT  = #{p.status}
+            </if>
+            <if test="p.startTime != null ">
+                and a.SBSJ &gt;= #{p.startTime}
+            </if>
+            <if test="p.endTime != null ">
+                and a.SBSJ &lt;= #{p.endTime}
+            </if>
+            order by a.XMBH desc
+        )
+        WHERE ROWNUM &lt;= CASE WHEN #{p.pageNum} > #{total} THEN #{p.pageNum} - #{total} ELSE 0 END
     </select>
 </mapper>

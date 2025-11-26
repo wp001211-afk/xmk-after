@@ -31,6 +31,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -280,7 +281,7 @@ public class CommonAopConfig {
         pubauditlogModel.setAtype("送审");
 
         SimpleDateFormat df2 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        pubauditlogModel.setServDateTime(df2.format(new Date()));
+        pubauditlogModel.setServDateTime(LocalDateTime.now());
 
         //获取本机信息
         try {

@@ -47,7 +47,7 @@
     <logger name="org.mybatis" level="DEBUG"/>
 
     <!-- Spring Security日志 -->
-    <logger name="org.springframework.security" level="DEBUG"/>
+    <logger name="org.springframework.security" level="INFO"/>
 
     <!-- Redisson日志（屏蔽 DNSMonitor 的 DEBUG 输出） -->
     <logger name="org.redisson" level="WARN"/>

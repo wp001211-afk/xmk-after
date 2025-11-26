@@ -35,7 +35,7 @@ public interface AttachmentService {
      * @param djh 单据号
      * @return 附件列表
      */
-    List<AttachmentVO> queryAttachmentsByBill(String djlx, String djh);
+    List<AttachmentVO> queryAttachmentsByBill(String djlx, String djh, String levelOneType, String levelTwoType);
     
     /**
      * 查询单据的目录、明细和所有相关附件
@@ -67,5 +67,5 @@ public interface AttachmentService {
      */
     void previewAttachment(String fjid, HttpServletResponse response);
 
-    List<AttachmentVO> getAttachmentlist(String djlx);
+    List<AttachmentVO> getAttachmentlist(String djlx,String levelOneType,String levelTwoType);
 }

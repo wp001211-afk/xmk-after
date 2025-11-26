@@ -221,6 +221,8 @@ public class AttachmentServiceImpl implements AttachmentService {
             rel.setFjid(attachment.getFjid());
             rel.setGsdm(gsdm);
             rel.setKjnd(kjnd);
+            rel.setLevelOneType(dto.getLevelOneType());
+            rel.setLevelTwoType(dto.getLevelTwoType());
             rel.setDjlx(dto.getDjlx());
             if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getDjh())) {
                 rel.setDjh(dto.getDjh());
@@ -239,6 +241,8 @@ public class AttachmentServiceImpl implements AttachmentService {
             vo.setLrr(attachment.getLrr());
             vo.setLrRq(attachment.getLrRq());
             vo.setDjlx(dto.getDjlx());
+            vo.setLevelOneType(dto.getLevelOneType());
+            vo.setLevelTwoType(dto.getLevelTwoType());
             if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getDjh())) {
                 vo.setDjh(dto.getDjh());
             }
@@ -275,7 +279,7 @@ public class AttachmentServiceImpl implements AttachmentService {
     }
     
     @Override
-    public List<AttachmentVO> queryAttachmentsByBill(String djlx, String djh) {
+    public List<AttachmentVO> queryAttachmentsByBill(String djlx, String djh, String levelOneType,String levelTwoType) {
         try {
             // 参数校验
             if (!StringUtils.hasText(djlx)) {
@@ -291,13 +295,9 @@ public class AttachmentServiceImpl implements AttachmentService {
             }
             
             // 查询附件列表
-            List<AttachmentVO> attachments = attachmentMapper.queryAttachmentsByBill(gsdm, kjnd, djlx, djh);
+            List<AttachmentVO> attachments = attachmentMapper.queryAttachmentsByBill(levelOneType,levelTwoType,gsdm, kjnd, djlx, djh);
             
             // 设置下载和预览URL
-//            for (AttachmentVO vo : attachments) {
-//                vo.setDownloadUrl(finalBaseUrl + downloadUrlPrefix + vo.getFjid());
-//                vo.setPreviewUrl(finalBaseUrl + previewUrlPrefix + vo.getFjid());
-//            }
             attachments.forEach(attachmentVO -> {
                 attachmentVO.setDownloadUrl(finalBaseUrl + downloadUrlPrefix + attachmentVO.getFjid());
                 attachmentVO.setPreviewUrl(finalBaseUrl + previewUrlPrefix + attachmentVO.getFjid());
@@ -474,8 +474,8 @@ public class AttachmentServiceImpl implements AttachmentService {
     }
 
     @Override
-    public List<AttachmentVO> getAttachmentlist(String djlx) {
-        List<AttachmentVO> attachmentlist = attachmentMapper.getAttachmentlist(djlx, LoginInfo.getCurrEmployeeCode(), LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear());
+    public List<AttachmentVO> getAttachmentlist(String djlx,String levelOneType,String levelTwoType) {
+        List<AttachmentVO> attachmentlist = attachmentMapper.getAttachmentlist(levelOneType,levelTwoType,djlx, LoginInfo.getCurrEmployeeCode(), LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear());
         attachmentlist.forEach(attachmentVO -> {
             attachmentVO.setDownloadUrl(finalBaseUrl + downloadUrlPrefix + attachmentVO.getFjid());
             attachmentVO.setPreviewUrl(finalBaseUrl + previewUrlPrefix + attachmentVO.getFjid());

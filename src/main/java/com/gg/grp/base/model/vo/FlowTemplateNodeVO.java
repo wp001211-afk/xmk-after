@@ -26,7 +26,7 @@ public class FlowTemplateNodeVO {
     /**
      * 序号
      */
-    private String xh;
+    private Integer xh;
 
     /**
      * 节点内的审核人

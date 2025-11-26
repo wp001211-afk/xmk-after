@@ -1,8 +1,10 @@
 package com.gg.grp.base.common.config;
 
+import com.alibaba.fastjson.serializer.SerializeConfig;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.alibaba.fastjson.support.config.FastJsonConfig;
 import com.alibaba.fastjson.support.spring.FastJsonHttpMessageConverter;
+import com.gg.grp.base.common.serializer.LocalDateTimeSerializer;
 import com.gg.grp.base.interceptor.LoginInfoClearInterceptor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -18,6 +20,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import javax.annotation.PostConstruct;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
@@ -118,7 +121,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
         // 4. 设置日期格式
         fastJsonConfig.setDateFormat("yyyy-MM-dd HH:mm:ss");
-
+        // 5. 为LocalDateTime类型注册序列化器
+        fastJsonConfig.getSerializeConfig().put(LocalDateTime.class, new LocalDateTimeSerializer());
         // 5. 设置字符集
         fastConverter.setDefaultCharset(StandardCharsets.UTF_8);
 

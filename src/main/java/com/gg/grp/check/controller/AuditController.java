@@ -5,12 +5,21 @@ import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.tool.FieldValidator;
 import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.AuditService;
+import com.gg.grp.check.service.CheckBillFactory;
+import com.gg.grp.check.service.CheckBillMet;
+import com.gg.grp.check.vo.CheckBillVO;
+import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * @author: WangPeng
@@ -19,12 +28,14 @@ import org.springframework.web.bind.annotation.*;
  * @version: v1.0
  */
 @RestController
-@RequestMapping(value = "/api/audit")
+@RequestMapping(value = "/audit")
 @RequiredArgsConstructor
 @Tag(name = "审核接口管理", description = "审核相关管理接口")
 public class AuditController {
     @Autowired
     private AuditService auditService;
+    @Autowired
+    private CheckBillFactory checkBillFactory;
 
     /**
      * 审核
@@ -140,10 +151,49 @@ public class AuditController {
 //        Object object = auditService.queryUserCheckLog(params, types, status);
 //        return Result.success(object);
 //    }
+    /**
+     * 单据审核查询
+     */
+    @PostMapping(value = "checkSimple")
+    public Result<Object> checkBillSimple(@RequestBody QueryCheckParam param) {
+        long total;
 
+        if (param.getBillType() != null) {
+            CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
+            List<CheckBillVO> customs = billMet.queryCheckBill(param);
+            total = !customs.isEmpty() ? customs.get(0).getTotal() : 0;
+            PageInfo<CheckBillVO> pageInfo = new PageInfo<>(customs);
+            pageInfo.setTotal(total);
+            return Result.success(pageInfo);
+        }
+
+        long rn = 0L;
+        total = 0L;
+        List<CheckBillVO> result = new LinkedList<>();
+        for (BillnoType billType : BillnoType.values()) {
+            CheckBillMet billMet = checkBillFactory.createBill(billType);
+            List<CheckBillVO> customs = billMet.queryCheckBill(param, rn, (long) result.size());
+
+            if (!customs.isEmpty()) {
+                rn += customs.get(0).getTotal();
+
+                total += customs.get(0).getTotal();
+            } else {
+                long num = Optional.ofNullable(billMet.findLogTotal(param)).orElse(0L);
+                rn += num;
+                total += num;
+            }
+
+            result.addAll(customs);
+
+        }
+        PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
+        pageInfo.setTotal(total);
+        return Result.success(pageInfo);
+    }
     private void validateParam (AuditParam param){
         FieldValidator.requireNonBlank(param.getBillNo(), "单据编号");
-        FieldValidator.requireNonNull(param.getBillId(), "单据ID");
+//        FieldValidator.requireNonNull(param.getBillId(), "单据ID");
         FieldValidator.requireNonBlank(param.getOpinion(), "审核意见");
     }
 }

@@ -27,13 +27,13 @@ public class PageParams<T> {
      * 页数
      */
     @Schema(description = "页数")
-    protected Integer pages;
+    protected Integer pageNum;
 
     /**
      * 页总行数（每页大小）
      */
     @Schema(description = "每页显示条数，默认 20", example = "20")
-    private Long size;
+    private Long pageSize;
 
     /**
      * 分页对象
@@ -42,16 +42,16 @@ public class PageParams<T> {
 
     public PageParams(Long current, Long size) {
         this.current = current;
-        this.size = size;
+        this.pageSize = size;
     }
 
     public void setPages(Integer pages) {
-        this.pages = pages;
+        this.pageNum = pages;
         setCurrent((pages).longValue());
     }
 
     public void setPageNum(Integer pageNum) {
-        setSize(pageNum.longValue());
+        setPageSize(pageNum.longValue());
     }
 
     /**
@@ -62,7 +62,7 @@ public class PageParams<T> {
      */
     public <M> Page<M> getPage(Wrapper<M> wrapper){
         return new Page<>(this.current == null ? 1L : this.current,
-                this.size == null ? 20L : this.size);
+                this.pageSize == null ? 20L : this.pageSize);
     }
 
     /**
@@ -73,7 +73,7 @@ public class PageParams<T> {
      */
     public <M> Page<M> getPage(Class<M> modelClass){
         return new Page<>(this.current == null ? 1L : this.current,
-                this.size == null ? 20L : this.size);
+                this.pageSize == null ? 20L : this.pageSize);
     }
 
     public void setOrderBy(String orderByString){
@@ -90,7 +90,7 @@ public class PageParams<T> {
     public Page<T> getPage(){
         if (null == page){
             page = new Page<>(this.current == null ? 1L : this.current,
-                    this.size == null ? 20L : this.size);
+                    this.pageSize == null ? 20L : this.pageSize);
         }
         return page;
     }
