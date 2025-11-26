@@ -1,5 +1,6 @@
 package com.gg.grp.project.vo;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -11,48 +12,39 @@ import lombok.Data;
 @Data
 public class ProjectStatisticsVO {
 
-    /**
-     * 项目名称
-     */
+    @Schema(description = "项目名称")
     private String projectName;
-    /**
-     * 专项名称
-     */
+    
+    @Schema(description = "专项名称")
     private String specialProjectName;
-    /**
-     * 年度
-     */
+    
+    @Schema(description = "年度")
     private String kjnd;
-    /**
-     * 项目类型
-     */
+    
+    @Schema(description = "项目类型")
     private String projectType;
-    /**
-     * 预立项项目数
-     */
+    
+    @Schema(description = "预立项项目数")
     private Integer preApprovedCount;
-    /**
-     * 未申报项目数
-     */
+    
+    @Schema(description = "未申报项目数")
     private Integer notAppliedCount;
-    /**
-     * 剩余时间（天）
-     */
+    
+    @Schema(description = "剩余时间（天）")
     private String remainingDays;
-    /**
-     * 进度百分比
-     */
+    
+    @Schema(description = "进度百分比")
     private String progressPercent;
-    /**
-     * 项目状态
-     */
-    private String status;
-    /**
-     * 申报开始日期
-     */
+
+    @Schema(description = "操作状态（开启/关闭）")
+    private String operation;
+
+    @Schema(description = "计划外项目申报（开启/关闭）")
+    private String planOutsideApply;
+    
+    @Schema(description = "申报开始日期")
     private String applyStartDate;
-    /**
-     * 申报截止日期
-     */
+    
+    @Schema(description = "申报截止日期")
     private String applyEndDate;
 }

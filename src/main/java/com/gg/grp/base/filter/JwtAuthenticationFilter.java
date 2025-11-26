@@ -48,7 +48,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // 跳过公开路径的JWT验证
         if (isPublicPath(requestURI)) {
-            System.out.println("跳过公开路径的JWT验证: " + requestURI);
+//            System.out.println("跳过公开路径的JWT验证: " + requestURI);
             filterChain.doFilter(request, response);
             return;
         }
