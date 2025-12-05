@@ -13,14 +13,14 @@ import java.util.List;
  */
 public interface CheckBillMet {
     /**
-     * 审核简易信息
+     * 审核未审核简易信息
      * @param param QuerySimpleParam模型
      * @return BillSimpleCustom模型
      */
     List<CheckBillVO> queryCheckBill(QueryCheckParam param);
 
     /**
-     * 查询简易信息
+     * 查询未审核简易信息
      * @param param QuerySimpleParam模型
      * @param rn 记录序号
      * @param total 当前结果数量
@@ -34,5 +34,21 @@ public interface CheckBillMet {
      * @return 总数
      */
     Long findLogTotal(QueryCheckParam param);
+
+    /**
+     * 审核已简易信息
+     * @param param QuerySimpleParam模型
+     * @return BillSimpleCustom模型
+     */
+    List<CheckBillVO> queryCheckedBill(QueryCheckParam param);
+
+    /**
+     * 查询已简易信息
+     * @param param QuerySimpleParam模型
+     * @param rn 记录序号
+     * @param total 当前结果数量
+     * @return BillSimpleCustom模型
+     */
+    List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total);
 }
 

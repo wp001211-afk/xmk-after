@@ -6,6 +6,8 @@ import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
 import com.gg.grp.base.common.deserializer.BillLcztStatusJsonDeserializer;
 import com.gg.grp.base.common.serializer.BillCheckStatusObjectSerializer;
 import com.gg.grp.base.common.serializer.BillLcztStatusObjectSerializer;
+import com.gg.grp.base.model.vo.AttachmentVO;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.etsi.uri.x01903.v13.impl.OCSPRefsTypeImpl;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -334,7 +336,7 @@ public class PmsXmxxVO {
     @JSONField(name = "shzt")
     private Integer shzt;
 
-    @JSONField(name = "state",serializeUsing  = BillCheckStatusObjectSerializer.class,deserializeUsing = BillCheckStatusJsonDeserializer.class)
+    @JSONField(name = "state",deserializeUsing = BillCheckStatusJsonDeserializer.class)
     private String state;
 
     /**
@@ -345,6 +347,32 @@ public class PmsXmxxVO {
 
     @JSONField(name = "lcState",serializeUsing = BillLcztStatusObjectSerializer.class,deserializeUsing = BillLcztStatusJsonDeserializer.class)
     private String lcState;
+
+
+    @JSONField(name = "files")
+    List<AttachmentVO> files;
+
+    /**
+     * 是否上传申报项目
+     */
+    @JSONField(name = "sfscsbs")
+    private Boolean sfscsbs;
+
+    /**
+     * 是否上传建设方案
+     */
+    @JSONField(name = "sfscjsfa")
+    private Boolean sfscjsfa;
+
+    /**
+     *
+     * 如果一次上传两个附件 该字段初始值为0，在终审后修改为2
+     * 如果一次上传一个附件 该字段初始值为0，在终审后修改为1-->第二次上传之后再次提交审核 终审之后修改为2
+     * 附件审核状态（0初始值,1上传了一个附件终审,2两个附件都上传了）
+     */
+    @JSONField(name = "fjshzt")
+    @Schema(description = "附件审核状态")
+    private Integer fjshzt;
 
 //    /**
 //     * 创建人ID

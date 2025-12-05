@@ -17,6 +17,14 @@ public final class AuditStatusConstants {
     // ==================== 单据状态 ====================
 
     /**
+     * 单据状态标签
+     */
+    public static final String LABEL_KEY = "label";
+    /**
+     * 单据状态值
+     */
+    public static final String VALUE_KEY = "value";
+    /**
      * 单据状态 - 草稿
      */
     public static final String BILL_STATUS_DRAFT = "0";
@@ -80,14 +88,14 @@ public final class AuditStatusConstants {
     // ==================== 加审相关 ====================
 
     /**
-     * 是否加审 - 是
+     * 节点是否完结 - 是
      */
-    public static final String IS_ADD_AUDIT_YES = "1";
+    public static final String IS_AUDIT_YES = "1";
 
     /**
-     * 是否加审 - 否
+     * 节点是否完结 - 否
      */
-    public static final String IS_ADD_AUDIT_NO = "0";
+    public static final String IS_AUDIT_NO = "0";
 
     // ==================== 审核操作类型 ====================
 

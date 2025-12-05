@@ -1,0 +1,51 @@
+package com.gg.grp.argument.service;
+
+import com.gg.grp.argument.dto.LzglMlDTO;
+import com.gg.grp.argument.param.LzglQueryParams;
+import com.github.pagehelper.PageInfo;
+
+/**
+ * @author: WangPeng
+ * @createTime: 2025/11/29 11:27
+ * @description:
+ * @version: v1.0
+ */
+public interface LzglQryService {
+
+
+    /**
+     * 搜索个人论证信息列表
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    PageInfo<LzglMlDTO> queryArgumentList(LzglQueryParams params);
+
+    /**
+     * 搜索汇总论证信息列表
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    PageInfo<LzglMlDTO> queryArgumentSummaryList(LzglQueryParams params);
+
+    /**
+     * 搜索未补充会议纪要的论证单
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    PageInfo<LzglMlDTO> notSupplementedMeetingSummary(LzglQueryParams params);
+
+    /**
+     * 查询已经补充会议纪要的论证单
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams params);
+
+    /**
+     * 查询补充会议纪要的论证单
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    PageInfo<LzglMlDTO> querySupplementedMeetingSummary(LzglQueryParams params);
+}
+

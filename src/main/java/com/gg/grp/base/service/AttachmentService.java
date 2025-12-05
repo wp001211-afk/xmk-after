@@ -36,7 +36,9 @@ public interface AttachmentService {
      * @return 附件列表
      */
     List<AttachmentVO> queryAttachmentsByBill(String djlx, String djh, String levelOneType, String levelTwoType);
-    
+
+    Map<String, List<AttachmentVO>> batchQueryAttachmentsByBill(String djlx, List<String> djhList);
+
     /**
      * 查询单据的目录、明细和所有相关附件
      * 先查询出目录和明细，再查询所有相关附件

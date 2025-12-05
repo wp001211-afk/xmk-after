@@ -154,14 +154,14 @@ public class AuditController {
     /**
      * 单据审核查询
      */
-    @PostMapping(value = "checkSimple")
-    public Result<Object> checkBillSimple(@RequestBody QueryCheckParam param) {
+    @PostMapping(value = "queryCheckBill")
+    public Result<Object> queryCheckBill(@RequestBody QueryCheckParam param) {
         long total;
 
         if (param.getBillType() != null) {
             CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
             List<CheckBillVO> customs = billMet.queryCheckBill(param);
-            total = !customs.isEmpty() ? customs.get(0).getTotal() : 0;
+            total = !customs.isEmpty() ? customs.size() : 0;
             PageInfo<CheckBillVO> pageInfo = new PageInfo<>(customs);
             pageInfo.setTotal(total);
             return Result.success(pageInfo);
@@ -174,10 +174,50 @@ public class AuditController {
             CheckBillMet billMet = checkBillFactory.createBill(billType);
             List<CheckBillVO> customs = billMet.queryCheckBill(param, rn, (long) result.size());
 
-            if (!customs.isEmpty()) {
-                rn += customs.get(0).getTotal();
+            if (!customs.isEmpty() && customs.size()>0) {
+                rn += customs.size();
 
-                total += customs.get(0).getTotal();
+                total += customs.size();
+            } else {
+                long num = Optional.ofNullable(billMet.findLogTotal(param)).orElse(0L);
+                rn += num;
+                total += num;
+            }
+
+            result.addAll(customs);
+
+        }
+        PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
+        pageInfo.setTotal(total);
+        return Result.success(pageInfo);
+    }
+    /**
+     * 单据审核日志查询
+     */
+    @PostMapping(value = "queryCheckedBill")
+    public Result<Object> queryCheckedBill(@RequestBody QueryCheckParam param) {
+        long total;
+
+        if (param.getBillType() != null) {
+            CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
+            List<CheckBillVO> customs = billMet.queryCheckedBill(param);
+            total = !customs.isEmpty() ? customs.size() : 0;
+            PageInfo<CheckBillVO> pageInfo = new PageInfo<>(customs);
+            pageInfo.setTotal(total);
+            return Result.success(pageInfo);
+        }
+
+        long rn = 0L;
+        total = 0L;
+        List<CheckBillVO> result = new LinkedList<>();
+        for (BillnoType billType : BillnoType.values()) {
+            CheckBillMet billMet = checkBillFactory.createBill(billType);
+            List<CheckBillVO> customs = billMet.queryCheckedBill(param, rn, (long) result.size());
+
+            if (!customs.isEmpty() && customs.size()>0) {
+                rn += customs.size();
+
+                total += customs.size();
             } else {
                 long num = Optional.ofNullable(billMet.findLogTotal(param)).orElse(0L);
                 rn += num;
@@ -194,6 +234,6 @@ public class AuditController {
     private void validateParam (AuditParam param){
         FieldValidator.requireNonBlank(param.getBillNo(), "单据编号");
 //        FieldValidator.requireNonNull(param.getBillId(), "单据ID");
-        FieldValidator.requireNonBlank(param.getOpinion(), "审核意见");
+//        FieldValidator.requireNonBlank(param.getOpinion(), "审核意见");
     }
 }

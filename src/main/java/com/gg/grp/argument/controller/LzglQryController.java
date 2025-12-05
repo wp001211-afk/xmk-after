@@ -1,0 +1,102 @@
+package com.gg.grp.argument.controller;
+
+import com.gg.grp.argument.dto.LzglMlDTO;
+import com.gg.grp.argument.mapStruct.LzglMlDVMapStruct;
+import com.gg.grp.argument.param.LzglQueryParams;
+import com.gg.grp.argument.service.LzglQryService;
+import com.gg.grp.argument.vo.LzglMlVO;
+import com.gg.grp.base.common.consts.Result;
+import com.github.pagehelper.PageInfo;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/**
+ * @author: WangPeng
+ * @createTime: 2025/11/29 11:08
+ * @description:
+ * @version: v1.0
+ */
+@RestController
+@RequestMapping("/lzgl/qry")
+@Tag(name = "论证管理查询接口", description = "论证管理查询接口")
+public class LzglQryController {
+
+    @Autowired
+    private LzglQryService lzglQryService;
+    @Autowired
+    private LzglMlDVMapStruct lzglMlDVMapStruct;
+
+    /**
+     * 查询个人论证信息列表
+     * @param params 查询参数
+     * @return 结果
+     */
+    @RequestMapping(value = "/queryArgumentList",method = {RequestMethod.POST})
+    @SuppressWarnings("unchecked")
+    public Result<PageInfo<LzglMlVO>> queryArgumentList(@RequestBody LzglQueryParams params){
+        PageInfo pageInfo = lzglQryService.queryArgumentList(params);
+        List<LzglMlVO> vo = lzglMlDVMapStruct.toVO(pageInfo.getList());
+        pageInfo.setList(vo);
+        return Result.success(pageInfo);
+    }
+
+    /**
+     * 查询汇总论证信息列表
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    @RequestMapping(value = "/queryArgumentSummaryList",method = {RequestMethod.POST})
+    @SuppressWarnings("unchecked")
+    public Result<PageInfo<LzglMlVO>> queryArgumentSummaryList(@RequestBody LzglQueryParams params){
+        PageInfo pageInfo = lzglQryService.queryArgumentSummaryList(params);
+        List<LzglMlVO> vo = lzglMlDVMapStruct.toVO(pageInfo.getList());
+        pageInfo.setList(vo);
+        return Result.success(pageInfo);
+    }
+
+    /**
+     * 查询会议纪要的论证单
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    @RequestMapping(value = "/querySupplementedMeetingSummary",method = {RequestMethod.POST})
+    @SuppressWarnings("unchecked")
+    public Result<PageInfo<LzglMlVO>> querySupplementedMeetingSummary(@RequestBody LzglQueryParams params){
+        PageInfo pageInfo = lzglQryService.querySupplementedMeetingSummary(params);
+        List<LzglMlVO> vo = lzglMlDVMapStruct.toVO(pageInfo.getList());
+        pageInfo.setList(vo);
+        return Result.success(pageInfo);
+    }
+    /**
+     * 查询未补充会议纪要的论证单
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    @RequestMapping(value = "/notSupplementedMeetingSummary",method = {RequestMethod.POST})
+    @SuppressWarnings("unchecked")
+    public Result<PageInfo<LzglMlVO>> notSupplementedMeetingSummary(@RequestBody LzglQueryParams params){
+        PageInfo pageInfo = lzglQryService.notSupplementedMeetingSummary(params);
+        List<LzglMlVO> vo = lzglMlDVMapStruct.toVO(pageInfo.getList());
+        pageInfo.setList(vo);
+        return Result.success(pageInfo);
+    }
+    /**
+     * 查询已经补充会议纪要的论证单
+     * @param params 搜索参数 already
+     * @return 搜索结果
+     */
+    @RequestMapping(value = "/alreadySupplementedMeetingSummary",method = {RequestMethod.POST})
+    @SuppressWarnings("unchecked")
+    public Result<PageInfo<LzglMlVO>> alreadySupplementedMeetingSummary(@RequestBody LzglQueryParams params){
+        PageInfo pageInfo = lzglQryService.alreadySupplementedMeetingSummary(params);
+        List<LzglMlVO> vo = lzglMlDVMapStruct.toVO(pageInfo.getList());
+        pageInfo.setList(vo);
+        return Result.success(pageInfo);
+    }
+}

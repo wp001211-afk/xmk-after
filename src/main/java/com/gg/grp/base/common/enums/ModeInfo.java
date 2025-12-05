@@ -17,7 +17,8 @@ import java.util.Arrays;
 @NoArgsConstructor
 public enum ModeInfo {
 
-    PMS("PMS", "101");
+    PMS("PMS", "101"),
+    LZD("LZD", "201");
     /**
      * 模型名称
      */

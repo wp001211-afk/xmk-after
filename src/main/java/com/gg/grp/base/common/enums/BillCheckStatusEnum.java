@@ -16,7 +16,7 @@ public enum BillCheckStatusEnum {
     SAVE(1, "已保存"),
     COMMIT(2, "已提交"),
     AUDIT(3, "审核中"),
-    REVIEWED(4, "已审核"),
+    REVIEWED(4, "已终审"),
     RETURN(5, "已退回"),
     ACCOUNTED(6, "已收回");
 
@@ -45,9 +45,10 @@ public enum BillCheckStatusEnum {
      * @return BillnoType模型
      */
     public static String findStatusByName(String name){
-        return Stream.of(BillCheckStatusEnum.values())
+        BillCheckStatusEnum result = Stream.of(BillCheckStatusEnum.values())
                 .filter(item -> name.equals(item.getName())).findFirst()
-                .orElseThrow(() -> new GlobalException("未找到代码:" + name + "请联系管理员")).getName();
+                .orElse(SAVE);
+        return result.getName();
     }
 
     /**

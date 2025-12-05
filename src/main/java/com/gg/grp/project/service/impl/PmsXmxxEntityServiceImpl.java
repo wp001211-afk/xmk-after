@@ -8,10 +8,16 @@ import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
+import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.StringTool;
+import com.gg.grp.base.model.pojo.PubBmxx;
+import com.gg.grp.base.model.vo.AttachmentVO;
+import com.gg.grp.base.service.AttachmentService;
+import com.gg.grp.base.service.BmxxService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.project.controller.PmsXmxxController;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsGroupMemberDTO;
@@ -31,6 +37,8 @@ import com.gg.grp.project.vo.PmsFundsSourceVO;
 import com.gg.grp.project.vo.PmsGroupMemberVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.gg.grp.projectLife.service.ProjectLifeService;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,6 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
 * @author 123
@@ -62,6 +71,10 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
     @Autowired
     private PmsXmylxEntityService pmsXmylxEntityService;
+    @Autowired
+    private BmxxService bmxxService;
+    @Autowired
+    private AttachmentService attachmentService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -190,6 +203,87 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
         return bef.append("-").append(billCode).toString();
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public PageInfo<PmsXmxxDTO> queryXmxxByLczt(Integer lczt, QueryCheckParam param) {
+
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        String zydm = LoginInfo.getCurEmployeeCode();
+        String deptCode = LoginInfo.getCurrDeptCode();
+        PubBmxx pubBmxx = bmxxService.getByDeptCode(deptCode);
+        LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsXmxxEntity::getGsdm, gsdm)
+                .eq(PmsXmxxEntity::getKjnd, kjnd)
+                .eq(PmsXmxxEntity::getDel, 0)
+                .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
+                .eq(PmsXmxxEntity::getLczt, lczt);
+        if ( pubBmxx.getFzrdm()!=null && pubBmxx.getFzrdm().equals(zydm)){
+            wrapper.eq(PmsXmxxEntity::getSbbmdm,deptCode);
+        }else {
+            wrapper.eq(PmsXmxxEntity::getTbrdm, zydm);
+        }
+        if (StringUtils.isNotBlank(param.getKjnd())){
+            wrapper.eq(PmsXmxxEntity::getSbnd, param.getKjnd());
+        }
+        if (StringUtils.isNotBlank(param.getBillNo())){
+            wrapper.like(PmsXmxxEntity::getXmbh, param.getBillNo());
+        }
+
+        PageHelper.startPage(param.getPageNum(), param.getPageSize());
+        List<PmsXmxxEntity> list = list(wrapper);
+        PageInfo pageInfo = new PageInfo<>(list);
+        List<PmsXmxxDTO> dto = pmsXmxxEDMapStruct.toDTO(list);
+        dto.forEach(item -> {
+            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), null,null);
+            item.setFiles(attachmentVOS);
+        });
+
+//        // 批量获取所有附件信息
+//        List<String> xmbhList = dto.stream().map(PmsXmxxDTO::getXmbh).collect(Collectors.toList());
+//        Map<String, List<AttachmentVO>> attachmentMap = new HashMap<>();
+//        if (!xmbhList.isEmpty()) {
+//            attachmentMap = attachmentService.batchQueryAttachmentsByBill(BillnoType.PMS.getModCode(), xmbhList);
+//        }
+//        Map<String, List<AttachmentVO>> finalAttachmentMap = attachmentMap;
+//        dto.forEach(item -> {
+//            List<AttachmentVO> attachmentVOS = finalAttachmentMap.getOrDefault(item.getXmbh(), new ArrayList<>());
+//            if (attachmentVOS == null) {
+//                attachmentVOS = new ArrayList<>();
+//            }
+//            // 初始化标识字段
+//            boolean sfscsbs = false;
+//            boolean sfscjsfa = false;
+//            // 单次遍历同时处理标识字段和查找附件
+//            for (AttachmentVO model : attachmentVOS) {
+//                if ("申报书".equals(model.getLevelTwoType())) {
+//                    sfscsbs = true;
+//                }
+//                if ("建设方案".equals(model.getLevelTwoType())) {
+//                    sfscjsfa = true;
+//                }
+//            }
+//            item.setSfscsbs(sfscsbs);
+//            item.setSfscjsfa(sfscjsfa);
+//            item.setFiles(attachmentVOS);
+//        });
+        pageInfo.setList(dto);
+        return pageInfo;
+    }
+
+    @Override
+    public void updateLcztByXmbhList(List<String> xmbhList,Integer lczt) {
+        LambdaUpdateWrapper<PmsXmxxEntity> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(PmsXmxxEntity::getXmbh, xmbhList)
+                .eq(PmsXmxxEntity::getDel, 0)
+                .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
+                .eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .set(PmsXmxxEntity::getLczt, lczt);
+        boolean updated = update(wrapper);
+    }
+
     @Override
     public Integer getNewXmlsh(String gsdm, String kjnd) {
         Map<String, Object> params = new HashMap<>();
@@ -223,6 +317,27 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
                 case "审核":
                     if (shzt == 4) {
                         entity.setLczt(2);
+                        List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), param.getBillNo(), null,null);
+                        // 初始化标识字段为false
+                        boolean sfscsbs = false;
+                        boolean sfscjsfa = false;
+                        // 使用或逻辑设置标识字段，避免后续遍历覆盖之前的结果
+                        for (AttachmentVO model : attachmentVOS){
+                            if ("申报书".equals(model.getLevelTwoType())) {
+                                sfscsbs = true ;
+                            }
+                            if ("建设方案".equals(model.getLevelTwoType())) {
+                                sfscjsfa = true;
+                            }
+                        }
+                        entity.setSfscjsfa(sfscjsfa);
+                        entity.setSfscsbs(sfscsbs);
+                        if (sfscsbs || sfscjsfa){
+                            entity.setFjshzt(1);
+                        }
+                        if (sfscsbs && sfscjsfa){
+                            entity.setFjshzt(2);
+                        }
                     }
                     entity.setShrid(LoginInfo.getCurrEmployeeCode());
                     entity.setShrmc(LoginInfo.getCurrEmployeeName());

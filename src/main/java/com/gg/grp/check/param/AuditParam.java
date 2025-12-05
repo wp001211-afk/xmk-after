@@ -41,6 +41,12 @@ public class AuditParam {
     private String ysdlb;
 
     /**
+     * 审核类型
+     */
+    @JSONField(name = "atype")
+    private String atype;
+
+    /**
      * 操作名称 区分是提交操作还是审核操作
      */
     @JSONField(deserialize = false, serialize = false)

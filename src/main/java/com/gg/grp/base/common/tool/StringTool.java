@@ -4,6 +4,7 @@ package com.gg.grp.base.common.tool;
 
 import com.gg.grp.check.model.PubObjFlowEntity;
 import org.apache.commons.lang3.StringUtils;
+import org.mapstruct.Named;
 import org.slf4j.helpers.FormattingTuple;
 import org.slf4j.helpers.MessageFormatter;
 
@@ -18,6 +19,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 //import static com.gg.grp.common.enums.BillnoType.OSB;
 
@@ -498,6 +500,31 @@ public class StringTool {
         }
         String specificCheckPerson = pubObjFlowModel.getSpecificCheckPerson();
         return removeFromCommaSeparatedEnhanced(pubObjFlowModel.getShrmc(), specificCheckPerson);
+    }
+
+
+    public static List<String> stringToList(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return new ArrayList<>();
+        }
+        // 如果是JSON数组格式，去除方括号并按逗号分割
+        String cleanedValue = value.trim();
+        if (cleanedValue.startsWith("[") && cleanedValue.endsWith("]")) {
+            String content = cleanedValue.substring(1, cleanedValue.length() - 1);
+            return Arrays.stream(content.split(","))
+                    .map(String::trim)
+                    .collect(Collectors.toList());
+        }
+        // 如果不是JSON数组格式，按原逻辑处理
+        return Collections.singletonList(value);
+    }
+
+
+    public static String listToString(List<String> list) {
+        if (list == null || list.isEmpty()) {
+            return null;
+        }
+        return list.toString();
     }
 
 }

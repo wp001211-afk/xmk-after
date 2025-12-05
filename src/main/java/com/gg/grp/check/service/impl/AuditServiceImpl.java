@@ -81,7 +81,7 @@ public class AuditServiceImpl implements AuditService {
 
         // 触发app
         AuditServiceImpl auditService = applicationContext.getBean(AuditServiceImpl.class);
-        Map<Integer, List<PubObjFlowTempEntity>> integerListMap = auditService.commitProxy(types, param.getBillNo(), param.getMoney().doubleValue(), param.getAuditor(), objectService);
+        Map<Integer, List<PubObjFlowTempEntity>> integerListMap = auditService.commitProxy(types, param.getBillNo(), param.getMoney().doubleValue(), param.getAuditor(), objectService, param);
 
         Integer beginSHJD = integerListMap.keySet().stream()
                 .min(Integer::compareTo)
@@ -99,7 +99,7 @@ public class AuditServiceImpl implements AuditService {
     }
 
     @Override
-    public Map<Integer, List<PubObjFlowTempEntity>> commitProxy(BillnoType billType, String mlid, Double v, String auditor, ProjectUpdateAudit objectService) {
+    public Map<Integer, List<PubObjFlowTempEntity>> commitProxy(BillnoType billType, String mlid, Double v, String auditor, ProjectUpdateAudit objectService,AuditParam param) {
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
 
@@ -235,9 +235,14 @@ public class AuditServiceImpl implements AuditService {
             pubObjFlowEntityService.updateByCon(nextFlow, flowcode, Integer.toString(types.getCode()),
                     param.getBillNo(), tempNextSHJD);
         }
-        // 插入审核日志
+
         param.setCzmc("审核");
         objectService.updateState(param, flowcode, billState, curShjd, tempNextSHJD);
+        //如果是会审节点了 并且没有审核完日志的节点往后退一个节点
+        if (pubObjFlowEntity.getCountersignFlag() && "0".equals(pubObjFlowEntity.getIsaudit())){
+            tempCurrentSHJD = tempNextSHJD;
+        }
+        // 插入审核日志
         pubAuditLogEntityService.insertAuditLog(types, param, workflow,
                 tempCurrentSHJD, param.getMoney(), "已审核", null);
 
@@ -278,7 +283,7 @@ public class AuditServiceImpl implements AuditService {
                     .findFirst().orElse(null);
             assert pofm != null;
             result.put("isaudit", pofm.getIsaudit());
-            result.put("auditor",pofm.getShrmc());
+            result.put("auditor",StringTool.getNextAuditorFromFlowModel(pofm));
             logTitleList.add(result);
         });
 

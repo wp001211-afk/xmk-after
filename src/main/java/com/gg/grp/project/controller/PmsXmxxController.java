@@ -5,7 +5,10 @@ import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.model.vo.AttachmentVO;
+import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
+import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
@@ -21,13 +24,11 @@ import com.gg.grp.project.service.PmsXmylxEntityService;
 import com.gg.grp.project.vo.PmsFundsSourceVO;
 import com.gg.grp.project.vo.PmsGroupMemberVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
+import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +59,8 @@ public class PmsXmxxController {
     private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
     @Autowired
     private PmsXmylxEntityService pmsXmylxEntityService;
+    @Autowired
+    private AttachmentService attachmentService;
     /**
      * 保存项目信息
      * @param param 项目信息参数
@@ -87,7 +90,6 @@ public class PmsXmxxController {
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
         PmsXmxxDTO dto = pmsXmxxDVMapStruct.toDTO(param.getPmsXmxxVO());
         dto = pmsXmxxEntityService.saveOne(dto, newXmlsh, newXmbh);
-        PmsXmxxVO pmsXmxxVO = pmsXmxxDVMapStruct.toVO(dto);
 
 //        List<PmsFundsSourceVO> fundsSourceList = param.getFundsSourceList();
 //        if (fundsSourceList.isEmpty()){
@@ -109,6 +111,24 @@ public class PmsXmxxController {
             UpdateAttachmentRelUtils.updateRel(BillnoType.PMS, newXmbh);
         }
         pmsXmylxEntityService.updateSbzt(newXmbh, "已申报");
+        List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), newXmbh, null,null);
+        // 初始化标识字段为false
+        boolean sfscsbs = false;
+        boolean sfscjsfa = false;
+        // 使用或逻辑设置标识字段，避免后续遍历覆盖之前的结果
+        for (AttachmentVO model : attachmentVOS){
+            if ("申报书".equals(model.getLevelTwoType())) {
+                sfscsbs = true ;
+            }
+            if ("建设方案".equals(model.getLevelTwoType())) {
+                sfscjsfa = true;
+            }
+        }
+        dto.setSfscjsfa(sfscjsfa);
+        dto.setSfscsbs(sfscsbs);
+        PmsXmxxDTO pmsXmxxDTO = pmsXmxxEntityService.updateOne(dto, newXmbh);
+        PmsXmxxVO pmsXmxxVO = pmsXmxxDVMapStruct.toVO(pmsXmxxDTO);
+
         param.setPmsXmxxVO(pmsXmxxVO);
         param.setFundsSourceList(fundsSourceVOS);
         param.setGroupMemberList(groupMemberVOS);
@@ -147,6 +167,21 @@ public class PmsXmxxController {
     @RequestMapping(value = "/update",method = {RequestMethod.POST})
     public Result<ProjectBillParam> updateOne(@RequestBody ProjectBillParam param){
         PmsXmxxDTO dto = pmsXmxxDVMapStruct.toDTO(param.getPmsXmxxVO());
+        List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), param.getPmsXmxxVO().getXmbh(), null,null);
+        // 初始化标识字段为false
+        boolean sfscsbs = false;
+        boolean sfscjsfa = false;
+        // 使用或逻辑设置标识字段，避免后续遍历覆盖之前的结果
+        for (AttachmentVO model : attachmentVOS){
+            if ("申报书".equals(model.getLevelTwoType())) {
+                sfscsbs = true ;
+            }
+            if ("建设方案".equals(model.getLevelTwoType())) {
+                sfscjsfa = true;
+            }
+        }
+        dto.setSfscjsfa(sfscjsfa);
+        dto.setSfscsbs(sfscsbs);
         dto = pmsXmxxEntityService.updateOne(dto, param.getPmsXmxxVO().getXmbh());
         PmsXmxxVO pmsXmxxVO = pmsXmxxDVMapStruct.toVO(dto);
         param.setPmsXmxxVO(pmsXmxxVO);
@@ -180,6 +215,20 @@ public class PmsXmxxController {
         } catch (Exception e) {
             throw new GlobalException("系统异常，删除失败!");
         }
+    }
+
+    /**
+     * 根据流程状态查询项目信息
+     *lczt 2 ---》查询待论证的项目
+     * @return
+     */
+    @ResponseBody
+    @RequestMapping(value = "queryXmxxByLczt/{lczt}",method = RequestMethod.POST)
+    @SuppressWarnings("unchecked")
+    public Result<PageInfo<PmsXmxxVO>> queryXmxxByLczt(@PathVariable Integer lczt, @RequestBody QueryCheckParam param){
+        PageInfo pageInfo = pmsXmxxEntityService.queryXmxxByLczt(lczt,param);
+        pageInfo.setList(pmsXmxxDVMapStruct.toVO(pageInfo.getList()));
+        return Result.success(pageInfo);
     }
 
 

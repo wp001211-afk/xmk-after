@@ -1,0 +1,152 @@
+package com.gg.grp.argument.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.argument.dto.LzglXmxxDTO;
+import com.gg.grp.argument.mapStruct.LzglXmxxEDMapStruct;
+import com.gg.grp.argument.model.LzglXmxxEntity;
+import com.gg.grp.argument.service.LzglXmxxEntityService;
+import com.gg.grp.argument.mapper.LzglXmxxEntityMapper;
+import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.common.tool.StringTool;
+import com.gg.grp.base.model.vo.AttachmentVO;
+import com.gg.grp.base.service.AttachmentService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+
+/**
+* @author 123
+* @description 针对表【LZGL_XMXX(论证管理——项目信息)】的数据库操作Service实现
+* @createDate 2025-11-28 10:25:28
+*/
+@Service
+public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper, LzglXmxxEntity>
+    implements LzglXmxxEntityService{
+
+    @Autowired
+    private LzglXmxxEDMapStruct lzglXmxxEDMapStruct;
+    @Autowired
+    private AttachmentService attachmentService;
+
+
+    @Override
+    public List<LzglXmxxDTO> saveList(List<LzglXmxxDTO> lzglXmxxDTOS, String mlid, String djbh) {
+        try {
+            AtomicInteger xh = new AtomicInteger(1);
+            String gsdm = LoginInfo.getCurrCorpCode();
+            String kjnd = LoginInfo.getCurrAccountantYear();
+            String zydm = LoginInfo.getCurrEmployeeCode();
+            String zymc = LoginInfo.getCurrEmployeeName();
+            List<LzglXmxxDTO> dtos = lzglXmxxDTOS.stream().peek(item -> {
+                item.setGsdm(gsdm);
+                item.setKjnd(kjnd);
+                item.setCreatePeopleId(zydm);
+                item.setCreatePeopleName(zymc);
+                item.setMlid(mlid);
+                item.setDjbh(djbh);
+                item.setXh(xh.getAndIncrement());
+            }).collect(Collectors.toList());
+            List<LzglXmxxEntity> entities = lzglXmxxEDMapStruct.toEntity(dtos);
+
+            boolean saveResult = true;
+            for(LzglXmxxEntity entity : entities) {
+                saveResult = saveResult && save(entity);
+            }
+            if(saveResult) {
+                return findByDjbh(djbh);
+            } else {
+                throw new RuntimeException("保存异常");
+            }
+        } catch (Exception e) {
+            throw new GlobalException("保存失败！！");
+        }
+    }
+
+    @Override
+    public List<LzglXmxxDTO> updateList(List<LzglXmxxDTO> lzglXmxxDTOS, String mlid, String djbh) {
+        try {
+            String gsdm = LoginInfo.getCurrCorpCode();
+            String kjnd = LoginInfo.getCurrAccountantYear();
+            String zydm = LoginInfo.getCurrEmployeeCode();
+            String zymc = LoginInfo.getCurrEmployeeName();
+            Map<Boolean, List<LzglXmxxDTO>> map = lzglXmxxDTOS.stream().collect(Collectors.partitioningBy(item -> StringTool.isNotEmpty(item.getDjbh())));
+            List<LzglXmxxDTO> updatePmsFundsSourceDTOS = map.get(true);
+            if (!updatePmsFundsSourceDTOS.isEmpty()){
+                lzglXmxxEDMapStruct.toEntity(updatePmsFundsSourceDTOS).forEach(item -> {
+                    LambdaUpdateWrapper<LzglXmxxEntity> ew = new LambdaUpdateWrapper<>();
+                    ew.eq(LzglXmxxEntity::getId, item.getId())
+                            .eq(LzglXmxxEntity::getKjnd, kjnd)
+                            .eq(LzglXmxxEntity::getGsdm, gsdm)
+                            .eq(LzglXmxxEntity::getMlid, mlid)
+                            .eq(LzglXmxxEntity::getDjbh, djbh)
+                            .eq(LzglXmxxEntity::isDel, false)
+                            .set(LzglXmxxEntity::getUpdatePeopleId, zydm)
+                            .set(LzglXmxxEntity::getUpdatePeopleName, zymc);
+                    update(item, ew);
+                });
+            }
+            if (!map.get(false).isEmpty()){
+                saveList(map.get(false), mlid, djbh);
+            }
+            return findByDjbh( djbh);
+        } catch (Exception e) {
+            throw new GlobalException("修改失败！！");
+        }
+    }
+
+    @Override
+    public List<LzglXmxxDTO> findByDjbh(String djbh) {
+        LambdaQueryWrapper<LzglXmxxEntity> ew = new LambdaQueryWrapper<>();
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        ew.eq(LzglXmxxEntity::getGsdm, gsdm)
+                .eq(LzglXmxxEntity::getKjnd, kjnd)
+                .eq(LzglXmxxEntity::getDjbh, djbh)
+                .eq(LzglXmxxEntity::isDel,false);
+        List<LzglXmxxDTO> dto = lzglXmxxEDMapStruct.toDTO(list(ew));
+        dto.forEach(item -> {
+            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目论证","专家意见");
+            item.setFiles(attachmentVOS);
+        });
+        return dto;
+    }
+
+    @Override
+    public void del( String djbh) {
+        try {
+            LambdaUpdateWrapper<LzglXmxxEntity> ew = new LambdaUpdateWrapper<>();
+            String gsdm = LoginInfo.getCurrCorpCode();
+            String kjnd = LoginInfo.getCurrAccountantYear();
+            String zydm = LoginInfo.getCurrEmployeeCode();
+            String zymc = LoginInfo.getCurrEmployeeName();
+            ew.eq(LzglXmxxEntity::getGsdm, gsdm)
+                    .eq(LzglXmxxEntity::getKjnd, kjnd)
+                    .eq(LzglXmxxEntity::getDjbh, djbh)
+                    .eq(LzglXmxxEntity::isDel, false)
+                    .set(LzglXmxxEntity::getUpdatePeopleId, zydm)
+                    .set(LzglXmxxEntity::getUpdatePeopleName, zymc)
+                    .set(LzglXmxxEntity::getDelTime, LocalDateTime.now())
+                    .set(LzglXmxxEntity::isDel, true)
+                    .set(LzglXmxxEntity::getDelPeopleName, zymc)
+                    .set(LzglXmxxEntity::getDelPeopleId, zydm);
+            update(ew);
+        } catch (Exception e) {
+            throw new GlobalException("删除失败！！");
+        }
+    }
+}
+
+
+
+

@@ -80,7 +80,7 @@
         SSRID,SSRMC,SSRQ,FLOW_CODE,CURRENT_SHJD,
         NEXT_SHJD,SHRID,SHRMC,SHRQ,SHZT,
         LCZT,CREATE_PEOPLE_ID,CREATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,
-        UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME
+        UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME,SFSCSBS,SFSCJSFA
     </sql>
     <select id="getNewXmlsh" resultType="java.lang.Integer">
         select max(XMLSH) + 1 as newXmlsh
@@ -201,7 +201,9 @@
         a.UPDATE_TIME,
         a.DEL_PEOPLE_ID,
         a.DEL_PEOPLE_NAME,
-        a.DEL_TIME
+        a.DEL_TIME,
+        a.SFSCSBS,
+        a.SFSCJSFA
         ,flow.shr as shrList
         , (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
         from PMS_XMXX a
@@ -358,7 +360,9 @@
         a.UPDATE_TIME,
         a.DEL_PEOPLE_ID,
         a.DEL_PEOPLE_NAME,
-        a.DEL_TIME
+        a.DEL_TIME,
+        a.SFSCSBS,
+        a.SFSCJSFA
         FROM
         PUBAUDITLOG  AUD
         LEFT JOIN PMS_XMXX  a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND AND AUD.BILLID = a.XMBH
@@ -429,21 +433,34 @@
           and kjnd = #{kjnd}
           and XMBH = #{mlid}
     </select>
-    <select id="queryCheckBill" resultType="com.gg.grp.check.vo.CheckBillVO">
+    <select id="queryCheckBill" resultType="com.gg.grp.project.vo.CheckProjectBillVO">
         select * from(
             select
-            a.ID,
-            a.GSDM,
-            a.KJND,
-            a.XMLSH,
-            a.XMBH,
-            a.XMMC,
-            a.ZXDM,
-            a.ZXMC,
-            flow.shr as shrList,
+            a.XMBH as billNo,
+            flow.NODE_NAME as nodeName,
+            a.REMARK as remark,
+            a.TBRDM as proposerId,
+            a.TBRMC as proposer,
+            a.CREATE_TIME as sbsj,
+            (case when a.SHRQ is null then a.SSRQ else a.SHRQ end) AS fqsj,
+            a.XMMC as billName,
+            a.SBND as year,
+            a.SBBMDM as sbbmdm,
+            a.SBBMMC as sbbmmc,
+            a.ZJJHYS as money,
+            a.XMFZRDM as xmfzrdm,
+            a.XMFZRMC as xmfzrmc,
+            a.SHZT as status,
+            a.ZXLXMC as xmlx,
+            a.XMXZMC as xmxz,
+            (case
+                when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
+                else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
+            wf.FLOWNAME as flowName,
             (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
             from PMS_XMXX a
             right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.XMBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+            left join PUBWORKFLOW wf on flow.GSDM = wf.GSDM and flow.KJND = wf.KJND and flow.FLOWCODE = wf.FLOWCODE
             where a.DEL = 0
             AND a.shzt in (2,3)
             AND flow.ISAUDIT = 0
@@ -465,6 +482,63 @@
             </if>
             order by a.XMBH desc
         )
-        WHERE ROWNUM &lt;= CASE WHEN #{p.pageNum} > #{total} THEN #{p.pageNum} - #{total} ELSE 0 END
+        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+    </select>
+    <select id="queryCheckedBill" resultType="com.gg.grp.project.vo.CheckProjectBillVO">
+        select * from
+        (  SELECT
+                a.XMBH as billNo,
+                aud.NODENAME as nodeName,
+                a.REMARK as remark,
+                a.TBRDM as proposerId,
+                a.TBRMC as proposer,
+                a.CREATE_TIME as sbsj,
+                aud.SERVDATETIME as fqsj,
+                a.XMMC as billName,
+                a.SBND as year,
+                a.SBBMDM as sbbmdm,
+                a.SBBMMC as sbbmmc,
+                a.ZJJHYS as money,
+                a.XMFZRDM as xmfzrdm,
+                a.XMFZRMC as xmfzrmc,
+                a.SHZT as status,
+                a.ZXLXMC as xmlx,
+                a.XMXZMC as xmxz,
+                (case
+                when flow.specificCheckPerson is null
+                OR flow.specificCheckPerson = '' then flow.SHRMC
+                else trim(both ','
+                FROM
+                replace(','|| flow.SHRMC || ',' ,
+                ',' || flow.specificCheckPerson ||',',
+                ',' ))
+                end) AS shrList,
+                wf.FLOWNAME as flowName,
+                (case
+                when flow.audit_aft_flag = '-1' then 1
+                else 0
+                end) AS whetherEnd
+                FROM
+                PUBAUDITLOG AUD
+                LEFT JOIN PMS_XMXX a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND  AND AUD.BILLID = a.XMBH
+                left JOIN PUB_OBJ_FLOW flow ON a.kjnd = flow.KJND  AND a.GSDM = flow.GSDM AND a.XMBH = flow.DJH AND a.NEXT_SHJD = flow.AUDIT_FLAG
+                LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
+            WHERE AUD.gsdm = #{gsdm}
+            AND  AUD.kjnd = #{kjnd}
+            AND  AUD.AUDITORID = #{proposer}
+            AND  AUD.ATYPE IN ( '已审核', '退回编制人' )
+            AND a.DEL = 0
+            <if test="p.startTime != null ">
+                and AUD.SERVDATETIME &gt;= #{p.startTime}
+            </if>
+            <if test="p.endTime != null ">
+                and AUD.SERVDATETIME &lt;= #{p.endTime}
+            </if>
+            <if test="p.billNo != null and p.billNo != ''">
+                and a.XMBH = #{p.billNo}
+            </if>
+            ORDER BY ADATETIME DESC
+        )
+        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
 </mapper>

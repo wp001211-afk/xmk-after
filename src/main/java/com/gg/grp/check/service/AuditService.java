@@ -35,7 +35,7 @@ public interface AuditService {
      * @param objectService 对象服务
      * @return 审核流程模板
      */
-    Map<Integer, List<PubObjFlowTempEntity>> commitProxy(BillnoType billType, String nild, Double v, String auditor, ProjectUpdateAudit objectService);
+    Map<Integer, List<PubObjFlowTempEntity>> commitProxy(BillnoType billType, String nild, Double v, String auditor, ProjectUpdateAudit objectService,AuditParam param);
 
     /**
      * 收回

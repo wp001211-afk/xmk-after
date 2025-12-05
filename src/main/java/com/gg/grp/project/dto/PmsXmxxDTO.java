@@ -2,6 +2,7 @@ package com.gg.grp.project.dto;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.gg.grp.base.model.vo.AttachmentVO;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -325,4 +326,24 @@ public class PmsXmxxDTO {
      * 是否删除（0未删除 1删除）
      */
     private Integer del;
+
+    List<AttachmentVO> files;
+
+    /**
+     * 是否上传申报项目
+     */
+    private Boolean sfscsbs;
+
+    /**
+     * 是否上传建设方案
+     */
+    private Boolean sfscjsfa;
+
+    /**
+     *
+     * 如果一次上传两个附件 该字段初始值为0，在终审后修改为2
+     * 如果一次上传一个附件 该字段初始值为0，在终审后修改为1-->第二次上传之后再次提交审核 终审之后修改为2
+     * 附件审核状态（0初始值,1上传了一个附件终审,2两个附件都上传了）
+     */
+    private Integer fjshzt;
 }

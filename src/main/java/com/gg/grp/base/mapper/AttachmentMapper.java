@@ -74,4 +74,10 @@ public interface AttachmentMapper extends BaseMapper<GpmAttachment> {
                                          @Param("zydm") String currEmployeeCode,
                                          @Param("gsdm") String gsdm,
                                          @Param("kjnd") String kjnd);
+
+    List<AttachmentVO> batchQueryAttachmentsByBill(@Param("gsdm") String gsdm,
+                                                   @Param("kjnd") String kjnd,
+                                                   @Param("djlx") String djlx,
+                                                   @Param("djhList") List<String> djhList);
+
 }

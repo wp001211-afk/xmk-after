@@ -1,6 +1,7 @@
 package com.gg.grp.project.mapStruct;
 
 import com.gg.grp.base.common.mapStruct.EntityMapper;
+import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.expert.dto.ZjGrxxDTO;
 import com.gg.grp.expert.model.ZjGrxxEntity;
 import com.gg.grp.project.dto.PmsXmxxDTO;
@@ -56,10 +57,7 @@ public interface PmsXmxxEDMapStruct extends EntityMapper<PmsXmxxEntity, PmsXmxxD
 
     @Named("listToString")
     default String listToString(List<String> list) {
-        if (list == null || list.isEmpty()) {
-            return null;
-        }
-        return list.get(0);
+       return StringTool.listToString( list);
     }
 }
 

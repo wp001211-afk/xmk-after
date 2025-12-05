@@ -1,6 +1,8 @@
 package com.gg.grp.check.param;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
+import com.gg.grp.base.common.deserializer.BillnoTypeByModeDeserializer;
 import com.gg.grp.base.common.enums.BillnoType;
 import lombok.Data;
 
@@ -41,8 +43,7 @@ public class QueryCheckParam {
     /**
      * 单据类型
      */
-//    @JSONField(deserializeUsing = BillTypeByModeDeserializer.class)
-    @JSONField(name = "billType")
+    @JSONField(name = "billType", serialize = false,deserializeUsing = BillnoTypeByModeDeserializer.class)
     protected BillnoType billType;
 
     /**
@@ -54,6 +55,8 @@ public class QueryCheckParam {
     /**
      * 状态
      */
-//    @JSONField(serialize = false, deserializeUsing = StatusDeserializer.class)
+    @JSONField(name = "status", serialize = false,deserializeUsing = BillCheckStatusJsonDeserializer.class)
     protected Integer status;
+
+    private String kjnd;
 }

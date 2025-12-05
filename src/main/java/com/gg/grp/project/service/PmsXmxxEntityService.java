@@ -1,8 +1,12 @@
 package com.gg.grp.project.service;
 
+import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.github.pagehelper.PageInfo;
+
+import java.util.List;
 
 /**
 * @author 123
@@ -54,4 +58,13 @@ public interface PmsXmxxEntityService extends IService<PmsXmxxEntity> {
      */
     String getNewXmbh(String gsdm, String kjnd);
 
+
+    /**
+     * 根据流程状态查询项目信息
+     *
+     * @return
+     */
+    PageInfo<PmsXmxxDTO> queryXmxxByLczt(Integer lczt, QueryCheckParam param);
+
+    void updateLcztByXmbhList(List<String> xmbhList, Integer lczt);
 }

@@ -240,6 +240,7 @@ public class CommonAopConfig {
         }
 
         double money = (Double) args[2];
+        AuditParam auditParam = (AuditParam) args[5];
         //储存日志表PUBAUDITLOG
         PubAuditLogEntity pubauditlogModel = new PubAuditLogEntity();
         pubauditlogModel.setGsdm(gsdm);
@@ -263,7 +264,7 @@ public class CommonAopConfig {
         //获取当前审核节点名称
 //        String nodeName = pubwfnodeService.getNodeNameByNodeCode(flowCode, -9);
 
-        pubauditlogModel.setNodename("送审人");
+
 
         pubauditlogModel.setAuditorid(LoginInfo.getCurrEmployeeCode());
         pubauditlogModel.setAuditor(LoginInfo.getCurrEmployeeName());
@@ -277,8 +278,15 @@ public class CommonAopConfig {
 
 
         pubauditlogModel.setAmt(BigDecimal.valueOf(money));
-        pubauditlogModel.setRemark("");
-        pubauditlogModel.setAtype("送审");
+        pubauditlogModel.setRemark(auditParam.getOpinion());
+        if (billType.getModCode().equals("PMS")){
+            pubauditlogModel.setAtype(auditParam.getAtype());
+            pubauditlogModel.setNodename(auditParam.getAtype());
+        }else {
+            pubauditlogModel.setAtype("送审");
+            pubauditlogModel.setNodename("送审人");
+        }
+
 
         SimpleDateFormat df2 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         pubauditlogModel.setServDateTime(LocalDateTime.now());

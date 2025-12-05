@@ -42,6 +42,15 @@ public interface PubObjFlowEntityService extends IService<PubObjFlowEntity> {
     PubObjFlowEntity selectNowNodeByCon(String flowCode, String djlx, String djh, Integer node);
 
     /**
+     * 查询
+     * @param flowCode 流程代码
+     * @param djlx 单据类型
+     * @param djh 单据号
+     * @param node 下一节点代码
+     * @return 节点信息
+     */
+    PubObjFlowEntity selectNextNodeByCon(String flowCode, String djlx, String djh, Integer node);
+    /**
      * 更新
      * @param model PubObjFlowModel模型
      * @param flowCode 流程代码
@@ -50,6 +59,16 @@ public interface PubObjFlowEntityService extends IService<PubObjFlowEntity> {
      * @param node 节点代码
      */
     void updateByCon(PubObjFlowEntity model, String flowCode, String djlx, String djh, Integer node);
+
+    /**
+     * 更新
+     * @param model PubObjFlowModel模型
+     * @param flowCode 流程代码
+     * @param djlx 单据类型
+     * @param djh 单据号
+     * @param node 节点代码
+     */
+    void updateNextNodeByCon(PubObjFlowEntity model, String flowCode, String djlx, String djh, Integer node);
     /**
      * 会签节点审核时字段矫正
      * @param flowNode 会签审核节点

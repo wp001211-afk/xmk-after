@@ -67,6 +67,17 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
                 .eq(PubObjFlowEntity::getAuditFlag, node);
         return getOne(wrapper);
     }
+    @Override
+    public PubObjFlowEntity selectNextNodeByCon(String flowCode, String djlx, String djh, Integer node) {
+        LambdaQueryWrapper<PubObjFlowEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .eq(PubObjFlowEntity::getFlowcode, flowCode)
+                .eq(PubObjFlowEntity::getDjlx, djlx)
+                .eq(PubObjFlowEntity::getDjh, djh)
+                .eq(PubObjFlowEntity::getAuditAftFlag, node);
+        return getOne(wrapper);
+    }
 
     @Override
     public void updateByCon(PubObjFlowEntity model, String flowCode, String djlx, String djh, Integer node) {
@@ -77,6 +88,17 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
                 .eq(PubObjFlowEntity::getDjlx, djlx)
                 .eq(PubObjFlowEntity::getDjh, djh)
                 .eq(PubObjFlowEntity::getAuditFlag, node);
+        update(model, updateWrapper);
+    }
+    @Override
+    public void updateNextNodeByCon(PubObjFlowEntity model, String flowCode, String djlx, String djh, Integer node) {
+        LambdaQueryWrapper<PubObjFlowEntity> updateWrapper = new LambdaQueryWrapper<>();
+        updateWrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .eq(PubObjFlowEntity::getFlowcode, flowCode)
+                .eq(PubObjFlowEntity::getDjlx, djlx)
+                .eq(PubObjFlowEntity::getDjh, djh)
+                .eq(PubObjFlowEntity::getAuditAftFlag, node);
         update(model, updateWrapper);
     }
     @Override

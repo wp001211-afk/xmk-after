@@ -17,9 +17,10 @@ import java.util.stream.Stream;
 public enum BillnoType {
 
     /**
-     * 资产申请目录
+     * 项目申报
      */
-    PMS(101, "PMS", "PMS", "项目申报","pms-01");
+    PMS(101, "PMS", "PMS", "项目申报单","pms-01"),
+    LZD(201, "LZD", "LZD", "项目论证单","lzd-01");
 
     /**
      * 代码
@@ -55,6 +56,11 @@ public enum BillnoType {
     public static BillnoType findByCode(Integer code) {
         return Stream.of(BillnoType.values())
                 .filter(item -> code.equals(item.getCode())).findFirst()
+                .orElseThrow(() -> new RuntimeException("未找到代码:" + code + "请联系管理员"));
+    }
+    public static BillnoType getByCode(String code){
+        return Arrays.stream(BillnoType.values()).filter(item -> code.equals(item.getCode().toString()))
+                .findFirst()
                 .orElseThrow(() -> new RuntimeException("未找到代码:" + code + "请联系管理员"));
     }
 
@@ -102,4 +108,10 @@ public enum BillnoType {
         return BillnoType.valueOf(enumName).getCode();
     }
 
+    public static void main(String[] args) {
+        BillnoType byCode = findByCode(101);
+        System.out.println("byCode = " + byCode);
+        BillnoType byCode1 = getByCode("101");
+        System.out.println("byCode1 = " + byCode1);
+    }
 } 

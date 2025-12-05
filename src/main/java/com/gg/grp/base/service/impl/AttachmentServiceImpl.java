@@ -309,6 +309,56 @@ public class AttachmentServiceImpl implements AttachmentService {
             throw new GlobalException("查询单据关联的附件列表失败");
         }
     }
+    @Override
+    public Map<String, List<AttachmentVO>> batchQueryAttachmentsByBill(String djlx, List<String> djhList) {
+        try {
+            // 参数校验
+            if (!StringUtils.hasText(djlx)) {
+                throw new GlobalException("单据类型不能为空");
+            }
+
+            if (djhList == null || djhList.isEmpty()) {
+                return new HashMap<>();
+            }
+
+            // 获取当前登录用户信息
+            String gsdm = LoginInfo.getCurrCorpCode();
+            String kjnd = LoginInfo.getCurrAccountantYear();
+
+            if (!StringUtils.hasText(gsdm) || !StringUtils.hasText(kjnd)) {
+                throw new GlobalException("用户未登录或登录信息无效");
+            }
+
+            Map<String, List<AttachmentVO>> result = new HashMap<>();
+
+            // 批量查询所有附件信息
+            List<AttachmentVO> allAttachments = attachmentMapper.batchQueryAttachmentsByBill(gsdm, kjnd, djlx, djhList);
+
+            // 设置下载和预览URL
+            allAttachments.forEach(attachmentVO -> {
+                attachmentVO.setDownloadUrl(finalBaseUrl + downloadUrlPrefix + attachmentVO.getFjid());
+                attachmentVO.setPreviewUrl(finalBaseUrl + previewUrlPrefix + attachmentVO.getFjid());
+            });
+
+            // 按单据号分组
+            allAttachments.forEach(attachment -> {
+                String djh = attachment.getDjh();
+                if (djh != null) {
+                    result.computeIfAbsent(djh, k -> new ArrayList<>()).add(attachment);
+                }
+            });
+
+            // 确保所有请求的单据号都在结果中（即使没有附件）
+            djhList.forEach(djh -> {
+                result.putIfAbsent(djh, new ArrayList<>());
+            });
+
+            return result;
+        } catch (Exception e) {
+            log.error("批量查询单据关联的附件列表异常", e);
+            throw new GlobalException("批量查询单据关联的附件列表失败");
+        }
+    }
 
     @Override
     public Map<String, Object> queryAttachmentsWithDirectoryAndDetail(String djlx, String djh) {
