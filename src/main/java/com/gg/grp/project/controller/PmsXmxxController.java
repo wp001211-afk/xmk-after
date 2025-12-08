@@ -12,15 +12,14 @@ import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.project.dto.ProjectChangeDTO;
 import com.gg.grp.project.mapStruct.PmsFundsSourceDVMapStruct;
 import com.gg.grp.project.mapStruct.PmsGroupMemberDVMapStruct;
 import com.gg.grp.project.mapStruct.PmsXmxxDVMapStruct;
 import com.gg.grp.project.mapStruct.PmsXmxxEDMapStruct;
+import com.gg.grp.project.model.ProjectChangeEntity;
 import com.gg.grp.project.param.ProjectBillParam;
-import com.gg.grp.project.service.PmsFundsSourceEntityService;
-import com.gg.grp.project.service.PmsGroupMemberEntityService;
-import com.gg.grp.project.service.PmsXmxxEntityService;
-import com.gg.grp.project.service.PmsXmylxEntityService;
+import com.gg.grp.project.service.*;
 import com.gg.grp.project.vo.PmsFundsSourceVO;
 import com.gg.grp.project.vo.PmsGroupMemberVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
@@ -61,6 +60,8 @@ public class PmsXmxxController {
     private PmsXmylxEntityService pmsXmylxEntityService;
     @Autowired
     private AttachmentService attachmentService;
+    @Autowired
+    private ProjectChangeEntityService projectChangeEntityService;
     /**
      * 保存项目信息
      * @param param 项目信息参数

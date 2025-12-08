@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.project.mapper.ProjectFileChangeEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.project.model.ProjectFileChangeEntity">
+            <id property="id" column="ID" />
+            <result property="gsdm" column="GSDM" />
+            <result property="kjnd" column="KJND" />
+            <result property="fjid" column="FJID" />
+            <result property="fjmc" column="FJMC" />
+            <result property="fjccmc" column="FJCCMC" />
+            <result property="fjlx" column="FJLX" />
+            <result property="fjdx" column="FJDX" />
+            <result property="fjlj" column="FJLJ" />
+            <result property="lrrId" column="LRR_ID" />
+            <result property="lrr" column="LRR" />
+            <result property="lrRq" column="LR_RQ" />
+            <result property="xgrId" column="XGR_ID" />
+            <result property="xgr" column="XGR" />
+            <result property="xgRq" column="XG_RQ" />
+            <result property="djlx" column="DJLX" />
+            <result property="djh" column="DJH" />
+            <result property="bgsx" column="BGSX" />
+            <result property="sfmx" column="SFMX" />
+            <result property="levelOneType" column="LEVEL_ONE_TYPE" />
+            <result property="levelTwoType" column="LEVEL_TWO_TYPE" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID,GSDM,KJND,FJID,FJMC,FJCCMC,
+        FJLX,FJDX,FJLJ,LRR_ID,LRR,
+        LR_RQ,XGR_ID,XGR,XG_RQ,DJLX,
+        DJH,BGSX,SFMX,LEVEL_ONE_TYPE,LEVEL_TWO_TYPE
+    </sql>
+</mapper>

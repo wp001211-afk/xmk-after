@@ -273,9 +273,9 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     }
 
     @Override
-    public void updateLcztByXmbhList(List<String> xmbhList,Integer lczt) {
+    public void updateLcztByXmbhList(String xmbh,Integer lczt) {
         LambdaUpdateWrapper<PmsXmxxEntity> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmsXmxxEntity::getXmbh, xmbhList)
+        wrapper.eq(PmsXmxxEntity::getXmbh, xmbh)
                 .eq(PmsXmxxEntity::getDel, 0)
                 .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
                 .eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())

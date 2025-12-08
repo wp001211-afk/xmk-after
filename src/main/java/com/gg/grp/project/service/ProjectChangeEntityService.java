@@ -1,5 +1,6 @@
 package com.gg.grp.project.service;
 
+import com.gg.grp.argument.dto.LzglXmxxDTO;
 import com.gg.grp.project.dto.ProjectChangeDTO;
 import com.gg.grp.project.model.ProjectChangeEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -13,12 +14,18 @@ import java.util.List;
 */
 public interface ProjectChangeEntityService extends IService<ProjectChangeEntity> {
 
-    ProjectChangeDTO insert(List<ProjectChangeDTO> projectChangeDTO);
+    ProjectChangeDTO insert(ProjectChangeDTO projectChangeDTO);
 
     ProjectChangeDTO update(ProjectChangeDTO projectChangeDTO);
 
     ProjectChangeDTO selectByDjbh(String djbh);
 
-    void deleteByDjbh(ProjectChangeDTO projectChangeDTO);
+    void deleteByDjbh(String djbh);
+
+    void insert(LzglXmxxDTO lzglXmxxDTO);
+
+    String selectMaxDjbh();
+
+    ProjectChangeDTO selectByXmbh(String xmbh);
 
 }

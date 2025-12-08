@@ -42,14 +42,14 @@ public class ProjectChangeDTO {
     private String xmbh;
 
     /**
-     * 变更属性 0：变更前，1：变更前
+     * 资金计划预算——变更前
      */
-    private Integer bgsx;
+    private BigDecimal zjjhysBefore;
 
     /**
-     * 资金计划预算
+     * 资金计划预算——变更后
      */
-    private BigDecimal zjjhys;
+    private BigDecimal zjjhysAfter;
 
     /**
      * 填报人代码
@@ -64,7 +64,7 @@ public class ProjectChangeDTO {
     /**
      * 填报年度
      */
-    private String tbnd;
+    private Integer bgsx;
 
     /**
      * 填报部门代码

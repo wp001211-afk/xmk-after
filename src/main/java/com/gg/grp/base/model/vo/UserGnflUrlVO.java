@@ -6,4 +6,5 @@ import lombok.Data;
 public class UserGnflUrlVO {
     private String code;
     private String url;
+    private String menuid;
 }

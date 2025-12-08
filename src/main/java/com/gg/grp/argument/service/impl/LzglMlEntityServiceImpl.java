@@ -26,6 +26,8 @@ import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.model.vo.AttachmentVO;
+import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.param.AuditParam;
@@ -33,6 +35,8 @@ import com.gg.grp.check.service.PubObjFlowEntityService;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.gg.grp.project.service.PmsXmxxEntityService;
+import com.gg.grp.project.service.ProjectChangeEntityService;
+import com.gg.grp.project.service.ProjectFileChangeEntityService;
 import com.gg.grp.projectLife.service.ProjectLifeService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,6 +74,12 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
     private PmsXmxxEntityService pmsXmxxEntityService;
     @Autowired
     private PubObjFlowEntityService pubObjFlowEntityService;
+    @Autowired
+    private AttachmentService attachmentService;
+    @Autowired
+    private ProjectFileChangeEntityService projectFileChangeEntityService;
+    @Autowired
+    private ProjectChangeEntityService projectChangeEntityService;
 
     @Override
     public LzglMlDTO saveOne(LzglMlDTO lzglMlDTO, String mlid, String djbh,String lzfs) {
@@ -141,16 +151,21 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
 
     @Override
     public LzglMlDTO findByDjbh(String djbh) {
-        LambdaUpdateWrapper<LzglMlEntity> ew = new LambdaUpdateWrapper<>();
+        LambdaQueryWrapper<LzglMlEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(LzglMlEntity::getDjbh, djbh)
                 .eq(LzglMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(LzglMlEntity::isDel, false)
                 .eq(LzglMlEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         LzglMlDTO dto = lzglMlEDMapStruct.toDTO(getOne(ew));
-        Integer nextShjd = dto.getNextShjd();
-        PubObjFlowEntity pubObjFlow = pubObjFlowEntityService.selectNowNodeByCon(dto.getFlowCode(), String.valueOf(BillnoType.LZD.getCode()), dto.getDjbh(), nextShjd);
-        dto.setNodeName(pubObjFlow.getNodeName());
-        return dto;
+        if (dto.getShzt().equals(BillCheckStatusEnum.SAVE.getStatus()) || dto.getShzt().equals(BillCheckStatusEnum.REVIEWED.getStatus())){
+            return dto;
+        }else {
+            Integer nextShjd = dto.getNextShjd();
+            PubObjFlowEntity pubObjFlow = pubObjFlowEntityService.selectNowNodeByCon(dto.getFlowCode(), String.valueOf(BillnoType.LZD.getCode()), dto.getDjbh(), nextShjd);
+            dto.setNodeName(pubObjFlow.getNodeName());
+            return dto;
+        }
+
     }
 
     @Override
@@ -298,10 +313,17 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                 case "审核":
                     if (shzt == 4) {
                         List<LzglXmxxDTO> xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
-                        List<String> xmbhList = xmxxDTOS.stream()
-                                .map(LzglXmxxDTO::getXmbh)
-                                .collect(Collectors.toList());
-                        pmsXmxxEntityService.updateLcztByXmbhList(xmbhList,3);
+                        xmxxDTOS.forEach(xmxx -> {
+                            if(xmxx.getLzjg().equals("建议实施")){
+                                pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),4);
+                            }
+                            if (xmxx.getLzjg().equals("建议修订后实施")){
+                                pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),3);
+//                                List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), xmxx.getXmbh(), null,null);
+//                                projectFileChangeEntityService.insertList(attachmentVOS);
+//                                projectChangeEntityService.insert(xmxx);
+                            }
+                        });
                     }
                     entity.setShrid(LoginInfo.getCurrEmployeeCode());
                     entity.setShrmc(LoginInfo.getCurrEmployeeName());

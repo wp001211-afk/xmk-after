@@ -49,13 +49,13 @@ public class ProjectChangeEntity {
      * 资金计划预算——变更前
      */
     @TableField(value = "ZJJHYS_BEFORE")
-    private Integer zjjhys_before;
+    private BigDecimal zjjhysBefore;
 
     /**
      * 资金计划预算——变更后
      */
     @TableField(value = "ZJJHYS_AFTER")
-    private BigDecimal zjjhys_after;
+    private BigDecimal zjjhysAfter;
 
     /**
      * 填报人代码
@@ -73,7 +73,7 @@ public class ProjectChangeEntity {
      * 填报年度
      */
     @TableField(value = "BGSX")
-    private String bgsx;
+    private Integer bgsx;
 
     /**
      * 填报部门代码

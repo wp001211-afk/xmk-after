@@ -66,5 +66,5 @@ public interface PmsXmxxEntityService extends IService<PmsXmxxEntity> {
      */
     PageInfo<PmsXmxxDTO> queryXmxxByLczt(Integer lczt, QueryCheckParam param);
 
-    void updateLcztByXmbhList(List<String> xmbhList, Integer lczt);
+    void updateLcztByXmbhList(String xmbh, Integer lczt);
 }

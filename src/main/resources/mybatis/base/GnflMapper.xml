@@ -5,7 +5,8 @@
     <select id="getUserGnflUrl" resultType="com.gg.grp.base.model.vo.UserGnflUrlVO">
         SELECT DISTINCT
             g.code,
-            g.url
+--             g.url,
+            g.menuid AS url
         FROM
             GPM_GNFL g
                 JOIN GPM_ROLEGNFL rg ON g.CODE = rg.GNFLCODE

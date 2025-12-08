@@ -26,6 +26,9 @@ public class CheckBillFactoryImpl implements CheckBillFactory {
             case LZD:
                 checkBillMet = SpringUtils.getBean("lzglQryServiceImpl");
                 break;
+            case PCB:
+            checkBillMet = SpringUtils.getBean("projectChangeEntityServiceImpl");
+                break;
             default:
                 throw new GlobalException(400, "单据类型:" +  billType.getComment() + "不存在");
         }

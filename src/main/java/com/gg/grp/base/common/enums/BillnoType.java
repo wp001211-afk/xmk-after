@@ -20,6 +20,10 @@ public enum BillnoType {
      * 项目申报
      */
     PMS(101, "PMS", "PMS", "项目申报单","pms-01"),
+    /**
+     * 项目修订
+     */
+    PCB(102, "PCB", "PCB", "项目修订单","pcb-01"),
     LZD(201, "LZD", "LZD", "项目论证单","lzd-01");
 
     /**
