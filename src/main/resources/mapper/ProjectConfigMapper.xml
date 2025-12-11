@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.projectLife.mapper.ProjectConfigMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gg.grp.projectLife.model.pojo.ProjectConfig">
+        <id column="ID" property="id" />
+        <result column="CONFIG_NAME" property="configName" />
+        <result column="CONFIG_CODE" property="configCode" />
+        <result column="CONFIG_DESC" property="configDesc" />
+        <result column="IS_ACTIVE" property="isActive" />
+        <result column="CREATED_BY" property="createdBy" />
+        <result column="UPDATED_BY" property="updatedBy" />
+        <result column="VERSION_NO" property="versionNo" />
+        <result column="UPDATE_TIME" property="updateTime" />
+        <result column="CREATE_TIME" property="createTime" />
+    </resultMap>
+
+</mapper>

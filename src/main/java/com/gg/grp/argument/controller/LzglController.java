@@ -15,16 +15,23 @@ import com.gg.grp.argument.vo.LzglXmxxVO;
 import com.gg.grp.argument.vo.LzglZjxxVO;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
+import com.gg.grp.event.model.BillCommonEvent;
+import com.gg.grp.event.model.BillOneToManyEvent;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * @author: WangPeng
@@ -49,7 +56,8 @@ public class LzglController {
     private  LzglXmxxDVMapStruct lzglXmxxDVMapStruct;
     @Autowired
     private  LzglZjxxDVMapStruct lzglZjxxDVMapStruct;
-
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
     /**
      * 保存论证信息
      * @param lzglBillParam 参数类
@@ -85,7 +93,13 @@ public class LzglController {
         lzglBillParam.setLzglMlVO(lzglMlVO1);
         lzglBillParam.setLzglXmxxListVO(lzglXmxxVOList);
         lzglBillParam.setLzglZjxxListVO(lzglZjxxVOList);
-
+        //发布事件
+        List<String> projectBhs = lzglXmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
+        BillOneToManyEvent billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.LZD,
+                BillEventType.COMONETOMANYSAVE, Long.valueOf(lzglMlDTO.getId())
+                , lzglMlDTO.getDjbh(), projectBhs, null,DocumentStatus.LZJD.getModeCode());
+        //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
+        applicationEventPublisher.publishEvent(billCommonEvent);
         return Result.success(lzglBillParam);
     }
 
@@ -130,9 +144,19 @@ public class LzglController {
      */
     @RequestMapping(value = "delete",method = {RequestMethod.POST})
     public Result<String> delete(String djbh){
+        LzglMlDTO mlDTO = Optional.ofNullable(lzglMlEntityService.findByDjbh(djbh))
+                .orElseThrow(()->new RuntimeException("单据不存在"));
         lzglMlEntityService.del(djbh);
+        List<LzglXmxxDTO> lzglXmxxDTOS = lzglXmxxEntityService.findByDjbh(djbh);
         lzglXmxxEntityService.del(djbh);
         lzglZjxxEntityService.del(djbh);
+
+        List<String> projectBhs = lzglXmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
+        BillOneToManyEvent billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.LZD,
+                BillEventType.COMONETOMANDELETE, Long.valueOf(mlDTO.getId())
+                , mlDTO.getDjbh(), projectBhs, null,DocumentStatus.LZJD.getModeCode());
+        //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
+        applicationEventPublisher.publishEvent(billCommonEvent);
         return Result.success("删除成功");
     }
 

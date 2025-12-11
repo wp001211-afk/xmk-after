@@ -155,7 +155,6 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         projectChangeDTO.setDjbh(djbh);
         projectChangeDTO.setBgsx(0);
         projectChangeDTO.setZjjhysBefore(lzglXmxxDTO.getXmys());
-        projectChangeDTO.setXdzt(0);
         projectChangeDTO.setGsdm(LoginInfo.getCurrCorpCode());
         projectChangeDTO.setKjnd(LoginInfo.getCurrAccountantYear());
         projectChangeDTO.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());

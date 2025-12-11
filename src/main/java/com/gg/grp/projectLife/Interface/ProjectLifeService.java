@@ -1,6 +1,4 @@
-package com.gg.grp.projectLife.service;
-
-import com.alibaba.fastjson.JSONObject;
+package com.gg.grp.projectLife.Interface;
 
 /**
  * @author: WangPeng

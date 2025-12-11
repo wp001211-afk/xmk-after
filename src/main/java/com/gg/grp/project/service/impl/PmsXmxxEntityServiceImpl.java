@@ -6,11 +6,11 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
-import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
-import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.base.model.pojo.PubBmxx;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
@@ -18,7 +18,7 @@ import com.gg.grp.base.service.BmxxService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
-import com.gg.grp.project.controller.PmsXmxxController;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
@@ -36,17 +36,17 @@ import com.gg.grp.project.service.PmsXmylxEntityService;
 import com.gg.grp.project.vo.PmsFundsSourceVO;
 import com.gg.grp.project.vo.PmsGroupMemberVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
-import com.gg.grp.projectLife.service.ProjectLifeService;
+import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
 * @author 123
@@ -75,6 +75,8 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     private BmxxService bmxxService;
     @Autowired
     private AttachmentService attachmentService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -338,6 +340,12 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
                         if (sfscsbs && sfscjsfa){
                             entity.setFjshzt(2);
                         }
+                        //发布审核事件
+                        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PMS,
+                                BillEventType.COMMONCHECK, entity.getId()
+                                , entity.getXmbh(), entity.getXmbh(), entity.getId(),null);
+                        //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
+                        applicationEventPublisher.publishEvent(billCommonEvent);
                     }
                     entity.setShrid(LoginInfo.getCurrEmployeeCode());
                     entity.setShrmc(LoginInfo.getCurrEmployeeName());

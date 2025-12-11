@@ -427,4 +427,7 @@ public class PmsXmxxVO {
 //     */
 //    @JSONField(name = "delTime")
 //    private LocalDateTime delTime;
+
+    @JSONField(name = "configId")
+    private Long configId;
 }

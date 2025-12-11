@@ -1,6 +1,5 @@
 package com.gg.grp.check.service.impl;
 
-import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
@@ -10,7 +9,6 @@ import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.StringTool;
-import com.gg.grp.check.mapper.PubAuditLogEntityMapper;
 import com.gg.grp.check.model.PubAuditLogEntity;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.model.PubObjFlowTempEntity;
@@ -22,19 +20,15 @@ import com.gg.grp.check.service.PubWorkFlowEntityService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.service.AuditService;
-import com.gg.grp.projectLife.service.ProjectLifeService;
+import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Field;
-import java.math.BigDecimal;
-import java.net.InetAddress;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -235,6 +229,8 @@ public class AuditServiceImpl implements AuditService {
             pubObjFlowEntityService.updateByCon(nextFlow, flowcode, Integer.toString(types.getCode()),
                     param.getBillNo(), tempNextSHJD);
         }
+        //判断是是否审核完结，完结后需要发布事件将阶段的state与enddate进行更改
+        
 
         param.setCzmc("审核");
         objectService.updateState(param, flowcode, billState, curShjd, tempNextSHJD);
