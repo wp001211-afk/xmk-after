@@ -27,6 +27,7 @@ import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.model.PubObjFlowEntity;

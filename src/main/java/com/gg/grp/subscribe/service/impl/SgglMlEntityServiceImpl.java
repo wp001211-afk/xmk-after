@@ -35,7 +35,7 @@ import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.project.vo.PmsFundsSourceVO;
 import com.gg.grp.project.vo.PmsGroupMemberVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
-import com.gg.grp.projectLife.service.ProjectLifeService;
+import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.gg.grp.subscribe.dto.SgProcurementInformationDTO;
 import com.gg.grp.subscribe.dto.SgZjysmxDTO;
 import com.gg.grp.subscribe.dto.SgglMlDTO;
@@ -73,7 +73,7 @@ import java.util.stream.Collectors;
 */
 @Service("sgglMlEntityServiceImpl")
 public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, SgglMlEntity>
-    implements SgglMlEntityService,ProjectLifeService,ProjectUpdateAudit, CheckBillMet {
+    implements SgglMlEntityService, ProjectLifeService,ProjectUpdateAudit, CheckBillMet {
 
     @Autowired
     private SgglMlEDMapStruct sgglMlEDMapStruct;

@@ -32,7 +32,7 @@ import com.gg.grp.project.param.ProjectPreQueryParams;
 import com.gg.grp.project.service.*;
 import com.gg.grp.project.mapper.ProjectChangeEntityMapper;
 import com.gg.grp.project.vo.*;
-import com.gg.grp.projectLife.service.ProjectLifeService;
+import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.sun.org.apache.regexp.internal.RE;
