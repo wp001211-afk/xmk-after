@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.procurement.mapper.BidWinInfoMapper">
+
+    <resultMap type="BidWinInfo" id="BidWinInfoResult">
+        <result property="winId"      column="WIN_ID"/>
+        <result property="djbh"       column="DJBH"/>
+        <result property="xmbh"       column="XMBH"/>
+        <result property="xmmc"       column="XMMC"/>
+        <result property="bsbh"       column="BSBH"/>
+        <result property="cgfabh"     column="CGFABH"/>
+        <result property="cgfamc"     column="CGFAMC"/>
+        <result property="cgje"       column="CGJE"/>
+        <result property="kbrq"       column="KBRQ"/>
+        <result property="kbdd"       column="KBDD"/>
+        <result property="zbdw"       column="ZBDW"/>
+        <result property="zbje"       column="ZBJE"/>
+        <result property="remark"     column="REMARK"/>
+        <result property="del"        column="DEL"/>
+        <result property="createBy"   column="CREATE_BY"/>
+        <result property="createTime" column="CREATE_TIME"/>
+        <result property="updateBy"   column="UPDATE_BY"/>
+        <result property="updateTime" column="UPDATE_TIME"/>
+    </resultMap>
+
+</mapper>
+
+

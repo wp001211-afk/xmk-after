@@ -63,8 +63,6 @@ public class StartupLogger implements ApplicationRunner {
 
         // 中间内容行
         sb.append(formatLine(totalWidth, TITLE)).append("\n");
-        sb.append(formatLine(totalWidth, baseUrl)).append("\n");
-
         // 底部边框
         sb.append(repeat(BORDER_CHAR, totalWidth)).append("\n");
 

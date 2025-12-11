@@ -28,3 +28,4 @@
 *.x86_64
 *.hex
 /jsxmk-after.iml
+/jrebel-classpath-20348.jar

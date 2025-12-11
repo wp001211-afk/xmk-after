@@ -1,0 +1,115 @@
+package com.gg.grp.procurement.controller;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
+import com.gg.grp.procurement.model.dto.BidDocumentUploadDTO;
+import com.gg.grp.procurement.model.pojo.BidDocumentUpload;
+import com.gg.grp.procurement.model.vo.BidDocumentUploadVO;
+import com.gg.grp.procurement.service.IBidDocumentUploadService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.StringUtils;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+
+/**
+ * 招标文件上传表Controller
+ */
+@Tag(name = "招标文件上传管理")
+@RestController
+@RequestMapping("/bidDocumentUpload")
+public class BidDocumentUploadController {
+
+    private static final String DATE_PATTERN = "yyyy-MM-dd";
+
+    @Autowired
+    private IBidDocumentUploadService bidDocumentUploadService;
+
+    @Operation(summary = "分页查询招标文件上传列表")
+    @PostMapping("/page")
+    public Result<IPage<BidDocumentUploadVO>> page(@RequestBody BidDocumentUploadDTO dto) {
+        IPage<BidDocumentUploadVO> page = bidDocumentUploadService.selectBidDocumentUploadPage(dto);
+        return Result.success(page);
+    }
+
+    @Operation(summary = "获取招标文件上传详情")
+    @GetMapping("/{bidId}")
+    public Result<BidDocumentUploadVO> getInfo(
+            @Parameter(description = "招标文件上传ID") @PathVariable("bidId") Long bidId) {
+        BidDocumentUploadVO vo = bidDocumentUploadService.selectBidDocumentUploadById(bidId);
+        if (vo == null) {
+            return Result.error("招标文件上传记录不存在");
+        }
+        return Result.success(vo);
+    }
+
+    @Operation(summary = "新增招标文件上传记录")
+    @PostMapping("/add")
+    public Result<String> add(@Validated @RequestBody BidDocumentUploadDTO requestDTO) {
+        BidDocumentUpload entity = new BidDocumentUpload();
+        BeanUtils.copyProperties(requestDTO, entity);
+        String djbh = bidDocumentUploadService.generateBillCode();
+        entity.setDjbh(djbh);
+        if (!fillDate(requestDTO, entity)) {
+            return Result.error("开标时间格式错误，请使用 yyyy-MM-dd");
+        }
+        UpdateAttachmentRelUtils.updateRel(BillnoType.ZBD, djbh);
+        boolean result = bidDocumentUploadService.insertBidDocumentUpload(entity);
+        return result ? Result.success("新增成功") : Result.error("新增失败");
+    }
+
+    @Operation(summary = "修改招标文件上传记录")
+    @PostMapping("/edit")
+    public Result<String> edit(@Validated @RequestBody BidDocumentUploadDTO requestDTO) {
+        if (requestDTO.getBidId() == null) {
+            return Result.error("ID不能为空");
+        }
+        BidDocumentUpload entity = new BidDocumentUpload();
+        BeanUtils.copyProperties(requestDTO, entity);
+        if (!fillDate(requestDTO, entity)) {
+            return Result.error("开标时间格式错误，请使用 yyyy-MM-dd");
+        }
+        UpdateAttachmentRelUtils.updateRel(BillnoType.ZBD, entity.getDjbh());
+        boolean result = bidDocumentUploadService.updateBidDocumentUpload(entity);
+        return result ? Result.success("修改成功") : Result.error("修改失败");
+    }
+
+    @Operation(summary = "批量删除招标文件上传记录")
+    @PostMapping("/delete")
+    public Result<String> remove(@RequestBody Long[] ids) {
+        if (ids == null || ids.length == 0) {
+            return Result.error("请选择要删除的数据");
+        }
+        boolean result = bidDocumentUploadService.deleteBidDocumentUploadByIds(ids);
+        return result ? Result.success("删除成功") : Result.error("删除失败");
+    }
+
+    @Operation(summary = "删除单个招标文件上传记录")
+    @PostMapping("/delete/{id}")
+    public Result<String> removeOne(@Parameter(description = "招标文件上传ID") @PathVariable Long id) {
+        boolean result = bidDocumentUploadService.deleteBidDocumentUploadById(id);
+        return result ? Result.success("删除成功") : Result.error("删除失败");
+    }
+
+    private boolean fillDate(BidDocumentUploadDTO dto, BidDocumentUpload entity) {
+        if (StringUtils.hasText(dto.getKbsj())) {
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+                entity.setKbsj(sdf.parse(dto.getKbsj()));
+            } catch (ParseException e) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+

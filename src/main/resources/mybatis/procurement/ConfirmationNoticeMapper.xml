@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.procurement.mapper.ConfirmationNoticeMapper">
+    
+    <resultMap type="ConfirmationNotice" id="ConfirmationNoticeResult">
+        <result property="confirmationId"    column="CONFIRMATION_ID"    />
+        <result property="kjnd"    column="KJND"    />
+        <result property="gsdm"    column="GSDM"    />
+        <result property="xmbh"    column="XMBH"    />
+        <result property="xmmc"    column="XMMC"    />
+        <result property="cgfabh"    column="CGFABH"    />
+        <result property="cgnrmc"    column="CGNRMC"    />
+        <result property="cgfaje"    column="CGFAJE"    />
+        <result property="qrsje"    column="QRSJE"    />
+        <result property="qrsbh"    column="QRSBH"    />
+        <result property="djbh"    column="DJBH"    />
+        <result property="glxmsgxx"    column="GLXMSGXX"    />
+        <result property="xdsj"    column="XDSJ"    />
+        <result property="del"    column="DEL"    />
+        <result property="createBy"    column="CREATE_BY"    />
+        <result property="createTime"    column="CREATE_TIME"    />
+        <result property="updateBy"    column="UPDATE_BY"    />
+        <result property="updateTime"    column="UPDATE_TIME"    />
+        <result property="remark"    column="REMARK"    />
+    </resultMap>
+
+</mapper>
+

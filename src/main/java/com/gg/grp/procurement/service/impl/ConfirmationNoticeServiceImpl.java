@@ -1,0 +1,238 @@
+package com.gg.grp.procurement.service.impl;
+
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.procurement.mapper.ConfirmationNoticeMapper;
+import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
+import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
+import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
+import com.gg.grp.procurement.service.IConfirmationNoticeService;
+import com.gg.grp.projectLife.service.ProjectLifeService;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
+import java.text.SimpleDateFormat;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 确认书下达表Service业务层处理
+ *
+ * @author shan
+ * @date 2025-11-12
+ */
+@Service
+public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNoticeMapper, ConfirmationNotice>
+        implements IConfirmationNoticeService, ProjectUpdateAudit, ProjectLifeService {
+
+    /**
+     * 分页查询确认书下达表列表
+     *
+     * @param dto 查询条件
+     * @return 分页结果
+     */
+    @Override
+    public IPage<ConfirmationNoticeVO> selectConfirmationNoticePage(ConfirmationNoticeDTO dto) {
+        // 创建分页对象
+        Page<ConfirmationNotice> page = dto.getPage();
+        String keyword = dto.getKeyword();
+        String gsdm = LoginInfo.getCurrCorpCode();
+
+        // 构建查询条件
+        LambdaQueryWrapper<ConfirmationNotice> queryWrapper = new LambdaQueryWrapper<>();
+
+        // 如果keyword不为空，则模糊查询项目名称、采购方案编号、采购内容名称
+        if (StringUtils.hasText(keyword)) {
+            queryWrapper.and(wrapper ->
+                    wrapper.like(ConfirmationNotice::getXmmc, keyword)
+                    .or()
+                    .like(ConfirmationNotice::getCgfabh, keyword)
+                    .or()
+                    .like(ConfirmationNotice::getCgnrmc, keyword)
+                    .or()
+                    .like(ConfirmationNotice::getDjbh, keyword));
+        }
+
+        queryWrapper.eq(StringUtils.hasText(dto.getKjnd()),
+                       ConfirmationNotice::getKjnd, dto.getKjnd())
+                   .like(StringUtils.hasText(dto.getXmbh()), 
+                         ConfirmationNotice::getXmbh, dto.getXmbh())
+                   .like(StringUtils.hasText(dto.getXmmc()), 
+                         ConfirmationNotice::getXmmc, dto.getXmmc())
+                   .like(StringUtils.hasText(dto.getCgfabh()), 
+                         ConfirmationNotice::getCgfabh, dto.getCgfabh())
+                   .like(StringUtils.hasText(dto.getCgnrmc()), 
+                         ConfirmationNotice::getCgnrmc, dto.getCgnrmc())
+                   .like(StringUtils.hasText(dto.getDjbh()), 
+                         ConfirmationNotice::getDjbh, dto.getDjbh())
+                   .like(StringUtils.hasText(dto.getQrsbh()), 
+                         ConfirmationNotice::getQrsbh, dto.getQrsbh())
+                   .eq(ConfirmationNotice::getGsdm, gsdm)
+                   .orderByDesc(ConfirmationNotice::getCreateTime);
+        
+        // 执行分页查询
+        IPage<ConfirmationNotice> entityPage = this.page(page, queryWrapper);
+        
+        // 转换为VO
+        Page<ConfirmationNoticeVO> voPage = new Page<>(entityPage.getCurrent(), entityPage.getSize(), entityPage.getTotal());
+        List<ConfirmationNoticeVO> voList = entityPage.getRecords().stream()
+                .map(this::convertToVO)
+                .collect(Collectors.toList());
+        voPage.setRecords(voList);
+        
+        return voPage;
+    }
+
+    /**
+     * 查询确认书下达表详情
+     *
+     * @param id 确认书下达表主键
+     * @return 确认书下达表VO
+     */
+    @Override
+    public ConfirmationNoticeVO selectConfirmationNoticeById(Long id) {
+        ConfirmationNotice entity = this.getById(id);
+        return entity != null ? convertToVO(entity) : null;
+    }
+
+    /**
+     * 新增确认书下达表
+     *
+     * @param confirmationNotice 确认书下达表
+     * @return 结果
+     */
+    @Override
+    public boolean insertConfirmationNotice(ConfirmationNotice confirmationNotice) {
+        confirmationNotice.setGsdm(LoginInfo.getCurrCorpCode());
+        confirmationNotice.setCreateBy(LoginInfo.getCurEmployeeCode());
+        return this.save(confirmationNotice);
+    }
+
+    /**
+     * 修改确认书下达表
+     *
+     * @param confirmationNotice 确认书下达表
+     * @return 结果
+     */
+    @Override
+    public boolean updateConfirmationNotice(ConfirmationNotice confirmationNotice) {
+        confirmationNotice.setUpdateBy(LoginInfo.getCurEmployeeCode());
+        return this.updateById(confirmationNotice);
+    }
+
+    /**
+     * 批量删除确认书下达表（逻辑删除）
+     *
+     * @param ids 需要删除的确认书下达表主键
+     * @return 结果
+     */
+    @Override
+    public boolean deleteConfirmationNoticeByIds(Long[] ids) {
+        String employeeCode = LoginInfo.getCurEmployeeCode();
+        LambdaUpdateWrapper<ConfirmationNotice> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.set(ConfirmationNotice::getDel, 1)
+                .set(ConfirmationNotice::getUpdateBy, employeeCode)
+                .in(ids.length > 0, ConfirmationNotice::getConfirmationId, Arrays.asList(ids));
+        return this.update(null, updateWrapper);
+    }
+
+    /**
+     * 删除确认书下达表信息（逻辑删除）
+     *
+     * @param id 确认书下达表主键
+     * @return 结果
+     */
+    @Override
+    public boolean deleteConfirmationNoticeById(Long id) {
+        String employeeCode = LoginInfo.getCurEmployeeCode();
+        LambdaUpdateWrapper<ConfirmationNotice> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.set(ConfirmationNotice::getDel, 1)
+                .set(ConfirmationNotice::getUpdateBy, employeeCode)
+                .eq(ConfirmationNotice::getConfirmationId, id);
+        return this.update(null, updateWrapper);
+    }
+
+    @Override
+    public String generateBillCode() {
+        final String prefix = "XDD";
+        String dateStr = new SimpleDateFormat("yyyyMMdd").format(new Date());
+        String likePrefix = prefix + dateStr;
+
+        Page<ConfirmationNotice> page = new Page<>(1, 1);
+        LambdaQueryWrapper<ConfirmationNotice> wrapper = new LambdaQueryWrapper<>();
+        wrapper.likeRight(ConfirmationNotice::getDjbh, likePrefix)
+                .orderByDesc(ConfirmationNotice::getDjbh);
+        IPage<ConfirmationNotice> resultPage = this.page(page, wrapper);
+
+        int max = 0;
+        if (resultPage.getRecords() != null && !resultPage.getRecords().isEmpty()
+                && StringUtils.hasText(resultPage.getRecords().get(0).getDjbh())) {
+            String latest = resultPage.getRecords().get(0).getDjbh();
+            if (latest.length() >= 4) {
+                String tail = latest.substring(latest.length() - 4);
+                try {
+                    max = Integer.parseInt(tail);
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        int next = max + 1;
+        String suffix = String.format("%04d", next);
+        return likePrefix + suffix;
+    }
+
+    /**
+     * Entity转VO
+     *
+     * @param entity 实体对象
+     * @return VO对象
+     */
+    private ConfirmationNoticeVO convertToVO(ConfirmationNotice entity) {
+        ConfirmationNoticeVO vo = new ConfirmationNoticeVO();
+        BeanUtils.copyProperties(entity, vo);
+        
+        // 转换日期字段
+        if (entity.getXdsj() != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            vo.setXdsj(sdf.format(entity.getXdsj()));
+        }
+        
+        return vo;
+    }
+
+    @Override
+    public void updateState(AuditParam param, String flowcode, Integer shzt, Integer ashjd, Integer axshjd) {
+
+    }
+
+    @Override
+    public Object getByIdOrBh(Long id, String bh) {
+        return null;
+    }
+
+    @Override
+    public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
+        return false;
+    }
+
+    @Override
+    public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
+        return null;
+    }
+
+    @Override
+    public Object getDetail(String projectId, Long moduleId, String moduleNO) {
+        return null;
+    }
+}
+

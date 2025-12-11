@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.procurement.mapper.BidDocumentUploadMapper">
+
+    <resultMap type="BidDocumentUpload" id="BidDocumentUploadResult">
+        <result property="bidId"       column="BID_ID"/>
+        <result property="xmbh"        column="XMBH"/>
+        <result property="xmmc"        column="XMMC"/>
+        <result property="xmfszr"      column="XMFSZR"/>
+        <result property="sbbm"        column="SBBM"/>
+        <result property="fszrlxfs"    column="FSZRLXFS"/>
+        <result property="bsbh"        column="BSBH"/>
+        <result property="djbh"        column="DJBH"/>
+        <result property="kbsj"        column="KBSJ"/>
+        <result property="kbdd"        column="KBDD"/>
+        <result property="remark"      column="REMARK"/>
+        <result property="del"         column="DEL"/>
+        <result property="createBy"    column="CREATE_BY"/>
+        <result property="createTime"  column="CREATE_TIME"/>
+        <result property="updateBy"    column="UPDATE_BY"/>
+        <result property="updateTime"  column="UPDATE_TIME"/>
+    </resultMap>
+
+</mapper>
+
+

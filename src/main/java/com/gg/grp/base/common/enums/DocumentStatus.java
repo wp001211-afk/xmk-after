@@ -14,10 +14,12 @@ import java.util.stream.Stream;
 @Getter
 public enum DocumentStatus {
     PMS("000101", "pmsXmxxEntityServiceImpl", "pmsXmxxEntityServiceImpl", "项目申报", "PMS", 1.0),
-    LZJD("", "", "", "项目论证阶段", "LZJD", 2.0),
-    LZD("000201", "LzglMlEntityServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.1),
+    LZD("000201", "LzglMlEntityServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.0),
     PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 3.0),
-    SGB("000301", "sgglMlEntityServiceImpl", "sgglMlEntityServiceImpl", "项目申购单", "SGB", 4.0);
+
+    XDD("000401", "", "", "项目下达单", "XDD", 4.0),
+    ZBD("000402", "", "", "项目招标单", "ZBD", 5.0),
+    KBD("000403", "", "", "项目开标单", "KBD", 6.0);
 
     private final String flowCode;
     private final String serviceName;

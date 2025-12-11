@@ -1,0 +1,72 @@
+package com.gg.grp.procurement.model.pojo;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.gg.grp.base.model.Entity.BaseEntity;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.util.Date;
+
+/**
+ * 招标文件上传表对象 BID_DOCUMENT_UPLOAD
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("BID_DOCUMENT_UPLOAD")
+public class BidDocumentUpload extends BaseEntity {
+
+    private static final long serialVersionUID = 1L;
+
+    /** 主键ID（序列自动生成） */
+    @TableId(value = "BID_ID", type = IdType.AUTO)
+    private Long bidId;
+
+    /** 单据编号 */
+    @TableField("DJBH")
+    private String djbh;
+
+    /** 项目编号 */
+    @TableField("XMBH")
+    private String xmbh;
+
+    /** 项目名称 */
+    @TableField("XMMC")
+    private String xmmc;
+
+    /** 项目负责人 */
+    @TableField("XMFSZR")
+    private String xmfszr;
+
+    /** 申报部门 */
+    @TableField("SBBM")
+    private String sbbm;
+
+    /** 负责人联系方式 */
+    @TableField("FSZRLXFS")
+    private String fszrlxfs;
+
+    /** 标书编号 */
+    @TableField("BSBH")
+    private String bsbh;
+
+    /** 开标时间 */
+    @TableField("KBSJ")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date kbsj;
+
+    /** 开标地点 */
+    @TableField("KBDD")
+    private String kbdd;
+
+    /** 删除标志（0-未删除，1-已删除） */
+    @TableField("DEL")
+    @TableLogic(value = "0", delval = "1")
+    private Integer del;
+}
+
+

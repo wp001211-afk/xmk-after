@@ -1,0 +1,81 @@
+package com.gg.grp.procurement.model.pojo;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.gg.grp.base.model.Entity.BaseEntity;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.math.BigDecimal;
+import java.util.Date;
+
+/**
+ * 中标信息录入表对象 BID_WIN_INFO
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("BID_WIN_INFO")
+public class BidWinInfo extends BaseEntity {
+
+    private static final long serialVersionUID = 1L;
+
+    /** 主键ID（序列自动生成） */
+    @TableId(value = "WIN_ID", type = IdType.AUTO)
+    private Long winId;
+
+    /** 单据编号 */
+    @TableField("DJBH")
+    private String djbh;
+
+    /** 项目编号 */
+    @TableField("XMBH")
+    private String xmbh;
+
+    /** 项目名称 */
+    @TableField("XMMC")
+    private String xmmc;
+
+    /** 标书编号 */
+    @TableField("BSBH")
+    private String bsbh;
+
+    /** 采购方案编号 */
+    @TableField("CGFABH")
+    private String cgfabh;
+
+    /** 采购方案名称 */
+    @TableField("CGFAMC")
+    private String cgfamc;
+
+    /** 采购金额（元） */
+    @TableField("CGJE")
+    private BigDecimal cgje;
+
+    /** 开标日期 */
+    @TableField("KBRQ")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date kbrq;
+
+    /** 开标地点 */
+    @TableField("KBDD")
+    private String kbdd;
+
+    /** 中标单位 */
+    @TableField("ZBDW")
+    private String zbdw;
+
+    /** 中标金额（元） */
+    @TableField("ZBJE")
+    private BigDecimal zbje;
+
+    /** 删除标志（0-未删除，1-已删除） */
+    @TableField("DEL")
+    @TableLogic(value = "0", delval = "1")
+    private Integer del;
+}
+
+

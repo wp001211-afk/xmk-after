@@ -1,0 +1,115 @@
+package com.gg.grp.procurement.controller;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
+import com.gg.grp.procurement.model.dto.BidWinInfoDTO;
+import com.gg.grp.procurement.model.pojo.BidWinInfo;
+import com.gg.grp.procurement.model.vo.BidWinInfoVO;
+import com.gg.grp.procurement.service.IBidWinInfoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.StringUtils;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+
+/**
+ * 中标信息录入表Controller
+ */
+@Tag(name = "中标信息录入管理")
+@RestController
+@RequestMapping("/bidWinInfo")
+public class BidWinInfoController {
+
+    private static final String DATE_PATTERN = "yyyy-MM-dd";
+
+    @Autowired
+    private IBidWinInfoService bidWinInfoService;
+
+    @Operation(summary = "分页查询中标信息录入列表")
+    @PostMapping("/page")
+    public Result<IPage<BidWinInfoVO>> page(@RequestBody BidWinInfoDTO dto) {
+        IPage<BidWinInfoVO> page = bidWinInfoService.selectBidWinInfoPage(dto);
+        return Result.success(page);
+    }
+
+    @Operation(summary = "获取中标信息录入详情")
+    @GetMapping("/{winId}")
+    public Result<BidWinInfoVO> getInfo(
+            @Parameter(description = "中标信息录入ID") @PathVariable("winId") Long winId) {
+        BidWinInfoVO vo = bidWinInfoService.selectBidWinInfoById(winId);
+        if (vo == null) {
+            return Result.error("中标信息录入不存在");
+        }
+        return Result.success(vo);
+    }
+
+    @Operation(summary = "新增中标信息录入")
+    @PostMapping("/add")
+    public Result<String> add(@Validated @RequestBody BidWinInfoDTO requestDTO) {
+        BidWinInfo entity = new BidWinInfo();
+        BeanUtils.copyProperties(requestDTO, entity);
+        String djbh = bidWinInfoService.generateBillCode();
+        entity.setDjbh(djbh);
+        if (!fillDate(requestDTO, entity)) {
+            return Result.error("开标日期格式错误，请使用 yyyy-MM-dd");
+        }
+        UpdateAttachmentRelUtils.updateRel(BillnoType.KBD, djbh);
+        boolean result = bidWinInfoService.insertBidWinInfo(entity);
+        return result ? Result.success("新增成功") : Result.error("新增失败");
+    }
+
+    @Operation(summary = "修改中标信息录入")
+    @PostMapping("/edit")
+    public Result<String> edit(@Validated @RequestBody BidWinInfoDTO requestDTO) {
+        if (requestDTO.getWinId() == null) {
+            return Result.error("ID不能为空");
+        }
+        BidWinInfo entity = new BidWinInfo();
+        BeanUtils.copyProperties(requestDTO, entity);
+        if (!fillDate(requestDTO, entity)) {
+            return Result.error("开标日期格式错误，请使用 yyyy-MM-dd");
+        }
+        UpdateAttachmentRelUtils.updateRel(BillnoType.KBD, entity.getDjbh());
+        boolean result = bidWinInfoService.updateBidWinInfo(entity);
+        return result ? Result.success("修改成功") : Result.error("修改失败");
+    }
+
+    @Operation(summary = "批量删除中标信息录入")
+    @PostMapping("/delete")
+    public Result<String> remove(@RequestBody Long[] ids) {
+        if (ids == null || ids.length == 0) {
+            return Result.error("请选择要删除的数据");
+        }
+        boolean result = bidWinInfoService.deleteBidWinInfoByIds(ids);
+        return result ? Result.success("删除成功") : Result.error("删除失败");
+    }
+
+    @Operation(summary = "删除单个中标信息录入")
+    @PostMapping("/delete/{id}")
+    public Result<String> removeOne(@Parameter(description = "中标信息录入ID") @PathVariable Long id) {
+        boolean result = bidWinInfoService.deleteBidWinInfoById(id);
+        return result ? Result.success("删除成功") : Result.error("删除失败");
+    }
+
+    private boolean fillDate(BidWinInfoDTO dto, BidWinInfo entity) {
+        if (StringUtils.hasText(dto.getKbrq())) {
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+                entity.setKbrq(sdf.parse(dto.getKbrq()));
+            } catch (ParseException e) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+
