@@ -34,6 +34,7 @@ public class GlobalExceptionHandler {
         String clientIp = getClientIp(request);
         System.err.println("业务异常: " + e.getMessage() + ", IP: " + clientIp + ", Code: " + e.getCode());
 
+        e.printStackTrace();
         // 返回自定义错误码和错误信息
         return Result.error(e.getCode(), e.getMessage());
     }

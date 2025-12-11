@@ -1,9 +1,13 @@
 package com.gg.grp.procurement.model.vo;
 
+import com.alibaba.fastjson.annotation.JSONField;
+import com.gg.grp.base.model.vo.AttachmentVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 确认书下达表VO
@@ -37,9 +41,11 @@ public class ConfirmationNoticeVO {
     private String cgfabh;
 
     @Schema(description = "采购内容名称")
+    @JSONField(name = "cgfamc")
     private String cgnrmc;
 
     @Schema(description = "采购方案金额(元)")
+    @JSONField(name = "cgMoney")
     private BigDecimal cgfaje;
 
     @Schema(description = "确认书金额(元)")
@@ -53,5 +59,39 @@ public class ConfirmationNoticeVO {
 
     @Schema(description = "确认书下达时间")
     private String xdsj;
+
+    @Schema(description = "责任部门代码")
+    private String sybmdm;
+
+    @Schema(description = "责任部门名称")
+    private String sybmmc;
+
+    @Schema(description = "项目负责人代码")
+    private String xmfzrdm;
+
+    @Schema(description = "项目负责人名称")
+    private String xmfzrmc;
+
+    @Schema(description = "资金计划预算")
+    private String zjjhys;
+
+    @Schema(description = "审核状态")
+    private Integer shzt;
+
+    @Schema(description = "申报日期")
+    private LocalDateTime sbsj;
+
+    @Schema(description = "采购类型名称")
+    private String cglxmc;
+
+    @Schema(description = "采购类型代码")
+    private String cglxdm;
+
+    @JSONField(name = "cgfaFileList")
+    @Schema(description = "采购方案附件")
+    private List<AttachmentVO> cgfaFileList;
+
+
+
 }
 

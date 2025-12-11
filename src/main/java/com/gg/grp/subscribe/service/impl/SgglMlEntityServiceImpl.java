@@ -155,8 +155,12 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
                 .eq(SgglMlEntity::getDel, false)
                 .eq(SgglMlEntity::getXmbh, xmbh)
                 .orderByDesc(SgglMlEntity::getCreateTime);
-        SgglMlEntity entity = list(wrapper).get(0);
-        return sgglMlEDMapStruct.toDTO(entity);
+        List<SgglMlEntity> list = list(wrapper);
+        if (list.isEmpty()) {
+            return null;
+        }else {
+            return sgglMlEDMapStruct.toDTO(list.get(0));
+        }
     }
 
     @Override

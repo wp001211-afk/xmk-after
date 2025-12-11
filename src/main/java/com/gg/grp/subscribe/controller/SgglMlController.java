@@ -7,6 +7,8 @@ import com.gg.grp.argument.service.LzglXmxxEntityService;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
+import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
@@ -35,14 +37,12 @@ import com.gg.grp.subscribe.vo.SgProcurementInformationVO;
 import com.gg.grp.subscribe.vo.SgZjysmxVO;
 import com.gg.grp.subscribe.vo.SgglMlVO;
 import com.github.pagehelper.PageInfo;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.List;
@@ -247,48 +247,20 @@ public class SgglMlController {
     @Schema(description = "保存申购信息")
     @RequestMapping(value = "/save",method = {RequestMethod.POST})
     public Result<SubscribeBillParam> saveOne(@RequestBody SubscribeBillParam param) {
-        String kjnd = LoginInfo.getCurrAccountantYear();
-        String gsdm = LoginInfo.getCurrCorpCode();
         String newDjbh = sgglMlEntityService.selectMaxDjbh();
-
         SgglMlVO sgglMlVO = param.getSgglMlVO();
         SgglMlDTO dto = sgglMlDVMapStruct.toDTO(sgglMlVO);
         SgglMlDTO sgglMlDTO = sgglMlEntityService.saveOne(dto, newDjbh);
 
-        //查询项目项目信息补充表头信息
-        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(sgglMlVO.getXmbh());
-        PmsXmxxVO xmxxVO = pmsXmxxDVMapStruct.toVO(xmxxDTO);
-        SgglMlVO returnSgglMlVO = sgglMlDVMapStruct.toVO(sgglMlDTO);
-        BeanUtils.copyProperties(xmxxVO, returnSgglMlVO);
-        //查询论证阶段补充的项目信息
-        LzglXmxxDTO  lzglXmxxDTO = lzglXmxxEntityService.findByXmbh(sgglMlVO.getXmbh());
-        returnSgglMlVO.setIsdwhsd(lzglXmxxDTO.isIsdwhsd());
-        returnSgglMlVO.setIsYbghsd(lzglXmxxDTO.isYbghsd());
-        returnSgglMlVO.setShzt(sgglMlDTO.getShzt());
-        returnSgglMlVO.setState(String.valueOf(sgglMlDTO.getShzt()));
-
-
         List<SgProcurementInformationVO> sgProcurementInformationVOList = param.getSgProcurementInformationVOList();
         List<SgProcurementInformationDTO> sgProcurementInformationDTOList = sgProcurementInformationDVMapStruct.toDTO(sgProcurementInformationVOList);
         List<SgProcurementInformationDTO> sgProcurementInformationDTOS = sgProcurementInformationEntityService.saveList(sgProcurementInformationDTOList, newDjbh, sgglMlVO.getXmbh());
-        List<SgProcurementInformationVO> returnSgProcurementInformationVOList = sgProcurementInformationDVMapStruct.toVO(sgProcurementInformationDTOS);
 
         List<SgZjysmxVO> sgZjysmxVOList = param.getSgZjysmxVOList();
         List<SgZjysmxDTO> sgZjysmxDTOList = sgZjysmxDVMapStrcut.toDTO(sgZjysmxVOList);
         List<SgZjysmxDTO> sgZjysmxDTOS = sgZjysmxEntityService.saveList(sgZjysmxDTOList, newDjbh, sgglMlVO.getXmbh());
-        List<SgZjysmxVO> returnSgZjysmxVOList = sgZjysmxDVMapStrcut.toVO(sgZjysmxDTOS);
 
-        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(sgglMlVO.getXmbh());
-        List<PmsFundsSourceVO> returnFundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
-        List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(sgglMlVO.getXmbh());
-        List<PmsGroupMemberVO> returnGroupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
-
-        param.setSgglMlVO(returnSgglMlVO);
-        param.setSgProcurementInformationVOList(returnSgProcurementInformationVOList);
-        param.setSgZjysmxVOList(returnSgZjysmxVOList);
-        param.setFundsSourceList(returnFundsSourceVOS);
-        param.setGroupMemberList(returnGroupMemberVOS);
-        return Result.success( param);
+        return Result.success(assembleSubscribeBillParam(sgglMlDTO, sgglMlVO));
     }
 
     /**
@@ -304,40 +276,16 @@ public class SgglMlController {
         SgglMlDTO dto = sgglMlDVMapStruct.toDTO(sgglMlVO);
         SgglMlDTO sgglMlDTO = sgglMlEntityService.updateOne(dto,sgglMlVO.getDjbh());
 
-        //查询项目项目信息补充表头信息
-        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(sgglMlVO.getXmbh());
-        PmsXmxxVO xmxxVO = pmsXmxxDVMapStruct.toVO(xmxxDTO);
-        SgglMlVO returnSgglMlVO = sgglMlDVMapStruct.toVO(sgglMlDTO);
-        BeanUtils.copyProperties(xmxxVO, returnSgglMlVO);
-        //查询论证阶段补充的项目信息
-        LzglXmxxDTO  lzglXmxxDTO = lzglXmxxEntityService.findByXmbh(sgglMlVO.getXmbh());
-        returnSgglMlVO.setIsdwhsd(lzglXmxxDTO.isIsdwhsd());
-        returnSgglMlVO.setIsYbghsd(lzglXmxxDTO.isYbghsd());
-        returnSgglMlVO.setShzt(sgglMlDTO.getShzt());
-        returnSgglMlVO.setState(String.valueOf(sgglMlDTO.getShzt()));
-
-
         List<SgProcurementInformationVO> sgProcurementInformationVOList = param.getSgProcurementInformationVOList();
         List<SgProcurementInformationDTO> sgProcurementInformationDTOList = sgProcurementInformationDVMapStruct.toDTO(sgProcurementInformationVOList);
         List<SgProcurementInformationDTO> sgProcurementInformationDTOS = sgProcurementInformationEntityService.updateList(sgProcurementInformationDTOList, sgglMlVO.getDjbh(), sgglMlVO.getXmbh());
-        List<SgProcurementInformationVO> returnSgProcurementInformationVOList = sgProcurementInformationDVMapStruct.toVO(sgProcurementInformationDTOS);
 
         List<SgZjysmxVO> sgZjysmxVOList = param.getSgZjysmxVOList();
         List<SgZjysmxDTO> sgZjysmxDTOList = sgZjysmxDVMapStrcut.toDTO(sgZjysmxVOList);
         List<SgZjysmxDTO> sgZjysmxDTOS = sgZjysmxEntityService.updateList(sgZjysmxDTOList, sgglMlVO.getDjbh(), sgglMlVO.getXmbh());
-        List<SgZjysmxVO> returnSgZjysmxVOList = sgZjysmxDVMapStrcut.toVO(sgZjysmxDTOS);
 
-        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(sgglMlVO.getXmbh());
-        List<PmsFundsSourceVO> returnFundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
-        List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(sgglMlVO.getXmbh());
-        List<PmsGroupMemberVO> returnGroupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
+        return Result.success(assembleSubscribeBillParam(sgglMlDTO, sgglMlVO));
 
-        param.setSgglMlVO(returnSgglMlVO);
-        param.setSgProcurementInformationVOList(returnSgProcurementInformationVOList);
-        param.setSgZjysmxVOList(returnSgZjysmxVOList);
-        param.setFundsSourceList(returnFundsSourceVOS);
-        param.setGroupMemberList(returnGroupMemberVOS);
-        return Result.success( param);
     }
 
     /**
@@ -352,37 +300,8 @@ public class SgglMlController {
         SgglMlDTO sgglMlDTO = sgglMlEntityService.findByDjbh(djbh);
         SgglMlVO returnSgglMlVO = sgglMlDVMapStruct.toVO(sgglMlDTO);
 
-        //查询项目项目信息补充表头信息
-        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(sgglMlDTO.getXmbh());
-        PmsXmxxVO xmxxVO = pmsXmxxDVMapStruct.toVO(xmxxDTO);
+        return Result.success(assembleSubscribeBillParam(sgglMlDTO, returnSgglMlVO));
 
-        BeanUtils.copyProperties(xmxxVO, returnSgglMlVO);
-        //查询论证阶段补充的项目信息
-        LzglXmxxDTO  lzglXmxxDTO = lzglXmxxEntityService.findByXmbh(sgglMlDTO.getXmbh());
-        returnSgglMlVO.setIsdwhsd(lzglXmxxDTO.isIsdwhsd());
-        returnSgglMlVO.setIsYbghsd(lzglXmxxDTO.isYbghsd());
-        returnSgglMlVO.setShzt(sgglMlDTO.getShzt());
-        returnSgglMlVO.setState(String.valueOf(sgglMlDTO.getShzt()));
-
-
-        List<SgProcurementInformationDTO> sgProcurementInformationDTOS = sgProcurementInformationEntityService.findByDjbh(sgglMlDTO.getDjbh());
-        List<SgProcurementInformationVO> returnSgProcurementInformationVOList = sgProcurementInformationDVMapStruct.toVO(sgProcurementInformationDTOS);
-
-        List<SgZjysmxDTO> sgZjysmxDTOS = sgZjysmxEntityService.findByDjbh(sgglMlDTO.getDjbh());
-        List<SgZjysmxVO> returnSgZjysmxVOList = sgZjysmxDVMapStrcut.toVO(sgZjysmxDTOS);
-
-        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(sgglMlDTO.getXmbh());
-        List<PmsFundsSourceVO> returnFundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
-        List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(sgglMlDTO.getXmbh());
-        List<PmsGroupMemberVO> returnGroupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
-
-        SubscribeBillParam param = new SubscribeBillParam();
-        param.setSgglMlVO(returnSgglMlVO);
-        param.setSgProcurementInformationVOList(returnSgProcurementInformationVOList);
-        param.setSgZjysmxVOList(returnSgZjysmxVOList);
-        param.setFundsSourceList(returnFundsSourceVOS);
-        param.setGroupMemberList(returnGroupMemberVOS);
-        return Result.success( param);
     }
 
 
@@ -405,146 +324,6 @@ public class SgglMlController {
         }
     }
 
-//    /**
-//     * 组装申购管理详情数据
-//     * @param sgglMlDTO 申购管理主表数据
-//     * @param sgglMlVO 申购管理VO对象
-//     * @return 封装完整的申购管理VO对象
-//     */
-//    private SgglMlVO assembleSgglDetailData(SgglMlDTO sgglMlDTO, SgglMlVO sgglMlVO) {
-//        // 查询项目项目信息补充表头信息
-//        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(sgglMlDTO.getXmbh());
-//        PmsXmxxVO xmxxVO = pmsXmxxDVMapStruct.toVO(xmxxDTO);
-//
-//        SgglMlVO resultVO = sgglMlVO != null ? sgglMlVO : sgglMlDVMapStruct.toVO(sgglMlDTO);
-//        BeanUtils.copyProperties(xmxxVO, resultVO);
-//
-//        // 查询论证阶段补充的项目信息
-//        LzglXmxxDTO lzglXmxxDTO = lzglXmxxEntityService.findByXmbh(sgglMlDTO.getXmbh());
-//        resultVO.setIsdwhsd(lzglXmxxDTO.isIsdwhsd());
-//        resultVO.setIsYbghsd(lzglXmxxDTO.isYbghsd());
-//        resultVO.setShzt(sgglMlDTO.getShzt());
-//        resultVO.setState(String.valueOf(sgglMlDTO.getShzt()));
-//
-//        return resultVO;
-//    }
-
-    /**
-     * 组装完整的申购管理返回参数
-     * @param sgglMlDTO 申购管理主表数据
-     * @param sgglMlVO 申购管理VO对象（可为空）
-     * @return 完整的返回参数
-     */
-    private SubscribeBillParam assembleFullReturnParam(SgglMlDTO sgglMlDTO, SgglMlVO sgglMlVO) {
-        SgglMlVO returnSgglMlVO = assembleSgglDetailData(sgglMlDTO, sgglMlVO);
-
-        // 查询子表数据
-        List<SgProcurementInformationDTO> sgProcurementInformationDTOS = sgProcurementInformationEntityService.findByDjbh(sgglMlDTO.getDjbh());
-        List<SgProcurementInformationVO> returnSgProcurementInformationVOList = sgProcurementInformationDVMapStruct.toVO(sgProcurementInformationDTOS);
-
-        List<SgZjysmxDTO> sgZjysmxDTOS = sgZjysmxEntityService.findByDjbh(sgglMlDTO.getDjbh());
-        List<SgZjysmxVO> returnSgZjysmxVOList = sgZjysmxDVMapStrcut.toVO(sgZjysmxDTOS);
-
-        // 查询关联数据
-        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(sgglMlDTO.getXmbh());
-        List<PmsFundsSourceVO> returnFundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
-        List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(sgglMlDTO.getXmbh());
-        List<PmsGroupMemberVO> returnGroupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
-
-        SubscribeBillParam param = new SubscribeBillParam();
-        param.setSgglMlVO(returnSgglMlVO);
-        param.setSgProcurementInformationVOList(returnSgProcurementInformationVOList);
-        param.setSgZjysmxVOList(returnSgZjysmxVOList);
-        param.setFundsSourceList(returnFundsSourceVOS);
-        param.setGroupMemberList(returnGroupMemberVOS);
-
-        return param;
-    }
-    //TODO 待完善降低代码冗余
-//    /**
-//     * 查询项目详情
-//     * @param xmbh 项目编号
-//     * @return 申购管理详情
-//     */
-//    @Schema(description = "查询项目详情")
-//    @RequestMapping(value = "/queryDetails", method = {RequestMethod.POST})
-//    public Result<SubscribeBillParam> queryDetails(String xmbh) {
-//        // 创建空的主表对象用于展示
-//        SgglMlVO emptySgglMlVO = new SgglMlVO();
-//        emptySgglMlVO.setXmbh(xmbh);
-//        SgglMlDTO emptyDto = new SgglMlDTO();
-//        emptyDto.setXmbh(xmbh);
-//
-//        SubscribeBillParam param = assembleFullReturnParam(emptyDto, emptySgglMlVO);
-//        param.setFundsSourceList(param.getFundsSourceList());
-//        param.setGroupMemberList(param.getGroupMemberList());
-//
-//        return Result.success(param);
-//    }
-//
-//    /**
-//     * 保存申购信息
-//     * @param param 申购信息
-//     * @return 保存结果
-//     */
-//    @Schema(description = "保存申购信息")
-//    @RequestMapping(value = "/save", method = {RequestMethod.POST})
-//    public Result<SubscribeBillParam> saveOne(@RequestBody SubscribeBillParam param) {
-//        String kjnd = LoginInfo.getCurrAccountantYear();
-//        String gsdm = LoginInfo.getCurrCorpCode();
-//        String newDjbh = sgglMlEntityService.getNewDjbh(gsdm, kjnd);
-//
-//        SgglMlVO sgglMlVO = param.getSgglMlVO();
-//        SgglMlDTO dto = sgglMlDVMapStruct.toDTO(sgglMlVO);
-//        SgglMlDTO sgglMlDTO = sgglMlEntityService.saveOne(dto, newDjbh);
-//
-//        // 处理子表数据
-//        List<SgProcurementInformationVO> sgProcurementInformationVOList = param.getSgProcurementInformationVOList();
-//        List<SgProcurementInformationDTO> sgProcurementInformationDTOList = sgProcurementInformationDVMapStruct.toDTO(sgProcurementInformationVOList);
-//        List<SgProcurementInformationDTO> sgProcurementInformationDTOS = sgProcurementInformationEntityService.saveList(sgProcurementInformationDTOList, newDjbh, sgglMlVO.getXmbh());
-//
-//        List<SgZjysmxVO> sgZjysmxVOList = param.getSgZjysmxVOList();
-//        List<SgZjysmxDTO> sgZjysmxDTOList = sgZjysmxDVMapStrcut.toDTO(sgZjysmxVOList);
-//        List<SgZjysmxDTO> sgZjysmxDTOS = sgZjysmxEntityService.saveList(sgZjysmxDTOList, newDjbh, sgglMlVO.getXmbh());
-//
-//        return Result.success(assembleFullReturnParam(sgglMlDTO, null));
-//    }
-//
-//    /**
-//     * 修改申购信息
-//     * @param param 申购信息
-//     * @return 保存结果
-//     */
-//    @Schema(description = "修改申购信息")
-//    @RequestMapping(value = "/update", method = {RequestMethod.POST})
-//    public Result<SubscribeBillParam> update(@RequestBody SubscribeBillParam param) {
-//        SgglMlVO sgglMlVO = param.getSgglMlVO();
-//        SgglMlDTO dto = sgglMlDVMapStruct.toDTO(sgglMlVO);
-//        SgglMlDTO sgglMlDTO = sgglMlEntityService.updateOne(dto, sgglMlVO.getDjbh());
-//
-//        // 处理子表数据更新
-//        List<SgProcurementInformationVO> sgProcurementInformationVOList = param.getSgProcurementInformationVOList();
-//        List<SgProcurementInformationDTO> sgProcurementInformationDTOList = sgProcurementInformationDVMapStruct.toDTO(sgProcurementInformationVOList);
-//        sgProcurementInformationEntityService.updateList(sgProcurementInformationDTOList, sgglMlVO.getDjbh(), sgglMlVO.getXmbh());
-//
-//        List<SgZjysmxVO> sgZjysmxVOList = param.getSgZjysmxVOList();
-//        List<SgZjysmxDTO> sgZjysmxDTOList = sgZjysmxDVMapStrcut.toDTO(sgZjysmxVOList);
-//        sgZjysmxEntityService.updateList(sgZjysmxDTOList, sgglMlVO.getDjbh(), sgglMlVO.getXmbh());
-//
-//        return Result.success(assembleFullReturnParam(sgglMlDTO, null));
-//    }
-
-//    /**
-//     * 根据单据编号查询申购信息
-//     * @param djbh 单据编号
-//     * @return 保存结果
-//     */
-//    @Schema(description = "根据单据编号查询申购信息")
-//    @RequestMapping(value = "/findByDjbh", method = {RequestMethod.POST})
-//    public Result<SubscribeBillParam> findByDjbh(String djbh) {
-//        SgglMlDTO sgglMlDTO = sgglMlEntityService.findByDjbh(djbh);
-//        return Result.success(assembleFullReturnParam(sgglMlDTO, null));
-//    }
     /**
      * 查询待申购列表信息
      * @param param 参数

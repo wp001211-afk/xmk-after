@@ -231,7 +231,7 @@
         end) AS whetherEnd
         FROM
         PUBAUDITLOG AUD
-        LEFT JOIN PMS_XMXX_CHANGE a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND  AND AUD.BILLID = a.DJBH
+        LEFT JOIN SGGL_ML a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND  AND AUD.BILLID = a.DJBH
         left JOIN PUB_OBJ_FLOW flow ON a.kjnd = flow.KJND  AND a.GSDM = flow.GSDM AND a.DJBH = flow.DJH AND a.NEXT_SHJD = flow.AUDIT_FLAG
         LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
         WHERE AUD.gsdm = #{gsdm}

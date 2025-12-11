@@ -14,7 +14,7 @@ import com.gg.grp.procurement.model.dto.BidWinInfoDTO;
 import com.gg.grp.procurement.model.pojo.BidWinInfo;
 import com.gg.grp.procurement.model.vo.BidWinInfoVO;
 import com.gg.grp.procurement.service.IBidWinInfoService;
-import com.gg.grp.projectLife.service.ProjectLifeService;
+import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -91,6 +91,7 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
     @Override
     public boolean insertBidWinInfo(BidWinInfo entity) {
         entity.setCreateBy(LoginInfo.getCurEmployeeCode());
+//        entity.setGsdm(LoginInfo.getCurrCorpCode());
         return this.save(entity);
     }
 

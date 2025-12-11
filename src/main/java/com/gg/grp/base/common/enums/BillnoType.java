@@ -24,7 +24,7 @@ public enum BillnoType {
      */
     PCB(102, "PCB", "PCB", "项目修订单","pcb-01"),
     LZD(201, "LZD", "LZD", "项目论证单","lzd-01"),
-    SGB(301, "SGB", "SGB", "项目施工报工单","sgb-01"),
+    SGB(301, "SGB", "SGB", "项目申购单","sgb-01"),
     /**
      * * 确认书下达
      */

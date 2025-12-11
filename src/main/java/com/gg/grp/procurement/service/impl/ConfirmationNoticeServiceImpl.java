@@ -7,6 +7,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.model.Entity.BaseEntity;
+import com.gg.grp.base.model.vo.AttachmentVO;
+import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.procurement.mapper.ConfirmationNoticeMapper;
@@ -14,15 +19,26 @@ import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
 import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
 import com.gg.grp.procurement.service.IConfirmationNoticeService;
-import com.gg.grp.projectLife.service.ProjectLifeService;
+import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.projectLife.Interface.ProjectLifeService;
+import com.gg.grp.subscribe.dto.SgglMlDTO;
+import com.gg.grp.subscribe.mapper.SgProcurementInformationEntityMapper;
+import com.gg.grp.subscribe.model.SgglMlEntity;
+import com.gg.grp.subscribe.param.SubscribeQryParam;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
+import com.sun.org.apache.bcel.internal.generic.NEW;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -35,6 +51,10 @@ import java.util.stream.Collectors;
 public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNoticeMapper, ConfirmationNotice>
         implements IConfirmationNoticeService, ProjectUpdateAudit, ProjectLifeService {
 
+    @Autowired
+    private SgProcurementInformationEntityMapper sgProcurementInformationEntityMapper;
+    @Autowired
+    private AttachmentService attachmentService;
     /**
      * 分页查询确认书下达表列表
      *
@@ -114,6 +134,7 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
     @Override
     public boolean insertConfirmationNotice(ConfirmationNotice confirmationNotice) {
         confirmationNotice.setGsdm(LoginInfo.getCurrCorpCode());
+        confirmationNotice.setKjnd(LoginInfo.getCurrAccountantYear());
         confirmationNotice.setCreateBy(LoginInfo.getCurEmployeeCode());
         return this.save(confirmationNotice);
     }
@@ -191,6 +212,17 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
         return likePrefix + suffix;
     }
 
+    @Override
+    public PageInfo<ConfirmationNoticeVO> queryDxdList(SubscribeQryParam dto) {
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List<ConfirmationNoticeVO> list = sgProcurementInformationEntityMapper.queryDxdList(dto, LoginInfo.getCurrCorpCode());
+        list.forEach(item -> {
+            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.SGB.getModCode(), item.getCgfabh(), "项目申购","采购方案");
+            item.setCgfaFileList(attachmentVOS);
+        });
+        return new PageInfo<>(list);
+    }
+
     /**
      * Entity转VO
      *
@@ -211,8 +243,39 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
     }
 
     @Override
-    public void updateState(AuditParam param, String flowcode, Integer shzt, Integer ashjd, Integer axshjd) {
-
+    public void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer axnextSHJDshjd) {
+//        SgglMlDTO entity = Optional.ofNullable(selectConfirmationNoticeById(param.getBillNo())).orElseThrow(() -> new GlobalException("项目申报单不存在！"));
+//        entity.setShzt(shzt);
+//        entity.setCurrentShjd(currSHJD);
+//        entity.setNextShjd(nextSHJD);
+//        entity.setFlowCode(flowCode);
+//        entity.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
+//        entity.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
+//        entity.setUpdateTime(LocalDateTime.now());
+//        if (org.apache.commons.lang3.StringUtils.isNotBlank(param.getCzmc())) {
+//            switch (param.getCzmc()) {
+//                case "提交":
+//                    entity.setSsrid(LoginInfo.getCurrEmployeeCode());
+//                    entity.setSsrmc(LoginInfo.getCurrEmployeeName());
+//                    entity.setSsrq(LocalDateTime.now());
+//                    break;
+//                case "审核":
+//                    if (shzt == 4) {
+//                        //TODO 终审后修改金额 和附件
+//                        PmsXmxxDTO xmxxDTO = pmsXmxxService.findByXmbh(entity.getXmbh());
+//                        xmxxDTO.setLczt(5);
+//                        pmsXmxxService.updateOne(xmxxDTO,entity.getXmbh());
+//                    }
+//                    entity.setShrid(LoginInfo.getCurrEmployeeCode());
+//                    entity.setShrmc(LoginInfo.getCurrEmployeeName());
+//                    entity.setShrq(LocalDateTime.now());
+//                    break;
+//                default:
+//                    break;
+//            }
+//        }
+//        SgglMlEntity sgglMlEntity = sgglMlEDMapStruct.toEntity(entity);
+//        updateById(sgglMlEntity);
     }
 
     @Override

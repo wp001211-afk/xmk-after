@@ -1,7 +1,13 @@
 package com.gg.grp.subscribe.mapper;
 
+import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
+import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
 import com.gg.grp.subscribe.model.SgProcurementInformationEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.gg.grp.subscribe.param.SubscribeQryParam;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
 * @author 123
@@ -11,6 +17,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface SgProcurementInformationEntityMapper extends BaseMapper<SgProcurementInformationEntity> {
 
+    List<ConfirmationNoticeVO> queryDxdList(@Param("param") SubscribeQryParam dto, @Param("gsdm") String gsdm);
 }
 
 

@@ -33,7 +33,8 @@ public class CheckBillFactoryImpl implements CheckBillFactory {
                 checkBillMet = SpringUtils.getBean("sgglMlEntityServiceImpl");
                 break;
             default:
-                throw new GlobalException(400, "单据类型:" +  billType.getComment() + "不存在");
+                checkBillMet = SpringUtils.getBean("projectQryServiceImpl");
+//                throw new GlobalException(400, "单据类型:" +  billType.getComment() + "不存在");
         }
         return checkBillMet;
     }

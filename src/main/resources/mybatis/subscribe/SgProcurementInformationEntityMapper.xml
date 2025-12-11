@@ -45,4 +45,32 @@
         CREATE_TIME,UPDATE_PEOPLE_ID,UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL,
         DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME,XH
     </sql>
+    <select id="queryDxdList" resultType="com.gg.grp.procurement.model.vo.ConfirmationNoticeVO">
+        SELECT
+            xmxx.XMBH,
+            xmxx.SBND,
+            xmxx.XMMC,
+            xmxx.SYBMDM,
+            xmxx.SYBMMC,
+            xmxx.XMFZRDM,
+            xmxx.XMFZRMC,
+            xmxx.ZJJHYS,
+            xmxx.shzt,
+            xmxx.SBSJ,
+            spi.CGFABH,
+            spi.CGFAMC AS cgnrmc,
+            spi.CGLXDM,
+            spi.CGLXMC,
+            spi.CGYXGKLJ,
+            spi.CG_MONEY as  cgfaje,
+            spi.CGFA_REMARK cgfaRemark
+        FROM
+            SGGL_ML sgml
+                LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON sgml.XMBH = spi.XMBH
+                LEFT JOIN PMS_XMXX xmxx ON xmxx.XMBH = spi.XMBH
+        WHERE sgml.SHZT = 4 AND SGML.GSDM = #{gsdm}
+        <if test="param.xmbh != null and param.xmbh != ''">
+            AND xmxx.XMBH = #{param.xmbh}
+        </if>
+    </select>
 </mapper>

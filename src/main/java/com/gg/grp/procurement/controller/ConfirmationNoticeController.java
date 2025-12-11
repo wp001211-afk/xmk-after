@@ -8,6 +8,8 @@ import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
 import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
 import com.gg.grp.procurement.service.IConfirmationNoticeService;
+import com.gg.grp.subscribe.param.SubscribeQryParam;
+import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -34,6 +36,16 @@ public class ConfirmationNoticeController {
     @Autowired
     private IConfirmationNoticeService confirmationNoticeService;
 
+
+    /**
+     * 分页查询待下达列表
+     */
+    @Operation(summary = "分页查询待下达列表")
+    @PostMapping("/queryDxdList")
+    public Result<PageInfo<ConfirmationNoticeVO>> queryDxdList(@RequestBody SubscribeQryParam dto) {
+        PageInfo<ConfirmationNoticeVO> page = confirmationNoticeService.queryDxdList(dto);
+        return Result.success(page);
+    }
     /**
      * 分页查询确认书下达表列表
      */

@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
 import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
+import com.gg.grp.subscribe.param.SubscribeQryParam;
+import com.github.pagehelper.PageInfo;
 
 /**
  * 确认书下达表Service接口
@@ -66,5 +68,8 @@ public interface IConfirmationNoticeService extends IService<ConfirmationNotice>
      * 生成单据编号
      */
     String generateBillCode();
+
+    PageInfo<ConfirmationNoticeVO> queryDxdList(SubscribeQryParam dto);
+
 }
 
