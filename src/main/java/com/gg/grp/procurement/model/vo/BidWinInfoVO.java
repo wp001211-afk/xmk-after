@@ -18,6 +18,12 @@ public class BidWinInfoVO {
     @Schema(description = "单据编号")
     private String djbh;
 
+    @Schema(description = "会计年度")
+    private String kjnd;
+
+    @Schema(description = "公司/机构代码")
+    private String gsdm;
+
     @Schema(description = "项目编号")
     private String xmbh;
 
@@ -47,21 +53,6 @@ public class BidWinInfoVO {
 
     @Schema(description = "中标金额（元）")
     private BigDecimal zbje;
-
-    @Schema(description = "备注")
-    private String remark;
-
-    @Schema(description = "创建人")
-    private String createBy;
-
-    @Schema(description = "创建时间")
-    private String createTime;
-
-    @Schema(description = "更新人")
-    private String updateBy;
-
-    @Schema(description = "更新时间")
-    private String updateTime;
 }
 
 

@@ -1,20 +1,16 @@
 package com.gg.grp.procurement.service.impl;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
-import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
-import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.procurement.mapper.ConfirmationNoticeMapper;
 import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
 import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
 import com.gg.grp.procurement.service.IConfirmationNoticeService;
-import com.gg.grp.projectLife.service.ProjectLifeService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -33,7 +29,7 @@ import java.util.stream.Collectors;
  */
 @Service
 public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNoticeMapper, ConfirmationNotice>
-        implements IConfirmationNoticeService, ProjectUpdateAudit, ProjectLifeService {
+        implements IConfirmationNoticeService {
 
     /**
      * 分页查询确认书下达表列表
@@ -114,6 +110,7 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
     @Override
     public boolean insertConfirmationNotice(ConfirmationNotice confirmationNotice) {
         confirmationNotice.setGsdm(LoginInfo.getCurrCorpCode());
+        confirmationNotice.setKjnd(LoginInfo.getCurrAccountantYear());
         confirmationNotice.setCreateBy(LoginInfo.getCurEmployeeCode());
         return this.save(confirmationNotice);
     }
@@ -208,31 +205,6 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
         }
         
         return vo;
-    }
-
-    @Override
-    public void updateState(AuditParam param, String flowcode, Integer shzt, Integer ashjd, Integer axshjd) {
-
-    }
-
-    @Override
-    public Object getByIdOrBh(Long id, String bh) {
-        return null;
-    }
-
-    @Override
-    public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return false;
-    }
-
-    @Override
-    public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return null;
-    }
-
-    @Override
-    public Object getDetail(String projectId, Long moduleId, String moduleNO) {
-        return null;
     }
 }
 

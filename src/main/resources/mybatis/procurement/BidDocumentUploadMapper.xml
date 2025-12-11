@@ -6,6 +6,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <resultMap type="BidDocumentUpload" id="BidDocumentUploadResult">
         <result property="bidId"       column="BID_ID"/>
+        <result property="kjnd"        column="KJND"/>
+        <result property="gsdm"        column="GSDM"/>
         <result property="xmbh"        column="XMBH"/>
         <result property="xmmc"        column="XMMC"/>
         <result property="xmfszr"      column="XMFSZR"/>

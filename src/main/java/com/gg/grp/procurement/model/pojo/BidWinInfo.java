@@ -35,6 +35,14 @@ public class BidWinInfo extends BaseEntity {
     @TableField("XMBH")
     private String xmbh;
 
+    /** 会计年度 */
+    @TableField("KJND")
+    private String kjnd;
+
+    /** 公司/机构代码 */
+    @TableField("GSDM")
+    private String gsdm;
+
     /** 项目名称 */
     @TableField("XMMC")
     private String xmmc;

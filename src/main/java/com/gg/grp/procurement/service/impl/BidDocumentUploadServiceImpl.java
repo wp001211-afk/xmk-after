@@ -1,20 +1,16 @@
 package com.gg.grp.procurement.service.impl;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
-import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
-import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.procurement.mapper.BidDocumentUploadMapper;
 import com.gg.grp.procurement.model.dto.BidDocumentUploadDTO;
 import com.gg.grp.procurement.model.pojo.BidDocumentUpload;
 import com.gg.grp.procurement.model.vo.BidDocumentUploadVO;
 import com.gg.grp.procurement.service.IBidDocumentUploadService;
-import com.gg.grp.projectLife.service.ProjectLifeService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -31,7 +27,7 @@ import java.util.stream.Collectors;
  */
 @Service
 public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadMapper, BidDocumentUpload>
-        implements IBidDocumentUploadService, ProjectUpdateAudit, ProjectLifeService {
+        implements IBidDocumentUploadService {
 
     private static final String DATE_PATTERN = "yyyy-MM-dd";
 
@@ -54,7 +50,9 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
                             .like(BidDocumentUpload::getXmfszr, keyword));
         }
 
-        queryWrapper.like(StringUtils.hasText(dto.getXmbh()), BidDocumentUpload::getXmbh, dto.getXmbh())
+        queryWrapper.eq(StringUtils.hasText(dto.getGsdm()), BidDocumentUpload::getGsdm, dto.getGsdm())
+                .like(StringUtils.hasText(dto.getKjnd()), BidDocumentUpload::getKjnd, dto.getKjnd())
+                .like(StringUtils.hasText(dto.getXmbh()), BidDocumentUpload::getXmbh, dto.getXmbh())
                 .like(StringUtils.hasText(dto.getXmmc()), BidDocumentUpload::getXmmc, dto.getXmmc())
                 .like(StringUtils.hasText(dto.getBsbh()), BidDocumentUpload::getBsbh, dto.getBsbh())
                 .like(StringUtils.hasText(dto.getDjbh()), BidDocumentUpload::getDjbh, dto.getDjbh())
@@ -84,6 +82,8 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
 
     @Override
     public boolean insertBidDocumentUpload(BidDocumentUpload entity) {
+        entity.setGsdm(LoginInfo.getCurrCorpCode());
+        entity.setKjnd(LoginInfo.getCurrAccountantYear());
         entity.setCreateBy(LoginInfo.getCurEmployeeCode());
         return this.save(entity);
     }
@@ -172,30 +172,6 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
         }
     }
 
-    @Override
-    public void updateState(AuditParam param, String flowcode, Integer shzt, Integer ashjd, Integer axshjd) {
-
-    }
-
-    @Override
-    public Object getByIdOrBh(Long id, String bh) {
-        return null;
-    }
-
-    @Override
-    public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return false;
-    }
-
-    @Override
-    public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return null;
-    }
-
-    @Override
-    public Object getDetail(String projectId, Long moduleId, String moduleNO) {
-        return null;
-    }
 }
 
 

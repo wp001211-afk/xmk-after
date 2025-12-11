@@ -6,6 +6,8 @@
 
     <resultMap type="BidWinInfo" id="BidWinInfoResult">
         <result property="winId"      column="WIN_ID"/>
+        <result property="kjnd"       column="KJND"/>
+        <result property="gsdm"       column="GSDM"/>
         <result property="djbh"       column="DJBH"/>
         <result property="xmbh"       column="XMBH"/>
         <result property="xmmc"       column="XMMC"/>
