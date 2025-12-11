@@ -1,23 +1,22 @@
 package com.gg.grp.project.controller;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
 import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
-import com.gg.grp.project.dto.ProjectChangeDTO;
 import com.gg.grp.project.mapStruct.PmsFundsSourceDVMapStruct;
 import com.gg.grp.project.mapStruct.PmsGroupMemberDVMapStruct;
 import com.gg.grp.project.mapStruct.PmsXmxxDVMapStruct;
-import com.gg.grp.project.mapStruct.PmsXmxxEDMapStruct;
-import com.gg.grp.project.model.ProjectChangeEntity;
 import com.gg.grp.project.param.ProjectBillParam;
 import com.gg.grp.project.service.*;
 import com.gg.grp.project.vo.PmsFundsSourceVO;
@@ -26,11 +25,12 @@ import com.gg.grp.project.vo.PmsXmxxVO;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author: WangPeng
@@ -62,6 +62,8 @@ public class PmsXmxxController {
     private AttachmentService attachmentService;
     @Autowired
     private ProjectChangeEntityService projectChangeEntityService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
     /**
      * 保存项目信息
      * @param param 项目信息参数
@@ -133,6 +135,15 @@ public class PmsXmxxController {
         param.setPmsXmxxVO(pmsXmxxVO);
         param.setFundsSourceList(fundsSourceVOS);
         param.setGroupMemberList(groupMemberVOS);
+
+        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PMS,
+                BillEventType.PWSSAVE, pmsXmxxDTO.getId()
+                , pmsXmxxDTO.getXmbh(), pmsXmxxDTO.getXmbh(), pmsXmxxDTO.getId(),null);
+        //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
+        Long configId = Optional.ofNullable(param.getPmsXmxxVO().getConfigId()).orElse(1L);
+        billCommonEvent.addExtention("configId",configId);
+        applicationEventPublisher.publishEvent(billCommonEvent);
 
         return Result.success(param);
     }
@@ -209,9 +220,16 @@ public class PmsXmxxController {
     @RequestMapping(value = "/delete",method = {RequestMethod.POST})
     public Result<ProjectBillParam> deleteOne(String xmbh){
         try {
+            PmsXmxxDTO pmsXmxxDTO = pmsXmxxEntityService.findByXmbh(xmbh);
             pmsXmxxEntityService.del(xmbh);
             pmsFundsSourceEntityService.del(xmbh);
             pmsGroupMemberEntityService.del(xmbh);
+            BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PMS,
+                    BillEventType.COMMONDELETE, pmsXmxxDTO.getId()
+                    , pmsXmxxDTO.getXmbh(), pmsXmxxDTO.getXmbh(), pmsXmxxDTO.getId(),null);
+            //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
+            applicationEventPublisher.publishEvent(billCommonEvent);
+
             return Result.success("删除成功");
         } catch (Exception e) {
             throw new GlobalException("系统异常，删除失败!");

@@ -12,7 +12,6 @@ import com.gg.grp.argument.mapStruct.LzglMlEDMapStruct;
 import com.gg.grp.argument.mapStruct.LzglXmxxDVMapStruct;
 import com.gg.grp.argument.mapStruct.LzglZjxxDVMapStruct;
 import com.gg.grp.argument.model.LzglMlEntity;
-import com.gg.grp.argument.model.LzglZjxxEntity;
 import com.gg.grp.argument.param.LzglBillParam;
 import com.gg.grp.argument.service.LzglMlEntityService;
 import com.gg.grp.argument.mapper.LzglMlEntityMapper;
@@ -24,29 +23,30 @@ import com.gg.grp.argument.vo.LzglZjxxVO;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
-import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.service.PubObjFlowEntityService;
-import com.gg.grp.project.dto.PmsXmxxDTO;
-import com.gg.grp.project.model.PmsXmxxEntity;
+import com.gg.grp.event.model.BillCommonEvent;
+import com.gg.grp.event.model.BillOneToManyEvent;
 import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.project.service.ProjectChangeEntityService;
 import com.gg.grp.project.service.ProjectFileChangeEntityService;
-import com.gg.grp.projectLife.service.ProjectLifeService;
+import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -80,6 +80,8 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
     private ProjectFileChangeEntityService projectFileChangeEntityService;
     @Autowired
     private ProjectChangeEntityService projectChangeEntityService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     public LzglMlDTO saveOne(LzglMlDTO lzglMlDTO, String mlid, String djbh,String lzfs) {
@@ -314,16 +316,22 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                     if (shzt == 4) {
                         List<LzglXmxxDTO> xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
                         xmxxDTOS.forEach(xmxx -> {
-                            if(xmxx.getLzjg().equals("建议实施")){
+                            if("建议实施".equals(xmxx.getLzjg())){
                                 pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),4);
                             }
-                            if (xmxx.getLzjg().equals("建议修订后实施")){
+                            if ("建议修订后实施".equals(xmxx.getLzjg())){
                                 pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),3);
 //                                List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), xmxx.getXmbh(), null,null);
 //                                projectFileChangeEntityService.insertList(attachmentVOS);
 //                                projectChangeEntityService.insert(xmxx);
                             }
                         });
+                        List<String> projectBhs = xmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
+                        BillOneToManyEvent billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.LZD,
+                                BillEventType.COMONETOMANCHECK, Long.valueOf(entity.getId())
+                                , entity.getDjbh(), projectBhs, null,DocumentStatus.LZJD.getModeCode());
+                        //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
+                        applicationEventPublisher.publishEvent(billCommonEvent);
                     }
                     entity.setShrid(LoginInfo.getCurrEmployeeCode());
                     entity.setShrmc(LoginInfo.getCurrEmployeeName());

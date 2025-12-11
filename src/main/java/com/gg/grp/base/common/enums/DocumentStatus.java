@@ -14,7 +14,8 @@ import java.util.stream.Stream;
 @Getter
 public enum DocumentStatus {
     PMS("000101", "pmsXmxxEntityServiceImpl", "pmsXmxxEntityServiceImpl", "项目申报", "PMS", 1.0),
-    LZD("000201", "LzglMlEntityServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.0),
+    LZJD("", "", "", "项目论证阶段", "LZJD", 2.0),
+    LZD("000201", "LzglMlEntityServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.1),
     PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 3.0);
 
     private final String flowCode;
