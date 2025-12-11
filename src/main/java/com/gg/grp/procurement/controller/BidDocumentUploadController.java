@@ -68,7 +68,7 @@ public class BidDocumentUploadController {
         if (!result || entity.getBidId() == null) {
             return Result.error("新增失败");
         }
-        BidDocumentUploadVO vo = bidDocumentUploadService.selectBidDocumentUploadById(entity.getBidId());
+        BidDocumentUploadVO vo = bidDocumentUploadService.selectBidDocumentUploadByDjbh(djbh);
         return vo != null ? Result.success(vo) : Result.error("新增成功，但查询返回为空");
     }
 

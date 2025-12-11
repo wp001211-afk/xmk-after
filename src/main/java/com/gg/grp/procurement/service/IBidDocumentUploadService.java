@@ -16,10 +16,6 @@ public interface IBidDocumentUploadService extends IService<BidDocumentUpload> {
 
     boolean updateBidDocumentUpload(BidDocumentUpload entity);
 
-    boolean deleteBidDocumentUploadByIds(Long[] ids);
-
-    boolean deleteBidDocumentUploadById(Long id);
-
     BidDocumentUploadVO selectBidDocumentUploadByDjbh(String djbh);
 
     boolean deleteBidDocumentUploadByDjbh(String djbh);

@@ -114,26 +114,6 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
     }
 
     @Override
-    public boolean deleteBidDocumentUploadByIds(Long[] ids) {
-        String employeeCode = LoginInfo.getCurEmployeeCode();
-        LambdaUpdateWrapper<BidDocumentUpload> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.set(BidDocumentUpload::getDel, 1)
-                .set(BidDocumentUpload::getUpdateBy, employeeCode)
-                .in(ids.length > 0, BidDocumentUpload::getBidId, Arrays.asList(ids));
-        return this.update(null, updateWrapper);
-    }
-
-    @Override
-    public boolean deleteBidDocumentUploadById(Long id) {
-        String employeeCode = LoginInfo.getCurEmployeeCode();
-        LambdaUpdateWrapper<BidDocumentUpload> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.set(BidDocumentUpload::getDel, 1)
-                .set(BidDocumentUpload::getUpdateBy, employeeCode)
-                .eq(BidDocumentUpload::getBidId, id);
-        return this.update(null, updateWrapper);
-    }
-
-    @Override
     public boolean deleteBidDocumentUploadByDjbh(String djbh) {
         String employeeCode = LoginInfo.getCurEmployeeCode();
         LambdaUpdateWrapper<BidDocumentUpload> updateWrapper = new LambdaUpdateWrapper<>();
