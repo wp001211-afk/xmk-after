@@ -27,6 +27,7 @@ server:
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
+    jdbc-type-for-null: 'NULL'
   mapper-locations: classpath*:mybatis/**/*.xml
   type-aliases-package: com.gg.grp.*.model.*,com.gg.grp.projectBaseConfig.model.pojo
 

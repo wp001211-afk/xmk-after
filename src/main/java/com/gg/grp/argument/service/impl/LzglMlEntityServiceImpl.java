@@ -319,9 +319,10 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                             }
                             if (xmxx.getLzjg().equals("建议修订后实施")){
                                 pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),3);
-//                                List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), xmxx.getXmbh(), null,null);
-//                                projectFileChangeEntityService.insertList(attachmentVOS);
-//                                projectChangeEntityService.insert(xmxx);
+                                List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), xmxx.getXmbh(), null,null);
+                                projectFileChangeEntityService.insertList(attachmentVOS,null);
+                                attachmentService.deleteAttachment(attachmentVOS);
+                                projectChangeEntityService.insert(xmxx);
                             }
                         });
                     }

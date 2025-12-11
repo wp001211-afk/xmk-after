@@ -222,7 +222,7 @@ public class LzglMlVO {
     private Integer shzt;
 
     @Schema(description = "审核状态 （已保存，已提交，审核中，已终审，已退回，已暂存）")
-    @JSONField(name = "state",deserializeUsing = BillCheckStatusJsonDeserializer.class)
+    @JSONField(name = "state",serializeUsing = BillCheckStatusObjectSerializer.class, deserializeUsing = BillCheckStatusJsonDeserializer.class)
     private String state;
 
     /**

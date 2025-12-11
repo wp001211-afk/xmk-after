@@ -336,7 +336,7 @@ public class PmsXmxxVO {
     @JSONField(name = "shzt")
     private Integer shzt;
 
-    @JSONField(name = "state",deserializeUsing = BillCheckStatusJsonDeserializer.class)
+    @JSONField(name = "state",serializeUsing = BillCheckStatusObjectSerializer.class, deserializeUsing = BillCheckStatusJsonDeserializer.class)
     private String state;
 
     /**

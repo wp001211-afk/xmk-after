@@ -79,6 +79,13 @@ public class ProjectChangeVO {
     private String state;
 
     /**
+     * 修订状态
+     */
+    @JSONField(name = "xdzt")
+    @Schema(description = "修订状态")
+    private Integer xdzt;
+
+    /**
      * 金额
      */
     @JSONField(name = "money")

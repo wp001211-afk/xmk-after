@@ -65,4 +65,10 @@ public class GpmAttachmentRel {
      */
     @TableField("LEVEL_TWO_TYPE")
     private String levelTwoType;
+
+    /**
+     * 删除标识
+     */
+    @TableField("DEL")
+    private boolean del;
 } 

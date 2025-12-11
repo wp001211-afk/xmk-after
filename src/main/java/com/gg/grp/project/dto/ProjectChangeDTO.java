@@ -1,8 +1,10 @@
 package com.gg.grp.project.dto;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -185,4 +187,9 @@ public class ProjectChangeDTO {
      * 是否删除 0：未删除；1：已删除
      */
     private boolean del;
+
+    /**
+     * 修订状态
+     */
+    private Integer xdzt;
 }

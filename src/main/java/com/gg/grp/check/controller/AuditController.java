@@ -187,6 +187,8 @@ public class AuditController {
             result.addAll(customs);
 
         }
+        // 添加排序逻辑
+        result.sort((a, b) -> b.getFqsj().compareTo(a.getFqsj()));
         PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
         pageInfo.setTotal(total);
         return Result.success(pageInfo);
@@ -227,6 +229,8 @@ public class AuditController {
             result.addAll(customs);
 
         }
+        // 添加排序逻辑
+        result.sort((a, b) -> b.getFqsj().compareTo(a.getFqsj()));
         PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
         pageInfo.setTotal(total);
         return Result.success(pageInfo);

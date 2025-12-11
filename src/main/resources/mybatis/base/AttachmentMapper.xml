@@ -18,7 +18,8 @@
             r.LEVEL_ONE_TYPE
         FROM GPM_ATTACHMENT a
         INNER JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
-        WHERE r.GSDM = #{gsdm}
+        WHERE r.DEL = '0'
+          AND r.GSDM = #{gsdm}
           AND r.KJND = #{kjnd}
           AND r.DJLX = #{djlx}
           AND r.DJH = #{djh}
@@ -36,7 +37,8 @@
         SELECT DISTINCT
             r.DJH as djh
         FROM GPM_ATTACHMENT_REL r
-        WHERE r.GSDM = #{gsdm}
+        WHERE r.DEL = '0'
+          AND r.GSDM = #{gsdm}
           AND r.KJND = #{kjnd}
           AND r.DJLX = #{djlx}
           AND r.DJH = #{djh}
@@ -55,7 +57,8 @@
             r.DJH as djh
         FROM GPM_ATTACHMENT a
         INNER JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
-        WHERE r.GSDM = #{gsdm}
+        WHERE r.DEL = '0'
+          AND r.GSDM = #{gsdm}
           AND r.KJND = #{kjnd}
           AND r.DJLX = #{djlx}
           AND r.DJH = #{djh}
@@ -82,7 +85,8 @@
             r.LEVEL_ONE_TYPE
         FROM GPM_ATTACHMENT a
         LEFT JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
-        WHERE r.GSDM = #{gsdm}
+        WHERE  r.DEL = '0'
+          AND r.GSDM = #{gsdm}
           AND r.KJND = #{kjnd}
           AND r.DJLX = #{djlx}
           AND a.LRR_ID = #{zydm}
@@ -111,7 +115,8 @@
         r.LEVEL_ONE_TYPE
         FROM GPM_ATTACHMENT a
         LEFT JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
-        WHERE r.GSDM = #{gsdm}
+        WHERE r.DEL = '0'
+        AND r.GSDM = #{gsdm}
         AND r.KJND = #{kjnd}
         AND r.DJLX = #{djlx}
         AND r.DJH IN

@@ -14,6 +14,7 @@ import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
+import com.gg.grp.base.service.impl.AttachmentRelService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
@@ -27,12 +28,13 @@ import com.gg.grp.project.mapStruct.*;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.gg.grp.project.model.ProjectChangeEntity;
 import com.gg.grp.project.param.ProjectChangeBillParam;
+import com.gg.grp.project.param.ProjectPreQueryParams;
 import com.gg.grp.project.service.*;
 import com.gg.grp.project.mapper.ProjectChangeEntityMapper;
-import com.gg.grp.project.vo.PmsFundsSourceVO;
-import com.gg.grp.project.vo.PmsGroupMemberVO;
-import com.gg.grp.project.vo.ProjectChangeVO;
+import com.gg.grp.project.vo.*;
 import com.gg.grp.projectLife.service.ProjectLifeService;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import com.sun.org.apache.regexp.internal.RE;
 import com.sun.xml.internal.bind.v2.TODO;
 import org.apache.commons.lang3.StringUtils;
@@ -41,6 +43,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -69,6 +72,10 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
     private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
     @Autowired
     private ProjectChangeDVMapStruct projectChangeDVMapStruct;
+    @Autowired
+    private AttachmentService attachmentService;
+    @Autowired
+    private AttachmentRelService attachmentRelService;
     /**
      * 插入变更记录 PCB ProjectChangeBill
      * @param projectChangeDTO 参数
@@ -104,8 +111,9 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         LambdaUpdateWrapper<ProjectChangeEntity> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ProjectChangeEntity::getKjnd, LoginInfo.getCurrAccountantYear())
-                .eq(ProjectChangeEntity::isDel, false)
+                .eq(ProjectChangeEntity::getDel, false)
                 .eq(ProjectChangeEntity::getDjbh, projectChangeDTO.getDjbh())
+                .set(ProjectChangeEntity::getXdzt, 1)
                 .set(ProjectChangeEntity::getZjjhysAfter, projectChangeDTO.getZjjhysAfter())
                 .set(ProjectChangeEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(ProjectChangeEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName());
@@ -118,7 +126,7 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         ProjectChangeEntity projectChangeEntity = getOne(new LambdaQueryWrapper<ProjectChangeEntity>()
                 .eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ProjectChangeEntity::getKjnd, LoginInfo.getCurrAccountantYear())
-                .eq(ProjectChangeEntity::isDel, false)
+                .eq(ProjectChangeEntity::getDel, false)
                 .eq(ProjectChangeEntity::getDjbh, djbh));
         return projectChangeEDMapStruct.toDTO(projectChangeEntity);
     }
@@ -128,9 +136,9 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         LambdaUpdateWrapper<ProjectChangeEntity> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ProjectChangeEntity::getKjnd, LoginInfo.getCurrAccountantYear())
-                .eq(ProjectChangeEntity::isDel, false)
+                .eq(ProjectChangeEntity::getDel, false)
                 .eq(ProjectChangeEntity::getDjbh, djbh)
-                .set(ProjectChangeEntity::isDel, true)
+                .set(ProjectChangeEntity::getDel, true)
                 .set(ProjectChangeEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(ProjectChangeEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                 .set(ProjectChangeEntity::getUpdateTime, LocalDateTime.now())
@@ -147,6 +155,7 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         projectChangeDTO.setDjbh(djbh);
         projectChangeDTO.setBgsx(0);
         projectChangeDTO.setZjjhysBefore(lzglXmxxDTO.getXmys());
+        projectChangeDTO.setXdzt(0);
         projectChangeDTO.setGsdm(LoginInfo.getCurrCorpCode());
         projectChangeDTO.setKjnd(LoginInfo.getCurrAccountantYear());
         projectChangeDTO.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
@@ -204,9 +213,52 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         LambdaQueryWrapper<ProjectChangeEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ProjectChangeEntity::getKjnd, LoginInfo.getCurrAccountantYear())
-                .eq(ProjectChangeEntity::isDel, false)
+                .eq(ProjectChangeEntity::getDel, false)
                 .eq(ProjectChangeEntity::getXmbh, xmbh);
         return projectChangeEDMapStruct.toDTO( getOne(ew));
+    }
+
+    @Override
+    public PageInfo<DxdProjectVO> queryDxdList(ProjectPreQueryParams params) {
+
+        LambdaQueryWrapper<ProjectChangeEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(ProjectChangeEntity::getDel, false);
+//                .eq(ProjectChangeEntity::getXdzt, 0);
+        if (StringUtils.isNotBlank(params.getXmbh())){
+            wrapper.eq(ProjectChangeEntity::getXmbh, params.getXmbh());
+        }
+        if (StringUtils.isNotBlank(params.getKjnd())){
+            wrapper.eq(ProjectChangeEntity::getKjnd, params.getKjnd());
+        }
+        PageHelper.startPage(params.getPageNum(), params.getPageSize());
+        List<ProjectChangeEntity> projectChangeEntities = list(wrapper);
+        PageInfo<ProjectChangeEntity> projectChangeEntityPageInfo = new PageInfo<>(projectChangeEntities);
+        List<DxdProjectVO> dxdProjectVOList = new ArrayList<>();
+        projectChangeEntities.forEach(item -> {
+            PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(item.getXmbh());
+            DxdProjectVO dxdProjectVO = new DxdProjectVO();
+            dxdProjectVO.setDjbh(item.getDjbh());
+            dxdProjectVO.setXmbh(xmxxDTO.getXmbh());
+            dxdProjectVO.setSbnd(xmxxDTO.getSbnd());
+            dxdProjectVO.setSbsj(xmxxDTO.getSbsj());
+            dxdProjectVO.setXmmc(xmxxDTO.getXmmc());
+            dxdProjectVO.setSybmmc(xmxxDTO.getSybmmc());
+            dxdProjectVO.setXmfzrmc(xmxxDTO.getXmfzrmc());
+            dxdProjectVO.setZjjhys(xmxxDTO.getZjjhys());
+            dxdProjectVO.setState(String.valueOf(xmxxDTO.getShzt()));
+            if (item.getXdzt() == 0) {
+                dxdProjectVO.setXdzt("未修订");
+            }
+            if (item.getXdzt() == 1) {
+                dxdProjectVO.setXdzt("已修订");
+            }
+            dxdProjectVOList.add(dxdProjectVO);
+        });
+        PageInfo<DxdProjectVO> pageInfo = new PageInfo<>(dxdProjectVOList);
+        BeanUtils.copyProperties(projectChangeEntityPageInfo, pageInfo);
+        pageInfo.setList(dxdProjectVOList);
+        return pageInfo;
     }
 
     @Override
@@ -230,7 +282,13 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
                 case "审核":
                     if (shzt == 4) {
                         //TODO 终审后修改金额 和附件
-                        System.out.println("entity = " + entity);
+                        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(entity.getXmbh());
+                        xmxxDTO.setZjjhys(entity.getZjjhysAfter());
+                        xmxxDTO.setLczt(4);
+                        pmsXmxxEntityService.updateOne(xmxxDTO,entity.getXmbh());
+
+                        List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), xmxxDTO.getXmbh(), null, null);
+                        attachmentRelService.updateBydjbh(attachmentVOS,xmxxDTO.getXmbh());
                     }
                     entity.setShrid(LoginInfo.getCurrEmployeeCode());
                     entity.setShrmc(LoginInfo.getCurrEmployeeName());
@@ -267,16 +325,17 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
 
     @Override
     public Object getDetail(String projectId, Long moduleId, String moduleNO) {
-
-        ProjectChangeVO projectChangeVO = new ProjectChangeVO();
-        PmsXmxxDTO dto = pmsXmxxEntityService.findByXmbh(moduleNO);
-        BeanUtils.copyProperties(dto,projectChangeVO);
         ProjectChangeDTO cahngedto = selectByDjbh(moduleNO);
+        ProjectChangeVO projectChangeVO = new ProjectChangeVO();
+        PmsXmxxDTO dto = pmsXmxxEntityService.findByXmbh(cahngedto.getXmbh());
+        BeanUtils.copyProperties(dto,projectChangeVO);
         projectChangeVO = projectChangeDVMapStruct.toVO(cahngedto);
+        projectChangeVO.setState(String.valueOf(dto.getShzt()));
+        projectChangeVO.setShzt(cahngedto.getShzt());
 
-        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(moduleNO);
+        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(cahngedto.getXmbh());
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
-        List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(moduleNO);
+        List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(cahngedto.getXmbh());
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
 
         ProjectChangeBillParam param = new ProjectChangeBillParam();

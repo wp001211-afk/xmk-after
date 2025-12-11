@@ -4,6 +4,10 @@ import com.gg.grp.argument.dto.LzglXmxxDTO;
 import com.gg.grp.project.dto.ProjectChangeDTO;
 import com.gg.grp.project.model.ProjectChangeEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.gg.grp.project.param.ProjectPreQueryParams;
+import com.gg.grp.project.vo.CheckProjectBillVO;
+import com.gg.grp.project.vo.DxdProjectVO;
+import com.github.pagehelper.PageInfo;
 
 import java.util.List;
 
@@ -28,4 +32,10 @@ public interface ProjectChangeEntityService extends IService<ProjectChangeEntity
 
     ProjectChangeDTO selectByXmbh(String xmbh);
 
+    /**
+     * 查询待修订的项目列表
+     * @param params 项目信息
+     * @return 项目信息
+     */
+    PageInfo<DxdProjectVO> queryDxdList(ProjectPreQueryParams params);
 }

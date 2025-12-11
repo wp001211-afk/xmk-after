@@ -435,7 +435,19 @@ public class AttachmentServiceImpl implements AttachmentService {
             throw new GlobalException("删除附件失败");
         }
     }
-    
+
+    @Override
+    public void deleteAttachment(List<AttachmentVO> attachmentVOS) {
+        try {
+            attachmentVOS.forEach(item -> {
+                deleteAttachment(item.getFjid());
+            });
+        } catch (Exception e) {
+            log.error("批量删除附件异常", e);
+            throw new GlobalException("批量删除附件失败");
+        }
+    }
+
     @Override
     public void downloadAttachment(String fjid, HttpServletResponse response) {
         try {

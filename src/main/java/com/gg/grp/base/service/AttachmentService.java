@@ -54,6 +54,8 @@ public interface AttachmentService {
      * @return 是否成功
      */
     boolean deleteAttachment(String fjid);
+
+    void deleteAttachment(List<AttachmentVO> attachmentVOS);
     
     /**
      * 下载附件

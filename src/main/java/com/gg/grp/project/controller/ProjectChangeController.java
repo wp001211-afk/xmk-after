@@ -12,11 +12,10 @@ import com.gg.grp.project.mapStruct.*;
 import com.gg.grp.project.model.ProjectChangeEntity;
 import com.gg.grp.project.param.ProjectBillParam;
 import com.gg.grp.project.param.ProjectChangeBillParam;
+import com.gg.grp.project.param.ProjectPreQueryParams;
 import com.gg.grp.project.service.*;
-import com.gg.grp.project.vo.PmsFundsSourceVO;
-import com.gg.grp.project.vo.PmsGroupMemberVO;
-import com.gg.grp.project.vo.PmsXmxxVO;
-import com.gg.grp.project.vo.ProjectChangeVO;
+import com.gg.grp.project.vo.*;
+import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author: WangPeng
@@ -60,6 +60,18 @@ public class ProjectChangeController {
     private ProjectFileChangeEntityService projectFileChangeEntityService;
 
     /**
+     * 查询待修订的项目列表
+     * @param params 项目信息
+     * @return 项目信息
+     */
+    @RequestMapping(value = "/queryList",method = {RequestMethod.POST})
+    public Result<Object> queryDxdList(@RequestBody ProjectPreQueryParams params){
+        PageInfo<DxdProjectVO> pageInfo = projectChangeEntityService.queryDxdList(params);
+        return Result.success(pageInfo);
+    }
+
+
+    /**
      * 保存修订项目信息
      * @param projectChangeBillParam 项目信息
      * @return 项目信息
@@ -69,13 +81,16 @@ public class ProjectChangeController {
         ProjectChangeDTO projectChangeDTO = projectChangeDVMapStruct.toDTO(projectChangeBillParam.getProjectChangeVO());
         ProjectChangeDTO cahngedto = projectChangeEntityService.insert(projectChangeDTO);
 
-        List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), projectChangeBillParam.getProjectChangeVO().getXmbh(), null,null);
-        projectFileChangeEntityService.insertList(attachmentVOS, cahngedto.getDjbh());
+//        List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), projectChangeBillParam.getProjectChangeVO().getXmbh(), null,null);
+//        projectFileChangeEntityService.insertList(attachmentVOS, cahngedto.getDjbh());
 
-        ProjectChangeVO projectChangeVO = new ProjectChangeVO();
+//        ProjectChangeVO projectChangeVO = new ProjectChangeVO();
+        ProjectChangeVO projectChangeVO = projectChangeDVMapStruct.toVO(cahngedto);
         PmsXmxxDTO dto = pmsXmxxEntityService.findByXmbh(projectChangeDTO.getXmbh());
-        BeanUtils.copyProperties(dto,projectChangeVO);
-        projectChangeVO = projectChangeDVMapStruct.toVO(cahngedto);
+        BeanUtils.copyProperties(dto,cahngedto);
+        projectChangeVO.setShzt(cahngedto.getShzt());
+        projectChangeVO.setState(String.valueOf(cahngedto.getShzt()));
+//        projectChangeVO = projectChangeDVMapStruct.toVO(cahngedto);
 
         List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(projectChangeDTO.getXmbh());
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
@@ -90,25 +105,26 @@ public class ProjectChangeController {
 
     }
     /**
-     * 根据项目编号查询项目信息
-     * @param djbh 项目编号
+     * 根据单据编号查询项目信息
+     * @param djbh 单据编号
      * @return 项目信息
      */
     @RequestMapping(value = "/findByDJBH",method = {RequestMethod.POST})
-    public Result<ProjectChangeBillParam> findByXmbh(String djbh){
-
-        ProjectChangeVO projectChangeVO = new ProjectChangeVO();
+    public Result<ProjectChangeBillParam> findByDjbh(String djbh){
         ProjectChangeDTO projectChangeDTO = projectChangeEntityService.selectByDjbh(djbh);
+        ProjectChangeVO projectChangeVO = projectChangeDVMapStruct.toVO(projectChangeDTO);
+
         PmsXmxxDTO dto = pmsXmxxEntityService.findByXmbh(projectChangeDTO.getXmbh());
         PmsXmxxVO pmsXmxxVO = pmsXmxxDVMapStruct.toVO(dto);
+
         BeanUtils.copyProperties(pmsXmxxVO,projectChangeVO);
-        projectChangeVO = projectChangeDVMapStruct.toVO(projectChangeDTO);
+        projectChangeVO.setShzt(projectChangeDTO.getShzt());
+        projectChangeVO.setState(String.valueOf(projectChangeDTO.getShzt()));
 
         List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(projectChangeDTO.getXmbh());
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
         List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(projectChangeDTO.getXmbh());
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
-
 
         ProjectChangeBillParam param = new ProjectChangeBillParam();
         param.setProjectChangeVO(projectChangeVO);
@@ -119,20 +135,20 @@ public class ProjectChangeController {
 
 
     /**
-     * 根据项目编号查询项目信息
+     * 修改项目修订信息
      * @param param 项目编号
      * @return 项目信息
      */
     @RequestMapping(value = "/update",method = {RequestMethod.POST})
     public Result<ProjectChangeBillParam> update(@RequestBody ProjectChangeBillParam param){
         ProjectChangeDTO projectChangeDTO = projectChangeEntityService.update(projectChangeDVMapStruct.toDTO(param.getProjectChangeVO()));
-        projectFileChangeEntityService.delBydjbh(projectChangeDTO.getDjbh());
-        List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), param.getProjectChangeVO().getXmbh(), null,null);
-        projectFileChangeEntityService.insertList(attachmentVOS, projectChangeDTO.getDjbh());
-        return findByXmbh(param.getProjectChangeVO().getXmbh());
+//        projectFileChangeEntityService.delBydjbh(projectChangeDTO.getDjbh());
+//        List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), param.getProjectChangeVO().getXmbh(), null,null);
+//        projectFileChangeEntityService.insertList(attachmentVOS, projectChangeDTO.getDjbh());
+        return findByDjbh(param.getProjectChangeVO().getDjbh());
     }
     /**
-     * 根据项目编号查询项目信息
+     * 删除项目修订信息
      * @param param 项目编号
      * @return 项目信息
      */

@@ -18,7 +18,9 @@ import java.util.Arrays;
 public enum ModeInfo {
 
     PMS("PMS", "101"),
-    LZD("LZD", "201");
+    PCB("PCB", "102"),
+    LZD("LZD", "201"),
+    SGB("SGB", "301");
     /**
      * 模型名称
      */

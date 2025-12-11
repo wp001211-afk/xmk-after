@@ -15,7 +15,8 @@ import java.util.stream.Stream;
 public enum DocumentStatus {
     PMS("000101", "pmsXmxxEntityServiceImpl", "pmsXmxxEntityServiceImpl", "项目申报", "PMS", 1.0),
     LZD("000201", "LzglMlEntityServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.0),
-    PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 3.0);
+    PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 3.0),
+    SGB("000301", "sgglMlEntityServiceImpl", "sgglMlEntityServiceImpl", "项目申购单", "SGB", 4.0);
 
     private final String flowCode;
     private final String serviceName;

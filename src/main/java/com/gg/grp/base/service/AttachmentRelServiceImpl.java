@@ -1,11 +1,53 @@
 package com.gg.grp.base.service;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.mapper.AttachmentRelMapper;
 import com.gg.grp.base.model.pojo.GpmAttachmentRel;
+import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.impl.AttachmentRelService;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.boot.autoconfigure.web.embedded.EmbeddedWebServerFactoryCustomizerAutoConfiguration;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class AttachmentRelServiceImpl extends ServiceImpl<AttachmentRelMapper, GpmAttachmentRel> implements AttachmentRelService {
+    @Override
+    public void updateBydjbh(List<AttachmentVO> attachmentVOS, String djbh) {
+    // 参数校验
+    if (attachmentVOS == null || attachmentVOS.isEmpty() || StringUtils.isBlank(djbh)) {
+        return;
+    }
+    attachmentVOS.forEach(item -> {
+        // 空值检查
+        if (item == null || item.getFjid() == null) {
+            return;
+        }
+        LambdaUpdateWrapper<GpmAttachmentRel> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(GpmAttachmentRel::getDjh, djbh)
+               .eq(GpmAttachmentRel::getFjid, item.getFjid());
+
+        switch (item.getLevelTwoType()) {
+            case "建设方案":
+                wrapper.set(GpmAttachmentRel::isDel, true);
+                break;
+            case "申报书":
+                wrapper.set(GpmAttachmentRel::isDel, true);
+                break;
+            case "修订后建设方案":
+                wrapper.set(GpmAttachmentRel::getLevelTwoType, "建设方案");
+                break;
+            case "修订后申报书":
+                wrapper.set(GpmAttachmentRel::getLevelTwoType, "申报书");
+                break;
+            default:
+                // 不处理未知类型
+                return;
+        }
+        this.update(wrapper);
+    });
+}
+
 }

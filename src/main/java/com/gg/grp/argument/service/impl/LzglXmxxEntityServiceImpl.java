@@ -145,6 +145,19 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
             throw new GlobalException("删除失败！！");
         }
     }
+
+    @Override
+    public LzglXmxxDTO findByXmbh(String xmbh) {
+        LambdaQueryWrapper<LzglXmxxEntity> ew = new LambdaQueryWrapper<>();
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        ew.eq(LzglXmxxEntity::getGsdm, gsdm)
+                .eq(LzglXmxxEntity::getKjnd, kjnd)
+                .eq(LzglXmxxEntity::getXmbh, xmbh)
+                .eq(LzglXmxxEntity::isDel,false)
+                .orderByDesc(LzglXmxxEntity::getDjbh);
+       return lzglXmxxEDMapStruct.toDTO(list(ew).get(0));
+    }
 }
 
 
