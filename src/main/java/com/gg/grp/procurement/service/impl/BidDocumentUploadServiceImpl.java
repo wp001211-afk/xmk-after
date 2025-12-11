@@ -56,6 +56,14 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
 
         queryWrapper.eq(StringUtils.hasText(dto.getGsdm()), BidDocumentUpload::getGsdm, dto.getGsdm())
                 .like(StringUtils.hasText(dto.getKjnd()), BidDocumentUpload::getKjnd, dto.getKjnd())
+                .eq(StringUtils.hasText(dto.getSsrid()), BidDocumentUpload::getSsrid, dto.getSsrid())
+                .like(StringUtils.hasText(dto.getSsrmc()), BidDocumentUpload::getSsrmc, dto.getSsrmc())
+                .like(StringUtils.hasText(dto.getFlowCode()), BidDocumentUpload::getFlowCode, dto.getFlowCode())
+                .eq(dto.getCurrentShjd() != null, BidDocumentUpload::getCurrentShjd, dto.getCurrentShjd())
+                .eq(dto.getNextShjd() != null, BidDocumentUpload::getNextShjd, dto.getNextShjd())
+                .eq(StringUtils.hasText(dto.getShrid()), BidDocumentUpload::getShrid, dto.getShrid())
+                .like(StringUtils.hasText(dto.getShrmc()), BidDocumentUpload::getShrmc, dto.getShrmc())
+                .eq(dto.getShzt() != null, BidDocumentUpload::getShzt, dto.getShzt())
                 .like(StringUtils.hasText(dto.getXmbh()), BidDocumentUpload::getXmbh, dto.getXmbh())
                 .like(StringUtils.hasText(dto.getXmmc()), BidDocumentUpload::getXmmc, dto.getXmmc())
                 .like(StringUtils.hasText(dto.getBsbh()), BidDocumentUpload::getBsbh, dto.getBsbh())
@@ -81,6 +89,13 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
     @Override
     public BidDocumentUploadVO selectBidDocumentUploadById(Long id) {
         BidDocumentUpload entity = this.getById(id);
+        return entity != null ? convertToVO(entity) : null;
+    }
+
+    @Override
+    public BidDocumentUploadVO selectBidDocumentUploadByDjbh(String djbh) {
+        BidDocumentUpload entity = this.getOne(new LambdaQueryWrapper<BidDocumentUpload>()
+                .eq(BidDocumentUpload::getDjbh, djbh));
         return entity != null ? convertToVO(entity) : null;
     }
 
@@ -115,6 +130,26 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
         updateWrapper.set(BidDocumentUpload::getDel, 1)
                 .set(BidDocumentUpload::getUpdateBy, employeeCode)
                 .eq(BidDocumentUpload::getBidId, id);
+        return this.update(null, updateWrapper);
+    }
+
+    @Override
+    public boolean deleteBidDocumentUploadByDjbh(String djbh) {
+        String employeeCode = LoginInfo.getCurEmployeeCode();
+        LambdaUpdateWrapper<BidDocumentUpload> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.set(BidDocumentUpload::getDel, 1)
+                .set(BidDocumentUpload::getUpdateBy, employeeCode)
+                .eq(BidDocumentUpload::getDjbh, djbh);
+        return this.update(null, updateWrapper);
+    }
+
+    @Override
+    public boolean deleteBidDocumentUploadByDjbhs(String[] djbhs) {
+        String employeeCode = LoginInfo.getCurEmployeeCode();
+        LambdaUpdateWrapper<BidDocumentUpload> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.set(BidDocumentUpload::getDel, 1)
+                .set(BidDocumentUpload::getUpdateBy, employeeCode)
+                .in(djbhs.length > 0, BidDocumentUpload::getDjbh, Arrays.asList(djbhs));
         return this.update(null, updateWrapper);
     }
 
@@ -154,6 +189,14 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
             SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
             vo.setKbsj(sdf.format(entity.getKbsj()));
         }
+        if (entity.getSsrq() != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+            vo.setSsrq(sdf.format(entity.getSsrq()));
+        }
+        if (entity.getShrq() != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+            vo.setShrq(sdf.format(entity.getShrq()));
+        }
         return vo;
     }
 
@@ -161,6 +204,14 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
         if (StringUtils.hasText(dto.getKbsj())) {
             SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
             entity.setKbsj(sdf.parse(dto.getKbsj()));
+        }
+        if (StringUtils.hasText(dto.getSsrq())) {
+            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+            entity.setSsrq(sdf.parse(dto.getSsrq()));
+        }
+        if (StringUtils.hasText(dto.getShrq())) {
+            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+            entity.setShrq(sdf.parse(dto.getShrq()));
         }
     }
 

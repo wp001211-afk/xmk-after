@@ -8,8 +8,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillnoType;
-import com.gg.grp.base.common.exception.GlobalException;
-import com.gg.grp.base.model.Entity.BaseEntity;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
@@ -19,15 +17,11 @@ import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
 import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
 import com.gg.grp.procurement.service.IConfirmationNoticeService;
-import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
-import com.gg.grp.subscribe.dto.SgglMlDTO;
 import com.gg.grp.subscribe.mapper.SgProcurementInformationEntityMapper;
-import com.gg.grp.subscribe.model.SgglMlEntity;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
-import com.sun.org.apache.bcel.internal.generic.NEW;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -123,6 +117,13 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
         return entity != null ? convertToVO(entity) : null;
     }
 
+    @Override
+    public ConfirmationNoticeVO selectConfirmationNoticeByDjbh(String djbh) {
+        ConfirmationNotice entity = this.getOne(new LambdaQueryWrapper<ConfirmationNotice>()
+                .eq(ConfirmationNotice::getDjbh, djbh));
+        return entity != null ? convertToVO(entity) : null;
+    }
+
     /**
      * 新增确认书下达表
      *
@@ -178,6 +179,26 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
         updateWrapper.set(ConfirmationNotice::getDel, 1)
                 .set(ConfirmationNotice::getUpdateBy, employeeCode)
                 .eq(ConfirmationNotice::getConfirmationId, id);
+        return this.update(null, updateWrapper);
+    }
+
+    @Override
+    public boolean deleteConfirmationNoticeByDjbh(String djbh) {
+        String employeeCode = LoginInfo.getCurEmployeeCode();
+        LambdaUpdateWrapper<ConfirmationNotice> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.set(ConfirmationNotice::getDel, 1)
+                .set(ConfirmationNotice::getUpdateBy, employeeCode)
+                .eq(ConfirmationNotice::getDjbh, djbh);
+        return this.update(null, updateWrapper);
+    }
+
+    @Override
+    public boolean deleteConfirmationNoticeByDjbhs(String[] djbhs) {
+        String employeeCode = LoginInfo.getCurEmployeeCode();
+        LambdaUpdateWrapper<ConfirmationNotice> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.set(ConfirmationNotice::getDel, 1)
+                .set(ConfirmationNotice::getUpdateBy, employeeCode)
+                .in(djbhs.length > 0, ConfirmationNotice::getDjbh, Arrays.asList(djbhs));
         return this.update(null, updateWrapper);
     }
 

@@ -23,6 +23,7 @@ import java.text.SimpleDateFormat;
 
 /**
  * 中标信息录入表Controller
+ *  @author shan
  */
 @Tag(name = "中标信息录入管理")
 @RestController
@@ -42,10 +43,10 @@ public class BidWinInfoController {
     }
 
     @Operation(summary = "获取中标信息录入详情")
-    @GetMapping("/{winId}")
+    @GetMapping("/djbh/{djbh}")
     public Result<BidWinInfoVO> getInfo(
-            @Parameter(description = "中标信息录入ID") @PathVariable("winId") Long winId) {
-        BidWinInfoVO vo = bidWinInfoService.selectBidWinInfoById(winId);
+            @Parameter(description = "单据编号") @PathVariable("djbh") String djbh) {
+        BidWinInfoVO vo = bidWinInfoService.selectBidWinInfoByDjbh(djbh);
         if (vo == null) {
             return Result.error("中标信息录入不存在");
         }
@@ -65,18 +66,18 @@ public class BidWinInfoController {
         }
         UpdateAttachmentRelUtils.updateRel(BillnoType.KBD, djbh);
         boolean result = bidWinInfoService.insertBidWinInfo(entity);
-        if (!result || entity.getWinId() == null) {
+        if (!result || entity.getDjbh() == null) {
             return Result.error("新增失败");
         }
-        BidWinInfoVO vo = bidWinInfoService.selectBidWinInfoById(entity.getWinId());
+        BidWinInfoVO vo = bidWinInfoService.selectBidWinInfoByDjbh(entity.getDjbh());
         return vo != null ? Result.success(vo) : Result.error("新增成功，但查询返回为空");
     }
 
     @Operation(summary = "修改中标信息录入")
     @PostMapping("/edit")
     public Result<BidWinInfoVO> edit(@Validated @RequestBody BidWinInfoDTO requestDTO) {
-        if (requestDTO.getWinId() == null) {
-            return Result.error("ID不能为空");
+        if (!StringUtils.hasText(requestDTO.getDjbh())) {
+            return Result.error("单据编号不能为空");
         }
         BidWinInfo entity = new BidWinInfo();
         BeanUtils.copyProperties(requestDTO, entity);
@@ -91,24 +92,24 @@ public class BidWinInfoController {
         if (!result) {
             return Result.error("修改失败");
         }
-        BidWinInfoVO vo = bidWinInfoService.selectBidWinInfoById(entity.getWinId());
+        BidWinInfoVO vo = bidWinInfoService.selectBidWinInfoByDjbh(entity.getDjbh());
         return vo != null ? Result.success(vo) : Result.error("修改成功，但查询返回为空");
     }
 
     @Operation(summary = "批量删除中标信息录入")
     @PostMapping("/delete")
-    public Result<String> remove(@RequestBody Long[] ids) {
-        if (ids == null || ids.length == 0) {
+    public Result<String> remove(@RequestBody String[] djbhs) {
+        if (djbhs == null || djbhs.length == 0) {
             return Result.error("请选择要删除的数据");
         }
-        boolean result = bidWinInfoService.deleteBidWinInfoByIds(ids);
+        boolean result = bidWinInfoService.deleteBidWinInfoByDjbhs(djbhs);
         return result ? Result.success("删除成功") : Result.error("删除失败");
     }
 
     @Operation(summary = "删除单个中标信息录入")
-    @PostMapping("/delete/{id}")
-    public Result<String> removeOne(@Parameter(description = "中标信息录入ID") @PathVariable Long id) {
-        boolean result = bidWinInfoService.deleteBidWinInfoById(id);
+    @PostMapping("/delete/{djbh}")
+    public Result<String> removeOne(@Parameter(description = "单据编号") @PathVariable String djbh) {
+        boolean result = bidWinInfoService.deleteBidWinInfoByDjbh(djbh);
         return result ? Result.success("删除成功") : Result.error("删除失败");
     }
 

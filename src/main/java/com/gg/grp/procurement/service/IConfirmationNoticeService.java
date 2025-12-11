@@ -64,6 +64,12 @@ public interface IConfirmationNoticeService extends IService<ConfirmationNotice>
      */
     boolean deleteConfirmationNoticeById(Long id);
 
+    ConfirmationNoticeVO selectConfirmationNoticeByDjbh(String djbh);
+
+    boolean deleteConfirmationNoticeByDjbh(String djbh);
+
+    boolean deleteConfirmationNoticeByDjbhs(String[] djbhs);
+
     /**
      * 生成单据编号
      */

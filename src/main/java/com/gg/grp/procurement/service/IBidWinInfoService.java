@@ -24,6 +24,12 @@ public interface IBidWinInfoService extends IService<BidWinInfo> {
      * 生成单据编号
      */
     String generateBillCode();
+
+    BidWinInfoVO selectBidWinInfoByDjbh(String djbh);
+
+    boolean deleteBidWinInfoByDjbh(String djbh);
+
+    boolean deleteBidWinInfoByDjbhs(String[] djbhs);
 }
 
 

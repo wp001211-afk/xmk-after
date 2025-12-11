@@ -34,6 +34,48 @@ public class ConfirmationNotice extends BaseEntity {
     @TableField("KJND")
     private String kjnd;
 
+    /** 送审人ID */
+    @TableField("SSRID")
+    private String ssrid;
+
+    /** 送审人名称 */
+    @TableField("SSRMC")
+    private String ssrmc;
+
+    /** 送审日期 */
+    @TableField("SSRQ")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date ssrq;
+
+    /** 审核流程代码 */
+    @TableField("FLOW_CODE")
+    private String flowCode;
+
+    /** 当前审核节点 */
+    @TableField("CURRENT_SHJD")
+    private Integer currentShjd;
+
+    /** 下一审核节点 */
+    @TableField("NEXT_SHJD")
+    private Integer nextShjd;
+
+    /** 审核人ID */
+    @TableField("SHRID")
+    private String shrid;
+
+    /** 审核人名称 */
+    @TableField("SHRMC")
+    private String shrmc;
+
+    /** 审核日期 */
+    @TableField("SHRQ")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date shrq;
+
+    /** 审核状态（默认值1） */
+    @TableField("SHZT")
+    private Integer shzt;
+
     /** 公司/机构代码 */
     @TableField("GSDM")
     private String gsdm;

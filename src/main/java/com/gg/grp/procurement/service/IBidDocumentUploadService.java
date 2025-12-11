@@ -20,6 +20,12 @@ public interface IBidDocumentUploadService extends IService<BidDocumentUpload> {
 
     boolean deleteBidDocumentUploadById(Long id);
 
+    BidDocumentUploadVO selectBidDocumentUploadByDjbh(String djbh);
+
+    boolean deleteBidDocumentUploadByDjbh(String djbh);
+
+    boolean deleteBidDocumentUploadByDjbhs(String[] djbhs);
+
     /**
      * 生成单据编号
      */

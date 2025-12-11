@@ -8,6 +8,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="bidId"       column="BID_ID"/>
         <result property="kjnd"        column="KJND"/>
         <result property="gsdm"        column="GSDM"/>
+        <result property="ssrid"       column="SSRID"/>
+        <result property="ssrmc"       column="SSRMC"/>
+        <result property="ssrq"        column="SSRQ"/>
+        <result property="flowCode"    column="FLOW_CODE"/>
+        <result property="currentShjd" column="CURRENT_SHJD"/>
+        <result property="nextShjd"    column="NEXT_SHJD"/>
+        <result property="shrid"       column="SHRID"/>
+        <result property="shrmc"       column="SHRMC"/>
+        <result property="shrq"        column="SHRQ"/>
+        <result property="shzt"        column="SHZT"/>
         <result property="xmbh"        column="XMBH"/>
         <result property="xmmc"        column="XMMC"/>
         <result property="xmfszr"      column="XMFSZR"/>

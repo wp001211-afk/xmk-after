@@ -42,10 +42,10 @@ public class BidDocumentUploadController {
     }
 
     @Operation(summary = "获取招标文件上传详情")
-    @GetMapping("/{bidId}")
+    @GetMapping("/djbh/{djbh}")
     public Result<BidDocumentUploadVO> getInfo(
-            @Parameter(description = "招标文件上传ID") @PathVariable("bidId") Long bidId) {
-        BidDocumentUploadVO vo = bidDocumentUploadService.selectBidDocumentUploadById(bidId);
+            @Parameter(description = "单据编号") @PathVariable("djbh") String djbh) {
+        BidDocumentUploadVO vo = bidDocumentUploadService.selectBidDocumentUploadByDjbh(djbh);
         if (vo == null) {
             return Result.error("招标文件上传记录不存在");
         }
@@ -75,8 +75,8 @@ public class BidDocumentUploadController {
     @Operation(summary = "修改招标文件上传记录")
     @PostMapping("/edit")
     public Result<BidDocumentUploadVO> edit(@Validated @RequestBody BidDocumentUploadDTO requestDTO) {
-        if (requestDTO.getBidId() == null) {
-            return Result.error("ID不能为空");
+        if (!StringUtils.hasText(requestDTO.getDjbh())) {
+            return Result.error("单据编号不能为空");
         }
         BidDocumentUpload entity = new BidDocumentUpload();
         BeanUtils.copyProperties(requestDTO, entity);
@@ -97,18 +97,18 @@ public class BidDocumentUploadController {
 
     @Operation(summary = "批量删除招标文件上传记录")
     @PostMapping("/delete")
-    public Result<String> remove(@RequestBody Long[] ids) {
-        if (ids == null || ids.length == 0) {
+    public Result<String> remove(@RequestBody String[] djbhs) {
+        if (djbhs == null || djbhs.length == 0) {
             return Result.error("请选择要删除的数据");
         }
-        boolean result = bidDocumentUploadService.deleteBidDocumentUploadByIds(ids);
+        boolean result = bidDocumentUploadService.deleteBidDocumentUploadByDjbhs(djbhs);
         return result ? Result.success("删除成功") : Result.error("删除失败");
     }
 
     @Operation(summary = "删除单个招标文件上传记录")
-    @PostMapping("/delete/{id}")
-    public Result<String> removeOne(@Parameter(description = "招标文件上传ID") @PathVariable Long id) {
-        boolean result = bidDocumentUploadService.deleteBidDocumentUploadById(id);
+    @PostMapping("/delete/{djbh}")
+    public Result<String> removeOne(@Parameter(description = "单据编号") @PathVariable String djbh) {
+        boolean result = bidDocumentUploadService.deleteBidDocumentUploadByDjbh(djbh);
         return result ? Result.success("删除成功") : Result.error("删除失败");
     }
 

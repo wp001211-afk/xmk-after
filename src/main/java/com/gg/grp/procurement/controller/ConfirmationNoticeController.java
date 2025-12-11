@@ -60,10 +60,10 @@ public class ConfirmationNoticeController {
      * 获取确认书下达表详细信息
      */
     @Operation(summary = "获取确认书下达表详情")
-    @GetMapping("/{confirmationId}")
+    @GetMapping("/djbh/{djbh}")
     public Result<ConfirmationNoticeVO> getInfo(
-            @Parameter(description = "确认书下达表ID") @PathVariable("confirmationId") Long confirmationId) {
-        ConfirmationNoticeVO vo = confirmationNoticeService.selectConfirmationNoticeById(confirmationId);
+            @Parameter(description = "单据编号") @PathVariable("djbh") String djbh) {
+        ConfirmationNoticeVO vo = confirmationNoticeService.selectConfirmationNoticeByDjbh(djbh);
         if (vo == null) {
             return Result.error("确认书下达表不存在");
         }
@@ -94,10 +94,10 @@ public class ConfirmationNoticeController {
         UpdateAttachmentRelUtils.updateRel(BillnoType.XDD, djbh);
 
         boolean result = confirmationNoticeService.insertConfirmationNotice(entity);
-        if (!result || entity.getConfirmationId() == null) {
+        if (!result || !StringUtils.hasText(entity.getDjbh())) {
             return Result.error("新增失败");
         }
-        ConfirmationNoticeVO vo = confirmationNoticeService.selectConfirmationNoticeById(entity.getConfirmationId());
+        ConfirmationNoticeVO vo = confirmationNoticeService.selectConfirmationNoticeByDjbh(entity.getDjbh());
         return vo != null ? Result.success(vo) : Result.error("新增成功，但查询返回为空");
     }
 
@@ -107,8 +107,8 @@ public class ConfirmationNoticeController {
     @Operation(summary = "修改确认书下达表")
     @PostMapping("/edit")
     public Result<ConfirmationNoticeVO> edit(@Validated @RequestBody ConfirmationNoticeDTO requestDTO) {
-        if (requestDTO.getConfirmationId() == null) {
-            return Result.error("ID不能为空");
+        if (!StringUtils.hasText(requestDTO.getDjbh())) {
+            return Result.error("单据编号不能为空");
         }
 
         // DTO转Entity
@@ -130,7 +130,7 @@ public class ConfirmationNoticeController {
         if (!result) {
             return Result.error("修改失败");
         }
-        ConfirmationNoticeVO vo = confirmationNoticeService.selectConfirmationNoticeById(entity.getConfirmationId());
+        ConfirmationNoticeVO vo = confirmationNoticeService.selectConfirmationNoticeByDjbh(entity.getDjbh());
         return vo != null ? Result.success(vo) : Result.error("修改成功，但查询返回为空");
     }
 
@@ -139,11 +139,11 @@ public class ConfirmationNoticeController {
      */
     @Operation(summary = "批量删除确认书下达表")
     @PostMapping("/delete")
-    public Result<String> remove(@RequestBody Long[] ids) {
-        if (ids == null || ids.length == 0) {
+    public Result<String> remove(@RequestBody String[] djbhs) {
+        if (djbhs == null || djbhs.length == 0) {
             return Result.error("请选择要删除的数据");
         }
-        boolean result = confirmationNoticeService.deleteConfirmationNoticeByIds(ids);
+        boolean result = confirmationNoticeService.deleteConfirmationNoticeByDjbhs(djbhs);
         if (result) {
             return Result.success("删除成功");
         }
@@ -154,10 +154,10 @@ public class ConfirmationNoticeController {
      * 删除单个确认书下达表
      */
     @Operation(summary = "删除单个确认书下达表")
-    @PostMapping("/delete/{id}")
+    @PostMapping("/delete/{djbh}")
     public Result<String> removeOne(
-            @Parameter(description = "确认书下达表ID") @PathVariable Long id) {
-        boolean result = confirmationNoticeService.deleteConfirmationNoticeById(id);
+            @Parameter(description = "单据编号") @PathVariable String djbh) {
+        boolean result = confirmationNoticeService.deleteConfirmationNoticeByDjbh(djbh);
         if (result) {
             return Result.success("删除成功");
         }

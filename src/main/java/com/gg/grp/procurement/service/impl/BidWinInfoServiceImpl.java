@@ -60,6 +60,14 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
 
         queryWrapper.eq(StringUtils.hasText(dto.getGsdm()), BidWinInfo::getGsdm, dto.getGsdm())
                 .like(StringUtils.hasText(dto.getKjnd()), BidWinInfo::getKjnd, dto.getKjnd())
+                .eq(StringUtils.hasText(dto.getSsrid()), BidWinInfo::getSsrid, dto.getSsrid())
+                .like(StringUtils.hasText(dto.getSsrmc()), BidWinInfo::getSsrmc, dto.getSsrmc())
+                .like(StringUtils.hasText(dto.getFlowCode()), BidWinInfo::getFlowCode, dto.getFlowCode())
+                .eq(dto.getCurrentShjd() != null, BidWinInfo::getCurrentShjd, dto.getCurrentShjd())
+                .eq(dto.getNextShjd() != null, BidWinInfo::getNextShjd, dto.getNextShjd())
+                .eq(StringUtils.hasText(dto.getShrid()), BidWinInfo::getShrid, dto.getShrid())
+                .like(StringUtils.hasText(dto.getShrmc()), BidWinInfo::getShrmc, dto.getShrmc())
+                .eq(dto.getShzt() != null, BidWinInfo::getShzt, dto.getShzt())
                 .like(StringUtils.hasText(dto.getDjbh()), BidWinInfo::getDjbh, dto.getDjbh())
                 .like(StringUtils.hasText(dto.getXmbh()), BidWinInfo::getXmbh, dto.getXmbh())
                 .like(StringUtils.hasText(dto.getXmmc()), BidWinInfo::getXmmc, dto.getXmmc())
@@ -87,6 +95,12 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
     @Override
     public BidWinInfoVO selectBidWinInfoById(Long id) {
         BidWinInfo entity = this.getById(id);
+        return entity != null ? convertToVO(entity) : null;
+    }
+
+    @Override
+    public BidWinInfoVO selectBidWinInfoByDjbh(String djbh) {
+        BidWinInfo entity = this.getOne(new LambdaQueryWrapper<BidWinInfo>().eq(BidWinInfo::getDjbh, djbh));
         return entity != null ? convertToVO(entity) : null;
     }
 
@@ -121,6 +135,26 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
         updateWrapper.set(BidWinInfo::getDel, 1)
                 .set(BidWinInfo::getUpdateBy, employeeCode)
                 .eq(BidWinInfo::getWinId, id);
+        return this.update(null, updateWrapper);
+    }
+
+    @Override
+    public boolean deleteBidWinInfoByDjbh(String djbh) {
+        String employeeCode = LoginInfo.getCurEmployeeCode();
+        LambdaUpdateWrapper<BidWinInfo> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.set(BidWinInfo::getDel, 1)
+                .set(BidWinInfo::getUpdateBy, employeeCode)
+                .eq(BidWinInfo::getDjbh, djbh);
+        return this.update(null, updateWrapper);
+    }
+
+    @Override
+    public boolean deleteBidWinInfoByDjbhs(String[] djbhs) {
+        String employeeCode = LoginInfo.getCurEmployeeCode();
+        LambdaUpdateWrapper<BidWinInfo> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.set(BidWinInfo::getDel, 1)
+                .set(BidWinInfo::getUpdateBy, employeeCode)
+                .in(djbhs.length > 0, BidWinInfo::getDjbh, Arrays.asList(djbhs));
         return this.update(null, updateWrapper);
     }
 
@@ -160,6 +194,14 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
             SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
             vo.setKbrq(sdf.format(entity.getKbrq()));
         }
+        if (entity.getSsrq() != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+            vo.setSsrq(sdf.format(entity.getSsrq()));
+        }
+        if (entity.getShrq() != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+            vo.setShrq(sdf.format(entity.getShrq()));
+        }
         return vo;
     }
 
@@ -167,6 +209,14 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
         if (StringUtils.hasText(dto.getKbrq())) {
             SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
             entity.setKbrq(sdf.parse(dto.getKbrq()));
+        }
+        if (StringUtils.hasText(dto.getSsrq())) {
+            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+            entity.setSsrq(sdf.parse(dto.getSsrq()));
+        }
+        if (StringUtils.hasText(dto.getShrq())) {
+            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+            entity.setShrq(sdf.parse(dto.getShrq()));
         }
     }
 
