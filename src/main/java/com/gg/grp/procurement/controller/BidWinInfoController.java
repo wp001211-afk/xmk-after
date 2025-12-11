@@ -1,6 +1,7 @@
 package com.gg.grp.procurement.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
@@ -53,33 +54,45 @@ public class BidWinInfoController {
 
     @Operation(summary = "新增中标信息录入")
     @PostMapping("/add")
-    public Result<String> add(@Validated @RequestBody BidWinInfoDTO requestDTO) {
+    public Result<BidWinInfoVO> add(@Validated @RequestBody BidWinInfoDTO requestDTO) {
         BidWinInfo entity = new BidWinInfo();
         BeanUtils.copyProperties(requestDTO, entity);
         String djbh = bidWinInfoService.generateBillCode();
         entity.setDjbh(djbh);
+        entity.setGsdm(LoginInfo.getCurrCorpCode());
         if (!fillDate(requestDTO, entity)) {
             return Result.error("开标日期格式错误，请使用 yyyy-MM-dd");
         }
         UpdateAttachmentRelUtils.updateRel(BillnoType.KBD, djbh);
         boolean result = bidWinInfoService.insertBidWinInfo(entity);
-        return result ? Result.success("新增成功") : Result.error("新增失败");
+        if (!result || entity.getWinId() == null) {
+            return Result.error("新增失败");
+        }
+        BidWinInfoVO vo = bidWinInfoService.selectBidWinInfoById(entity.getWinId());
+        return vo != null ? Result.success(vo) : Result.error("新增成功，但查询返回为空");
     }
 
     @Operation(summary = "修改中标信息录入")
     @PostMapping("/edit")
-    public Result<String> edit(@Validated @RequestBody BidWinInfoDTO requestDTO) {
+    public Result<BidWinInfoVO> edit(@Validated @RequestBody BidWinInfoDTO requestDTO) {
         if (requestDTO.getWinId() == null) {
             return Result.error("ID不能为空");
         }
         BidWinInfo entity = new BidWinInfo();
         BeanUtils.copyProperties(requestDTO, entity);
+        if (!StringUtils.hasText(entity.getGsdm())) {
+            entity.setGsdm(LoginInfo.getCurrCorpCode());
+        }
         if (!fillDate(requestDTO, entity)) {
             return Result.error("开标日期格式错误，请使用 yyyy-MM-dd");
         }
         UpdateAttachmentRelUtils.updateRel(BillnoType.KBD, entity.getDjbh());
         boolean result = bidWinInfoService.updateBidWinInfo(entity);
-        return result ? Result.success("修改成功") : Result.error("修改失败");
+        if (!result) {
+            return Result.error("修改失败");
+        }
+        BidWinInfoVO vo = bidWinInfoService.selectBidWinInfoById(entity.getWinId());
+        return vo != null ? Result.success(vo) : Result.error("修改成功，但查询返回为空");
     }
 
     @Operation(summary = "批量删除中标信息录入")

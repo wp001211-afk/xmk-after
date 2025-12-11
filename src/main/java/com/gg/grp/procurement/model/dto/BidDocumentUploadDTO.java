@@ -20,6 +20,12 @@ public class BidDocumentUploadDTO extends PageParams<BidDocumentUpload> {
     @Schema(description = "单据编号")
     private String djbh;
 
+    @Schema(description = "会计年度")
+    private String kjnd;
+
+    @Schema(description = "公司/机构代码")
+    private String gsdm;
+
     @Schema(description = "项目编号")
     private String xmbh;
 

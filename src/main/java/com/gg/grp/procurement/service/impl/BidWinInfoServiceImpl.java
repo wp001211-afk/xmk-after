@@ -1,14 +1,11 @@
 package com.gg.grp.procurement.service.impl;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
-import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
-import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.procurement.mapper.BidWinInfoMapper;
 import com.gg.grp.procurement.model.dto.BidWinInfoDTO;
 import com.gg.grp.procurement.model.pojo.BidWinInfo;
@@ -58,7 +55,9 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
                             .like(BidWinInfo::getCgfamc, keyword));
         }
 
-        queryWrapper.like(StringUtils.hasText(dto.getDjbh()), BidWinInfo::getDjbh, dto.getDjbh())
+        queryWrapper.eq(StringUtils.hasText(dto.getGsdm()), BidWinInfo::getGsdm, dto.getGsdm())
+                .like(StringUtils.hasText(dto.getKjnd()), BidWinInfo::getKjnd, dto.getKjnd())
+                .like(StringUtils.hasText(dto.getDjbh()), BidWinInfo::getDjbh, dto.getDjbh())
                 .like(StringUtils.hasText(dto.getXmbh()), BidWinInfo::getXmbh, dto.getXmbh())
                 .like(StringUtils.hasText(dto.getXmmc()), BidWinInfo::getXmmc, dto.getXmmc())
                 .like(StringUtils.hasText(dto.getBsbh()), BidWinInfo::getBsbh, dto.getBsbh())
@@ -90,8 +89,9 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
 
     @Override
     public boolean insertBidWinInfo(BidWinInfo entity) {
+        entity.setGsdm(LoginInfo.getCurrCorpCode());
+        entity.setKjnd(LoginInfo.getCurrAccountantYear());
         entity.setCreateBy(LoginInfo.getCurEmployeeCode());
-//        entity.setGsdm(LoginInfo.getCurrCorpCode());
         return this.save(entity);
     }
 

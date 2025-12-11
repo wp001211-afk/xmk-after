@@ -1,6 +1,7 @@
 package com.gg.grp.procurement.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
@@ -53,33 +54,45 @@ public class BidDocumentUploadController {
 
     @Operation(summary = "新增招标文件上传记录")
     @PostMapping("/add")
-    public Result<String> add(@Validated @RequestBody BidDocumentUploadDTO requestDTO) {
+    public Result<BidDocumentUploadVO> add(@Validated @RequestBody BidDocumentUploadDTO requestDTO) {
         BidDocumentUpload entity = new BidDocumentUpload();
         BeanUtils.copyProperties(requestDTO, entity);
         String djbh = bidDocumentUploadService.generateBillCode();
         entity.setDjbh(djbh);
+        entity.setGsdm(LoginInfo.getCurrCorpCode());
         if (!fillDate(requestDTO, entity)) {
             return Result.error("开标时间格式错误，请使用 yyyy-MM-dd");
         }
         UpdateAttachmentRelUtils.updateRel(BillnoType.ZBD, djbh);
         boolean result = bidDocumentUploadService.insertBidDocumentUpload(entity);
-        return result ? Result.success("新增成功") : Result.error("新增失败");
+        if (!result || entity.getBidId() == null) {
+            return Result.error("新增失败");
+        }
+        BidDocumentUploadVO vo = bidDocumentUploadService.selectBidDocumentUploadById(entity.getBidId());
+        return vo != null ? Result.success(vo) : Result.error("新增成功，但查询返回为空");
     }
 
     @Operation(summary = "修改招标文件上传记录")
     @PostMapping("/edit")
-    public Result<String> edit(@Validated @RequestBody BidDocumentUploadDTO requestDTO) {
+    public Result<BidDocumentUploadVO> edit(@Validated @RequestBody BidDocumentUploadDTO requestDTO) {
         if (requestDTO.getBidId() == null) {
             return Result.error("ID不能为空");
         }
         BidDocumentUpload entity = new BidDocumentUpload();
         BeanUtils.copyProperties(requestDTO, entity);
+        if (!StringUtils.hasText(entity.getGsdm())) {
+            entity.setGsdm(LoginInfo.getCurrCorpCode());
+        }
         if (!fillDate(requestDTO, entity)) {
             return Result.error("开标时间格式错误，请使用 yyyy-MM-dd");
         }
         UpdateAttachmentRelUtils.updateRel(BillnoType.ZBD, entity.getDjbh());
         boolean result = bidDocumentUploadService.updateBidDocumentUpload(entity);
-        return result ? Result.success("修改成功") : Result.error("修改失败");
+        if (!result) {
+            return Result.error("修改失败");
+        }
+        BidDocumentUploadVO vo = bidDocumentUploadService.selectBidDocumentUploadById(entity.getBidId());
+        return vo != null ? Result.success(vo) : Result.error("修改成功，但查询返回为空");
     }
 
     @Operation(summary = "批量删除招标文件上传记录")

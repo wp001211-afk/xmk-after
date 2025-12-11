@@ -75,7 +75,7 @@ public class ConfirmationNoticeController {
      */
     @Operation(summary = "新增确认书下达表")
     @PostMapping("/add")
-    public Result<String> add(@Validated @RequestBody ConfirmationNoticeDTO requestDTO) {
+    public Result<ConfirmationNoticeVO> add(@Validated @RequestBody ConfirmationNoticeDTO requestDTO) {
         // DTO转Entity
         ConfirmationNotice entity = new ConfirmationNotice();
         BeanUtils.copyProperties(requestDTO, entity);
@@ -94,10 +94,11 @@ public class ConfirmationNoticeController {
         UpdateAttachmentRelUtils.updateRel(BillnoType.XDD, djbh);
 
         boolean result = confirmationNoticeService.insertConfirmationNotice(entity);
-        if (result) {
-            return Result.success("新增成功");
+        if (!result || entity.getConfirmationId() == null) {
+            return Result.error("新增失败");
         }
-        return Result.error("新增失败");
+        ConfirmationNoticeVO vo = confirmationNoticeService.selectConfirmationNoticeById(entity.getConfirmationId());
+        return vo != null ? Result.success(vo) : Result.error("新增成功，但查询返回为空");
     }
 
     /**
@@ -105,7 +106,7 @@ public class ConfirmationNoticeController {
      */
     @Operation(summary = "修改确认书下达表")
     @PostMapping("/edit")
-    public Result<String> edit(@Validated @RequestBody ConfirmationNoticeDTO requestDTO) {
+    public Result<ConfirmationNoticeVO> edit(@Validated @RequestBody ConfirmationNoticeDTO requestDTO) {
         if (requestDTO.getConfirmationId() == null) {
             return Result.error("ID不能为空");
         }
@@ -126,10 +127,11 @@ public class ConfirmationNoticeController {
 
         UpdateAttachmentRelUtils.updateRel(BillnoType.XDD, entity.getDjbh());
         boolean result = confirmationNoticeService.updateConfirmationNotice(entity);
-        if (result) {
-            return Result.success("修改成功");
+        if (!result) {
+            return Result.error("修改失败");
         }
-        return Result.error("修改失败");
+        ConfirmationNoticeVO vo = confirmationNoticeService.selectConfirmationNoticeById(entity.getConfirmationId());
+        return vo != null ? Result.success(vo) : Result.error("修改成功，但查询返回为空");
     }
 
     /**
