@@ -11,6 +11,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
@@ -43,6 +44,14 @@ public class BidWinInfo extends BaseEntity {
     @TableField("GSDM")
     private String gsdm;
 
+    /** 填报部门代码 */
+    @TableField("TBBMDM")
+    private String tbbmdm;
+
+    /** 填报部门名称 */
+    @TableField("TBBMMC")
+    private String tbbmmc;
+
     /** 送审人ID */
     @TableField("SSRID")
     private String ssrid;
@@ -54,7 +63,7 @@ public class BidWinInfo extends BaseEntity {
     /** 送审日期 */
     @TableField("SSRQ")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date ssrq;
+    private LocalDateTime ssrq;
 
     /** 审核流程代码 */
     @TableField("FLOW_CODE")
@@ -79,7 +88,7 @@ public class BidWinInfo extends BaseEntity {
     /** 审核日期 */
     @TableField("SHRQ")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date shrq;
+    private LocalDateTime shrq;
 
     /** 审核状态（默认值1） */
     @TableField("SHZT")

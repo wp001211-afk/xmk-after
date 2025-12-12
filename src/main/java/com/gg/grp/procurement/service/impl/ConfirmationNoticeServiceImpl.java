@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -236,7 +237,7 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         List<ConfirmationNoticeVO> list = sgProcurementInformationEntityMapper.queryDxdList(dto, LoginInfo.getCurrCorpCode());
         list.forEach(item -> {
-            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.SGB.getModCode(), item.getCgfabh(), "项目申购","采购方案");
+            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.XDD.getModCode(), item.getCgfabh(), "项目申购","采购方案");
             item.setCgfaFileList(attachmentVOS);
         });
         return new PageInfo<>(list);
@@ -262,59 +263,62 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
     }
 
     @Override
-    public void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer axnextSHJDshjd) {
-//        SgglMlDTO entity = Optional.ofNullable(selectConfirmationNoticeById(param.getBillNo())).orElseThrow(() -> new GlobalException("项目申报单不存在！"));
-//        entity.setShzt(shzt);
-//        entity.setCurrentShjd(currSHJD);
-//        entity.setNextShjd(nextSHJD);
-//        entity.setFlowCode(flowCode);
-//        entity.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
-//        entity.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
-//        entity.setUpdateTime(LocalDateTime.now());
-//        if (org.apache.commons.lang3.StringUtils.isNotBlank(param.getCzmc())) {
-//            switch (param.getCzmc()) {
-//                case "提交":
-//                    entity.setSsrid(LoginInfo.getCurrEmployeeCode());
-//                    entity.setSsrmc(LoginInfo.getCurrEmployeeName());
-//                    entity.setSsrq(LocalDateTime.now());
-//                    break;
-//                case "审核":
-//                    if (shzt == 4) {
-//                        //TODO 终审后修改金额 和附件
-//                        PmsXmxxDTO xmxxDTO = pmsXmxxService.findByXmbh(entity.getXmbh());
-//                        xmxxDTO.setLczt(5);
-//                        pmsXmxxService.updateOne(xmxxDTO,entity.getXmbh());
-//                    }
-//                    entity.setShrid(LoginInfo.getCurrEmployeeCode());
-//                    entity.setShrmc(LoginInfo.getCurrEmployeeName());
-//                    entity.setShrq(LocalDateTime.now());
-//                    break;
-//                default:
-//                    break;
-//            }
-//        }
-//        SgglMlEntity sgglMlEntity = sgglMlEDMapStruct.toEntity(entity);
-//        updateById(sgglMlEntity);
+    public void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer nextSHJD) {
+        ConfirmationNotice entity = this.getOne(new LambdaQueryWrapper<ConfirmationNotice>()
+                .eq(ConfirmationNotice::getDjbh, param.getBillNo()));
+        if (entity == null) {
+            throw new RuntimeException("确认书单据不存在");
+        }
+        entity.setShzt(shzt);
+        entity.setCurrentShjd(currSHJD);
+        entity.setNextShjd(nextSHJD);
+        entity.setFlowCode(flowCode);
+        entity.setUpdateBy(LoginInfo.getCurEmployeeCode());
+
+        if (StringUtils.hasText(param.getCzmc())) {
+            switch (param.getCzmc()) {
+                case "提交":
+                    entity.setSsrid(LoginInfo.getCurEmployeeCode());
+                    entity.setSsrmc(LoginInfo.getCurrEmployeeName());
+                    entity.setSsrq(LocalDateTime.now());
+                    break;
+                case "审核":
+                    entity.setShrid(LoginInfo.getCurEmployeeCode());
+                    entity.setShrmc(LoginInfo.getCurrEmployeeName());
+                    entity.setShrq(LocalDateTime.now());
+                    break;
+                default:
+                    break;
+            }
+        }
+        this.updateById(entity);
     }
 
     @Override
     public Object getByIdOrBh(Long id, String bh) {
+        if (id != null) {
+            return this.getById(id);
+        }
+        if (StringUtils.hasText(bh)) {
+            return this.getOne(new LambdaQueryWrapper<ConfirmationNotice>().eq(ConfirmationNotice::getDjbh, bh));
+        }
         return null;
     }
-
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return false;
+        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
     }
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return null;
+        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
     }
 
     @Override
     public Object getDetail(String projectId, Long moduleId, String moduleNO) {
-        return null;
+        ConfirmationNotice entity = this.getOne(new LambdaQueryWrapper<ConfirmationNotice>()
+                .eq(ConfirmationNotice::getDjbh, moduleNO));
+        return entity != null ? convertToVO(entity) : null;
     }
 }
 

@@ -8,6 +8,8 @@
         <result property="winId"      column="WIN_ID"/>
         <result property="kjnd"       column="KJND"/>
         <result property="gsdm"       column="GSDM"/>
+        <result property="tbbmdm"     column="TBBMDM"/>
+        <result property="tbbmmc"     column="TBBMMC"/>
         <result property="ssrid"      column="SSRID"/>
         <result property="ssrmc"      column="SSRMC"/>
         <result property="ssrq"       column="SSRQ"/>
@@ -37,6 +39,26 @@
         <result property="updateTime" column="UPDATE_TIME"/>
     </resultMap>
 
+    <select id="validAuditNode" resultType="java.lang.Boolean">
+        select case when count(distinct ml.DJBH) = 1 then 1 else 0 end
+        from JSXMK.BID_WIN_INFO  ml
+        left join PUBBMXX  sbbm ON ml.gsdm = sbbm.gsdm and ml.kjnd = sbbm.kjnd and ml.TBBMDM = sbbm.bmdm
+        left join pubzyxx  sbzy ON sbbm.gsdm = sbzy.gsdm and sbbm.kjnd = sbzy.kjnd and sbbm.fzrdm = sbzy.zydm
+        where ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd} and ml.DJBH = #{mlid}
+        <if test="con != null and con != ''">
+            and (${con})
+        </if>
+    </select>
+
+    <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
+        select top(1) shrdm, shrmc
+        from (
+        ${con}
+        ) a
+        where gsdm = #{gsdm}
+        and kjnd = #{kjnd}
+        and XMBH = #{mlid}
+    </select>
 </mapper>
 
 

@@ -21,6 +21,7 @@ import org.springframework.util.StringUtils;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
 
 /**
  * 招标文件上传表Service业务层处理
+ * @author 123
  */
 @Service
 public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadMapper, BidDocumentUpload>
@@ -186,12 +188,10 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
             entity.setKbsj(sdf.parse(dto.getKbsj()));
         }
         if (StringUtils.hasText(dto.getSsrq())) {
-            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
-            entity.setSsrq(sdf.parse(dto.getSsrq()));
+            entity.setSsrq(LocalDateTime.parse(dto.getSsrq()));
         }
         if (StringUtils.hasText(dto.getShrq())) {
-            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
-            entity.setShrq(sdf.parse(dto.getShrq()));
+            entity.setShrq(LocalDateTime.parse(dto.getShrq()));
         }
     }
 
@@ -209,27 +209,63 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
 
     @Override
     public void updateState(AuditParam param, String flowcode, Integer shzt, Integer ashjd, Integer axshjd) {
+        BidDocumentUpload entity = this.getOne(new LambdaQueryWrapper<BidDocumentUpload>()
+                .eq(BidDocumentUpload::getDjbh, param.getBillNo()));
+        if (entity == null) {
+            throw new RuntimeException("招标文件上传单据不存在");
+        }
+        entity.setShzt(shzt);
+        entity.setCurrentShjd(ashjd);
+        entity.setNextShjd(axshjd);
+        entity.setFlowCode(flowcode);
+        entity.setUpdateBy(LoginInfo.getCurEmployeeCode());
 
+        if (StringUtils.hasText(param.getCzmc())) {
+            switch (param.getCzmc()) {
+                case "提交":
+                    entity.setSsrid(LoginInfo.getCurEmployeeCode());
+                    entity.setSsrmc(LoginInfo.getCurrEmployeeName());
+                    entity.setSsrq(LocalDateTime.now());
+                    break;
+                case "审核":
+                    entity.setShrid(LoginInfo.getCurEmployeeCode());
+                    entity.setShrmc(LoginInfo.getCurrEmployeeName());
+                    entity.setShrq(LocalDateTime.now());
+                    break;
+                default:
+                    break;
+            }
+        }
+        this.updateById(entity);
     }
 
     @Override
     public Object getByIdOrBh(Long id, String bh) {
+        if (id != null) {
+            return this.getById(id);
+        }
+        if (StringUtils.hasText(bh)) {
+            return this.getOne(new LambdaQueryWrapper<BidDocumentUpload>().eq(BidDocumentUpload::getDjbh, bh));
+        }
         return null;
     }
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return false;
+        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
     }
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return null;
+        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
     }
+
 
     @Override
     public Object getDetail(String projectId, Long moduleId, String moduleNO) {
-        return null;
+        BidDocumentUpload entity = this.getOne(new LambdaQueryWrapper<BidDocumentUpload>()
+                .eq(BidDocumentUpload::getDjbh, moduleNO));
+        return entity != null ? convertToVO(entity) : null;
     }
 }
 
