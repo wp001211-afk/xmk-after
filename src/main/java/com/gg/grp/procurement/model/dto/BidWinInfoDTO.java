@@ -1,5 +1,6 @@
 package com.gg.grp.procurement.model.dto;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import com.gg.grp.base.page.PageParams;
 import com.gg.grp.procurement.model.pojo.BidWinInfo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -7,6 +8,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * 中标信息录入表DTO
@@ -41,7 +43,7 @@ public class BidWinInfoDTO extends PageParams<BidWinInfo> {
     private String ssrmc;
 
     @Schema(description = "送审日期（格式：yyyy-MM-dd）")
-    private String ssrq;
+    private LocalDateTime ssrq;
 
     @Schema(description = "审核流程代码")
     private String flowCode;
@@ -59,7 +61,7 @@ public class BidWinInfoDTO extends PageParams<BidWinInfo> {
     private String shrmc;
 
     @Schema(description = "审核日期（格式：yyyy-MM-dd）")
-    private String shrq;
+    private LocalDateTime shrq;
 
     @Schema(description = "审核状态（默认值1）")
     private Integer shzt;
@@ -80,10 +82,12 @@ public class BidWinInfoDTO extends PageParams<BidWinInfo> {
     private String cgfamc;
 
     @Schema(description = "采购金额（元）")
-    private BigDecimal cgje;
+    @JSONField(name = "cgMoney")
+    private BigDecimal cgMoney;
 
     @Schema(description = "开标日期（格式：yyyy-MM-dd）")
-    private String kbrq;
+    @JSONField(name = "kbsj")
+    private String kbsj;
 
     @Schema(description = "开标地点")
     private String kbdd;

@@ -1,21 +1,38 @@
 package com.gg.grp.procurement.service.impl;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.model.vo.AttachmentVO;
+import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.check.service.CheckBillMet;
+import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.procurement.mapper.BidWinInfoMapper;
 import com.gg.grp.procurement.model.dto.BidWinInfoDTO;
+import com.gg.grp.procurement.model.pojo.BidDocumentUpload;
 import com.gg.grp.procurement.model.pojo.BidWinInfo;
+import com.gg.grp.procurement.model.vo.BidDocumentUploadVO;
 import com.gg.grp.procurement.model.vo.BidWinInfoVO;
+import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
 import com.gg.grp.procurement.service.IBidWinInfoService;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
+import com.gg.grp.subscribe.dto.SgProcurementInformationDTO;
+import com.gg.grp.subscribe.param.SubscribeQryParam;
+import com.gg.grp.subscribe.service.SgProcurementInformationEntityService;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -23,6 +40,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -31,12 +49,15 @@ import java.util.stream.Collectors;
  * 中标信息录入表Service业务层处理
  * @author 123
  */
-@Service
+@Service("bidWinInfoServiceImpl")
 public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinInfo>
-        implements IBidWinInfoService, ProjectUpdateAudit, ProjectLifeService {
+        implements IBidWinInfoService, ProjectUpdateAudit, ProjectLifeService, CheckBillMet {
 
     private static final String DATE_PATTERN = "yyyy-MM-dd";
-
+    @Autowired
+    private AttachmentService attachmentService;
+    @Autowired
+    SgProcurementInformationEntityService sgProcurementInformationEntityService;
     @Override
     public IPage<BidWinInfoVO> selectBidWinInfoPage(BidWinInfoDTO dto) {
         Page<BidWinInfo> page = dto.getPage();
@@ -79,9 +100,9 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
                 .like(StringUtils.hasText(dto.getZbdw()), BidWinInfo::getZbdw, dto.getZbdw())
                 .orderByDesc(BidWinInfo::getCreateTime);
 
-        Date kbrq = parseDate(dto.getKbrq());
+        Date kbrq = parseDate(dto.getKbsj());
         if (kbrq != null) {
-            queryWrapper.eq(BidWinInfo::getKbrq, kbrq);
+            queryWrapper.eq(BidWinInfo::getKbsj, kbrq);
         }
 
         IPage<BidWinInfo> entityPage = this.page(page, queryWrapper);
@@ -111,6 +132,10 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
         entity.setGsdm(LoginInfo.getCurrCorpCode());
         entity.setKjnd(LoginInfo.getCurrAccountantYear());
         entity.setCreateBy(LoginInfo.getCurEmployeeCode());
+        entity.setTbrdm(LoginInfo.getCurEmployeeCode());
+        entity.setTbrmc(LoginInfo.getCurrEmployeeName());
+        entity.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
+        entity.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
         return this.save(entity);
     }
 
@@ -161,6 +186,43 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
     }
 
     @Override
+    public PageInfo<BidWinInfoVO> queryDkbList(SubscribeQryParam dto) {
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List <BidWinInfoVO> list =baseMapper.queryDscList(dto,LoginInfo.getCurrCorpCode(),LoginInfo.getCurrAccountantYear());
+        list.forEach(item -> {
+            if (org.apache.commons.lang3.StringUtils.isNotBlank(item.getDjbh())) {
+                item.setKbjg("已开标");
+            }else {
+                item.setKbjg("未开标");
+            }
+            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.ZBD.getModCode(), item.getCgfabh(), "招标文件上传","招标文件");
+            JSONArray jsonArray = new JSONArray();
+            attachmentVOS.forEach(attachmentVO -> {
+                JSONObject json1 = new JSONObject();
+                json1.put("label",attachmentVO.getName());
+                json1.put("value",attachmentVO.getDownloadUrl());
+                jsonArray.add(json1);
+            });
+            item.setFileDownloadList(jsonArray);
+        });
+        return new PageInfo<>(list);
+    }
+
+    @Override
+    public BidWinInfoVO findByCgfabh(String cgfabh) {
+        BidWinInfo entity = this.getOne(new LambdaQueryWrapper<BidWinInfo>()
+                .eq(BidWinInfo::getCgfabh, cgfabh));
+        BidWinInfoVO bidWinInfoVO = convertToVO(entity);
+        SgProcurementInformationDTO dto = sgProcurementInformationEntityService.findByCgfadm(bidWinInfoVO.getCgfabh());
+        bidWinInfoVO.setCglxdm(dto.getCglxdm());
+        bidWinInfoVO.setCglxmc(dto.getCglxmc());
+        bidWinInfoVO.setCgfabh(dto.getCgfabh());
+        bidWinInfoVO.setCgfamc(dto.getCgfamc());
+        bidWinInfoVO.setCgMoney(dto.getCgMoney());
+        return bidWinInfoVO;
+    }
+
+    @Override
     public String generateBillCode() {
         final String prefix = "KBD";
         String dateStr = new SimpleDateFormat("yyyyMMdd").format(new Date());
@@ -192,18 +254,18 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
     private BidWinInfoVO convertToVO(BidWinInfo entity) {
         BidWinInfoVO vo = new BidWinInfoVO();
         BeanUtils.copyProperties(entity, vo);
-        if (entity.getKbrq() != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
-            vo.setKbrq(sdf.format(entity.getKbrq()));
-        }
-        if (entity.getSsrq() != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
-            vo.setSsrq(sdf.format(entity.getSsrq()));
-        }
-        if (entity.getShrq() != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
-            vo.setShrq(sdf.format(entity.getShrq()));
-        }
+//        if (entity.getKbrq() != null) {
+//            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+//            vo.setKbsj(sdf.format(entity.getKbrq()));
+//        }
+//        if (entity.getSsrq() != null) {
+//            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+//            vo.setSsrq(sdf.format(entity.getSsrq()));
+//        }
+//        if (entity.getShrq() != null) {
+//            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+//            vo.setShrq(sdf.format(entity.getShrq()));
+//        }
         return vo;
     }
 
@@ -277,6 +339,97 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
         BidWinInfo entity = this.getOne(new LambdaQueryWrapper<BidWinInfo>()
                 .eq(BidWinInfo::getDjbh, moduleNO));
         return entity != null ? convertToVO(entity) : null;
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
+        return queryCheckBill(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
+        return baseMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "标书编号");
+                        json1.put("value",item.getBsbh());
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "开标结果");
+                        json2.put("value","已开标");
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label","中标单位");
+                        json3.put("value",item.getZbdw());
+                        JSONObject json4 = new JSONObject();
+                        json4.put("label","中标金额");
+                        json4.put("value",item.getZbje());
+                        JSONObject json5 = new JSONObject();
+                        json5.put("label","原因");
+                        json5.put("value","");
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        jsonArray.add(json4);
+                        jsonArray.add(json5);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.KBD.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.KBD.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
+    }
+
+    @Override
+    public Long findLogTotal(QueryCheckParam param) {
+        return 0L;
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param) {
+        return queryCheckedBill(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
+        return baseMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "标书编号");
+                        json1.put("value",item.getBsbh());
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "开标结果");
+                        json2.put("value","已开标");
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label","中标单位");
+                        json3.put("value",item.getZbdw());
+                        JSONObject json4 = new JSONObject();
+                        json4.put("label","中标金额");
+                        json4.put("value",item.getZbje());
+                        JSONObject json5 = new JSONObject();
+                        json5.put("label","原因");
+                        json5.put("value","");
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        jsonArray.add(json4);
+                        jsonArray.add(json5);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.KBD.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.KBD.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
     }
 }
 

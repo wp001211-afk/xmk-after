@@ -51,6 +51,14 @@ public class BidDocumentUpload extends BaseEntity {
     @TableField("TBBMMC")
     private String tbbmmc;
 
+    /** 填报人ID */
+    @TableField("TBRDM")
+    private String tbrdm;
+
+    /** 填报人名称 */
+    @TableField("TBRMC")
+    private String tbrmc;
+
     /** 送审人ID */
     @TableField("SSRID")
     private String ssrid;
@@ -98,16 +106,16 @@ public class BidDocumentUpload extends BaseEntity {
     private String xmmc;
 
     /** 项目负责人 */
-    @TableField("XMFSZR")
-    private String xmfszr;
+    @TableField("XMFZRMC")
+    private String xmfzrmc;
 
     /** 申报部门 */
     @TableField("SBBM")
     private String sbbm;
 
     /** 负责人联系方式 */
-    @TableField("FSZRLXFS")
-    private String fszrlxfs;
+    @TableField("FZRLXFS")
+    private String fzrlxfs;
 
     /** 标书编号 */
     @TableField("BSBH")
@@ -116,7 +124,7 @@ public class BidDocumentUpload extends BaseEntity {
     /** 开标时间 */
     @TableField("KBSJ")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date kbsj;
+    private LocalDateTime kbsj;
 
     /** 开标地点 */
     @TableField("KBDD")
@@ -126,6 +134,10 @@ public class BidDocumentUpload extends BaseEntity {
     @TableField("DEL")
     @TableLogic(value = "0", delval = "1")
     private Integer del;
+
+    /** 采购方案编号 */
+    @TableField("CGFABH")
+    private String cgfabh;
 }
 
 

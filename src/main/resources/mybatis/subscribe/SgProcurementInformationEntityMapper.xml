@@ -55,7 +55,6 @@
             xmxx.XMFZRDM,
             xmxx.XMFZRMC,
             xmxx.ZJJHYS,
-            xmxx.shzt,
             xmxx.SBSJ,
             spi.CGFABH,
             spi.CGFAMC AS cgnrmc,
@@ -63,14 +62,52 @@
             spi.CGLXMC,
             spi.CGYXGKLJ,
             spi.CG_MONEY as  cgfaje,
-            spi.CGFA_REMARK cgfaRemark
+            spi.CGFA_REMARK cgfaRemark,
+            notice.CONFIRMATION_ID,
+            notice.KJND,
+            notice.GSDM,
+            notice.QRSJE,
+            notice.QRSBH,
+            notice.GLXMSGXX,
+            notice.XDSJ,
+            notice.REMARK,
+            notice.DJBH,
+            notice.SHZT
         FROM
             SGGL_ML sgml
                 LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON sgml.XMBH = spi.XMBH
                 LEFT JOIN PMS_XMXX xmxx ON xmxx.XMBH = spi.XMBH
-        WHERE sgml.SHZT = 4 AND SGML.GSDM = #{gsdm}
+                LEFT JOIN CONFIRMATION_NOTICE notice on notice.CGFABH = spi.CGFABH
+        WHERE sgml.SHZT = 4 AND spi.IS_NEED_XDQRS = 1 AND SGML.GSDM = #{gsdm}
         <if test="param.xmbh != null and param.xmbh != ''">
             AND xmxx.XMBH = #{param.xmbh}
+        </if>
+    </select>
+    <select id="queryYxdList" resultType="com.gg.grp.procurement.model.vo.ConfirmationNoticeVO">
+        SELECT
+            notice.CONFIRMATION_ID,
+            notice.KJND,
+            notice.GSDM,
+            notice.XMBH,
+            notice.XMMC,
+            notice.CGFABH,
+            notice.QRSBH,
+            notice.QRSJE,
+            notice.XDSJ,
+            spi.CGLXDM,
+            spi.CGLXMC
+        FROM
+            CONFIRMATION_NOTICE notice
+                LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON notice.CGFABH = spi.CGFABH
+        WHERE
+            notice.SHZT = 4
+          AND notice.GSDM = #{gsdm}
+        AND notice.KJND  = #{kjnd}
+        <if test="param.xmbh != null and param.xmbh != ''">
+            AND notice.XMBH like '%'||#{param.xmbh}||'%'
+        </if>
+        <if test="param.xmmc != null and param.xmmc != ''">
+            AND notice.XMMC like '%'||#{param.xmmc}||'%'
         </if>
     </select>
 </mapper>

@@ -6,6 +6,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <resultMap type="BidDocumentUpload" id="BidDocumentUploadResult">
         <result property="bidId"       column="BID_ID"/>
+        <result property="tbrdm"       column="TBRDM"/>
+        <result property="tbrmc"       column="TBRMC"/>
+        <result property="tbrdm"       column="TBRDM"/>
+        <result property="tbrmc"       column="TBRMC"/>
         <result property="kjnd"        column="KJND"/>
         <result property="gsdm"        column="GSDM"/>
         <result property="tbbmdm"      column="TBBMDM"/>
@@ -22,9 +26,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="shzt"        column="SHZT"/>
         <result property="xmbh"        column="XMBH"/>
         <result property="xmmc"        column="XMMC"/>
-        <result property="xmfszr"      column="XMFSZR"/>
+        <result property="xmfzrmc"      column="XMFZRMC"/>
         <result property="sbbm"        column="SBBM"/>
-        <result property="fszrlxfs"    column="FSZRLXFS"/>
+        <result property="fzrlxfs"    column="FZRLXFS"/>
         <result property="bsbh"        column="BSBH"/>
         <result property="djbh"        column="DJBH"/>
         <result property="kbsj"        column="KBSJ"/>
@@ -36,6 +40,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateBy"    column="UPDATE_BY"/>
         <result property="updateTime"  column="UPDATE_TIME"/>
     </resultMap>
+
+    <sql id="Base_Column_List">
+        BID_ID,DJBH,XMBH,XMMC,XMFZRMC,SBBM,
+    FZRLXFS,BSBH,KBSJ,KBDD,REMARK,DEL,
+    CREATE_BY,CREATE_TIME,UPDATE_BY,UPDATE_TIME,KJND,GSDM,
+    SSRID,SSRMC,SSRQ,FLOW_CODE,CURRENT_SHJD,NEXT_SHJD,
+    SHRID,SHRMC,SHRQ,SHZT,TBBMDM,TBBMMC,
+    TBRDM,TBRMC
+    </sql>
     <select id="validAuditNode" resultType="java.lang.Boolean">
         select case when count(distinct ml.DJBH) = 1 then 1 else 0 end
         from JSXMK.BID_DOCUMENT_UPLOAD  ml
@@ -55,6 +68,190 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where gsdm = #{gsdm}
         and kjnd = #{kjnd}
         and XMBH = #{mlid}
+    </select>
+
+    <select id="queryCheckBill" resultType="com.gg.grp.procurement.model.vo.CheckBidDocumentUploadBillVO">
+        select * from(
+        select
+        a.DJBH as billNo,
+        flow.NODE_NAME as nodeName,
+        a.REMARK as remark,
+        a.TBRDM as proposerId,
+        a.TBRMC as proposer,
+        a.CREATE_TIME as sbsj,
+        --         a.na as billName,
+        a.XMBH as xmbh,
+        a.BSBH,
+        a.KBDD,
+        a.kbsj,
+        a.SHZT as status,
+        (case when a.SHRQ is null then a.SSRQ else a.SHRQ end) AS fqsj,
+        (case when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
+        else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
+        wf.FLOWNAME as flowName,
+        (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
+        from BID_DOCUMENT_UPLOAD a
+        right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+        left join PUBWORKFLOW wf on flow.GSDM = wf.GSDM and flow.KJND = wf.KJND and flow.FLOWCODE = wf.FLOWCODE
+        where a.DEL = 0
+        AND a.shzt in (2,3)
+        AND flow.ISAUDIT = 0
+        AND a.GSDM = #{gsdm}
+        AND a.KJND = #{kjnd}
+        AND INSTR(flow.shr, #{proposer}) > 0
+        AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.DJBH = #{p.billNo}
+        </if>
+        <if test="p.status != null and p.status != ''">
+            and a.SHZT  = #{p.status}
+        </if>
+        <if test="p.startTime != null ">
+            and a.CREATE_TIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and a.CREATE_TIME &lt;= #{p.endTime}
+        </if>
+        order by a.DJBH desc
+        )
+        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+    </select>
+    <select id="queryCheckedBill" resultType="com.gg.grp.procurement.model.vo.CheckBidDocumentUploadBillVO">
+        select * from
+        (  SELECT
+        a.DJBH as billNo,
+        aud.NODENAME as nodeName,
+        a.REMARK as remark,
+        a.TBRDM as proposerId,
+        a.TBRMC as proposer,
+        a.CREATE_TIME as sbsj,
+        aud.SERVDATETIME as fqsj,
+        --         a.DJMC as billName,
+--         a.MONEY as money,
+        a.SHZT as status,
+        a.XMBH as xmbh,
+        a.BSBH,
+        a.KBDD,
+        a.kbsj,
+        (case
+        when flow.specificCheckPerson is null
+        OR flow.specificCheckPerson = '' then flow.SHRMC
+        else trim(both ','
+        FROM
+        replace(','|| flow.SHRMC || ',' ,
+        ',' || flow.specificCheckPerson ||',',
+        ',' ))
+        end) AS shrList,
+        wf.FLOWNAME as flowName,
+        (case
+        when flow.audit_aft_flag = '-1' then 1
+        else 0
+        end) AS whetherEnd
+        FROM
+        PUBAUDITLOG AUD
+        LEFT JOIN BID_DOCUMENT_UPLOAD a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND  AND AUD.BILLID = a.DJBH
+        left JOIN PUB_OBJ_FLOW flow ON a.kjnd = flow.KJND  AND a.GSDM = flow.GSDM AND a.DJBH = flow.DJH AND a.NEXT_SHJD = flow.AUDIT_FLAG
+        LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
+        WHERE AUD.gsdm = #{gsdm}
+        AND  AUD.kjnd = #{kjnd}
+        AND  AUD.AUDITORID = #{proposer}
+        AND  AUD.ATYPE IN ( '已审核', '退回编制人' )
+        AND a.DEL = 0
+        <if test="p.startTime != null ">
+            and AUD.SERVDATETIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and AUD.SERVDATETIME &lt;= #{p.endTime}
+        </if>
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.DJBH = #{p.billNo}
+        </if>
+        ORDER BY ADATETIME DESC
+        )
+        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+    </select>
+    <select id="queryDscList" resultType="com.gg.grp.procurement.model.vo.BidDocumentUploadVO">
+        SELECT
+        xmxx.XMBH,
+        xmxx.XMMC,
+        xmxx.SBND,
+        xmxx.SYBMDM,
+        xmxx.SYBMMC AS sbbm,
+        xmxx.XMFZRDM,
+        xmxx.XMFZRMC,
+        xmxx.XMFZR_PHONE AS fzrlxfs,
+        xmxx.ZJJHYS,
+        xmxx.SBSJ,
+        spi.CGFABH,
+        spi.CGFAMC,
+        spi.CGLXDM,
+        spi.CGLXMC,
+        spi.CG_MONEY,
+        bdu.BID_ID,
+        bdu.DJBH,
+        bdu.BSBH,
+        bdu.KBSJ,
+        bdu.KBDD,
+        bdu.REMARK,
+        bdu.DEL,
+        bdu.CREATE_BY,
+        bdu.CREATE_TIME,
+        bdu.UPDATE_BY,
+        bdu.UPDATE_TIME,
+        bdu.KJND,
+        bdu.GSDM,
+        bdu.SSRID,
+        bdu.SSRMC,
+        bdu.SSRQ,
+        bdu.FLOW_CODE,
+        bdu.CURRENT_SHJD,
+        bdu.NEXT_SHJD,
+        bdu.SHRID,
+        bdu.SHRMC,
+        bdu.SHRQ,
+        bdu.SHZT,
+        bdu.SHZT as state,
+        bdu.TBBMDM,
+        bdu.TBBMMC,
+        bdu.TBRDM,
+        bdu.TBRMC
+        FROM SGGL_ML sgml
+        LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON sgml.XMBH = spi.XMBH
+        LEFT JOIN PMS_XMXX xmxx ON xmxx.XMBH = spi.XMBH
+        LEFT JOIN BID_DOCUMENT_UPLOAD bdu ON bdu.XMBH = spi.XMBH
+        LEFT JOIN CONFIRMATION_NOTICE notice ON notice.CGFABH = spi.CGFABH
+        WHERE sgml.SHZT = 4 AND sgml.GSDM = #{gsdm} AND sgml.KJND = #{kjnd}
+        AND (
+        -- 情况1: 不需要下达确认书，只看主表状态
+        (spi.IS_NEED_XDQRS = 0)
+        OR
+        -- 情况2: 需要下达确认书，且下达确认书审核状态为4
+        (spi.IS_NEED_XDQRS = 1 AND notice.SHZT = 4)
+        )
+        <if test="param.xmbh != null and param.xmbh != ''">
+            AND notice.XMBH = #{param.xmbh}
+        </if>
+    </select>
+
+    <select id="queryZbxxList" resultType="com.gg.grp.procurement.model.vo.BidDocumentUploadVO">
+        SELECT
+        bdu.BSBH,
+        bdu.KBSJ,
+        bdu.KBDD,
+--         bdu.CGFABH,
+        spi.CGFAMC,
+        spi.CGFABH,
+        spi.CGLXDM,
+        spi.CGLXMC,
+        spi.CG_MONEY
+        FROM
+        BID_DOCUMENT_UPLOAD bdu
+        LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON bdu.CGFABH = spi.CGFABH
+        WHERE
+        bdu.SHZT = 4 AND bdu.GSDM = #{gsdm} AND bdu.KJND = #{kjnd}
+        <if test="param.xmbh != null and param.xmbh != ''">
+            AND bdu.XMBH = #{param.xmbh}
+        </if>
     </select>
 </mapper>
 

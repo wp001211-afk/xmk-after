@@ -45,4 +45,5 @@ public interface SgProcurementInformationEntityService extends IService<SgProcur
      */
     void del(String djbh);
 
+    SgProcurementInformationDTO findByCgfadm(String cgfadm);
 }

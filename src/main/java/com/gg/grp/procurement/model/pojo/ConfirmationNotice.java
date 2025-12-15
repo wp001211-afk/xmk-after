@@ -88,6 +88,13 @@ public class ConfirmationNotice extends BaseEntity {
     /** 填报部门名称 */
     @TableField("TBBMMC")
     private String tbbmmc;
+    /** 填报人ID */
+    @TableField("TBRDM")
+    private String tbrdm;
+
+    /** 填报人名称 */
+    @TableField("TBRMC")
+    private String tbrmc;
 
     /** 项目编号 */
     @TableField("XMBH")

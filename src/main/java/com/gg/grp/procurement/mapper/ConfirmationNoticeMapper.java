@@ -2,8 +2,14 @@ package com.gg.grp.procurement.mapper;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
+import com.gg.grp.procurement.model.vo.CheckConfirmationNoticeBillVO;
+import com.gg.grp.subscribe.vo.CheckSubscribeBillVO;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * 确认书下达表Mapper接口
@@ -32,6 +38,34 @@ public interface ConfirmationNoticeMapper extends BaseMapper<ConfirmationNotice>
      * @return
      */
     JSONObject findAuditorInfo(@Param("mlid") String mlid, @Param("con") String shtj, @Param("kjnd") String kjnd, @Param("gsdm") String gsdm);
+
+    /**
+     * 审核简易信息
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param param QuerySimpleParam模型
+     * @param rn 记录序号
+     * @param total 当前结果数量
+     * @param proposer 审核人
+     * @return BillSimpleCustom模型
+     */
+    List<CheckConfirmationNoticeBillVO> queryCheckBill(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                                                       @Param("p") QueryCheckParam param, @Param("rn") Long rn,
+                                                       @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
+
+    /**
+     * 审核简易信息
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param param QuerySimpleParam模型
+     * @param rn 记录序号
+     * @param total 当前结果数量
+     * @param proposer 审核人
+     * @return BillSimpleCustom模型
+     */
+    List<CheckConfirmationNoticeBillVO> queryCheckedBill(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                                                @Param("p") QueryCheckParam param, @Param("rn") Long rn,
+                                                @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
 }
 

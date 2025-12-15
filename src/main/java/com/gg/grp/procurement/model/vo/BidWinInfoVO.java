@@ -1,9 +1,15 @@
 package com.gg.grp.procurement.model.vo;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.annotation.JSONField;
+import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
+import com.gg.grp.base.common.serializer.BillCheckStatusObjectSerializer;
+import com.gg.grp.check.service.impl.PaoShFlowEntityServiceImpl;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * 中标信息录入表VO
@@ -60,6 +66,10 @@ public class BidWinInfoVO {
     @Schema(description = "审核状态（默认值1）")
     private Integer shzt;
 
+    @JSONField(name = "state",serializeUsing = BillCheckStatusObjectSerializer.class, deserializeUsing = BillCheckStatusJsonDeserializer.class)
+    @Schema(description = "审核状态（已保存，已提交，审核中，已终审，已退回，已暂存）")
+    private String state;
+
     @Schema(description = "项目编号")
     private String xmbh;
 
@@ -76,10 +86,12 @@ public class BidWinInfoVO {
     private String cgfamc;
 
     @Schema(description = "采购金额（元）")
-    private BigDecimal cgje;
+    @JSONField(name="cgMoney")
+    private BigDecimal cgMoney;
 
     @Schema(description = "开标日期")
-    private String kbrq;
+    @JSONField(name = "kbsj")
+    private LocalDateTime kbsj;
 
     @Schema(description = "开标地点")
     private String kbdd;
@@ -89,6 +101,34 @@ public class BidWinInfoVO {
 
     @Schema(description = "中标金额（元）")
     private BigDecimal zbje;
+
+    private String sbnd;
+
+    private String sybmdm;
+
+    private String sybmmc;
+
+    private String xmfzrdm;
+
+    private BigDecimal zjjhys;
+
+    private LocalDateTime sbsj;
+
+    private String cglxdm;
+
+    private String cglxmc;
+
+    /**
+     * 开标结果
+     */
+    private String kbjg;
+
+    /**
+     * 文件列表
+     */
+    @JSONField(name = "fileDownloadList")
+    @Schema(description = "文件列表")
+    private JSONArray fileDownloadList;
 }
 
 

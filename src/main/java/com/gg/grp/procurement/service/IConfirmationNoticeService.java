@@ -77,5 +77,6 @@ public interface IConfirmationNoticeService extends IService<ConfirmationNotice>
 
     PageInfo<ConfirmationNoticeVO> queryDxdList(SubscribeQryParam dto);
 
+    PageInfo<ConfirmationNoticeVO> queryYxdList(SubscribeQryParam dto);
 }
 

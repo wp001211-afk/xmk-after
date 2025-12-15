@@ -20,7 +20,11 @@ public enum ModeInfo {
     PMS("PMS", "101"),
     PCB("PCB", "102"),
     LZD("LZD", "201"),
-    SGB("SGB", "301");
+    SGB("SGB", "301"),
+    XDD("XDD", "401"),
+    ZBD("ZBD", "402"),
+    KBD("KBD", "403"),
+    CPB("CPB", "501");
     /**
      * 模型名称
      */

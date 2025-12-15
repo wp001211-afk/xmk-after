@@ -1,7 +1,16 @@
 package com.gg.grp.procurement.model.vo;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.annotation.JSONField;
+import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
+import com.gg.grp.base.common.serializer.BillCheckStatusObjectSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+
+import javax.print.attribute.standard.PrinterURI;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.PriorityQueue;
 
 /**
  * 招标文件上传表VO
@@ -36,7 +45,7 @@ public class BidDocumentUploadVO {
     private String ssrmc;
 
     @Schema(description = "送审日期")
-    private String ssrq;
+    private LocalDateTime ssrq;
 
     @Schema(description = "审核流程代码")
     private String flowCode;
@@ -54,10 +63,14 @@ public class BidDocumentUploadVO {
     private String shrmc;
 
     @Schema(description = "审核日期")
-    private String shrq;
+    private LocalDateTime shrq;
 
     @Schema(description = "审核状态（默认值1）")
     private Integer shzt;
+
+    @JSONField(name = "state",serializeUsing = BillCheckStatusObjectSerializer.class, deserializeUsing = BillCheckStatusJsonDeserializer.class)
+    @Schema(description = "审核状态（已保存，已提交，审核中，已终审，已退回，已暂存）")
+    private String state;
 
     @Schema(description = "项目编号")
     private String xmbh;
@@ -66,22 +79,58 @@ public class BidDocumentUploadVO {
     private String xmmc;
 
     @Schema(description = "项目负责人")
-    private String xmfszr;
+    @JSONField(name = "xmfszr")
+    private String xmfzrmc;
 
     @Schema(description = "申报部门")
     private String sbbm;
 
     @Schema(description = "负责人联系方式")
-    private String fszrlxfs;
+    @JSONField(name = "fszrlxfs")
+    private String fzrlxfs;
 
     @Schema(description = "标书编号")
     private String bsbh;
 
     @Schema(description = "开标时间")
-    private String kbsj;
+    private LocalDateTime kbsj;
 
     @Schema(description = "开标地点")
     private String kbdd;
+
+    private String sbnd;
+
+    private String sybmdm;
+
+    private String sybmmc;
+
+    private String xmfzrdm;
+
+    private BigDecimal zjjhys;
+
+    private LocalDateTime sbsj;
+
+    private String cgfabh;
+
+    private String cgfamc;
+
+    private BigDecimal cgMoney;
+
+    private String cglxdm;
+
+    private String cglxmc;
+
+    private BigDecimal cgfaje;
+
+    private BigDecimal qrsje;
+
+
+    /**
+     * 文件列表
+     */
+    @JSONField(name = "fileDownloadList")
+    @Schema(description = "文件列表")
+    private JSONArray fileDownloadList;
 }
 
 

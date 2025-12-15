@@ -147,6 +147,18 @@ public class SgProcurementInformationEntityServiceImpl extends ServiceImpl<SgPro
         }
 
     }
+
+    @Override
+    public SgProcurementInformationDTO findByCgfadm(String cgfadm) {
+        LambdaQueryWrapper<SgProcurementInformationEntity> ew = new LambdaQueryWrapper<>();
+        ew.eq(SgProcurementInformationEntity::getCgfabh, cgfadm)
+                .eq(SgProcurementInformationEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(SgProcurementInformationEntity::getDel, 0)
+                .eq(SgProcurementInformationEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+        SgProcurementInformationEntity entity = getOne(ew);
+
+        return sgProcurementInformationEDMapStruct.toDTO(entity);
+    }
 }
 
 

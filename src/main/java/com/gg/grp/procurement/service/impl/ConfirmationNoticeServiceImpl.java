@@ -1,17 +1,23 @@
 package com.gg.grp.procurement.service.impl;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.check.service.CheckBillMet;
+import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.procurement.mapper.ConfirmationNoticeMapper;
 import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
@@ -30,6 +36,7 @@ import org.springframework.util.StringUtils;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -40,9 +47,9 @@ import java.util.stream.Collectors;
  * @author shan
  * @date 2025-11-12
  */
-@Service
+@Service("confirmationNoticeServiceImpl")
 public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNoticeMapper, ConfirmationNotice>
-        implements IConfirmationNoticeService, ProjectUpdateAudit, ProjectLifeService {
+        implements IConfirmationNoticeService, ProjectUpdateAudit, ProjectLifeService, CheckBillMet {
 
     @Autowired
     private SgProcurementInformationEntityMapper sgProcurementInformationEntityMapper;
@@ -136,6 +143,10 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
         confirmationNotice.setGsdm(LoginInfo.getCurrCorpCode());
         confirmationNotice.setKjnd(LoginInfo.getCurrAccountantYear());
         confirmationNotice.setCreateBy(LoginInfo.getCurEmployeeCode());
+        confirmationNotice.setTbrdm(LoginInfo.getCurEmployeeCode());
+        confirmationNotice.setTbrmc(LoginInfo.getCurrEmployeeName());
+        confirmationNotice.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
+        confirmationNotice.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
         return this.save(confirmationNotice);
     }
 
@@ -237,12 +248,35 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         List<ConfirmationNoticeVO> list = sgProcurementInformationEntityMapper.queryDxdList(dto, LoginInfo.getCurrCorpCode());
         list.forEach(item -> {
+            if(StringTool.isNotEmpty(item.getDjbh())){
+                item.setXdzt("已下达");
+                item.setState(String.valueOf(item.getShzt()));
+            }else {
+                item.setXdzt("未下达");
+            }
+
             List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.XDD.getModCode(), item.getCgfabh(), "项目申购","采购方案");
             item.setCgfaFileList(attachmentVOS);
         });
         return new PageInfo<>(list);
     }
-
+    @Override
+    public PageInfo<ConfirmationNoticeVO> queryYxdList(SubscribeQryParam dto) {
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List<ConfirmationNoticeVO> list = sgProcurementInformationEntityMapper.queryYxdList(dto, LoginInfo.getCurrCorpCode(),LoginInfo.getCurrAccountantYear());
+        list.forEach(item -> {
+            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.XDD.getModCode(), item.getCgfabh(), "确认书下达","相关确认书");
+            JSONArray jsonArray = new JSONArray();
+            attachmentVOS.forEach(attachmentVO -> {
+                JSONObject json1 = new JSONObject();
+                json1.put("label",attachmentVO.getName());
+                json1.put("value",attachmentVO.getDownloadUrl());
+                jsonArray.add(json1);
+            });
+            item.setFileDownloadList(jsonArray);
+        });
+        return new PageInfo<>(list);
+    }
     /**
      * Entity转VO
      *
@@ -319,6 +353,105 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
         ConfirmationNotice entity = this.getOne(new LambdaQueryWrapper<ConfirmationNotice>()
                 .eq(ConfirmationNotice::getDjbh, moduleNO));
         return entity != null ? convertToVO(entity) : null;
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
+        return queryCheckBill(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
+        return baseMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "项目编号");
+                        json1.put("value",item.getXmbh());
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "项目名称");
+                        json2.put("value",item.getXmmc());
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label","采购方案编号");
+                        json3.put("value",item.getCgfabh());
+                        JSONObject json4 = new JSONObject();
+                        json4.put("label","采购方案名称");
+                        json4.put("value",item.getCgnrmc());
+                        JSONObject json5 = new JSONObject();
+                        json5.put("label","采购方案金额");
+                        json5.put("value",item.getCgfaje());
+                        JSONObject json6 = new JSONObject();
+                        json6.put("label","确认书编号");
+                        json6.put("value",item.getQrsbh());
+                        JSONObject json7 = new JSONObject();
+                        json7.put("label","确认书金额");
+                        json7.put("value",item.getQrsje());
+                        JSONObject json8 = new JSONObject();
+                        json8.put("label","确认书下达时间");
+                        json8.put("value",item.getXdsj());
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        jsonArray.add(json4);
+                        jsonArray.add(json5);
+                        jsonArray.add(json6);
+                        jsonArray.add(json7);
+                        jsonArray.add(json8);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.XDD.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.XDD.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
+    }
+
+    @Override
+    public Long findLogTotal(QueryCheckParam param) {
+        return 0L;
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param) {
+        return queryCheckedBill(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
+        return baseMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label","确认书编号");
+                        json1.put("value",item.getQrsbh());
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label","确认书金额");
+                        json2.put("value",item.getQrsje());
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label","采购方案名称");
+                        json3.put("value",item.getCgnrmc());
+                        JSONObject json4 = new JSONObject();
+                        json4.put("label","采购方案金额");
+                        json4.put("value",item.getCgfaje());
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        jsonArray.add(json4);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.XDD.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.XDD.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
     }
 }
 

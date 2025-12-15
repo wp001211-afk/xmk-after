@@ -18,12 +18,12 @@ public interface ProjectUpdateAudit {
     /**
      * 更新状态
      * @param param 审核参数
-     * @param flowcode 流程编码
+     * @param flowCode 流程编码
      * @param shzt 审核状态
-     * @param ashjd 当前审核节点
-     * @param axshjd 下一审核节点
+     * @param currSHJD 当前审核节点
+     * @param nextSHJD 下一审核节点
      */
-    void updateState(AuditParam param, String flowcode, Integer shzt, Integer ashjd, Integer axshjd);
+    void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer nextSHJD);
 
     /**
      * 根据ID或编号获取对象

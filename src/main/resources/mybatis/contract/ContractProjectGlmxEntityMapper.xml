@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.contract.mapper.ContractProjectGlmxEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.contract.model.ContractProjectGlmxEntity">
+            <id property="id" column="ID" />
+            <result property="gsdm" column="GSDM" />
+            <result property="kjnd" column="KJND" />
+            <result property="djbh" column="DJBH" />
+            <result property="glbsdthtlc" column="GLBSDTHTLC" />
+            <result property="htbh" column="HTBH" />
+            <result property="htje" column="HTJE" />
+            <result property="htjeDx" column="HTJE_DX" />
+            <result property="fkfsdm" column="FKFSDM" />
+            <result property="fkfsmc" column="FKFSMC" />
+            <result property="htyfk" column="HTYFK" />
+            <result property="htyfkDx" column="HTYFK_DX" />
+            <result property="dwkhyh" column="DWKHYH" />
+            <result property="yhzh" column="YHZH" />
+            <result property="yqfzr" column="YQFZR" />
+            <result property="qyfTel" column="QYF_TEL" />
+            <result property="qydw" column="QYDW" />
+            <result property="dsfjzf" column="DSFJZF" />
+            <result property="qysj" column="QYSJ" />
+            <result property="htsm" column="HTSM" />
+            <result property="zbqx" column="ZBQX" />
+            <result property="zbje" column="ZBJE" />
+            <result property="zbjeDx" column="ZBJE_DX" />
+            <result property="createPeopleId" column="CREATE_PEOPLE_ID" />
+            <result property="createPeopleName" column="CREATE_PEOPLE_NAME" />
+            <result property="createTime" column="CREATE_TIME" />
+            <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" />
+            <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" />
+            <result property="updateTime" column="UPDATE_TIME" />
+            <result property="del" column="DEL" />
+            <result property="delPeopleId" column="DEL_PEOPLE_ID" />
+            <result property="delPeopleName" column="DEL_PEOPLE_NAME" />
+            <result property="delTime" column="DEL_TIME" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID,GSDM,KJND,DJBH,GLBSDTHTLC,HTBH,
+        HTJE,HTJE_DX,FKFSDM,FKFSMC,HTYFK,
+        HTYFK_DX,DWKHYH,YHZH,YQFZR,QYF_TEL,
+        QYDW,DSFJZF,QYSJ,HTSM,ZBQX,
+        ZBJE,ZBJE_DX,CREATE_PEOPLE_ID,CREATE_PEOPLE_NAME,CREATE_TIME,
+        UPDATE_PEOPLE_ID,UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL,DEL_PEOPLE_ID,
+        DEL_PEOPLE_NAME,DEL_TIME
+    </sql>
+</mapper>

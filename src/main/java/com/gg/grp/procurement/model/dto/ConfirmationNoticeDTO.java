@@ -1,5 +1,6 @@
 package com.gg.grp.procurement.model.dto;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import com.gg.grp.base.page.PageParams;
 import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -47,9 +48,11 @@ public class ConfirmationNoticeDTO extends PageParams<ConfirmationNotice> {
     private String cgfabh;
 
     @Schema(description = "采购内容名称")
+    @JSONField(name = "cgfamc")
     private String cgnrmc;
 
     @Schema(description = "采购方案金额(元)")
+    @JSONField(name = "cgMoney")
     private BigDecimal cgfaje;
 
     @Schema(description = "确认书金额(元)")

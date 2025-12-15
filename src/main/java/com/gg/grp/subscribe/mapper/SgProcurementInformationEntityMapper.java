@@ -18,6 +18,8 @@ import java.util.List;
 public interface SgProcurementInformationEntityMapper extends BaseMapper<SgProcurementInformationEntity> {
 
     List<ConfirmationNoticeVO> queryDxdList(@Param("param") SubscribeQryParam dto, @Param("gsdm") String gsdm);
+
+    List<ConfirmationNoticeVO> queryYxdList(@Param("param") SubscribeQryParam dto, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
 }
 
 

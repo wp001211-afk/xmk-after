@@ -5,10 +5,14 @@ import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
+import com.gg.grp.procurement.model.dto.BidDocumentUploadDTO;
 import com.gg.grp.procurement.model.dto.BidWinInfoDTO;
+import com.gg.grp.procurement.model.pojo.BidDocumentUpload;
 import com.gg.grp.procurement.model.pojo.BidWinInfo;
 import com.gg.grp.procurement.model.vo.BidWinInfoVO;
 import com.gg.grp.procurement.service.IBidWinInfoService;
+import com.gg.grp.subscribe.param.SubscribeQryParam;
+import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,6 +24,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * 中标信息录入表Controller
@@ -35,6 +42,14 @@ public class BidWinInfoController {
     @Autowired
     private IBidWinInfoService bidWinInfoService;
 
+    @Operation(summary = "分页查询待开标信息列表")
+    @PostMapping("/queryDkbList")
+    public Result<PageInfo<BidWinInfoVO>> queryDkbList(@RequestBody SubscribeQryParam dto) {
+        PageInfo<BidWinInfoVO> page = bidWinInfoService.queryDkbList(dto);
+        return Result.success(page);
+    }
+
+
     @Operation(summary = "分页查询中标信息录入列表")
     @PostMapping("/page")
     public Result<IPage<BidWinInfoVO>> page(@RequestBody BidWinInfoDTO dto) {
@@ -43,9 +58,9 @@ public class BidWinInfoController {
     }
 
     @Operation(summary = "获取中标信息录入详情")
-    @GetMapping("/djbh/{djbh}")
+    @PostMapping("/djbh")
     public Result<BidWinInfoVO> getInfo(
-            @Parameter(description = "单据编号") @PathVariable("djbh") String djbh) {
+            @Parameter(description = "单据编号") String djbh) {
         BidWinInfoVO vo = bidWinInfoService.selectBidWinInfoByDjbh(djbh);
         if (vo == null) {
             return Result.error("中标信息录入不存在");
@@ -114,11 +129,12 @@ public class BidWinInfoController {
     }
 
     private boolean fillDate(BidWinInfoDTO dto, BidWinInfo entity) {
-        if (StringUtils.hasText(dto.getKbrq())) {
+        if (StringUtils.hasText(String.valueOf(dto.getKbsj()))) {
             try {
-                SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
-                entity.setKbrq(sdf.parse(dto.getKbrq()));
-            } catch (ParseException e) {
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:ss:mm");
+                LocalDateTime kbsj = LocalDate.parse(dto.getKbsj(), formatter).atStartOfDay();
+                entity.setKbsj(kbsj);
+            } catch (Exception e) {
                 return false;
             }
         }

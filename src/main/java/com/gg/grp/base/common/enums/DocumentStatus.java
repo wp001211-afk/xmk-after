@@ -18,9 +18,10 @@ public enum DocumentStatus {
     LZD("000201", "LzglMlEntityServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.0),
     PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 3.0),
     SGB("000301", "sgglMlEntityServiceImpl", "sgglMlEntityServiceImpl", "项目申购单", "SGB", 4.0),
-    XDD("000401", "ConfirmationNoticeServiceImpl", "ConfirmationNoticeServiceImpl", "项目下达单", "XDD", 5.0),
-    ZBD("000402", "BidDocumentUploadServiceImpl", "BidDocumentUploadServiceImpl", "项目招标单", "ZBD", 6.0),
-    KBD("000403", "BidWinInfoServiceImpl", "BidWinInfoServiceImpl", "项目开标单", "KBD", 7.0);
+    XDD("000401", "confirmationNoticeServiceImpl", "confirmationNoticeServiceImpl", "项目下达单", "XDD", 5.0),
+    ZBD("000402", "bidDocumentUploadServiceImpl", "bidDocumentUploadServiceImpl", "项目招标单", "ZBD", 6.0),
+    KBD("000403", "bidWinInfoServiceImpl", "bidWinInfoServiceImpl", "项目开标单", "KBD", 7.0),
+    CPB("000501", "contractProjectMlEntityServiceImpl", "contractProjectMlEntityServiceImpl", "合同项目单", "CPB", 8.0);
 
     private final String flowCode;
     private final String serviceName;

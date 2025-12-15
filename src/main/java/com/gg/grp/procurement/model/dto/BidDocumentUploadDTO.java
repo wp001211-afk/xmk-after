@@ -69,13 +69,13 @@ public class BidDocumentUploadDTO extends PageParams<BidDocumentUpload> {
     private String xmmc;
 
     @Schema(description = "项目负责人")
-    private String xmfszr;
+    private String xmfzrmc;
 
     @Schema(description = "申报部门")
     private String sbbm;
 
     @Schema(description = "负责人联系方式")
-    private String fszrlxfs;
+    private String fzrlxfs;
 
     @Schema(description = "标书编号")
     private String bsbh;
@@ -91,6 +91,9 @@ public class BidDocumentUploadDTO extends PageParams<BidDocumentUpload> {
 
     @Schema(description = "关键字")
     private String keyword;
+
+    @Schema(description = "采购方案编号")
+    private String cgfabh;
 }
 
 

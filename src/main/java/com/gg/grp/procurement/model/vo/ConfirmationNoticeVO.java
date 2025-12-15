@@ -1,6 +1,9 @@
 package com.gg.grp.procurement.model.vo;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.annotation.JSONField;
+import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
+import com.gg.grp.base.common.serializer.BillCheckStatusObjectSerializer;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -93,11 +96,23 @@ public class ConfirmationNoticeVO {
     @Schema(description = "采购类型代码")
     private String cglxdm;
 
+    @Schema(description = "下达状态")
+    private String xdzt;
+
+    @JSONField(name = "state",serializeUsing = BillCheckStatusObjectSerializer.class, deserializeUsing = BillCheckStatusJsonDeserializer.class)
+    @Schema(description = "审核状态（已保存，已提交，审核中，已终审，已退回，已暂存）")
+    private String state;
+
     @JSONField(name = "cgfaFileList")
     @Schema(description = "采购方案附件")
     private List<AttachmentVO> cgfaFileList;
 
-
+    /**
+     * 文件列表
+     */
+    @JSONField(name = "fileDownloadList")
+    @Schema(description = "文件列表")
+    private JSONArray fileDownloadList;
 
 }
 

@@ -47,6 +47,15 @@ public class ConfirmationNoticeController {
         return Result.success(page);
     }
     /**
+     * 分页查询已下达列表
+     */
+    @Operation(summary = "分页查询已下达列表")
+    @PostMapping("/queryYxdList")
+    public Result<PageInfo<ConfirmationNoticeVO>> queryYxdList(@RequestBody SubscribeQryParam dto) {
+        PageInfo<ConfirmationNoticeVO> page = confirmationNoticeService.queryYxdList(dto);
+        return Result.success(page);
+    }
+    /**
      * 分页查询确认书下达表列表
      */
     @Operation(summary = "分页查询确认书下达表列表")
@@ -60,9 +69,9 @@ public class ConfirmationNoticeController {
      * 获取确认书下达表详细信息
      */
     @Operation(summary = "获取确认书下达表详情")
-    @GetMapping("/djbh/{djbh}")
+    @PostMapping("/djbh")
     public Result<ConfirmationNoticeVO> getInfo(
-            @Parameter(description = "单据编号") @PathVariable("djbh") String djbh) {
+            @Parameter(description = "单据编号") String djbh) {
         ConfirmationNoticeVO vo = confirmationNoticeService.selectConfirmationNoticeByDjbh(djbh);
         if (vo == null) {
             return Result.error("确认书下达表不存在");

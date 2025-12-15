@@ -1,21 +1,39 @@
 package com.gg.grp.procurement.service.impl;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.model.vo.AttachmentVO;
+import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.check.service.CheckBillMet;
+import com.gg.grp.check.vo.CheckBillVO;
+import com.gg.grp.contract.dto.ContractProjectGlmxDTO;
 import com.gg.grp.procurement.mapper.BidDocumentUploadMapper;
 import com.gg.grp.procurement.model.dto.BidDocumentUploadDTO;
 import com.gg.grp.procurement.model.pojo.BidDocumentUpload;
 import com.gg.grp.procurement.model.vo.BidDocumentUploadVO;
+import com.gg.grp.procurement.model.vo.BidWinInfoVO;
 import com.gg.grp.procurement.service.IBidDocumentUploadService;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
+import com.gg.grp.subscribe.dto.SgProcurementInformationDTO;
+import com.gg.grp.subscribe.mapper.SgProcurementInformationEntityMapper;
+import com.gg.grp.subscribe.param.SubscribeQryParam;
+import com.gg.grp.subscribe.service.SgProcurementInformationEntityService;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.ScannedGenericBeanDefinition;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -23,6 +41,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -31,11 +50,17 @@ import java.util.stream.Collectors;
  * 招标文件上传表Service业务层处理
  * @author 123
  */
-@Service
+@Service("bidDocumentUploadServiceImpl")
 public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadMapper, BidDocumentUpload>
-        implements IBidDocumentUploadService, ProjectUpdateAudit, ProjectLifeService {
+        implements IBidDocumentUploadService, ProjectUpdateAudit, ProjectLifeService, CheckBillMet {
 
     private static final String DATE_PATTERN = "yyyy-MM-dd";
+
+    @Autowired
+    private AttachmentService attachmentService;
+
+    @Autowired
+    private SgProcurementInformationEntityService sgProcurementInformationEntityService;
 
     @Override
     public IPage<BidDocumentUploadVO> selectBidDocumentUploadPage(BidDocumentUploadDTO dto) {
@@ -53,7 +78,7 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
                             .or()
                             .like(BidDocumentUpload::getDjbh, keyword)
                             .or()
-                            .like(BidDocumentUpload::getXmfszr, keyword));
+                            .like(BidDocumentUpload::getXmfzrmc, keyword));
         }
 
         queryWrapper.eq(StringUtils.hasText(dto.getGsdm()), BidDocumentUpload::getGsdm, dto.getGsdm())
@@ -70,7 +95,7 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
                 .like(StringUtils.hasText(dto.getXmmc()), BidDocumentUpload::getXmmc, dto.getXmmc())
                 .like(StringUtils.hasText(dto.getBsbh()), BidDocumentUpload::getBsbh, dto.getBsbh())
                 .like(StringUtils.hasText(dto.getDjbh()), BidDocumentUpload::getDjbh, dto.getDjbh())
-                .like(StringUtils.hasText(dto.getXmfszr()), BidDocumentUpload::getXmfszr, dto.getXmfszr())
+                .like(StringUtils.hasText(dto.getXmfzrmc()), BidDocumentUpload::getXmfzrmc, dto.getXmfzrmc())
                 .orderByDesc(BidDocumentUpload::getCreateTime);
 
         Date kbsj = parseDate(dto.getKbsj());
@@ -91,14 +116,31 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
     @Override
     public BidDocumentUploadVO selectBidDocumentUploadById(Long id) {
         BidDocumentUpload entity = this.getById(id);
-        return entity != null ? convertToVO(entity) : null;
+
+        BidDocumentUploadVO bidDocumentUploadVO = convertToVO(entity);
+        SgProcurementInformationDTO dto = sgProcurementInformationEntityService.findByCgfadm(bidDocumentUploadVO.getCgfabh());
+        bidDocumentUploadVO.setCglxdm(dto.getCglxdm());
+        bidDocumentUploadVO.setCglxmc(dto.getCglxmc());
+        bidDocumentUploadVO.setCgfabh(dto.getCgfabh());
+        bidDocumentUploadVO.setCgfamc(dto.getCgfamc());
+        bidDocumentUploadVO.setCgMoney(dto.getCgMoney());
+        bidDocumentUploadVO.setCgfaje(dto.getCgMoney());
+        return bidDocumentUploadVO;
     }
 
     @Override
     public BidDocumentUploadVO selectBidDocumentUploadByDjbh(String djbh) {
         BidDocumentUpload entity = this.getOne(new LambdaQueryWrapper<BidDocumentUpload>()
                 .eq(BidDocumentUpload::getDjbh, djbh));
-        return entity != null ? convertToVO(entity) : null;
+        BidDocumentUploadVO bidDocumentUploadVO = convertToVO(entity);
+        SgProcurementInformationDTO dto = sgProcurementInformationEntityService.findByCgfadm(bidDocumentUploadVO.getCgfabh());
+        bidDocumentUploadVO.setCglxdm(dto.getCglxdm());
+        bidDocumentUploadVO.setCglxmc(dto.getCglxmc());
+        bidDocumentUploadVO.setCgfabh(dto.getCgfabh());
+        bidDocumentUploadVO.setCgfamc(dto.getCgfamc());
+        bidDocumentUploadVO.setCgMoney(dto.getCgMoney());
+        bidDocumentUploadVO.setCgfaje(dto.getCgMoney());
+        return bidDocumentUploadVO;
     }
 
     @Override
@@ -106,6 +148,10 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
         entity.setGsdm(LoginInfo.getCurrCorpCode());
         entity.setKjnd(LoginInfo.getCurrAccountantYear());
         entity.setCreateBy(LoginInfo.getCurEmployeeCode());
+        entity.setTbrdm(LoginInfo.getCurEmployeeCode());
+        entity.setTbrmc(LoginInfo.getCurrEmployeeName());
+        entity.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
+        entity.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
         return this.save(entity);
     }
 
@@ -164,35 +210,63 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
         return likePrefix + suffix;
     }
 
+    @Override
+    public PageInfo<BidDocumentUploadVO> queryDscList(SubscribeQryParam dto) {
+
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List <BidDocumentUploadVO> list =baseMapper.queryDscList(dto,LoginInfo.getCurrCorpCode(),LoginInfo.getCurrAccountantYear());
+
+        return new PageInfo<>(list);
+    }
+    @Override
+    public PageInfo<BidDocumentUploadVO> queryZbxxList(SubscribeQryParam dto) {
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List<BidDocumentUploadVO> list = baseMapper.queryZbxxList(dto, LoginInfo.getCurrCorpCode(),LoginInfo.getCurrAccountantYear());
+        list.forEach(item -> {
+            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.ZBD.getModCode(), item.getCgfabh(), "招标文件上传","招标文件");
+            JSONArray jsonArray = new JSONArray();
+            attachmentVOS.forEach(attachmentVO -> {
+                JSONObject json1 = new JSONObject();
+                json1.put("label",attachmentVO.getName());
+                json1.put("value",attachmentVO.getDownloadUrl());
+                jsonArray.add(json1);
+            });
+            item.setFileDownloadList(jsonArray);
+        });
+        return new PageInfo<>(list);
+    }
+
+
+
     private BidDocumentUploadVO convertToVO(BidDocumentUpload entity) {
         BidDocumentUploadVO vo = new BidDocumentUploadVO();
         BeanUtils.copyProperties(entity, vo);
-        if (entity.getKbsj() != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
-            vo.setKbsj(sdf.format(entity.getKbsj()));
-        }
-        if (entity.getSsrq() != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
-            vo.setSsrq(sdf.format(entity.getSsrq()));
-        }
-        if (entity.getShrq() != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
-            vo.setShrq(sdf.format(entity.getShrq()));
-        }
+//        if (entity.getKbsj() != null) {
+//            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+//            vo.setKbsj(sdf.format(entity.getKbsj()));
+//        }
+//        if (entity.getSsrq() != null) {
+//            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+//            vo.setSsrq(sdf.format(entity.getSsrq()));
+//        }
+//        if (entity.getShrq() != null) {
+//            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+//            vo.setShrq(sdf.format(entity.getShrq()));
+//        }
         return vo;
     }
 
     public void fillDate(BidDocumentUploadDTO dto, BidDocumentUpload entity) throws ParseException {
-        if (StringUtils.hasText(dto.getKbsj())) {
-            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
-            entity.setKbsj(sdf.parse(dto.getKbsj()));
-        }
-        if (StringUtils.hasText(dto.getSsrq())) {
-            entity.setSsrq(LocalDateTime.parse(dto.getSsrq()));
-        }
-        if (StringUtils.hasText(dto.getShrq())) {
-            entity.setShrq(LocalDateTime.parse(dto.getShrq()));
-        }
+//        if (StringUtils.hasText(dto.getKbsj())) {
+//            SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);
+//            entity.setKbsj(sdf.parse(dto.getKbsj()));
+//        }
+//        if (StringUtils.hasText(dto.getSsrq())) {
+//            entity.setSsrq(LocalDateTime.parse(dto.getSsrq()));
+//        }
+//        if (StringUtils.hasText(dto.getShrq())) {
+//            entity.setShrq(LocalDateTime.parse(dto.getShrq()));
+//        }
     }
 
     private Date parseDate(String dateStr) {
@@ -265,7 +339,90 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
     public Object getDetail(String projectId, Long moduleId, String moduleNO) {
         BidDocumentUpload entity = this.getOne(new LambdaQueryWrapper<BidDocumentUpload>()
                 .eq(BidDocumentUpload::getDjbh, moduleNO));
-        return entity != null ? convertToVO(entity) : null;
+        BidDocumentUploadVO bidDocumentUploadVO = convertToVO(entity);
+        SgProcurementInformationDTO dto = sgProcurementInformationEntityService.findByCgfadm(bidDocumentUploadVO.getCgfabh());
+        bidDocumentUploadVO.setCglxdm(dto.getCglxdm());
+        bidDocumentUploadVO.setCglxmc(dto.getCglxmc());
+        bidDocumentUploadVO.setCgfabh(dto.getCgfabh());
+        bidDocumentUploadVO.setCgfamc(dto.getCgfamc());
+        bidDocumentUploadVO.setCgMoney(dto.getCgMoney());
+        bidDocumentUploadVO.setCgfaje(dto.getCgMoney());
+        return bidDocumentUploadVO;
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
+        return queryCheckBill(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
+        return baseMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "招标文件编号");
+                        json1.put("value",item.getBsbh());
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "开标时间");
+                        json2.put("value",item.getKbsj());
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label","开标地点");
+                        json3.put("value",item.getKbdd());
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.SGB.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.SGB.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
+    }
+
+    @Override
+    public Long findLogTotal(QueryCheckParam param) {
+        return 0L;
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param) {
+        return queryCheckedBill(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
+        return baseMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "招标文件编号");
+                        json1.put("value",item.getBsbh());
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "开标时间");
+                        json2.put("value",item.getKbsj());
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label","开标地点");
+                        json3.put("value",item.getKbdd());
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.SGB.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.SGB.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
     }
 }
 

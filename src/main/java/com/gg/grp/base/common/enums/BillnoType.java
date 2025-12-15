@@ -38,7 +38,8 @@ public enum BillnoType {
     /**
      * * 中标信息录入
      */
-    KBD(402, "KBD", "ZBD", "项目招标单", "kbd-01");
+    KBD(403, "KBD", "KBD", "项目招标单", "kbd-01"),
+    CPB(501, "CPB", "CPB", "合同项目单", "cpb-01");
 
     private Integer code;
 

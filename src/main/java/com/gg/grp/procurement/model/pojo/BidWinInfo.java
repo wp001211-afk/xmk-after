@@ -52,6 +52,14 @@ public class BidWinInfo extends BaseEntity {
     @TableField("TBBMMC")
     private String tbbmmc;
 
+    /** 填报人ID */
+    @TableField("TBRDM")
+    private String tbrdm;
+
+    /** 填报人名称 */
+    @TableField("TBRMC")
+    private String tbrmc;
+
     /** 送审人ID */
     @TableField("SSRID")
     private String ssrid;
@@ -112,12 +120,12 @@ public class BidWinInfo extends BaseEntity {
 
     /** 采购金额（元） */
     @TableField("CGJE")
-    private BigDecimal cgje;
+    private BigDecimal cgMoney;
 
     /** 开标日期 */
-    @TableField("KBRQ")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date kbrq;
+    @TableField("KBSJ")
+//    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDateTime kbsj;
 
     /** 开标地点 */
     @TableField("KBDD")
