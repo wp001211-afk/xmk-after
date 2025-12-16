@@ -1,5 +1,6 @@
 package com.gg.grp.subscribe.service;
 
+import com.gg.grp.construction.vo.ConstructionContentVO;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.subscribe.dto.SgProcurementInformationDTO;
 import com.gg.grp.subscribe.model.SgProcurementInformationEntity;
@@ -46,4 +47,6 @@ public interface SgProcurementInformationEntityService extends IService<SgProcur
     void del(String djbh);
 
     SgProcurementInformationDTO findByCgfadm(String cgfadm);
+
+    List<ConstructionContentVO> findByXmbh(String xmbh);
 }

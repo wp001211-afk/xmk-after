@@ -10,6 +10,7 @@ import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
+import com.gg.grp.construction.vo.ConstructionContentVO;
 import com.gg.grp.subscribe.dto.SgProcurementInformationDTO;
 import com.gg.grp.subscribe.mapStrust.SgProcurementInformationEDMapStruct;
 import com.gg.grp.subscribe.model.SgProcurementInformationEntity;
@@ -158,6 +159,29 @@ public class SgProcurementInformationEntityServiceImpl extends ServiceImpl<SgPro
         SgProcurementInformationEntity entity = getOne(ew);
 
         return sgProcurementInformationEDMapStruct.toDTO(entity);
+    }
+
+    @Override
+    public List<ConstructionContentVO> findByXmbh(String xmbh) {
+        LambdaQueryWrapper<SgProcurementInformationEntity> ew = new LambdaQueryWrapper<>();
+        ew.eq(SgProcurementInformationEntity::getXmbh, xmbh)
+                .eq(SgProcurementInformationEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(SgProcurementInformationEntity::getDel, 0)
+                .eq(SgProcurementInformationEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+        List<SgProcurementInformationEntity> list = list(ew);
+        List<ConstructionContentVO> constructionContentVOList = new ArrayList<>();
+        list.forEach(item -> {
+            ConstructionContentVO constructionContentVO = new ConstructionContentVO();
+            constructionContentVO.setXh(item.getXh());
+            constructionContentVO.setCgfadm(item.getCgfabh());
+            constructionContentVO.setCgfamc(item.getCgfamc());
+            constructionContentVO.setCgMoney(item.getCgMoney());
+            constructionContentVO.setCgMoneyJedx(item.getJedx());
+            constructionContentVO.setCglxdm(item.getCglxdm());
+            constructionContentVO.setCglxmc(item.getCglxmc());
+            constructionContentVOList.add(constructionContentVO);
+        });
+        return constructionContentVOList;
     }
 }
 

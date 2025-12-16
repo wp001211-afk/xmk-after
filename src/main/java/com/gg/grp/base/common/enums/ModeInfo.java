@@ -24,7 +24,8 @@ public enum ModeInfo {
     XDD("XDD", "401"),
     ZBD("ZBD", "402"),
     KBD("KBD", "403"),
-    CPB("CPB", "501");
+    CPB("CPB", "501"),
+    CPD("CPD", "601");
     /**
      * 模型名称
      */

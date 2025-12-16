@@ -136,8 +136,10 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         pmsXmxxDTO.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
         pmsXmxxDTO.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
         pmsXmxxDTO.setUpdateTime(LocalDateTime.now());
-        pmsXmxxDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
-
+        //TODO 如果流程状态是1 项目申报阶段的修改状态为保存
+        if (pmsXmxxDTO.getLczt() == 1) {
+            pmsXmxxDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
+        }
         PmsXmxxEntity entity = pmsXmxxEDMapStruct.toEntity(pmsXmxxDTO);
 
         LambdaUpdateWrapper<PmsXmxxEntity> ew = new LambdaUpdateWrapper<>();

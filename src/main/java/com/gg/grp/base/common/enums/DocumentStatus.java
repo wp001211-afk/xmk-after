@@ -21,7 +21,8 @@ public enum DocumentStatus {
     XDD("000401", "confirmationNoticeServiceImpl", "confirmationNoticeServiceImpl", "项目下达单", "XDD", 5.0),
     ZBD("000402", "bidDocumentUploadServiceImpl", "bidDocumentUploadServiceImpl", "项目招标单", "ZBD", 6.0),
     KBD("000403", "bidWinInfoServiceImpl", "bidWinInfoServiceImpl", "项目开标单", "KBD", 7.0),
-    CPB("000501", "contractProjectMlEntityServiceImpl", "contractProjectMlEntityServiceImpl", "合同项目单", "CPB", 8.0);
+    CPB("000501", "contractProjectMlEntityServiceImpl", "contractProjectMlEntityServiceImpl", "合同项目单", "CPB", 8.0),
+    CPD("000601", "constructionMlEntityServiceImpl", "constructionMlEntityServiceImpl", "建设项目单", "CPD", 9.0);
 
     private final String flowCode;
     private final String serviceName;

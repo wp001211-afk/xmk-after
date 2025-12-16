@@ -1,0 +1,333 @@
+package com.gg.grp.construction.service.impl;
+
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.base.common.consts.AuditStatusConstants;
+import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.enums.BillCheckStatusEnum;
+import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.common.tool.AmountToChineseUtil;
+import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.check.service.CheckBillMet;
+import com.gg.grp.check.vo.CheckBillVO;
+import com.gg.grp.construction.dto.ConstructionContentDTO;
+import com.gg.grp.construction.dto.ConstructionMlDTO;
+import com.gg.grp.construction.dto.ConstructionPlanDTO;
+import com.gg.grp.construction.mapStruct.ConstructionContentDVMapStruct;
+import com.gg.grp.construction.mapStruct.ConstructionMlDVMapStruct;
+import com.gg.grp.construction.mapStruct.ConstructionMlEDMapStruct;
+import com.gg.grp.construction.mapStruct.ConstructionPlanDVMapStruct;
+import com.gg.grp.construction.model.ConstructionMlEntity;
+import com.gg.grp.construction.param.ConstructionBillParam;
+import com.gg.grp.construction.service.ConstructionContentEntityService;
+import com.gg.grp.construction.service.ConstructionMlEntityService;
+import com.gg.grp.construction.mapper.ConstructionMlEntityMapper;
+import com.gg.grp.construction.service.ConstructionPlanEntityService;
+import com.gg.grp.construction.vo.ConstructionContentVO;
+import com.gg.grp.construction.vo.ConstructionMlVO;
+import com.gg.grp.construction.vo.ConstructionPlanVO;
+import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.projectLife.Interface.ProjectLifeService;
+import com.gg.grp.subscribe.dto.SgglMlDTO;
+import com.gg.grp.subscribe.model.SgglMlEntity;
+import com.gg.grp.subscribe.param.SubscribeQryParam;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+/**
+* @author 123
+* @description 针对表【CONSTRUCTION_PROJECT_ML(项目建设目录表)】的数据库操作Service实现
+* @createDate 2025-12-16 09:26:36
+*/
+@Service("constructionMlEntityServiceImpl")
+public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlEntityMapper, ConstructionMlEntity>
+    implements ConstructionMlEntityService, ProjectUpdateAudit, ProjectLifeService, CheckBillMet {
+
+    @Autowired
+    private ConstructionMlEDMapStruct constructionMlEDMapStruct;
+    @Autowired
+    private ConstructionMlDVMapStruct constructionMlDVMapStruct;
+    @Autowired
+    private ConstructionContentEntityService constructionContentEntityService;
+    @Autowired
+    private ConstructionPlanEntityService constructionPlanEntityService;
+    @Autowired
+    private ConstructionContentDVMapStruct constructionContentDVMapStruct;
+    @Autowired
+    private ConstructionPlanDVMapStruct constructionPlanDVMapStruct;
+
+    @Override
+    public PageInfo<ConstructionMlVO> queryDjsList(SubscribeQryParam dto) {
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List<ConstructionMlVO> page = baseMapper.queryDjsList(dto, LoginInfo.getCurrCorpCode());
+        page.forEach(item -> {
+            if (StringUtils.isNotBlank(item.getDjbh())){
+                item.setJszt("已建设");
+            }else {
+                item.setJszt("未建设");
+            }
+        });
+        return new PageInfo<>(page);
+    }
+
+    @Override
+    public ConstructionMlDTO saveOne(ConstructionMlDTO constructionMlDTO, String djbh) {
+        try {
+            // 设置创建相关信息
+            constructionMlDTO.setGsdm(LoginInfo.getCurrCorpCode());
+            constructionMlDTO.setKjnd(LoginInfo.getCurrAccountantYear());
+            constructionMlDTO.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
+            constructionMlDTO.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
+            constructionMlDTO.setCreateTime(LocalDateTime.now());
+            constructionMlDTO.setDjbh(djbh);
+            constructionMlDTO.setTbnd(LoginInfo.getCurrAccountantYear());
+            constructionMlDTO.setTbrdm(LoginInfo.getCurrEmployeeCode());
+            constructionMlDTO.setTbrmc(LoginInfo.getCurrEmployeeName());
+            constructionMlDTO.setTbbmdm(LoginInfo.getCurrDeptCode());
+            constructionMlDTO.setTbbmmc(LoginInfo.getCurrDeptName());
+            constructionMlDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
+            constructionMlDTO.setXmcgzjeJedx(AmountToChineseUtil.convert(constructionMlDTO.getXmcgzje()));
+            constructionMlDTO.setXmzxysJedx(AmountToChineseUtil.convert(constructionMlDTO.getXmzxys()));
+            constructionMlDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
+            constructionMlDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
+            ConstructionMlEntity entity = constructionMlEDMapStruct.toEntity(constructionMlDTO);
+            entity.setId(null);
+            boolean saved = save(entity);
+            if (saved) {
+                return findByDjbh( djbh);
+            } else {
+                throw new GlobalException("保存异常");
+            }
+        } catch (Exception e) {
+            throw new GlobalException("保存异常: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ConstructionMlDTO updateOne(ConstructionMlDTO constructionMlDTO, String djbh) {
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+
+        // 设置更新相关信息
+        constructionMlDTO.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
+        constructionMlDTO.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
+        constructionMlDTO.setUpdateTime(LocalDateTime.now());
+        constructionMlDTO.setXmcgzjeJedx(AmountToChineseUtil.convert(constructionMlDTO.getXmcgzje()));
+        constructionMlDTO.setXmzxysJedx(AmountToChineseUtil.convert(constructionMlDTO.getXmzxys()));
+        ConstructionMlEntity entity = constructionMlEDMapStruct.toEntity(constructionMlDTO);
+
+        LambdaUpdateWrapper<ConstructionMlEntity> ew = new LambdaUpdateWrapper<>();
+        ew.eq(ConstructionMlEntity::getDjbh, djbh)
+                .eq(ConstructionMlEntity::getGsdm, gsdm)
+                .eq(ConstructionMlEntity::getDel, false)
+                .eq(ConstructionMlEntity::getKjnd, kjnd);
+
+        boolean updated = update(entity, ew);
+        if (updated) {
+            return findByDjbh(djbh);
+        } else {
+            throw new GlobalException("更新异常");
+        }
+    }
+
+    @Override
+    public ConstructionMlDTO findByDjbh(String djbh) {
+        LambdaQueryWrapper<ConstructionMlEntity> ew = new LambdaQueryWrapper<>();
+        ew.eq(ConstructionMlEntity::getDjbh, djbh)
+                .eq(ConstructionMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(ConstructionMlEntity::getDel, false)
+                .eq(ConstructionMlEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+        return constructionMlEDMapStruct.toDTO(getOne(ew));
+    }
+
+    @Override
+    public void del(String djbh) {
+        LambdaUpdateWrapper<ConstructionMlEntity> ew = new LambdaUpdateWrapper<>();
+        ew.eq(ConstructionMlEntity::getDjbh, djbh)
+                .eq(ConstructionMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(ConstructionMlEntity::getDel, false)
+                .eq(ConstructionMlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .set(ConstructionMlEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
+                .set(ConstructionMlEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
+                .set(ConstructionMlEntity::getUpdateTime, LocalDateTime.now())
+                .set(ConstructionMlEntity::getDel, true)
+                .set(ConstructionMlEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
+                .set(ConstructionMlEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())
+                .set(ConstructionMlEntity::getDelTime, LocalDateTime.now());
+        boolean updated = update(ew);
+        if (!updated) {
+            throw new GlobalException("删除异常");
+        }
+    }
+
+    @Override
+    public String selectMaxDjbh() {
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        String busiDate = LoginInfo.getCurrBusiDate();
+        busiDate = busiDate.replace("-", "");
+        busiDate = busiDate.substring(0,8);
+        StringBuilder bef = new StringBuilder("CPD");
+        LambdaQueryWrapper<ConstructionMlEntity> ew = new LambdaQueryWrapper<>();
+        int maxBillCode = 0;
+        ew.eq(ConstructionMlEntity::getGsdm, gsdm)
+                .eq(ConstructionMlEntity::getKjnd, kjnd)
+                .likeRight(ConstructionMlEntity::getDjbh, bef.append(busiDate))
+                .orderByDesc(ConstructionMlEntity::getDjbh);
+
+        List<ConstructionMlEntity> list = list(ew);
+        if(!list.isEmpty()){
+            ConstructionMlEntity constructionMlEntity = list.get(0);
+            maxBillCode = Integer.parseInt(constructionMlEntity.getDjbh().substring(constructionMlEntity.getDjbh().length()-3, constructionMlEntity.getDjbh().length()));
+        }
+        int newBillCode = maxBillCode +1;
+        String billCode = String.valueOf(newBillCode);
+        while(true){
+            if(billCode.length() == 3){
+                break;
+            }else{
+                billCode = "0"+billCode;
+            }
+        }
+        return bef.append(billCode).toString();
+    }
+
+    @Override
+    public ConstructionMlDTO findByXmbh(String xmbh) {
+        LambdaQueryWrapper<ConstructionMlEntity> ew = new LambdaQueryWrapper<>();
+        ew.eq(ConstructionMlEntity::getXmbh, xmbh)
+                .eq(ConstructionMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(ConstructionMlEntity::getDel, false)
+                .eq(ConstructionMlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .orderByDesc(ConstructionMlEntity::getCreateTime);
+        List<ConstructionMlEntity> list = list(ew);
+        if(!list.isEmpty()){
+            return constructionMlEDMapStruct.toDTO(list.get(0));
+        }else {
+            return null;
+        }
+    }
+
+    @Override
+    public ConstructionMlVO findBaseInfoByXmbh(String xmbh) {
+        return baseMapper.findBaseInfoByXmbh(xmbh, LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear());
+    }
+
+    @Override
+    public void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer nextSHJD) {
+        ConstructionMlDTO entity = Optional.ofNullable(findByDjbh(param.getBillNo())).orElseThrow(() -> new GlobalException("项目申报单不存在！"));
+        entity.setShzt(shzt);
+        entity.setCurrentShjd(currSHJD);
+        entity.setNextShjd(nextSHJD);
+        entity.setFlowCode(flowCode);
+        entity.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
+        entity.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
+        entity.setUpdateTime(LocalDateTime.now());
+        if (StringUtils.isNotBlank(param.getCzmc())) {
+            switch (param.getCzmc()) {
+                case "提交":
+                    entity.setSsrid(LoginInfo.getCurrEmployeeCode());
+                    entity.setSsrmc(LoginInfo.getCurrEmployeeName());
+                    entity.setSsrq(LocalDateTime.now());
+                    break;
+                case "审核":
+//                    if (shzt == 4) {
+                        //TODO 终审后修改金额 和附件
+//                        PmsXmxxDTO xmxxDTO = pmsXmxxService.findByXmbh(entity.getXmbh());
+//                        xmxxDTO.setLczt(5);
+//                        pmsXmxxService.updateOne(xmxxDTO,entity.getXmbh());
+//                    }
+                    entity.setShrid(LoginInfo.getCurrEmployeeCode());
+                    entity.setShrmc(LoginInfo.getCurrEmployeeName());
+                    entity.setShrq(LocalDateTime.now());
+                    break;
+                default:
+                    break;
+            }
+        }
+        ConstructionMlEntity constructionMlEntity = constructionMlEDMapStruct.toEntity(entity);
+        updateById(constructionMlEntity);
+    }
+
+    @Override
+    public Object getByIdOrBh(Long id, String djbh) {
+        if (id != null){
+            return getById(id);
+        }
+        if (djbh != null){
+            return findByDjbh(djbh);
+        }
+        return null;
+    }
+
+    @Override
+    public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
+        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
+    }
+
+    @Override
+    public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
+        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
+    }
+
+    @Override
+    public Object getDetail(String projectId, Long moduleId, String moduleNO) {
+        ConstructionMlDTO constructionMlDTO1 = findByDjbh( moduleNO);
+        ConstructionMlVO rfeturnConstructionMlVO = constructionMlDVMapStruct.toVO(constructionMlDTO1);
+
+        List<ConstructionContentDTO> contentDTOS1 = constructionContentEntityService.findByDjbh(moduleNO);
+        List<ConstructionContentVO> returnContentVOList = constructionContentDVMapStruct.toVO(contentDTOS1);
+
+        List<ConstructionPlanDTO> planDTOS1 = constructionPlanEntityService.findByDjbh(moduleNO);
+        List<ConstructionPlanVO> returnPlanVOList = constructionPlanDVMapStruct.toVO(planDTOS1);
+
+        ConstructionBillParam param = new ConstructionBillParam();
+        param.setConstructionMlVO(rfeturnConstructionMlVO);
+        param.setConstructionContentVOList(returnContentVOList);
+        param.setConstructionPlanVOList(returnPlanVOList);
+        return param;
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Long findLogTotal(QueryCheckParam param) {
+        return 0L;
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
+        return Collections.emptyList();
+    }
+
+
+}
+
+
+
+
