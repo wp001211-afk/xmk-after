@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.acceptance.mapper.AcceptanceApplyEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.acceptance.model.AcceptanceApplyEntity">
+            <id property="id" column="ID" />
+            <result property="gsdm" column="GSDM" />
+            <result property="kjnd" column="KJND" />
+            <result property="djbh" column="DJBH" />
+            <result property="xmbh" column="XMBH" />
+            <result property="xmmc" column="XMMC" />
+            <result property="cgfabh" column="CGFABH" />
+            <result property="cgfamc" column="CGFAMC" />
+            <result property="htje" column="HTJE" />
+            <result property="htjeJedx" column="HTJE_JEDX" />
+            <result property="isEncryptionDog" column="IS_ENCRYPTION_DOG" />
+            <result property="shzt" column="SHZT" />
+            <result property="tbrdm" column="TBRDM" />
+            <result property="tbrmc" column="TBRMC" />
+            <result property="tbnd" column="TBND" />
+            <result property="tbbmdm" column="TBBMDM" />
+            <result property="tbbmmc" column="TBBMMC" />
+            <result property="ssrid" column="SSRID" />
+            <result property="ssrmc" column="SSRMC" />
+            <result property="ssrq" column="SSRQ" />
+            <result property="flowCode" column="FLOW_CODE" />
+            <result property="currentShjd" column="CURRENT_SHJD" />
+            <result property="nextShjd" column="NEXT_SHJD" />
+            <result property="shrid" column="SHRID" />
+            <result property="shrmc" column="SHRMC" />
+            <result property="shrq" column="SHRQ" />
+            <result property="createPeopleId" column="CREATE_PEOPLE_ID" />
+            <result property="createPeopleName" column="CRRETE_PEOPLE_NAME" />
+            <result property="createTime" column="CREATE_TIME" />
+            <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" />
+            <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" />
+            <result property="updateTime" column="UPDATE_TIME" />
+            <result property="del" column="DEL" />
+            <result property="delPeopleId" column="DEL_PEOPLE_ID" />
+            <result property="delPeopleName" column="DEL_PEOPLE_NAME" />
+            <result property="delTime" column="DEL_TIME" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID,GSDM,KJND,DJBH,XMBH,XMMC,
+        CGFABH,CGFAMC,HTJE,HTJE_JEDX,IS_ENCRYPTION_DOG,
+        SHZT,TBRDM,TBRMC,TBND,TBBMDM,
+        TBBMMC,SSRID,SSRMC,SSRQ,FLOW_CODE,
+        CURRENT_SHJD,NEXT_SHJD,SHRID,SHRMC,SHRQ,
+        CREATE_PEOPLE_ID,CRRETE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,UPDATE_PEOPLE_NAME,
+        UPDATE_TIME,DEL,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME
+    </sql>
+    <select id="queryDysApplyList" resultType="com.gg.grp.acceptance.vo.AcceptanceApplyVO">
+        SELECT
+            contract.CGFABH,
+            contract.CGFAMC,
+            contract.CGLXDM,
+            contract.CGLXMC,
+            contruction.XMBH,
+            contruction.XMMC,
+            cpg.HTJE,
+            cpg.HTBH,
+            cpg.HTSM,
+            aam.ID,
+            aam.DJBH,
+            aam.HTJE_JEDX,
+            aam.IS_ENCRYPTION_DOG,
+            aam.SHZT,
+            aam.SHZT AS state,
+            apm.DJBH AS xmysDjbh,
+            apm.id AS xmysId,
+            apm.SHZT AS  xmysShzt,
+            apm.SHZT AS  xmysState
+        FROM
+            CONSTRUCTION_PROJECT_ML contruction
+            LEFT JOIN CONTRACT_PROJECT_ML contract ON contruction.xmbh = contract.XMBH
+            LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON contract.DJBH = cpg.DJBH
+            LEFT JOIN ACCEPTANCE_APPLY_ML aam ON aam.HTBH = cpg.HTBH
+            LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.HTBH = apm.HTBH
+        WHERE
+            contruction.SHZT = 2 AND  contract.GSDM = #{gsdm}
+        <if test="param.xmbh != null and param.xmbh != ''">
+            AND contruction.XMBH like CONCAT('%',#{param.xmbh},'%')
+        </if>
+        <if test="param.xmmc != null and param.xmmc != ''">
+            AND contruction.XMMC LIKE CONCAT('%',#{param.xmmc},'%')
+        </if>
+    </select>
+
+    <select id="validAuditNode" resultType="java.lang.Boolean">
+        select case when count(distinct ml.DJBH) = 1 then 1 else 0 end
+        from JSXMK.CONTRACT_PROJECT_ML  ml
+        left join PUBBMXX  sbbm ON ml.gsdm = sbbm.gsdm and ml.kjnd = sbbm.kjnd and ml.TBBMDM = sbbm.bmdm
+        left join pubzyxx  sbzy ON sbbm.gsdm = sbzy.gsdm and sbbm.kjnd = sbzy.kjnd and sbbm.fzrdm = sbzy.zydm
+        where ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd} and ml.DJBH = #{mlid}
+        <if test="con != null and con != ''">
+            and (${con})
+        </if>
+    </select>
+
+    <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
+        select top(1) shrdm, shrmc
+        from (
+                 ${con}
+                 ) a
+        where gsdm = #{gsdm}
+          and kjnd = #{kjnd}
+          and XMBH = #{mlid}
+    </select>
+
+    <select id="queryCheckBill" resultType="com.gg.grp.acceptance.vo.CheckAcceptanceBillVO">
+        select * from(
+        select
+        a.DJBH as billNo,
+        flow.NODE_NAME as nodeName,
+        a.REMARK as remark,
+        a.TBRDM as proposerId,
+        a.TBRMC as proposer,
+        a.CREATE_TIME as sbsj,
+        --         a.na as billName,
+        a.XMBH as xmbh,
+        a.XMMC,
+        a.HTJE,
+        a.CGFABH,
+        a.CGFAMC,
+        a.HTJE as money,
+        a.SHZT as status,
+        (case when a.SHRQ is null then a.SSRQ else a.SHRQ end) AS fqsj,
+        (case when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
+        else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
+        wf.FLOWNAME as flowName,
+        (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
+        from ACCEPTANCE_APPLY_ML a
+        right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+        left join PUBWORKFLOW wf on flow.GSDM = wf.GSDM and flow.KJND = wf.KJND and flow.FLOWCODE = wf.FLOWCODE
+        where a.DEL = 0
+        AND a.shzt in (2,3)
+        AND flow.ISAUDIT = 0
+        AND a.GSDM = #{gsdm}
+        AND a.KJND = #{kjnd}
+        AND INSTR(flow.shr, #{proposer}) > 0
+        AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.DJBH = #{p.billNo}
+        </if>
+        <if test="p.status != null and p.status != ''">
+            and a.SHZT  = #{p.status}
+        </if>
+        <if test="p.startTime != null ">
+            and a.CREATE_TIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and a.CREATE_TIME &lt;= #{p.endTime}
+        </if>
+        order by a.DJBH desc
+        )
+        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+    </select>
+
+    <select id="queryCheckedBill" resultType="com.gg.grp.acceptance.vo.CheckAcceptanceBillVO">
+        select * from
+        (  SELECT
+        a.DJBH as billNo,
+        aud.NODENAME as nodeName,
+        a.REMARK as remark,
+        a.TBRDM as proposerId,
+        a.TBRMC as proposer,
+        a.CREATE_TIME as sbsj,
+        aud.SERVDATETIME as fqsj,
+        --         a.DJMC as billName,
+        a.XMMC,
+        a.HTJE,
+        a.CGFABH,
+        a.CGFAMC,
+        a.HTJE as money,
+        a.SHZT as status,
+        a.XMBH as xmbh,
+        (case
+        when flow.specificCheckPerson is null
+        OR flow.specificCheckPerson = '' then flow.SHRMC
+        else trim(both ','
+        FROM
+        replace(','|| flow.SHRMC || ',' ,
+        ',' || flow.specificCheckPerson ||',',
+        ',' ))
+        end) AS shrList,
+        wf.FLOWNAME as flowName,
+        (case
+        when flow.audit_aft_flag = '-1' then 1
+        else 0
+        end) AS whetherEnd
+        FROM
+        PUBAUDITLOG AUD
+        LEFT JOIN ACCEPTANCE_APPLY_ML a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND  AND AUD.BILLID = a.DJBH
+        left JOIN PUB_OBJ_FLOW flow ON a.kjnd = flow.KJND  AND a.GSDM = flow.GSDM AND a.DJBH = flow.DJH AND a.NEXT_SHJD = flow.AUDIT_FLAG
+        LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
+        WHERE AUD.gsdm = #{gsdm}
+        AND  AUD.kjnd = #{kjnd}
+        AND  AUD.AUDITORID = #{proposer}
+        AND  AUD.ATYPE IN ( '已审核', '退回编制人' )
+        AND a.DEL = 0
+        <if test="p.startTime != null ">
+            and AUD.SERVDATETIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and AUD.SERVDATETIME &lt;= #{p.endTime}
+        </if>
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.DJBH = #{p.billNo}
+        </if>
+        ORDER BY ADATETIME DESC
+        )
+        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+    </select>
+
+</mapper>
