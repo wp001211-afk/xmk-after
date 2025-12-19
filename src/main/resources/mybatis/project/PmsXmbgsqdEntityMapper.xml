@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.project.mapper.XmbgsqdEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.project.model.PmsXmbgsqdEntity">
+        <id property="id" column="ID" jdbcType="DECIMAL"/>
+        <result property="gsdm" column="GSDM" jdbcType="VARCHAR"/>
+        <result property="kjnd" column="KJND" jdbcType="VARCHAR"/>
+        <result property="djbh" column="DJBH" jdbcType="VARCHAR"/>
+        <result property="xmbh" column="XMBH" jdbcType="VARCHAR"/>
+        <result property="xmmc" column="XMMC" jdbcType="VARCHAR"/>
+        <result property="zxlxdm" column="ZXLXDM" jdbcType="VARCHAR"/>
+        <result property="zxlxmc" column="ZXLXMC" jdbcType="VARCHAR"/>
+        <result property="ssnd" column="SSND" jdbcType="VARCHAR"/>
+        <result property="sqrdm" column="SQRDM" jdbcType="VARCHAR"/>
+        <result property="sqrmc" column="SQRMC" jdbcType="VARCHAR"/>
+        <result property="sqrq" column="SQRQ" jdbcType="TIMESTAMP"/>
+        <result property="bgxxFzr" column="BGXX_FZR" jdbcType="BOOLEAN"/>
+        <result property="bgxxZjys" column="BGXX_ZJYS" jdbcType="BOOLEAN"/>
+        <result property="bgxxSbs" column="BGXX_SBS" jdbcType="BOOLEAN"/>
+        <result property="bgxxJsfa" column="BGXX_JSFA" jdbcType="BOOLEAN"/>
+        <result property="bgxxJsxzcy" column="BGXX_JSXZCY" jdbcType="BOOLEAN"/>
+        <result property="bgsy" column="BGSY" jdbcType="VARCHAR"/>
+        <result property="yXmfzrdm" column="Y_XMFZRDM" jdbcType="VARCHAR"/>
+        <result property="yXmfzrmc" column="Y_XMFZRMC" jdbcType="VARCHAR"/>
+        <result property="xXmfzrdm" column="X_XMFZRDM" jdbcType="VARCHAR"/>
+        <result property="xXmfzrmc" column="X_XMFZRMC" jdbcType="VARCHAR"/>
+        <result property="yXmys" column="Y_XMYS" jdbcType="DECIMAL"/>
+        <result property="xXmys" column="X_XMYS" jdbcType="DECIMAL"/>
+        <result property="remark" column="REMARK" jdbcType="VARCHAR"/>
+        <result property="ssrid" column="SSRID" jdbcType="VARCHAR"/>
+        <result property="ssrmc" column="SSRMC" jdbcType="VARCHAR"/>
+        <result property="ssrq" column="SSRQ" jdbcType="TIMESTAMP"/>
+        <result property="flowCode" column="FLOW_CODE" jdbcType="VARCHAR"/>
+        <result property="currentShjd" column="CURRENT_SHJD" jdbcType="DECIMAL"/>
+        <result property="nextShjd" column="NEXT_SHJD" jdbcType="DECIMAL"/>
+        <result property="shrid" column="SHRID" jdbcType="VARCHAR"/>
+        <result property="shrmc" column="SHRMC" jdbcType="VARCHAR"/>
+        <result property="shrq" column="SHRQ" jdbcType="TIMESTAMP"/>
+        <result property="shzt" column="SHZT" jdbcType="DECIMAL"/>
+        <result property="createPeopleId" column="CREATE_PEOPLE_ID" jdbcType="VARCHAR"/>
+        <result property="createPeopleName" column="CREATE_PEOPLE_NAME" jdbcType="VARCHAR"/>
+        <result property="createTime" column="CREATE_TIME" jdbcType="TIMESTAMP"/>
+        <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" jdbcType="VARCHAR"/>
+        <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" jdbcType="VARCHAR"/>
+        <result property="updateTime" column="UPDATE_TIME" jdbcType="TIMESTAMP"/>
+        <result property="delPeopleId" column="DEL_PEOPLE_ID" jdbcType="VARCHAR"/>
+        <result property="delPeopleName" column="DEL_PEOPLE_NAME" jdbcType="VARCHAR"/>
+        <result property="delTime" column="DEL_TIME" jdbcType="TIMESTAMP"/>
+        <result property="del" column="DEL" jdbcType="BOOLEAN"/>
+    </resultMap>
+
+    <resultMap id="DTOResultMap" type="com.gg.grp.project.dto.PmsXmbgsqdDTO">
+        <id property="id" column="ID" jdbcType="DECIMAL"/>
+        <result property="gsdm" column="GSDM" jdbcType="VARCHAR"/>
+        <result property="kjnd" column="KJND" jdbcType="VARCHAR"/>
+        <result property="djbh" column="DJBH" jdbcType="VARCHAR"/>
+        <result property="xmbh" column="XMBH" jdbcType="VARCHAR"/>
+        <result property="xmmc" column="XMMC" jdbcType="VARCHAR"/>
+        <result property="zxlxdm" column="ZXLXDM" jdbcType="VARCHAR"/>
+        <result property="zxlxmc" column="ZXLXMC" jdbcType="VARCHAR"/>
+        <result property="ssnd" column="SSND" jdbcType="VARCHAR"/>
+        <result property="sqrdm" column="SQRDM" jdbcType="VARCHAR"/>
+        <result property="sqrmc" column="SQRMC" jdbcType="VARCHAR"/>
+        <result property="sqrq" column="SQRQ" jdbcType="TIMESTAMP"/>
+        <result property="bgxxFzr" column="BGXX_FZR" jdbcType="BOOLEAN"/>
+        <result property="bgxxZjys" column="BGXX_ZJYS" jdbcType="BOOLEAN"/>
+        <result property="bgxxSbs" column="BGXX_SBS" jdbcType="BOOLEAN"/>
+        <result property="bgxxJsfa" column="BGXX_JSFA" jdbcType="BOOLEAN"/>
+        <result property="bgxxJsxzcy" column="BGXX_JSXZCY" jdbcType="BOOLEAN"/>
+        <result property="bgsy" column="BGSY" jdbcType="VARCHAR"/>
+        <result property="yXmfzrdm" column="Y_XMFZRDM" jdbcType="VARCHAR"/>
+        <result property="yXmfzrmc" column="Y_XMFZRMC" jdbcType="VARCHAR"/>
+        <result property="xXmfzrdm" column="X_XMFZRDM" jdbcType="VARCHAR"/>
+        <result property="xXmfzrmc" column="X_XMFZRMC" jdbcType="VARCHAR"/>
+        <result property="yXmys" column="Y_XMYS" jdbcType="DECIMAL"/>
+        <result property="xXmys" column="X_XMYS" jdbcType="DECIMAL"/>
+        <result property="remark" column="REMARK" jdbcType="VARCHAR"/>
+        <result property="ssrid" column="SSRID" jdbcType="VARCHAR"/>
+        <result property="ssrmc" column="SSRMC" jdbcType="VARCHAR"/>
+        <result property="ssrq" column="SSRQ" jdbcType="TIMESTAMP"/>
+        <result property="flowCode" column="FLOW_CODE" jdbcType="VARCHAR"/>
+        <result property="currentShjd" column="CURRENT_SHJD" jdbcType="DECIMAL"/>
+        <result property="nextShjd" column="NEXT_SHJD" jdbcType="DECIMAL"/>
+        <result property="shrid" column="SHRID" jdbcType="VARCHAR"/>
+        <result property="shrmc" column="SHRMC" jdbcType="VARCHAR"/>
+        <result property="shrq" column="SHRQ" jdbcType="TIMESTAMP"/>
+        <result property="shzt" column="SHZT" jdbcType="DECIMAL"/>
+        <result property="createPeopleId" column="CREATE_PEOPLE_ID" jdbcType="VARCHAR"/>
+        <result property="createPeopleName" column="CREATE_PEOPLE_NAME" jdbcType="VARCHAR"/>
+        <result property="createTime" column="CREATE_TIME" jdbcType="TIMESTAMP"/>
+        <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" jdbcType="VARCHAR"/>
+        <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" jdbcType="VARCHAR"/>
+        <result property="updateTime" column="UPDATE_TIME" jdbcType="TIMESTAMP"/>
+        <result property="delPeopleId" column="DEL_PEOPLE_ID" jdbcType="VARCHAR"/>
+        <result property="delPeopleName" column="DEL_PEOPLE_NAME" jdbcType="VARCHAR"/>
+        <result property="delTime" column="DEL_TIME" jdbcType="TIMESTAMP"/>
+        <result property="del" column="DEL" jdbcType="BOOLEAN"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID, GSDM, KJND, DJBH, XMBH, XMMC, ZXLXDM, ZXLXMC, SSND, SQRDM, SQRMC, SQRQ,
+        BGXX_FZR, BGXX_ZJYS, BGXX_SBS, BGXX_JSFA, BGXX_JSXZCY, BGSY,
+        Y_XMFZRDM, Y_XMFZRMC, X_XMFZRDM, X_XMFZRMC, Y_XMYS, X_XMYS,
+        REMARK, SSRID, SSRMC, SSRQ, FLOW_CODE, CURRENT_SHJD, NEXT_SHJD,
+        SHRID, SHRMC, SHRQ, SHZT, CREATE_PEOPLE_ID, CREATE_PEOPLE_NAME,
+        CREATE_TIME, UPDATE_PEOPLE_ID, UPDATE_PEOPLE_NAME, UPDATE_TIME,
+        DEL_PEOPLE_ID, DEL_PEOPLE_NAME, DEL_TIME, DEL
+    </sql>
+
+    <!-- 验证审核节点 -->
+    <select id="validAuditNode" resultType="boolean">
+        select case when count(distinct ml.DJBH) = 1 then 1 else 0 end
+        from JSXMK.PMS_XMBGSQD ml
+        left join PUBBMXX sbbm ON ml.gsdm = sbbm.gsdm and ml.kjnd = sbbm.kjnd and ml.TBBMDM = sbbm.bmdm
+        left join pubzyxx sbzy ON sbbm.gsdm = sbzy.gsdm and sbbm.kjnd = sbzy.kjnd and sbbm.fzrdm = sbzy.zydm
+        where ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd} and ml.DJBH = #{mlid}
+        <if test="con != null and con != ''">
+            and (${con})
+        </if>
+    </select>
+
+    <!-- 查找审核人信息 -->
+    <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
+        select top(1) shrdm, shrmc
+        from (
+                 ${con}
+                 ) a
+        where gsdm = #{gsdm}
+          and kjnd = #{kjnd}
+          and XMBH = #{mlid}
+    </select>
+
+    <!-- 查询待审核单据 -->
+    <select id="queryCheckBill" resultType="com.gg.grp.project.vo.CheckXmbgsqdVO">
+        select * from(
+        select
+        a.DJBH as billNo,
+        flow.NODE_NAME as nodeName,
+        a.REMARK as remark,
+        a.SQRDM as proposerId,
+        a.SQRMC as proposer,
+        a.CREATE_TIME as sbsj,
+        --         a.na as billName,
+        a.XMBH as xmbh,
+        a.SHZT as status,
+        a.BGSY as bgsy,
+        a.Y_XMFZRDM as yXmfzrdm,
+        a.Y_XMFZRMC as yXmfzrmc,
+        a.X_XMFZRDM as xXmfzrdm,
+        a.X_XMFZRMC as xXmfzrmc,
+        a.Y_XMYS as yXmys,
+        a.X_XMYS as xXmys,
+        (case when a.SHRQ is null then a.SSRQ else a.SHRQ end) AS fqsj,
+        (case when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
+        else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
+        wf.FLOWNAME as flowName,
+        (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
+        from PMS_XMBGSQD a
+        right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+        left join PUBWORKFLOW wf on flow.GSDM = wf.GSDM and flow.KJND = wf.KJND and flow.FLOWCODE = wf.FLOWCODE
+        where a.DEL = 0
+        AND a.shzt in (2,3)
+        AND flow.ISAUDIT = 0
+        AND a.GSDM = #{gsdm}
+        AND a.KJND = #{kjnd}
+        AND INSTR(flow.shr, #{proposer}) > 0
+        AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.DJBH = #{p.billNo}
+        </if>
+        <if test="p.status != null and p.status != ''">
+            and a.SHZT  = #{p.status}
+        </if>
+        <if test="p.startTime != null ">
+            and a.CREATE_TIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and a.CREATE_TIME &lt;= #{p.endTime}
+        </if>
+        order by a.DJBH desc
+        )
+        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+    </select>
+
+    <!-- 查询已审核单据 -->
+    <select id="queryCheckedBill" resultType="com.gg.grp.project.vo.CheckXmbgsqdVO">
+        select * from
+        (  SELECT
+        a.DJBH as billNo,
+        aud.NODENAME as nodeName,
+        a.REMARK as remark,
+        a.SQRDM as proposerId,
+        a.SQRMC as proposer,
+        a.CREATE_TIME as sbsj,
+        aud.SERVDATETIME as fqsj,
+        --         a.DJMC as billName,
+        a.SHZT as status,
+        a.XMBH as xmbh,
+        a.BGSY as bgsy,
+        a.Y_XMFZRDM as yXmfzrdm,
+        a.Y_XMFZRMC as yXmfzrmc,
+        a.X_XMFZRDM as xXmfzrdm,
+        a.X_XMFZRMC as xXmfzrmc,
+        a.Y_XMYS as yXmys,
+        a.X_XMYS as xXmys,
+        (case
+        when flow.specificCheckPerson is null
+        OR flow.specificCheckPerson = '' then flow.SHRMC
+        else trim(both ','
+        FROM
+        replace(','|| flow.SHRMC || ',' ,
+        ',' || flow.specificCheckPerson ||',',
+        ',' ))
+        end) AS shrList,
+        wf.FLOWNAME as flowName,
+        (case
+        when flow.audit_aft_flag = '-1' then 1
+        else 0
+        end) AS whetherEnd
+        FROM
+        PUBAUDITLOG AUD
+        LEFT JOIN PMS_XMBGSQD a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND  AND AUD.BILLID = a.DJBH
+        left JOIN PUB_OBJ_FLOW flow ON a.kjnd = flow.KJND  AND a.GSDM = flow.GSDM AND a.DJBH = flow.DJH AND a.NEXT_SHJD = flow.AUDIT_FLAG
+        LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
+        WHERE AUD.gsdm = #{gsdm}
+        AND  AUD.kjnd = #{kjnd}
+        AND  AUD.AUDITORID = #{proposer}
+        AND  AUD.ATYPE IN ( '已审核', '退回编制人' )
+        AND a.DEL = 0
+        <if test="p.startTime != null ">
+            and AUD.SERVDATETIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and AUD.SERVDATETIME &lt;= #{p.endTime}
+        </if>
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.DJBH = #{p.billNo}
+        </if>
+        ORDER BY ADATETIME DESC
+        )
+        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+    </select>
+
+    <!-- 分页查询项目变更申请单列表 -->
+    <select id="queryList" resultType="com.gg.grp.project.dto.PmsXmbgsqdDTO">
+        SELECT xm.XMBH,
+        bg.DJBH,
+        xm.SBND    AS SSND,
+        xm.XMMC,
+        xm.ZXLXDM,
+        xm.ZXLXMC,
+        xm.sybmmc,
+        xm.sybmdm,
+        xm.xmfzrdm as Y_XMFZRDM,
+        xm.xmfzrmc as Y_XMFZRMC,
+        bg.X_XMFZRDM,
+        bg.X_XMFZRMC,
+        xm.zjjhys  as Y_XMYS,
+        bg.X_XMYS,
+        bg.SQRQ AS sbsj,
+        bg.SHZT,
+        xm.shzt as xmzt
+        FROM PMS_XMXX xm
+        LEFT JOIN PMS_XMBGSQD bg
+        ON xm.GSDM = bg.GSDM
+        AND xm.KJND = bg.KJND
+        AND xm.XMBH = bg.XMBH
+        AND bg.DEL = 0
+        WHERE xm.DEL = 0
+        AND xm.SHZT = 4
+        AND xm.GSDM = #{gsdm}
+        AND xm.KJND = #{kjnd}
+        <if test="p.djbh != null and p.djbh != ''">
+            AND bg.DJBH LIKE CONCAT('%', #{p.djbh}, '%')
+        </if>
+        <if test="p.xmbh != null and p.xmbh != ''">
+            AND xm.XMBH LIKE CONCAT('%', #{p.xmbh}, '%')
+        </if>
+        <if test="p.xmmc != null and p.xmmc != ''">
+            AND xm.XMMC LIKE CONCAT('%', #{p.xmmc}, '%')
+        </if>
+        <if test="p.sqrmc != null and p.sqrmc != ''">
+            AND bg.SQRMC LIKE CONCAT('%', #{p.sqrmc}, '%')
+        </if>
+        <if test="p.shzt != null">
+            AND bg.SHZT = #{p.shzt}
+        </if>
+        <if test="p.startTime != null">
+            AND bg.SQRQ &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null">
+            AND bg.SQRQ &lt;= #{p.endTime}
+        </if>
+        ORDER BY xm.xmbh DESC
+    </select>
+</mapper>
+

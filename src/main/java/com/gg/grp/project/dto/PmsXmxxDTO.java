@@ -1,7 +1,5 @@
 package com.gg.grp.project.dto;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import lombok.Data;
 

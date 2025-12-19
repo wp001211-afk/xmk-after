@@ -9,7 +9,6 @@ import com.gg.grp.base.common.serializer.BillLcztStatusObjectSerializer;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import org.etsi.uri.x01903.v13.impl.OCSPRefsTypeImpl;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
@@ -23,7 +22,8 @@ import java.util.List;
  * @version: v1.0
  */
 @Data
-public class PmsXmxxVO {
+public class
+PmsXmxxVO {
     /**
      * 主键ID
      */

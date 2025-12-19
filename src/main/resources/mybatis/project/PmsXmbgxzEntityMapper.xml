@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.project.mapper.XmbgxzEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.project.model.PmsXmbgxzEntity">
+        <id property="id" column="ID" jdbcType="DECIMAL"/>
+        <result property="gsdm" column="GSDM" jdbcType="VARCHAR"/>
+        <result property="kjnd" column="KJND" jdbcType="VARCHAR"/>
+        <result property="djbh" column="DJBH" jdbcType="VARCHAR"/>
+        <result property="xmbh" column="XMBH" jdbcType="VARCHAR"/>
+        <result property="xh" column="XH" jdbcType="DECIMAL"/>
+        <result property="bmdm" column="BMDM" jdbcType="VARCHAR"/>
+        <result property="bmmc" column="BMMC" jdbcType="VARCHAR"/>
+        <result property="groupMemberId" column="GROUP_MEMBER_ID" jdbcType="VARCHAR"/>
+        <result property="groupMemberName" column="GROUP_MEMBER_NAME" jdbcType="VARCHAR"/>
+        <result property="fg" column="FG" jdbcType="VARCHAR"/>
+        <result property="remark" column="REMARK" jdbcType="VARCHAR"/>
+        <result property="createPeopleId" column="CREATE_PEOPLE_ID" jdbcType="VARCHAR"/>
+        <result property="createPeopleName" column="CREATE_PEOPLE_NAME" jdbcType="VARCHAR"/>
+        <result property="createTime" column="CREATE_TIME" jdbcType="TIMESTAMP"/>
+        <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" jdbcType="VARCHAR"/>
+        <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" jdbcType="VARCHAR"/>
+        <result property="updateTime" column="UPDATE_TIME" jdbcType="TIMESTAMP"/>
+        <result property="delPeopleId" column="DEL_PEOPLE_ID" jdbcType="VARCHAR"/>
+        <result property="delPeopleName" column="DEL_PEOPLE_NAME" jdbcType="VARCHAR"/>
+        <result property="delTime" column="DEL_TIME" jdbcType="TIMESTAMP"/>
+        <result property="del" column="DEL" jdbcType="DECIMAL"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID, GSDM, KJND, DJBH, XMBH, XH, BMDM, BMMC,
+        GROUP_MEMBER_ID, GROUP_MEMBER_NAME, FG, REMARK,
+        CREATE_PEOPLE_ID, CREATE_PEOPLE_NAME, CREATE_TIME,
+        UPDATE_PEOPLE_ID, UPDATE_PEOPLE_NAME, UPDATE_TIME,
+        DEL_PEOPLE_ID, DEL_PEOPLE_NAME, DEL_TIME, DEL
+    </sql>
+
+</mapper>
+
