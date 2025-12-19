@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.contract.mapper.ContractRecordMlEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.contract.model.ContractRecordMlEntity">
+            <id property="id" column="ID" />
+            <result property="gsdm" column="GSDM" />
+            <result property="kjnd" column="KJND" />
+            <result property="djbh" column="DJBH" />
+            <result property="xmbh" column="XMBH" />
+            <result property="xmmc" column="XMMC" />
+            <result property="htbh" column="HTBH" />
+            <result property="htje" column="HTJE" />
+            <result property="htjeJedx" column="HTJE_JEDX" />
+            <result property="htsfbacg" column="HTSFBACG" />
+            <result property="cgfabh" column="CGFABH" />
+            <result property="cgfamc" column="CGFAMC" />
+            <result property="shzt" column="SHZT" />
+            <result property="tbrdm" column="TBRDM" />
+            <result property="tbrmc" column="TBRMC" />
+            <result property="tbnd" column="TBND" />
+            <result property="tbbmdm" column="TBBMDM" />
+            <result property="tbbmmc" column="TBBMMC" />
+            <result property="ssrid" column="SSRID" />
+            <result property="ssrmc" column="SSRMC" />
+            <result property="ssrq" column="SSRQ" />
+            <result property="flowCode" column="FLOW_CODE" />
+            <result property="currentShjd" column="CURRENT_SHJD" />
+            <result property="nextShjd" column="NEXT_SHJD" />
+            <result property="shrid" column="SHRID" />
+            <result property="shrmc" column="SHRMC" />
+            <result property="shrq" column="SHRQ" />
+            <result property="createPeopleId" column="CREATE_PEOPLE_ID" />
+            <result property="createPeopleName" column="CERATE_PEOPLE_NAME" />
+            <result property="createTime" column="CREATE_TIME" />
+            <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" />
+            <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" />
+            <result property="updateTime" column="UPDATE_TIME" />
+            <result property="del" column="DEL" />
+            <result property="delPeopleId" column="DEL_PEOPLE_ID" />
+            <result property="delPeopleName" column="DEL_PEOPLE_NAME" />
+            <result property="delTime" column="DEL_TIME" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID,GSDM,KJND,DJBH,XMBH,XMMC,
+        HTBH,HTJE,HTJE_JEDX,HTSFBACG,CGFABH,
+        CGFAMC,SHZT,TBRDM,TBRMC,TBND,
+        TBBMDM,TBBMMC,SSRID,SSRMC,SSRQ,
+        FLOW_CODE,CURRENT_SHJD,NEXT_SHJD,SHRID,SHRMC,
+        SHRQ,CREATE_PEOPLE_ID,CERATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,
+        UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,
+        DEL_TIME
+    </sql>
+    <select id="queryNeedRecordList" resultType="com.gg.grp.contract.vo.ContractRecordMlVO">
+        SELECT
+            cpg.HTBH,
+            cpg.HTJE,
+            cpg.HTJE_DX,
+            cpg.FKZT,
+            cpg.IS_BEIAN,
+            spi.CGFABH,
+            spi.CGFAMC,
+            spi.CGLXDM,
+            spi.CGLXMC,
+            spi.CG_MONEY,
+            spi.JEDX AS cgMoneyJedx,
+            cpm.XMBH,
+            cpm.XMMC
+        FROM
+            CONTRACT_PROJECT_ML cpm
+                LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON cpm.DJBH = cpg.DJBH
+                LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON cpm.CGFABH = spi.CGFABH
+        --  LEFT JOIN CONFIRMATION_NOTICE cn ON spi.CGFABH = cn.CGFABH
+        WHERE
+            cpm.SHZT = '2' AND spi.IS_NEED_XDQRS = '1' AND cpm.DEL = '0'
+        AND cpm.GSDM = #{gsdm}
+        <if test=" param.con != null and param.con != ''">
+            AND (cpm.XMMC like '%' || #{param.con} || '%'
+                OR cpm.XMBH like '%' || #{param.con} || '%'
+                OR spi.CGFABH like '%' || #{param.con} || '%'
+                OR spi.CGFAMC like '%' || #{param.con} || '%'
+                OR cpg.HTBH like '%' || #{param.con} || '%'
+                OR cpg.HTJE like '%' || #{param.con} || '%')
+        </if>
+        ORDER BY
+            cpm.CREATE_TIME DESC
+    </select>
+    <select id="findBaseInfoByHtbh" resultType="com.gg.grp.contract.vo.ContractRecordMlVO">
+        SELECT
+            cpg.HTBH,
+            cpg.HTJE,
+            cpg.HTJE_DX,
+            cpg.FKZT,
+            cpg.IS_BEIAN,
+            spi.CGFABH,
+            spi.CGFAMC,
+            spi.CGLXDM,
+            spi.CGLXMC,
+            spi.CG_MONEY ,
+            spi.JEDX AS cgMoneyJedx,
+            cpm.XMBH,
+            cpm.XMMC
+        FROM
+            CONTRACT_PROJECT_ML cpm
+                LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON cpm.DJBH = cpg.DJBH
+                LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON cpm.CGFABH = spi.CGFABH
+        WHERE
+            cpm.SHZT = '2' AND spi.IS_NEED_XDQRS = '1' AND cpm.DEL = '0' AND cpg.HTBH = #{htbh}
+    </select>
+</mapper>

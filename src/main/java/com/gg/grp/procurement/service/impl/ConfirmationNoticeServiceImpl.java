@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
@@ -18,6 +19,7 @@ import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.vo.CheckBillVO;
+import com.gg.grp.contract.vo.ContractRecordQrsxxVO;
 import com.gg.grp.procurement.mapper.ConfirmationNoticeMapper;
 import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
@@ -28,6 +30,8 @@ import com.gg.grp.subscribe.mapper.SgProcurementInformationEntityMapper;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.sun.org.apache.bcel.internal.generic.NEW;
+import org.springframework.aop.support.DelegatePerTargetObjectIntroductionInterceptor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -277,6 +281,22 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
         });
         return new PageInfo<>(list);
     }
+
+    @Override
+    public ContractRecordQrsxxVO findByCgfabh(String cgfabh) {
+        LambdaQueryWrapper<ConfirmationNotice> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ConfirmationNotice::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(ConfirmationNotice::getKjnd, LoginInfo.getCurrAccountantYear())
+                .eq(ConfirmationNotice::getDel, 0)
+                .eq(ConfirmationNotice::getCgfabh, cgfabh);
+        ConfirmationNotice notice = getOne(wrapper);
+        ContractRecordQrsxxVO vo = new ContractRecordQrsxxVO();
+        vo.setQrsje(notice.getQrsje());
+        vo.setQrsjeJedx(AmountToChineseUtil.convert(notice.getQrsje()));
+        vo.setQrsbh(notice.getQrsbh());
+        return vo;
+    }
+
     /**
      * Entity转VO
      *

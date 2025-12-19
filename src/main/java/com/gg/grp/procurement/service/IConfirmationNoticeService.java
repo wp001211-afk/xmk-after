@@ -2,6 +2,7 @@ package com.gg.grp.procurement.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.gg.grp.contract.vo.ContractRecordQrsxxVO;
 import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
 import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
@@ -78,5 +79,7 @@ public interface IConfirmationNoticeService extends IService<ConfirmationNotice>
     PageInfo<ConfirmationNoticeVO> queryDxdList(SubscribeQryParam dto);
 
     PageInfo<ConfirmationNoticeVO> queryYxdList(SubscribeQryParam dto);
+
+    ContractRecordQrsxxVO findByCgfabh(String cgfabh);
 }
 
