@@ -289,6 +289,30 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     }
 
     @Override
+    public void updateByxmbh(PmsXmxxDTO pmsXmxxDTO, String xmbh) {
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+
+        // 设置更新相关信息
+        pmsXmxxDTO.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
+        pmsXmxxDTO.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
+        pmsXmxxDTO.setUpdateTime(LocalDateTime.now());
+
+        PmsXmxxEntity entity = pmsXmxxEDMapStruct.toEntity(pmsXmxxDTO);
+
+        LambdaUpdateWrapper<PmsXmxxEntity> ew = new LambdaUpdateWrapper<>();
+        ew.eq(PmsXmxxEntity::getXmbh, xmbh)
+                .eq(PmsXmxxEntity::getGsdm, gsdm)
+                .eq(PmsXmxxEntity::getDel, 0)
+                .eq(PmsXmxxEntity::getKjnd, kjnd);
+
+        boolean updated = update(entity, ew);
+        if (!updated) {
+            throw new GlobalException("更新异常");
+        }
+    }
+
+    @Override
     public Integer getNewXmlsh(String gsdm, String kjnd) {
         Map<String, Object> params = new HashMap<>();
         params.put("gsdm", gsdm);

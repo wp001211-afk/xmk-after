@@ -19,6 +19,7 @@ public enum ModeInfo {
 
     PMS("PMS", "101"),
     PCB("PCB", "102"),
+    BGD("BGD", "103"),
     LZD("LZD", "201"),
     SGB("SGB", "301"),
     XDD("XDD", "401"),

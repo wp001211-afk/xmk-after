@@ -1,7 +1,6 @@
 package com.gg.grp.check.service.impl;
 
 import com.gg.grp.base.common.enums.BillnoType;
-import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.utils.SpringUtils;
 import com.gg.grp.check.service.CheckBillFactory;
 import com.gg.grp.check.service.CheckBillMet;
@@ -40,6 +39,9 @@ public class CheckBillFactoryImpl implements CheckBillFactory {
                 break;
             case KBD:
                 checkBillMet = SpringUtils.getBean("bidWinInfoServiceImpl");
+                break;
+            case BGD:
+                checkBillMet = SpringUtils.getBean("xmbgsqdEntityServiceImpl");
                 break;
                 //TODO 合同项目单的待审核查询和已审核查询 打开注释即可查询 目前不需要
 //            case CPB:
