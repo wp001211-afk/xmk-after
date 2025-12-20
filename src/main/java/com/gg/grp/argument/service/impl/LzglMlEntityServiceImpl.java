@@ -369,8 +369,7 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return commonAuditMapper.findAuditorInfoCommon("XMBH",
-                mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon(mlid, shtj, kjnd, gsdm);
     }
 
     @Override

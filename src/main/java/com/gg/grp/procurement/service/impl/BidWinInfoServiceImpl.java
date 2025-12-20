@@ -335,8 +335,7 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return commonAuditMapper.findAuditorInfoCommon("DJBH",
-                mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon(mlid, shtj, kjnd, gsdm);
     }
 
     @Override

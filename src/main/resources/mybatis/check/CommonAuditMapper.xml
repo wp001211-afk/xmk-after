@@ -22,7 +22,7 @@
                  ) a
         where gsdm = #{gsdm}
           and kjnd = #{kjnd}
-          and ${pkField} = #{mlid}
+          and DJBH = #{mlid}
     </select>
 </mapper>
 
