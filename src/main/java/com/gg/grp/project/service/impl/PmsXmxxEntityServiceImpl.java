@@ -16,6 +16,7 @@ import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.base.service.BmxxService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.event.model.BillCommonEvent;
@@ -61,6 +62,8 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     private PmsXmxxEDMapStruct pmsXmxxEDMapStruct;
     @Autowired
     private PmsFundsSourceEntityService pmsFundsSourceEntityService;
+    @Autowired
+    private CommonAuditMapper commonAuditMapper;
     @Autowired
     private PmsGroupMemberEntityService pmsGroupMemberEntityService;
     @Autowired
@@ -405,7 +408,8 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon("XMBH",
+                mlid, shtj, kjnd, gsdm);
     }
 
 

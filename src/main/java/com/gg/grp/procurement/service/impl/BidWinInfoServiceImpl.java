@@ -13,6 +13,7 @@ import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
@@ -58,6 +59,8 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
     private AttachmentService attachmentService;
     @Autowired
     SgProcurementInformationEntityService sgProcurementInformationEntityService;
+    @Autowired
+    private CommonAuditMapper commonAuditMapper;
     @Override
     public IPage<BidWinInfoVO> selectBidWinInfoPage(BidWinInfoDTO dto) {
         Page<BidWinInfo> page = dto.getPage();
@@ -326,12 +329,14 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.BID_WIN_INFO", "DJBH",
+                mlid, jdshtj, kjnd, gsdm);
     }
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon("DJBH",
+                mlid, shtj, kjnd, gsdm);
     }
 
     @Override

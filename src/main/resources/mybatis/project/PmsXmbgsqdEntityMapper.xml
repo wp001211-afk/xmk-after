@@ -292,7 +292,50 @@
         <if test="p.endTime != null">
             AND bg.SQRQ &lt;= #{p.endTime}
         </if>
+        <if test="p.keyword != null and p.keyword != ''">
+            AND (bg.DJBH LIKE CONCAT('%', #{p.keyword}, '%')
+            OR xm.XMBH LIKE CONCAT('%', #{p.keyword}, '%')
+            OR xm.XMMC LIKE CONCAT('%', #{p.keyword}, '%'))
+        </if>
         ORDER BY xm.xmbh DESC
+    </select>
+
+    <!-- 根据项目编号查询变更申请单集合 -->
+    <select id="findByXmbh" resultMap="DTOResultMap">
+        SELECT
+            ID,
+            GSDM,
+            KJND,
+            DJBH,
+            XMBH,
+            XMMC,
+            ZXLXDM,
+            ZXLXMC,
+            SSND,
+            SQRDM,
+            SQRMC,
+            SQRQ,
+            BGXX_FZR,
+            BGXX_ZJYS,
+            BGXX_SBS,
+            BGXX_JSFA,
+            BGXX_JSXZCY,
+            BGSY,
+            Y_XMFZRDM,
+            Y_XMFZRMC,
+            X_XMFZRDM,
+            X_XMFZRMC,
+            Y_XMYS,
+            X_XMYS,
+            REMARK,
+            SHZT,
+            CREATE_TIME
+        FROM PMS_XMBGSQD
+        WHERE GSDM = #{gsdm}
+          AND KJND = #{kjnd}
+          AND XMBH = #{xmbh}
+          AND DEL = 0
+        ORDER BY CREATE_TIME DESC
     </select>
 </mapper>
 

@@ -14,6 +14,7 @@ import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
@@ -74,6 +75,8 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
     private SgglMlEDMapStruct sgglMlEDMapStruct;
     @Autowired
     private PmsXmxxEntityService pmsXmxxService;
+    @Autowired
+    private CommonAuditMapper commonAuditMapper;
     @Autowired
     private SgglMlEntityService sgglMlEntityService;
     @Autowired
@@ -300,12 +303,14 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.SGGL_ML", "DJBH",
+                mlid, jdshtj, kjnd, gsdm);
     }
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon("XMBH",
+                mlid, shtj, kjnd, gsdm);
     }
 
     @Override

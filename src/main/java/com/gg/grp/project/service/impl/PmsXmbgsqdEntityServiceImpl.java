@@ -13,6 +13,7 @@ import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
@@ -70,6 +71,8 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
     private PmsGroupMemberEntityService pmsGroupMemberEntityService;
     @Autowired
     private AttachmentService attachmentService;
+    @Autowired
+    private CommonAuditMapper commonAuditMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -181,6 +184,15 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
         PageInfo<PmsXmbgsqdDTO> pageInfo = new PageInfo<>(dtoList);
 
         return pageInfo;
+    }
+
+    @Override
+    public List<PmsXmbgsqdDTO> findByXmbh(String xmbh) {
+        return baseMapper.findByXmbh(
+                LoginInfo.getCurrCorpCode(),
+                LoginInfo.getCurrAccountantYear(),
+                xmbh
+        );
     }
 
     @Override
@@ -330,12 +342,14 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.PMS_XMBGSQD", "DJBH",
+                mlid, jdshtj, kjnd, gsdm);
     }
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon("XMBH",
+                mlid, shtj, kjnd, gsdm);
     }
 
     @Override

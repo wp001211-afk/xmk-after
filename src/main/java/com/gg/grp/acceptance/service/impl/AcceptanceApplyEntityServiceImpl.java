@@ -22,6 +22,7 @@ import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
@@ -59,6 +60,8 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
     private AcceptanceApplyEDMapStruct acceptanceApplyEDMapStruct;
     @Autowired
     private AcceptanceApplyDVMapStruct acceptanceApplyDVMapStruct;
+    @Autowired
+    private CommonAuditMapper commonAuditMapper;
     @Override
     public PageInfo<AcceptanceApplyVO> queryDysApplyList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
@@ -269,12 +272,14 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.CONTRACT_PROJECT_ML", "DJBH",
+                mlid, jdshtj, kjnd, gsdm);
     }
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon("DJBH",
+                mlid, shtj, kjnd, gsdm);
     }
 
     @Override
