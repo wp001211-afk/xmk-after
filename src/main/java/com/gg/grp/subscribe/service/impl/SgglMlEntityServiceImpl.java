@@ -59,6 +59,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
@@ -353,6 +354,7 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
 
     @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
+        AtomicInteger xh = new AtomicInteger(1);
         return baseMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
                         rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
                 .map(item -> {
@@ -360,18 +362,30 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
                         JSONArray jsonArray = new JSONArray();
                         CheckBillVO checkBillVO = new CheckBillVO();
                         BeanUtils.copyProperties(item, checkBillVO);
+                        List<SgProcurementInformationDTO> sgmxDTOList = sgProcurementInformationEntityService.findByDjbh(item.getBillNo());
                         JSONObject json1 = new JSONObject();
-                        json1.put("label", "项目编号");
-                        json1.put("value",item.getXmbh());
-                        JSONObject json2 = new JSONObject();
-                        json2.put("label", "校办公会备注");
-                        json2.put("value",item.getXbghbz());
-                        JSONObject json3 = new JSONObject();
-                        json3.put("label","党委会备注");
-                        json3.put("value",item.getDwhbz());
+                        json1.put("label", "年度");
+                        json1.put("value",item.getSbnd());
                         jsonArray.add(json1);
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "项目名称");
+                        json2.put("value",item.getXmmc());
                         jsonArray.add(json2);
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label", "资金执行预算");
+                        json3.put("value",item.getZjzxys());
                         jsonArray.add(json3);
+                        sgmxDTOList.forEach(sgmxDTO -> {
+                            int increment = xh.getAndIncrement();
+                            JSONObject json4 = new JSONObject();
+                            json4.put("label", "采购方案名称" + "-" + increment);
+                            json4.put("value",sgmxDTO.getCgfamc());
+                            JSONObject json5 = new JSONObject();
+                            json5.put("label","采购金额"+ "-" + increment);
+                            json5.put("value",sgmxDTO.getCgMoney());
+                            jsonArray.add(json4);
+                            jsonArray.add(json5);
+                        });
                         checkBillVO.setZhaiYaoList(jsonArray);
                         checkBillVO.setBillType(BillnoType.SGB.getComment());
                         checkBillVO.setBillTypeId(BillnoType.SGB.getBillType());
@@ -393,6 +407,7 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
 
     @Override
     public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
+        AtomicInteger xh = new AtomicInteger(1);
         return baseMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
                         rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
                 .map(item -> {
@@ -400,18 +415,30 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
                         JSONArray jsonArray = new JSONArray();
                         CheckBillVO checkBillVO = new CheckBillVO();
                         BeanUtils.copyProperties(item, checkBillVO);
+                        List<SgProcurementInformationDTO> sgmxDTOList = sgProcurementInformationEntityService.findByDjbh(item.getBillNo());
                         JSONObject json1 = new JSONObject();
-                        json1.put("label", "项目编号");
-                        json1.put("value",item.getXmbh());
-                        JSONObject json2 = new JSONObject();
-                        json2.put("label", "校办公会备注");
-                        json2.put("value",item.getXbghbz());
-                        JSONObject json3 = new JSONObject();
-                        json3.put("label","党委会备注");
-                        json3.put("value",item.getDwhbz());
+                        json1.put("label", "年度");
+                        json1.put("value",item.getSbnd());
                         jsonArray.add(json1);
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "项目名称");
+                        json2.put("value",item.getXmmc());
                         jsonArray.add(json2);
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label", "资金执行预算");
+                        json3.put("value",item.getZjzxys());
                         jsonArray.add(json3);
+                        sgmxDTOList.forEach(sgmxDTO -> {
+                            int increment = xh.getAndIncrement();
+                            JSONObject json4 = new JSONObject();
+                            json4.put("label", "采购方案名称" + "-" + increment);
+                            json4.put("value",sgmxDTO.getCgfamc());
+                            JSONObject json5 = new JSONObject();
+                            json5.put("label","采购金额"+ "-" + increment);
+                            json5.put("value",sgmxDTO.getCgMoney());
+                            jsonArray.add(json4);
+                            jsonArray.add(json5);
+                        });
                         checkBillVO.setZhaiYaoList(jsonArray);
                         checkBillVO.setBillType(BillnoType.SGB.getComment());
                         checkBillVO.setBillTypeId(BillnoType.SGB.getBillType());

@@ -15,42 +15,98 @@ import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
+import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.check.service.CheckBillMet;
+import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.construction.dto.ConstructionMlDTO;
+import com.gg.grp.contract.dto.ContractProjectGlmxDTO;
+import com.gg.grp.contract.dto.ContractProjectMlDTO;
 import com.gg.grp.contract.dto.ContractRecordMlDTO;
+import com.gg.grp.contract.dto.ContractRecordQrsxxDTO;
+import com.gg.grp.contract.mapStruct.ContractRecordDVMapStruct;
 import com.gg.grp.contract.mapStruct.ContractRecordEDMapStruct;
 import com.gg.grp.contract.mapStruct.ContractRecordQrsxxDVMapStruct;
 import com.gg.grp.contract.mapStruct.ContractRecordQrsxxEDMapStruct;
+import com.gg.grp.contract.model.ContractProjectMlEntity;
 import com.gg.grp.contract.model.ContractRecordMlEntity;
 import com.gg.grp.contract.model.ContractRecordMlEntity;
+import com.gg.grp.contract.param.ContractRecordBillParam;
 import com.gg.grp.contract.service.ContractRecordMlEntityService;
 import com.gg.grp.contract.mapper.ContractRecordMlEntityMapper;
+import com.gg.grp.contract.service.ContractRecordQrsxxEntityService;
 import com.gg.grp.contract.vo.ContractRecordMlVO;
+import com.gg.grp.contract.vo.ContractRecordQrsxxVO;
 import com.gg.grp.paymentProject.param.PayParam;
+import com.gg.grp.procurement.service.IConfirmationNoticeService;
+import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 /**
 * @author 123
 * @description 针对表【CONTRACT_RECORD_ML(合同备案目录表)】的数据库操作Service实现
 * @createDate 2025-12-18 18:58:23
 */
-@Service
+@Service("contractRecordMlEntityServiceImpl")
 public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecordMlEntityMapper, ContractRecordMlEntity>
-    implements ContractRecordMlEntityService{
+    implements ContractRecordMlEntityService, ProjectLifeService, ProjectUpdateAudit, CheckBillMet {
 
-    @Autowired
-    private ContractRecordQrsxxEDMapStruct contractRecordQrsxxEDMapStruct;
     @Autowired
     private ContractRecordEDMapStruct contractRecordEDMapStruct;
     @Autowired
     private AttachmentService attachmentService;
+    @Autowired
+    private ContractRecordQrsxxEntityService contractRecordQrsxxEntityService;
+    @Autowired
+    private ContractRecordDVMapStruct contractRecordDVMapStruct;
+    @Autowired
+    private ContractRecordQrsxxDVMapStruct contractRecordQrsxxDVMapStruct;
 
+    @Override
+    public String selectMaxDjbh() {
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        String busiDate = LoginInfo.getCurrBusiDate();
+        busiDate = busiDate.replace("-", "");
+        busiDate = busiDate.substring(0,8);
+        StringBuilder bef = new StringBuilder("CRB");
+        LambdaQueryWrapper<ContractRecordMlEntity> ew = new LambdaQueryWrapper<>();
+        int maxBillCode = 0;
+        ew.eq(ContractRecordMlEntity::getGsdm, gsdm)
+                .eq(ContractRecordMlEntity::getKjnd, kjnd)
+                .likeRight(ContractRecordMlEntity::getDjbh, bef.append(busiDate))
+                .orderByDesc(ContractRecordMlEntity::getDjbh);
+
+        List<ContractRecordMlEntity> list = list(ew);
+        if(!list.isEmpty()){
+            ContractRecordMlEntity entity = list.get(0);
+            maxBillCode = Integer.parseInt(entity.getDjbh().substring(entity.getDjbh().length()-3, entity.getDjbh().length()));
+        }
+        int newBillCode = maxBillCode +1;
+        String billCode = String.valueOf(newBillCode);
+        while(true){
+            if(billCode.length() == 3){
+                break;
+            }else{
+                billCode = "0"+billCode;
+            }
+        }
+        return bef.append(billCode).toString();
+    }
 
     @Override
     public ContractRecordMlDTO saveOne(ContractRecordMlDTO dto, String djbh) {
@@ -156,37 +212,7 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
         }
     }
 
-    @Override
-    public String selectMaxDjbh() {
-        String gsdm = LoginInfo.getCurrCorpCode();
-        String kjnd = LoginInfo.getCurrAccountantYear();
-        String busiDate = LoginInfo.getCurrBusiDate();
-        busiDate = busiDate.replace("-", "");
-        busiDate = busiDate.substring(0,8);
-        StringBuilder bef = new StringBuilder("CRB");
-        LambdaQueryWrapper<ContractRecordMlEntity> ew = new LambdaQueryWrapper<>();
-        int maxBillCode = 0;
-        ew.eq(ContractRecordMlEntity::getGsdm, gsdm)
-                .eq(ContractRecordMlEntity::getKjnd, kjnd)
-                .likeRight(ContractRecordMlEntity::getDjbh, bef.append(busiDate))
-                .orderByDesc(ContractRecordMlEntity::getDjbh);
 
-        List<ContractRecordMlEntity> list = list(ew);
-        if(!list.isEmpty()){
-            ContractRecordMlEntity entity = list.get(0);
-            maxBillCode = Integer.parseInt(entity.getDjbh().substring(entity.getDjbh().length()-3, entity.getDjbh().length()));
-        }
-        int newBillCode = maxBillCode +1;
-        String billCode = String.valueOf(newBillCode);
-        while(true){
-            if(billCode.length() == 3){
-                break;
-            }else{
-                billCode = "0"+billCode;
-            }
-        }
-        return bef.append(billCode).toString();
-    }
 
     @Override
     public PageInfo<ContractRecordMlVO> queryNeedRecordList(PayParam param) {
@@ -217,6 +243,161 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
     @Override
     public ContractRecordMlVO findBaseInfoByHtbh(String htbh) {
        return baseMapper.findBaseInfoByHtbh(htbh, LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear());
+    }
+
+    @Override
+    public void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer nextSHJD) {
+        ContractRecordMlDTO dto  = Optional.ofNullable(findByDjbh(param.getBillNo())).orElseThrow(() -> new GlobalException("项目申报单不存在！"));
+        dto.setShzt(shzt);
+        dto.setCurrentShjd(currSHJD);
+        dto.setNextShjd(nextSHJD);
+        dto.setFlowCode(flowCode);
+        dto.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
+        dto.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
+        dto.setUpdateTime(LocalDateTime.now());
+        if (StringUtils.isNotBlank(param.getCzmc())) {
+            switch (param.getCzmc()) {
+                case "提交":
+                    dto.setSsrid(LoginInfo.getCurrEmployeeCode());
+                    dto.setSsrmc(LoginInfo.getCurrEmployeeName());
+                    dto.setSsrq(LocalDateTime.now());
+                    break;
+                case "审核":
+                    if (shzt == 4) {
+                        //TODO 终审后修改金额 和附件
+//                        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(entity.getXmbh());
+//                        xmxxDTO.setLczt(5);
+//                        pmsXmxxEntityService.updateOne(xmxxDTO,entity.getXmbh());
+                    }
+                    dto.setShrid(LoginInfo.getCurrEmployeeCode());
+                    dto.setShrmc(LoginInfo.getCurrEmployeeName());
+                    dto.setShrq(LocalDateTime.now());
+                    break;
+                default:
+                    break;
+            }
+        }
+        ContractRecordMlEntity entity = contractRecordEDMapStruct.toEntity(dto);
+        updateById(entity);
+    }
+
+    @Override
+    public Object getByIdOrBh(Long id, String djbh) {
+        if (id != null){
+            return getById(id);
+        }
+        if (djbh != null){
+            return findByDjbh(djbh);
+        }
+        return null;
+    }
+
+    @Override
+    public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
+        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
+    }
+
+    @Override
+    public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
+        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public Object getDetail(String projectId, Long moduleId, String moduleNO) {
+        ContractRecordMlDTO contractRecordMlDTO = findByDjbh(moduleNO);
+        ContractRecordMlVO returnContractRecordMlVO = contractRecordDVMapStruct.toVO(contractRecordMlDTO);
+
+        ContractRecordQrsxxDTO contractRecordQrsxxDTO = contractRecordQrsxxEntityService.findByDjbh(moduleNO);
+        ContractRecordQrsxxVO returnContractRecordQrsxxVO = contractRecordQrsxxDVMapStruct.toVO(contractRecordQrsxxDTO);
+
+        ContractRecordBillParam param = new ContractRecordBillParam();
+        param.setContractRecordMlVO(returnContractRecordMlVO);
+        param.setContractRecordQrsxxVO(returnContractRecordQrsxxVO);
+        return param;
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
+        return baseMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "项目编号");
+                        json1.put("value",item.getXmbh());
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "合同编号");
+                        json2.put("value",item.getHtbh());
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label","合同金额");
+                        json3.put("value",item.getHtje());
+                        JSONObject json4 = new JSONObject();
+                        json4.put("label","备案支付金额");
+                        json4.put("value",item.getBazfje());
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        jsonArray.add(json4);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.CRB.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.CRB.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
+    }
+
+    @Override
+    public Long findLogTotal(QueryCheckParam param) {
+        return 0L;
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param) {
+        return queryCheckedBill(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
+        AtomicInteger xh = new AtomicInteger(1);
+        return baseMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "项目编号");
+                        json1.put("value",item.getXmbh());
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "合同编号");
+                        json2.put("value",item.getHtbh());
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label","合同金额");
+                        json3.put("value",item.getHtje());
+                        JSONObject json4 = new JSONObject();
+                        json4.put("label","备案支付金额");
+                        json4.put("value",item.getBazfje());
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        jsonArray.add(json4);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.CRB.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.CRB.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
     }
 }
 

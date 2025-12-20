@@ -236,4 +236,10 @@ public class ContractRecordMlEntity {
      */
     @TableField(value = "DEL_TIME")
     private LocalDateTime delTime;
+
+    /**
+     * 备注
+     */
+    @TableField(value = "REMARK")
+    private String remark;
 }

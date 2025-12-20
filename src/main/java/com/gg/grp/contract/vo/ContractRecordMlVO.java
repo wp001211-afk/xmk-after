@@ -2,6 +2,7 @@ package com.gg.grp.contract.vo;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.annotation.JSONField;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
 import com.gg.grp.base.common.serializer.BillCheckStatusObjectSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -159,6 +160,13 @@ public class ContractRecordMlVO {
      */
     @JSONField(name = "cgjeJedx")
     private String cgMoneyJedx;
+
+    /**
+     * 备注
+     */
+    @JSONField(name = "remark")
+    @Schema(description = "备注")
+    private String remark;
 
 
 //    /**

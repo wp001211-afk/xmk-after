@@ -4,6 +4,12 @@ spring:
       primary: master
       datasource:
         master:
+          driver-class-name: oracle.jdbc.driver.OracleDriver
+          url: jdbc:oracle:thin:@10.10.30.102:1521:orcl
+          username: JSXMK
+          password: JSXMK
+          type: com.alibaba.druid.pool.DruidDataSource
+        master1:
           driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
           url: jdbc:sqlserver://172.18.199.1:1433;DatabaseName=hky
           username: sa

@@ -198,4 +198,9 @@ public class ContractRecordMlDTO {
      * 删除时间
      */
     private LocalDateTime delTime;
+
+    /**
+     * 备注
+     */
+    private String remark;
 }

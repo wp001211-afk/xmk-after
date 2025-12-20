@@ -23,6 +23,7 @@ public enum DocumentStatus {
     ZBD("000402", "bidDocumentUploadServiceImpl", "bidDocumentUploadServiceImpl", "项目招标单", "ZBD", 6.0),
     KBD("000403", "bidWinInfoServiceImpl", "bidWinInfoServiceImpl", "项目开标单", "KBD", 7.0),
     CPB("000501", "contractProjectMlEntityServiceImpl", "contractProjectMlEntityServiceImpl", "合同项目单", "CPB", 8.0),
+    CRB("000502", "contractRecordMlEntityServiceImpl", "contractRecordMlEntityServiceImpl", "合同备案单", "CRB", 8.0),
     CPD("000601", "constructionMlEntityServiceImpl", "constructionMlEntityServiceImpl", "建设项目单", "CPD", 9.0),
     AAB("000701", "acceptanceApplyEntityServiceImpl", "acceptanceApplyEntityServiceImpl", "项目验收申请单", "AAB", 10.0),
     PAB("000702", "acceptanceProjectEntityServiceImpl", "acceptanceProjectEntityServiceImpl", "项目验收单", "PAB", 11.0);

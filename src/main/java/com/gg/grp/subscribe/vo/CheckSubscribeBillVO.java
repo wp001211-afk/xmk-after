@@ -83,4 +83,10 @@ public class CheckSubscribeBillVO {
      * 党委会备注
      */
     private String dwhbz;
+
+    private String sbnd;
+
+    private String xmmc;
+
+    private BigDecimal zjzxys;
 }

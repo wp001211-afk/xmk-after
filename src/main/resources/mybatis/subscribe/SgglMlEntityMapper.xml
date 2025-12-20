@@ -164,6 +164,9 @@
         a.CREATE_TIME as sbsj,
         --         a.na as billName,
         a.XMBH as xmbh,
+        xmxx.XMMC,
+        xmxx.SBND,
+        xmxx.ZJJHYS as zjzxys,
         a.XBGHBZ as xbghbz,
         a.DWHBZ as dwhbz,
         a.MONEY as money,
@@ -176,6 +179,7 @@
         from SGGL_ML a
         right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
         left join PUBWORKFLOW wf on flow.GSDM = wf.GSDM and flow.KJND = wf.KJND and flow.FLOWCODE = wf.FLOWCODE
+        left join PMS_XMXX xmxx on a.GSDM = xmxx.GSDM and a.KJND = xmxx.KJND and a.XMBH = xmxx.XMBH
         where a.DEL = 0
         AND a.shzt in (2,3)
         AND flow.ISAUDIT = 0
@@ -211,6 +215,9 @@
         aud.SERVDATETIME as fqsj,
         --         a.DJMC as billName,
         a.MONEY as money,
+        xmxx.XMMC,
+        xmxx.SBND,
+        xmxx.ZJJHYS as zjzxys,
         a.SHZT as status,
         a.XMBH as xmbh,
         a.XBGHBZ as xbghbz,
@@ -234,6 +241,7 @@
         LEFT JOIN SGGL_ML a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND  AND AUD.BILLID = a.DJBH
         left JOIN PUB_OBJ_FLOW flow ON a.kjnd = flow.KJND  AND a.GSDM = flow.GSDM AND a.DJBH = flow.DJH AND a.NEXT_SHJD = flow.AUDIT_FLAG
         LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
+        left join PMS_XMXX xmxx on a.GSDM = xmxx.GSDM and a.KJND = xmxx.KJND and a.XMBH = xmxx.XMBH
         WHERE AUD.gsdm = #{gsdm}
         AND  AUD.kjnd = #{kjnd}
         AND  AUD.AUDITORID = #{proposer}

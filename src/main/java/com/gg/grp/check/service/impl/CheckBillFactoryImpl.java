@@ -53,6 +53,9 @@ public class CheckBillFactoryImpl implements CheckBillFactory {
             case PAB:
                 checkBillMet = SpringUtils.getBean("acceptanceProjectEntityServiceImpl");
                 break;
+            case CRB:
+                checkBillMet = SpringUtils.getBean("contractRecordMlEntityServiceImpl");
+                break;
             default:
                 checkBillMet = SpringUtils.getBean("projectQryServiceImpl");
 //                throw new GlobalException(400, "单据类型:" +  billType.getComment() + "不存在");
