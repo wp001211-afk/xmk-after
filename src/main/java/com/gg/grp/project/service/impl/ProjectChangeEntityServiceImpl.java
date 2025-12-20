@@ -16,6 +16,7 @@ import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.base.service.impl.AttachmentRelService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
@@ -76,6 +77,8 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
     private AttachmentService attachmentService;
     @Autowired
     private AttachmentRelService attachmentRelService;
+    @Autowired
+    private CommonAuditMapper commonAuditMapper;
     /**
      * 插入变更记录 PCB ProjectChangeBill
      * @param projectChangeDTO 参数
@@ -314,12 +317,14 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.PMS_XMXX_CHANGE", "DJBH",
+                mlid, jdshtj, kjnd, gsdm);
     }
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon("DJBH",
+                mlid, shtj, kjnd, gsdm);
     }
 
     @Override

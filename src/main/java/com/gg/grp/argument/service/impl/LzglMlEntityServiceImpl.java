@@ -30,6 +30,7 @@ import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.service.PubObjFlowEntityService;
@@ -63,6 +64,8 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
     private LzglMlEDMapStruct lzglMlEDMapStruct;
     @Autowired
     private LzglMlDVMapStruct lzglMlDVMapStruct;
+    @Autowired
+    private CommonAuditMapper commonAuditMapper;
     @Autowired
     private LzglXmxxDVMapStruct lzglXmxxDVMapStruct;
     @Autowired
@@ -360,12 +363,14 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
+        return commonAuditMapper.validAuditNodeCommon("LZGL_ML", "DJBH",
+                mlid, jdshtj, kjnd, gsdm);
     }
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon("XMBH",
+                mlid, shtj, kjnd, gsdm);
     }
 
     @Override

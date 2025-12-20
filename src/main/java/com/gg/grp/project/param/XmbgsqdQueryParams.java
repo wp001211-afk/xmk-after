@@ -64,6 +64,12 @@ public class XmbgsqdQueryParams {
     private LocalDateTime endTime;
 
     /**
+     * 关键字（模糊查询单据编号、项目编号、项目名称）
+     */
+    @JSONField(name = "keyword")
+    private String keyword;
+
+    /**
      * 当前页码
      */
     @JSONField(name = "pageNum")

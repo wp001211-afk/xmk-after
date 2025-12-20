@@ -169,6 +169,23 @@ public class PmsXmbgsqdController {
     }
 
     /**
+     * 根据项目编号查询变更申请单集合
+     * @param xmbh 项目编号
+     * @return 变更申请单集合
+     */
+    @Operation(summary = "根据项目编号查询变更申请单集合", description = "根据项目编号查询该项目的所有变更申请单")
+    @RequestMapping(value = "/findByXmbh", method = {RequestMethod.POST})
+    public Result<List<PmsXmbgsqdVO>> findByXmbh(@RequestParam String xmbh) {
+        try {
+            List<PmsXmbgsqdDTO> dtoList = xmbgsqdEntityService.findByXmbh(xmbh);
+            List<PmsXmbgsqdVO> voList = xmbgsqdDVMapStruct.toVO(dtoList);
+            return Result.success(voList);
+        } catch (Exception e) {
+            throw new GlobalException("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
      * 修改项目变更申请单
      * @param param 项目变更申请单参数
      * @return 修改结果

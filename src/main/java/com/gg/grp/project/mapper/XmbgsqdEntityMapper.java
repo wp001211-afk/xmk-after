@@ -54,5 +54,15 @@ public interface XmbgsqdEntityMapper extends BaseMapper<PmsXmbgsqdEntity> {
     List<PmsXmbgsqdDTO> queryList(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
                                    @Param("p") XmbgsqdQueryParams queryParams);
 
+    /**
+     * 根据项目编号查询变更申请单集合
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param xmbh 项目编号
+     * @return 变更申请单DTO列表
+     */
+    List<PmsXmbgsqdDTO> findByXmbh(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                                    @Param("xmbh") String xmbh);
+
 }
 

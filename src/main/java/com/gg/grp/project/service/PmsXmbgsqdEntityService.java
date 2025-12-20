@@ -6,6 +6,8 @@ import com.gg.grp.project.dto.PmsXmbgsqdDTO;
 import com.gg.grp.project.model.PmsXmbgsqdEntity;
 import com.gg.grp.project.param.XmbgsqdQueryParams;
 
+import java.util.List;
+
 /**
  * 项目变更申请单 Service
  */
@@ -44,5 +46,12 @@ public interface PmsXmbgsqdEntityService extends IService<PmsXmbgsqdEntity> {
      * @return 分页结果
      */
     PageInfo<PmsXmbgsqdDTO> queryList(XmbgsqdQueryParams queryParams);
+    
+    /**
+     * 根据项目编号查询变更申请单集合
+     * @param xmbh 项目编号
+     * @return 变更申请单DTO列表
+     */
+    List<PmsXmbgsqdDTO> findByXmbh(String xmbh);
 }
 

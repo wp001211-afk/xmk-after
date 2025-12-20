@@ -15,6 +15,7 @@ import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
@@ -59,6 +60,8 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
     private SgProcurementInformationEntityMapper sgProcurementInformationEntityMapper;
     @Autowired
     private AttachmentService attachmentService;
+    @Autowired
+    private CommonAuditMapper commonAuditMapper;
     /**
      * 分页查询确认书下达表列表
      *
@@ -360,12 +363,14 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
     }
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.CONFIRMATION_NOTICE", "DJBH",
+                mlid, jdshtj, kjnd, gsdm);
     }
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon("DJBH",
+                mlid, shtj, kjnd, gsdm);
     }
 
     @Override
