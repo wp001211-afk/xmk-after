@@ -310,8 +310,7 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return commonAuditMapper.findAuditorInfoCommon("XMBH",
-                mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon(mlid, shtj, kjnd, gsdm);
     }
 
     @Override

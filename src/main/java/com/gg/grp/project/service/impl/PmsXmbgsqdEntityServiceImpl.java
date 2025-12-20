@@ -348,8 +348,7 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return commonAuditMapper.findAuditorInfoCommon("XMBH",
-                mlid, shtj, kjnd, gsdm);
+        return commonAuditMapper.findAuditorInfoCommon(mlid, shtj, kjnd, gsdm);
     }
 
     @Override

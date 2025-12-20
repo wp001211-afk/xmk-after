@@ -35,15 +35,14 @@ public interface CommonAuditMapper {
 
     /**
      * 查找审核人信息（通用方法）
-     * @param pkField 主键字段名
+     * 固定使用 DJBH（单据编号）作为查询条件
      * @param mlid 模块ID/单据编号
      * @param con SQL条件（完整的子查询）
      * @param kjnd 会计年度
      * @param gsdm 公司代码
      * @return 审核人信息
      */
-    JSONObject findAuditorInfoCommon(@Param("pkField") String pkField,
-                                     @Param("mlid") String mlid,
+    JSONObject findAuditorInfoCommon(@Param("mlid") String mlid,
                                      @Param("con") String con,
                                      @Param("kjnd") String kjnd,
                                      @Param("gsdm") String gsdm);
