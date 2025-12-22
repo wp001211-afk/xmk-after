@@ -1,31 +1,19 @@
 package com.gg.grp.project.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.github.pagehelper.PageInfo;
 import com.gg.grp.project.dto.PmsXmbgsqdDTO;
 import com.gg.grp.project.model.PmsXmbgsqdEntity;
+import com.gg.grp.project.param.XmbgsqdBillParam;
 import com.gg.grp.project.param.XmbgsqdQueryParams;
+import com.github.pagehelper.PageInfo;
 
 import java.util.List;
 
 /**
  * 项目变更申请单 Service
+ * @author 123
  */
 public interface PmsXmbgsqdEntityService extends IService<PmsXmbgsqdEntity> {
-    
-    /**
-     * 插入项目变更申请单
-     * @param xmbgsqdDTO 参数
-     * @return 项目变更申请单DTO
-     */
-    PmsXmbgsqdDTO insert(PmsXmbgsqdDTO xmbgsqdDTO);
-    
-    /**
-     * 更新项目变更申请单
-     * @param xmbgsqdDTO 参数
-     * @return 项目变更申请单DTO
-     */
-    PmsXmbgsqdDTO update(PmsXmbgsqdDTO xmbgsqdDTO);
     
     /**
      * 根据单据编号查询
@@ -53,5 +41,26 @@ public interface PmsXmbgsqdEntityService extends IService<PmsXmbgsqdEntity> {
      * @return 变更申请单DTO列表
      */
     List<PmsXmbgsqdDTO> findByXmbh(String xmbh);
+
+    /**
+     * 根据单据编号查询项目变更申请单整单信息
+     * @param djbh 单据编号
+     * @return 项目变更申请单整单参数
+     */
+    XmbgsqdBillParam findBillByDjbh(String djbh);
+
+    /**
+     * 保存项目变更申请单整单
+     * @param param 整单参数
+     * @return 保存后的整单参数
+     */
+    XmbgsqdBillParam saveBill(XmbgsqdBillParam param);
+
+    /**
+     * 修改项目变更申请单整单
+     * @param param 整单参数
+     * @return 修改后的整单参数
+     */
+    XmbgsqdBillParam updateBill(XmbgsqdBillParam param);
 }
 
