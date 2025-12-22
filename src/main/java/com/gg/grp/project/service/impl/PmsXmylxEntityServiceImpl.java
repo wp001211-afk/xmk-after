@@ -26,6 +26,7 @@ import java.util.Map;
 
 /**
  * 项目预立项Service实现
+ *
  * @author: shan
  * @description 针对表【PMS_XMYLX(项目预立项表)】的数据库操作Service实现
  * @createDate 2025-11-14
@@ -119,7 +120,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
         LambdaUpdateWrapper<PmsXmylxEntity> ew = new LambdaUpdateWrapper<>();
-        ew .eq(PmsXmylxEntity::getXmbh, xmbh)
+        ew.eq(PmsXmylxEntity::getXmbh, xmbh)
                 .eq(PmsXmylxEntity::getGsdm, gsdm)
                 .eq(PmsXmylxEntity::getDel, 0)
                 .eq(PmsXmylxEntity::getKjnd, kjnd)
@@ -147,6 +148,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
 
     /**
      * 获取最新项目编号
+     *
      * @return
      */
     @Override
@@ -158,7 +160,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         params.put("kjnd", kjnd);
         Integer newXmlsh = baseMapper.getNewXmlsh(params);
 
-        if(newXmlsh == null) {
+        if (newXmlsh == null) {
             newXmbh = newXmbh.concat("000001");
         } else {
             newXmbh = newXmbh.concat(StringUtils.leftPad(String.valueOf(newXmlsh), 6, "0"));
@@ -174,7 +176,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         params.put("kjnd", kjnd);
         Integer newXmlsh = baseMapper.getNewXmlsh(params);
 
-        if(newXmlsh == null) {
+        if (newXmlsh == null) {
             newXmlsh = 1;
         }
         return newXmlsh;
@@ -185,7 +187,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         // 构建查询参数
         Map<String, Object> params = new HashMap<>();
         params.put("gsdm", LoginInfo.getCurrCorpCode());
-        
+
         // 添加查询条件
         if (StringUtils.isNotBlank(queryParams.getKjnd())) {
             params.put("kjnd", queryParams.getKjnd());
@@ -228,7 +230,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         PageHelper.startPage(queryParams.getPageNum(), queryParams.getPageSize());
         List<PmsXmylxEntity> entities = baseMapper.queryPreList(params);
         PageInfo<PmsXmylxEntity> pageInfo = new PageInfo<>(entities);
-        
+
         // 转换为DTO
         PageInfo<PmsXmylxDTO> result = new PageInfo<>();
         result.setTotal(pageInfo.getTotal());
@@ -236,13 +238,13 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         result.setPageSize(pageInfo.getPageSize());
         result.setPages(pageInfo.getPages());
         result.setList(pmsXmylxEDMapStruct.toDTO(entities));
-        
+
         return result;
     }
 
     @Override
     public List<ProjectStatisticsVO> queryProjectStatistics() {
-        return baseMapper.queryProjectStatistics();
+        return baseMapper.queryProjectStatistics(LoginInfo.getCurrEmployeeCode());
     }
 }
 

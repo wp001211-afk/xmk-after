@@ -312,6 +312,17 @@ public class RoleUserServiceImpl extends ServiceImpl<RoleUserMapper, GpmRoleUser
         moduleGivenDTO.setGsdm(LoginInfo.getCurrCorpCode());
 
         List<RoleUserListVO> resultList = baseMapper.queryRoleUserList(moduleGivenDTO);
+        resultList.forEach(item -> {
+            List<RoleUserListVO> dataNameList = baseMapper.queryDataNameList(item.getZydm());
+            if (!dataNameList.isEmpty()){
+                // 将dataname拼接成字符串
+                String datanameStr = dataNameList.stream()
+                        .map(RoleUserListVO::getDataname)
+                        .filter(StringUtils::isNotEmpty)
+                        .collect(Collectors.joining(","));
+                item.setDataname(datanameStr);
+            }
+        });
         return Result.success(resultList);
     }
 
@@ -341,7 +352,7 @@ public class RoleUserServiceImpl extends ServiceImpl<RoleUserMapper, GpmRoleUser
         List<JSONObject> gnflLists = baseMapper.getGNFLByRole(roleDto);
         //过滤角色权限项
         List<JSONObject> newGnflLists = gnflLists.stream().
-                filter(e -> e.getInteger("CODE") != 8013)
+                filter(e -> !e.getString("CODE") .contains("8013"))
                 .collect(Collectors.toList());
 
         List<JSONObject> resultList = new ArrayList<>();

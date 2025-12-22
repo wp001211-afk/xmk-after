@@ -79,7 +79,7 @@ public class DataPermissionController {
      */
     @PostMapping("/batchAssign")
     public Result<Map<String, Integer>> batchAssignDataPermission(@RequestBody @Validated BatchDataPermissionAssignDTO dto) {
-        BatchAssignResult result = gpmUserdataService.batchAssignDataPermission(dto.getZydmList(), dto.getDatacode());
+        BatchAssignResult result = gpmUserdataService.batchAssignDataPermission(dto.getZydmList(), dto.getDataCodeList());
         
         Map<String, Integer> resultMap = new HashMap<>(2);
         resultMap.put("successCount", result.getSuccessCount());

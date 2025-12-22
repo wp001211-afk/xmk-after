@@ -36,12 +36,15 @@
                     ROW_NUMBER() OVER (ORDER BY a.ROLECODE,a.zydm) as rownumber,
                     COUNT(1) OVER () as totalCount,
                     a.ROLECODE,a.zydm,zyxx.zyxm,bmxx.bmdm,
-                    bmxx.bmmc,data.DATACODE as datacode,data.DATANAME as dataname
+                    bmxx.bmmc
+--                     pysp.YEARLY_SPECIAL_PROJECT_ID as datacode,
+--                     pysp.TYPE_NAME as dataname
                 FROM gpm_roleuser a
                 LEFT JOIN PUBZYXX zyxx ON a.ZYDM = zyxx.zydm AND a.GSDM = zyxx.gsdm AND a.KJND = zyxx.kjnd
                 LEFT JOIN pubbmxx bmxx ON zyxx.BMDM = bmxx.bmdm AND zyxx.GSDM = bmxx.GSDM AND zyxx.KJND = bmxx.KJND
-                LEFT JOIN GPM_USERDATA userdata ON zyxx.zydm = userdata.zydm
-                LEFT JOIN GPM_DATA data ON userdata.DATACODE = data.DATACODE
+--                 LEFT JOIN GPM_USERDATA userdata ON zyxx.zydm = userdata.zydm
+--                 LEFT JOIN GPM_DATA data ON userdata.DATACODE = data.DATACODE
+--                 LEFT JOIN  PMS_YEARLY_SPECIAL_PROJECT pysp ON  userdata.DATACODE = pysp.YEARLY_SPECIAL_PROJECT_ID
                 WHERE a.GSDM = #{gsdm}
                 AND a.KJND = #{kjnd}
                 AND a.ROLECODE = #{roleCode}
@@ -70,6 +73,7 @@
             AND b.ROLECODE = #{roleCode}
         </if>
         WHERE a.CODE LIKE '80%'
+        ORDER BY a.CODE
     </select>
 
     <select id="queryUserAuthorizeList" resultType="java.lang.String">
@@ -79,5 +83,15 @@
         WHERE roleuser.GSDM = #{gsdm}
         AND roleuser.KJND = #{kjnd}
         AND roleuser.ZYDM = #{zydm}
+    </select>
+    <select id="queryDataNameList" resultType="com.gg.grp.base.model.vo.RoleUserListVO">
+        SELECT
+            userData.zydm,
+            pysr.TYPE_NAME AS dataname
+        FROM
+            GPM_USERDATA userData
+                LEFT JOIN PMS_YEARLY_SPECIAL_PROJECT pysr ON userData.DATACODE = pysr.YEARLY_SPECIAL_PROJECT_ID
+        WHERE
+            userData.ZYDM = #{zydm}
     </select>
 </mapper>

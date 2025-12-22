@@ -162,10 +162,12 @@
                                AND PYSP.KJND = PX.KJND
                                AND PYSP.GSDM = PX.GSDM
                                AND PX.DEL = 0
+                 LEFT JOIN GPM_USERDATA userData ON userData.DATACODE = PYSP.YEARLY_SPECIAL_PROJECT_ID
         WHERE PYSP.TYPE_NAME IS NOT NULL
           AND PYSP.DEL = 0
           AND PYSP.END_DATE IS NOT NULL
           AND TRUNC(TO_DATE(PYSP.END_DATE, 'YYYY-MM-DD')) &gt; TRUNC(SYSDATE)
+          AND userData.ZYDM = #{zydm}
         GROUP BY PYSP.KJND, PYSP.TYPE_NAME, PYSP.SPECIAL_PROJECT_NAME, PYSP.START_DATE, PYSP.END_DATE,
                  PYSP.OPERATION, PYSP.PLAN_OUTSIDE_APPLY
     </select>

@@ -35,4 +35,6 @@ public interface RoleUserMapper extends BaseMapper<GpmRoleUser> {
             @Param("kjnd") String kjnd,
             @Param("zydm") String zydm
     );
+
+    List<RoleUserListVO> queryDataNameList(@Param("zydm") String zydm);
 }

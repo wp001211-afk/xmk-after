@@ -31,8 +31,8 @@ public interface GpmUserdataService extends IService<GpmUserData> {
     /**
      * 批量为职员分配相同的数据权限
      * @param zydmList 职员代码列表
-     * @param datacode 数据权限代码
+     * @param dataCodeList 年度专项类型权限代码
      * @return 操作结果，包含成功数量和失败数量
      */
-    BatchAssignResult batchAssignDataPermission(List<String> zydmList, String datacode);
+    BatchAssignResult batchAssignDataPermission(List<String> zydmList, List<String> dataCodeList);
 } 

@@ -21,6 +21,6 @@ public class BatchDataPermissionAssignDTO {
     /**
      * 数据权限代码
      */
-    @NotBlank(message = "数据权限代码不能为空")
-    private String datacode;
+    @NotEmpty(message = "专项类型代码不能为空")
+    private List<String> dataCodeList;
 } 
