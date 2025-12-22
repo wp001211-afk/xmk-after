@@ -9,9 +9,10 @@ import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.mapper.AttachmentRelMapper;
+import com.gg.grp.base.model.pojo.GpmAttachmentRel;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
-import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.param.AuditParam;
@@ -71,6 +72,8 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
     private PmsGroupMemberEntityService pmsGroupMemberEntityService;
     @Autowired
     private AttachmentService attachmentService;
+    @Autowired
+    private AttachmentRelMapper attachmentRelMapper;
     @Autowired
     private CommonAuditMapper commonAuditMapper;
 
@@ -239,43 +242,33 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
     public void updateProjectInfo(PmsXmbgsqdDTO xmbgsqdDTO) {
         // 获取项目信息
         PmsXmxxDTO pmsXmxxDTO = pmsXmxxEntityService.findByXmbh(xmbgsqdDTO.getXmbh());
-        
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        String xmbh = pmsXmxxDTO.getXmbh();
+
         // 更新负责人
         if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxFzr())) {
             pmsXmxxDTO.setXmfzrdm(xmbgsqdDTO.getXXmfzrdm());
             pmsXmxxDTO.setXmfzrmc(xmbgsqdDTO.getXXmfzrmc());
         }
-        
+
         // 更新资金预算
         if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxZjys())) {
             pmsXmxxDTO.setZjjhys(xmbgsqdDTO.getXXmys());
         }
-        
-        // 更新申报书和建设方案附件标识
-        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxSbs()) || Boolean.TRUE.equals(xmbgsqdDTO.getBgxxJsfa())) {
-            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(
-                    BillnoType.BGD.getModCode(), xmbgsqdDTO.getDjbh(), null, null);
-            
-            boolean sfscsbs = false;
-            boolean sfscjsfa = false;
-            for (AttachmentVO model : attachmentVOS) {
-                if ("申报书".equals(model.getLevelTwoType())) {
-                    sfscsbs = true;
-                }
-                if ("建设方案".equals(model.getLevelTwoType())) {
-                    sfscjsfa = true;
-                }
-            }
-            
-            if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxSbs())) {
-                pmsXmxxDTO.setSfscsbs(sfscsbs);
-            }
-            if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxJsfa())) {
-                pmsXmxxDTO.setSfscjsfa(sfscjsfa);
-            }
-            
-            // 将附件关联到项目
-            UpdateAttachmentRelUtils.updateRel(BillnoType.PMS, pmsXmxxDTO.getXmbh());
+
+        // 如果变更申报书，处理申报书附件
+        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxSbs())
+                && Boolean.TRUE.equals(pmsXmxxDTO.getSfscsbs())) {
+            replaceAttachmentFromBgdToPms(
+                    xmbgsqdDTO.getDjbh(), xmbh, gsdm, kjnd, "现申报书", "申报书");
+        }
+
+        // 如果变更建设方案，处理建设方案附件
+        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxJsfa())
+                && Boolean.TRUE.equals(pmsXmxxDTO.getSfscjsfa())) {
+            replaceAttachmentFromBgdToPms(
+                    xmbgsqdDTO.getDjbh(), xmbh, gsdm, kjnd, "现建设方案", "建设方案");
         }
         
         // 更新建设小组成员
@@ -342,7 +335,7 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return commonAuditMapper.validAuditNodeCommon("JSXMK.PMS_XMBGSQD", "DJBH",
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.PMS_XMBGSQD",
                 mlid, jdshtj, kjnd, gsdm);
     }
 
@@ -457,6 +450,52 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
             checkBillVO.setBillTypeId(BillnoType.BGD.getBillType());
             return checkBillVO;
         }).collect(Collectors.toList());
+    }
+
+    /**
+     * 将BGD中的附件替换PMS中的附件
+     *
+     * @param bgdDjbh         BGD单据编号
+     * @param xmbh            项目编号（PMS单据编号）
+     * @param gsdm            公司代码
+     * @param kjnd            会计年度
+     * @param bgdLevelTwoType BGD中的二级附件类型（如"现申报书"、"现建设方案"）
+     * @param pmsLevelTwoType PMS中的二级附件类型（如"申报书"、"建设方案"）
+     */
+    private void replaceAttachmentFromBgdToPms(String bgdDjbh, String xmbh, String gsdm, String kjnd,
+                                               String bgdLevelTwoType, String pmsLevelTwoType) {
+        // 查询BGD中的附件
+        List<AttachmentVO> bgdAttachmentList = attachmentService.queryAttachmentsByBill(
+                BillnoType.BGD.getModCode(), bgdDjbh, "项目变更", bgdLevelTwoType);
+
+        // 删除PMS中原来的附件关联
+        LambdaUpdateWrapper<GpmAttachmentRel> deleteWrapper = new LambdaUpdateWrapper<>();
+        deleteWrapper.eq(GpmAttachmentRel::getGsdm, gsdm)
+                .eq(GpmAttachmentRel::getKjnd, kjnd)
+                .eq(GpmAttachmentRel::getDjlx, BillnoType.PMS.getModCode())
+                .eq(GpmAttachmentRel::getDjh, xmbh)
+                .eq(GpmAttachmentRel::getLevelTwoType, pmsLevelTwoType)
+                .set(GpmAttachmentRel::isDel, true);
+        attachmentRelMapper.update(null, deleteWrapper);
+
+        // 将BGD中的附件关联到PMS，类型改为PMS的类型
+        if (bgdAttachmentList != null && !bgdAttachmentList.isEmpty()) {
+            for (AttachmentVO attachment : bgdAttachmentList) {
+                if (attachment != null && attachment.getFjid() != null) {
+                    GpmAttachmentRel rel = new GpmAttachmentRel();
+                    rel.setRelid(java.util.UUID.randomUUID().toString().replace("-", ""));
+                    rel.setFjid(attachment.getFjid());
+                    rel.setGsdm(gsdm);
+                    rel.setKjnd(kjnd);
+                    rel.setDjlx(BillnoType.PMS.getModCode());
+                    rel.setDjh(xmbh);
+                    rel.setLevelOneType("项目申报");
+                    rel.setLevelTwoType(pmsLevelTwoType);
+                    rel.setDel(false);
+                    attachmentRelMapper.insert(rel);
+                }
+            }
+        }
     }
 }
 

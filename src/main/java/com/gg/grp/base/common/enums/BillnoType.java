@@ -16,6 +16,10 @@ import java.util.stream.Stream;
 public enum BillnoType {
 
     /**
+     * 项目备选单
+     */
+    PMB(100, "PMB", "PMB", "项目备选单","pmb-01"),
+    /**
      * 项目申报
      */
     PMS(101, "PMS", "PMS", "项目申报单","pms-01"),

@@ -2,6 +2,7 @@ package com.gg.grp.project.vo;
 
 import com.alibaba.fastjson.annotation.JSONField;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -258,6 +259,95 @@ public class PmsXmylxVO {
     @Schema(description = "备注")
     @JSONField(name = "remark")
     private String remark;
+
+    /**
+     * 备选项目（0否 1是）
+     */
+    @Schema(description = "备选项目（0否 1是）")
+    @JSONField(name = "bxxm")
+    private Boolean bxxm;
+
+    /**
+     * 送审人ID
+     */
+    @Schema(description = "送审人ID")
+    @JSONField(name = "ssrid")
+    private String ssrid;
+
+    /**
+     * 送审人名称
+     */
+    @Schema(description = "送审人名称")
+    @JSONField(name = "ssrmc")
+    private String ssrmc;
+
+    /**
+     * 送审日期
+     */
+    @Schema(description = "送审日期")
+    @JSONField(name = "ssrq")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    private java.time.LocalDateTime ssrq;
+
+    /**
+     * 审核流程代码
+     */
+    @Schema(description = "审核流程代码")
+    @JSONField(name = "flowCode")
+    private String flowCode;
+
+    /**
+     * 当前审核节点
+     */
+    @Schema(description = "当前审核节点")
+    @JSONField(name = "currentShjd")
+    private Integer currentShjd;
+
+    /**
+     * 下一审核节点
+     */
+    @Schema(description = "下一审核节点")
+    @JSONField(name = "nextShjd")
+    private Integer nextShjd;
+
+    /**
+     * 审核人ID
+     */
+    @Schema(description = "审核人ID")
+    @JSONField(name = "shrid")
+    private String shrid;
+
+    /**
+     * 审核人名称
+     */
+    @Schema(description = "审核人名称")
+    @JSONField(name = "shrmc")
+    private String shrmc;
+
+    /**
+     * 审核日期
+     */
+    @Schema(description = "审核日期")
+    @JSONField(name = "shrq")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    private java.time.LocalDateTime shrq;
+
+    /**
+     * 审核状态（1已保存，2已提交，3审核中，4已终审，5已退回，6已暂存）
+     */
+    @Schema(description = "审核状态（1已保存，2已提交，3审核中，4已终审，5已退回，6已暂存）")
+    @JSONField(name = "shzt")
+    private Integer shzt;
+
+    /**
+     * 状态
+     */
+    @JSONField(name = "state",deserializeUsing = BillCheckStatusJsonDeserializer.class)
+    @Schema(description = "状态")
+    private String state;
+
 }
 
 

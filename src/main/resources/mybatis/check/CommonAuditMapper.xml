@@ -4,11 +4,11 @@
 
     <!-- 验证审核节点 -->
     <select id="validAuditNodeCommon" resultType="java.lang.Boolean">
-        select case when count(distinct ml.${pkField}) = 1 then 1 else 0 end
+        select case when count(distinct ml.DJBH) = 1 then 1 else 0 end
         from ${tableName} ml
         left join PUBBMXX sbbm ON ml.gsdm = sbbm.gsdm and ml.kjnd = sbbm.kjnd and ml.TBBMDM = sbbm.bmdm
         left join pubzyxx sbzy ON sbbm.gsdm = sbzy.gsdm and sbbm.kjnd = sbzy.kjnd and sbbm.fzrdm = sbzy.zydm
-        where ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd} and ml.${pkField} = #{mlid}
+        where ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd} and ml.DJBH = #{mlid}
         <if test="con != null and con != ''">
             and (${con})
         </if>

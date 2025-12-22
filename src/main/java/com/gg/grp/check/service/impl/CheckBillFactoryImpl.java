@@ -19,6 +19,9 @@ public class CheckBillFactoryImpl implements CheckBillFactory {
     public CheckBillMet createBill(BillnoType billType) {
         CheckBillMet checkBillMet;
         switch (billType){
+            case PMB:
+                checkBillMet = SpringUtils.getBean("pmsXmylxEntityServiceImpl");
+                break;
             case PMS:
                 checkBillMet = SpringUtils.getBean("projectQryServiceImpl");
                 break;

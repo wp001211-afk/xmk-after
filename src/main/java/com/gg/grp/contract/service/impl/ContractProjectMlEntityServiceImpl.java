@@ -328,7 +328,7 @@ public class ContractProjectMlEntityServiceImpl extends ServiceImpl<ContractProj
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return commonAuditMapper.validAuditNodeCommon("JSXMK.CONTRACT_PROJECT_ML", "DJBH",
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.CONTRACT_PROJECT_ML",
                 mlid, jdshtj, kjnd, gsdm);
     }
 

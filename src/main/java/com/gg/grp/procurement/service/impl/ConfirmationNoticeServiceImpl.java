@@ -363,7 +363,7 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
     }
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return commonAuditMapper.validAuditNodeCommon("JSXMK.CONFIRMATION_NOTICE", "DJBH",
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.CONFIRMATION_NOTICE",
                 mlid, jdshtj, kjnd, gsdm);
     }
 

@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 项目预立项表
+ * @author 123
  * @TableName PMS_XMYLX
  */
 @TableName(value = "PMS_XMYLX")
@@ -237,6 +238,72 @@ public class PmsXmylxEntity {
      */
     @TableField(value = "REMARK")
     private String remark;
+
+    /**
+     * 备选项目（0否 1是）
+     */
+    @TableField(value = "BXXM")
+    private Boolean bxxm;
+
+    /**
+     * 送审人ID
+     */
+    @TableField(value = "SSRID")
+    private String ssrid;
+
+    /**
+     * 送审人名称
+     */
+    @TableField(value = "SSRMC")
+    private String ssrmc;
+
+    /**
+     * 送审日期
+     */
+    @TableField(value = "SSRQ")
+    private LocalDateTime ssrq;
+
+    /**
+     * 审核流程代码
+     */
+    @TableField(value = "FLOW_CODE")
+    private String flowCode;
+
+    /**
+     * 当前审核节点
+     */
+    @TableField(value = "CURRENT_SHJD")
+    private Integer currentShjd;
+
+    /**
+     * 下一审核节点
+     */
+    @TableField(value = "NEXT_SHJD")
+    private Integer nextShjd;
+
+    /**
+     * 审核人ID
+     */
+    @TableField(value = "SHRID")
+    private String shrid;
+
+    /**
+     * 审核人名称
+     */
+    @TableField(value = "SHRMC")
+    private String shrmc;
+
+    /**
+     * 审核日期
+     */
+    @TableField(value = "SHRQ")
+    private LocalDateTime shrq;
+
+    /**
+     * 审核状态（1已保存，2已提交，3审核中，4已终审，5已退回，6已暂存）
+     */
+    @TableField(value = "SHZT")
+    private Integer shzt;
 
     /**
      * 创建人ID

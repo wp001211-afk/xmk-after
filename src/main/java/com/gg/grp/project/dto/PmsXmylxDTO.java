@@ -196,6 +196,61 @@ public class PmsXmylxDTO {
     private String remark;
 
     /**
+     * 备选项目（0否 1是）
+     */
+    private Boolean bxxm;
+
+    /**
+     * 送审人ID
+     */
+    private String ssrid;
+
+    /**
+     * 送审人名称
+     */
+    private String ssrmc;
+
+    /**
+     * 送审日期
+     */
+    private LocalDateTime ssrq;
+
+    /**
+     * 审核流程代码
+     */
+    private String flowCode;
+
+    /**
+     * 当前审核节点
+     */
+    private Integer currentShjd;
+
+    /**
+     * 下一审核节点
+     */
+    private Integer nextShjd;
+
+    /**
+     * 审核人ID
+     */
+    private String shrid;
+
+    /**
+     * 审核人名称
+     */
+    private String shrmc;
+
+    /**
+     * 审核日期
+     */
+    private LocalDateTime shrq;
+
+    /**
+     * 审核状态（1已保存，2已提交，3审核中，4已终审，5已退回，6已暂存）
+     */
+    private Integer shzt;
+
+    /**
      * 创建人ID
      */
     private String createPeopleId;

@@ -176,6 +176,28 @@ public class PmsXmylxController {
         List<ProjectStatisticsVO> stats = pmsXmylxEntityService.queryProjectStatistics();
         return Result.success(stats);
     }
+
+    /**
+     * 查询项目备选单列表
+     * 查询条件：bxxm为否的数据，或bxxm为是且审核状态是已终审的数据
+     * @param queryParams 查询参数
+     * @return 分页结果
+     */
+    @Operation(summary = "查询项目备选单列表", description = "查询bxxm为否的数据，或bxxm为是且审核状态是已终审的数据")
+    @RequestMapping(value = "/queryBxxmList", method = {RequestMethod.POST})
+    public Result<PageInfo<PmsXmylxVO>> queryBxxmList(@RequestBody ProjectPreQueryParams queryParams) {
+        PageInfo<PmsXmylxDTO> pageInfo = pmsXmylxEntityService.queryBxxmList(queryParams);
+        
+        // 转换为VO
+        PageInfo<PmsXmylxVO> result = new PageInfo<>();
+        result.setTotal(pageInfo.getTotal());
+        result.setPageNum(pageInfo.getPageNum());
+        result.setPageSize(pageInfo.getPageSize());
+        result.setPages(pageInfo.getPages());
+        result.setList(pmsXmylxDVMapStruct.toVO(pageInfo.getList()));
+        
+        return Result.success(result);
+    }
 }
 
 

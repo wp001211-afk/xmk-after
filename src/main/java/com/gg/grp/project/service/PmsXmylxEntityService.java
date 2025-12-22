@@ -1,12 +1,12 @@
 package com.gg.grp.project.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.project.dto.PmsXmylxDTO;
 import com.gg.grp.project.model.PmsXmylxEntity;
 import com.gg.grp.project.param.ProjectPreQueryParams;
 import com.gg.grp.project.vo.ProjectStatisticsVO;
 import com.github.pagehelper.PageInfo;
-import io.lettuce.core.ConnectionId;
 
 import java.util.List;
 
@@ -16,7 +16,7 @@ import java.util.List;
  * @description 针对表【PMS_XMYLX(项目预立项表)】的数据库操作Service
  * @createDate 2025-11-14
  */
-public interface PmsXmylxEntityService extends IService<PmsXmylxEntity> {
+public interface PmsXmylxEntityService extends IService<PmsXmylxEntity>, ProjectUpdateAudit {
 
     /**
      * 保存项目预立项信息
@@ -92,4 +92,12 @@ public interface PmsXmylxEntityService extends IService<PmsXmylxEntity> {
      * @return 项目统计列表
      */
     List<ProjectStatisticsVO> queryProjectStatistics();
+
+    /**
+     * 查询项目备选单列表
+     * 查询条件：bxxm为否的数据，或bxxm为是且审核状态是已终审的数据
+     * @param queryParams 查询参数
+     * @return 分页结果
+     */
+    PageInfo<PmsXmylxDTO> queryBxxmList(ProjectPreQueryParams queryParams);
 }

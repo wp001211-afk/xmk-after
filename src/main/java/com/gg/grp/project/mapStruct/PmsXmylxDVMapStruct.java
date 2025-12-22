@@ -44,6 +44,7 @@ public interface PmsXmylxDVMapStruct extends DtoMapper<PmsXmylxDTO, PmsXmylxVO> 
     @Override
     @Mapping(target = "xmxzdm", source = "xmxzdm", qualifiedByName = "stringToList")
     @Mapping(target = "xmxzmc", source = "xmxzmc", qualifiedByName = "stringToList")
+    @Mapping(target = "state",source = "shzt")
     PmsXmylxVO toVO(PmsXmylxDTO dto);
 
     @Override

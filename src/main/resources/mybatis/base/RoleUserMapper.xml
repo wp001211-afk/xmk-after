@@ -70,6 +70,7 @@
             AND b.ROLECODE = #{roleCode}
         </if>
         WHERE a.CODE LIKE '80%'
+        ORDER BY a.CODE
     </select>
 
     <select id="queryUserAuthorizeList" resultType="java.lang.String">
