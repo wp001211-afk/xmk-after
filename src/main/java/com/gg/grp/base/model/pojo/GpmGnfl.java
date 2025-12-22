@@ -31,4 +31,10 @@ public class GpmGnfl {
      */
     @TableField("MODULECODE")
     private String modulecode;
+
+    /**
+     * 功能状态：1-启用，0-停用
+     */
+    @TableField("STATUS")
+    private String status;
 }

@@ -340,13 +340,12 @@ public class RoleUserServiceImpl extends ServiceImpl<RoleUserMapper, GpmRoleUser
     public Result queryRolePermissions(RoleDto roleDto) {
         List<JSONObject> gnflLists = baseMapper.getGNFLByRole(roleDto);
         //过滤角色权限项
-        List<JSONObject> newGnflLists = gnflLists.stream().
-                filter(e -> e.getInteger("CODE") != 8013)
-                .collect(Collectors.toList());
-
+//        List<JSONObject> newGnflLists = gnflLists.stream().
+//                filter(e -> e.getInteger("CODE") != 8014)
+//                .collect(Collectors.toList());
         List<JSONObject> resultList = new ArrayList<>();
 
-        newGnflLists.forEach(e->{
+        gnflLists.forEach(e->{
 
             JSONObject json = new JSONObject();
             json.put("pId",e.getString("PCODE"));

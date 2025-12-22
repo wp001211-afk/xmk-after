@@ -83,168 +83,6 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
     @Autowired
     private CommonAuditMapper commonAuditMapper;
 
-    @Transactional(rollbackFor = Exception.class)
-    public PmsXmbgsqdDTO insert(PmsXmbgsqdDTO xmbgsqdDTO) {
-        // 校验变更选项不能为空
-        validateChangeOptions(xmbgsqdDTO);
-
-        String djbh = selectMaxDjbh();
-        xmbgsqdDTO.setDjbh(djbh);
-        xmbgsqdDTO.setGsdm(LoginInfo.getCurrCorpCode());
-        xmbgsqdDTO.setKjnd(LoginInfo.getCurrAccountantYear());
-        xmbgsqdDTO.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
-        xmbgsqdDTO.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
-        xmbgsqdDTO.setCreateTime(LocalDateTime.now());
-        xmbgsqdDTO.setSqrdm(LoginInfo.getCurrEmployeeCode());
-        xmbgsqdDTO.setSqrmc(LoginInfo.getCurrEmployeeName());
-        xmbgsqdDTO.setSqrq(LocalDateTime.now());
-        xmbgsqdDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
-        xmbgsqdDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
-        xmbgsqdDTO.setShzt(1);
-        xmbgsqdDTO.setDel(false);
-        
-        PmsXmbgsqdEntity entity = xmbgsqdEDMapStruct.toEntity(xmbgsqdDTO);
-        boolean save = save(entity);
-        if (save) {
-            return selectByDjbh(djbh);
-        } else {
-            throw new GlobalException("保存失败");
-        }
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public PmsXmbgsqdDTO update(PmsXmbgsqdDTO xmbgsqdDTO) {
-        // 校验变更选项不能为空
-        validateChangeOptions(xmbgsqdDTO);
-
-        xmbgsqdDTO.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
-        xmbgsqdDTO.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
-        xmbgsqdDTO.setUpdateTime(LocalDateTime.now());
-        
-        PmsXmbgsqdEntity entity = xmbgsqdEDMapStruct.toEntity(xmbgsqdDTO);
-        updateById(entity);
-        return selectByDjbh(xmbgsqdDTO.getDjbh());
-    }
-
-    @Override
-    public PmsXmbgsqdDTO selectByDjbh(String djbh) {
-        PmsXmbgsqdEntity entity = getOne(new LambdaQueryWrapper<PmsXmbgsqdEntity>()
-                .eq(PmsXmbgsqdEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmbgsqdEntity::getKjnd, LoginInfo.getCurrAccountantYear())
-                .eq(PmsXmbgsqdEntity::getDel, false)
-                .eq(PmsXmbgsqdEntity::getDjbh, djbh));
-        return xmbgsqdEDMapStruct.toDTO(entity);
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteByDjbh(String djbh) {
-        LambdaUpdateWrapper<PmsXmbgsqdEntity> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmsXmbgsqdEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmbgsqdEntity::getKjnd, LoginInfo.getCurrAccountantYear())
-                .eq(PmsXmbgsqdEntity::getDel, false)
-                .eq(PmsXmbgsqdEntity::getDjbh, djbh)
-                .set(PmsXmbgsqdEntity::getDel, true)
-                .set(PmsXmbgsqdEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
-                .set(PmsXmbgsqdEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())
-                .set(PmsXmbgsqdEntity::getDelTime, LocalDateTime.now());
-        update(wrapper);
-    }
-
-    public String selectMaxDjbh() {
-        String gsdm = LoginInfo.getCurrCorpCode();
-        String kjnd = LoginInfo.getCurrAccountantYear();
-        String busiDate = LoginInfo.getCurrBusiDate();
-
-        if (busiDate == null) {
-            throw new IllegalStateException("业务日期不能为空");
-        }
-        busiDate = busiDate.replace("-", "");
-        busiDate = busiDate.substring(0, 8);
-        StringBuilder bef = new StringBuilder("BGD");
-        LambdaQueryWrapper<PmsXmbgsqdEntity> ew = new LambdaQueryWrapper<>();
-        int maxBillCode = 0;
-        ew.eq(PmsXmbgsqdEntity::getGsdm, gsdm)
-                .eq(PmsXmbgsqdEntity::getKjnd, kjnd)
-                .likeRight(PmsXmbgsqdEntity::getDjbh, bef.append(busiDate))
-                .orderByDesc(PmsXmbgsqdEntity::getDjbh);
-
-        List<PmsXmbgsqdEntity> list = list(ew);
-        if (!list.isEmpty()) {
-            PmsXmbgsqdEntity entity = list.get(0);
-            maxBillCode = Integer.parseInt(entity.getDjbh().substring(entity.getDjbh().length() - 3));
-        }
-        int newBillCode = maxBillCode + 1;
-        String billCode = String.format("%03d", newBillCode);
-        return bef.append(billCode).toString();
-    }
-
-    @Override
-    public PageInfo<PmsXmbgsqdDTO> queryList(XmbgsqdQueryParams queryParams) {
-        // 执行分页查询
-        PageHelper.startPage(queryParams.getPageNum(), queryParams.getPageSize());
-        List<PmsXmbgsqdDTO> dtoList = baseMapper.queryList(
-                LoginInfo.getCurrCorpCode(),
-                LoginInfo.getCurrAccountantYear(),
-                queryParams
-        );
-        PageInfo<PmsXmbgsqdDTO> pageInfo = new PageInfo<>(dtoList);
-
-        return pageInfo;
-    }
-
-    @Override
-    public List<PmsXmbgsqdDTO> findByXmbh(String xmbh) {
-        return baseMapper.findByXmbh(
-                LoginInfo.getCurrCorpCode(),
-                LoginInfo.getCurrAccountantYear(),
-                xmbh
-        );
-    }
-
-    @Override
-    public XmbgsqdBillParam findBillByDjbh(String djbh) {
-        PmsXmbgsqdDTO xmbgsqdDTO = selectByDjbh(djbh);
-        if (xmbgsqdDTO == null) {
-            throw new GlobalException("项目变更申请单不存在");
-        }
-        PmsXmbgsqdVO xmbgsqdVO = xmbgsqdDVMapStruct.toVO(xmbgsqdDTO);
-
-        // 获取变更后的项目建设小组成员
-        List<PmsXmbgxzDTO> xmbgxzDTOList = xmbgxzEntityService.findByDjbh(djbh);
-        List<PmsXmbgxzVO> pmsXmbgxzVOList = xmbgxzDVMapStruct.toVO(xmbgxzDTOList);
-
-        // 获取变更前的项目建设小组成员（当前项目小组成员）
-        List<PmsGroupMemberDTO> beforeGroupMemberDTOList = pmsGroupMemberEntityService.findByBid(xmbgsqdDTO.getXmbh());
-        List<PmsGroupMemberVO> beforeGroupMemberVOList = pmsGroupMemberDVMapStruct.toVO(beforeGroupMemberDTOList);
-
-        // 查询原申报书附件列表
-        List<AttachmentVO> ysbsList = attachmentService.queryAttachmentsByBill(
-                BillnoType.BGD.getModCode(), djbh, "项目变更", "原申报书");
-
-        // 查询现申报书附件列表
-        List<AttachmentVO> xsbsList = attachmentService.queryAttachmentsByBill(
-                BillnoType.BGD.getModCode(), djbh, "项目变更", "现申报书");
-
-        // 查询原建设方案附件列表
-        List<AttachmentVO> yjsfaList = attachmentService.queryAttachmentsByBill(
-                BillnoType.BGD.getModCode(), djbh, "项目变更", "原建设方案");
-
-        // 查询现建设方案附件列表
-        List<AttachmentVO> xjsfaList = attachmentService.queryAttachmentsByBill(
-                BillnoType.BGD.getModCode(), djbh, "项目变更", "现建设方案");
-
-        XmbgsqdBillParam param = new XmbgsqdBillParam();
-        param.setXmbgsqdVO(xmbgsqdVO);
-        param.setXmbgxzList(pmsXmbgxzVOList);
-        param.setGroupMemberBeforeList(beforeGroupMemberVOList);
-        param.setYsbsList(ysbsList);
-        param.setXsbsList(xsbsList);
-        param.setYjsfaList(yjsfaList);
-        param.setXjsfaList(xjsfaList);
-        return param;
-    }
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public XmbgsqdBillParam saveBill(XmbgsqdBillParam param) {
@@ -326,6 +164,97 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
     }
 
     @Override
+    public XmbgsqdBillParam findBillByDjbh(String djbh) {
+        PmsXmbgsqdDTO xmbgsqdDTO = selectByDjbh(djbh);
+        if (xmbgsqdDTO == null) {
+            throw new GlobalException("项目变更申请单不存在");
+        }
+        PmsXmbgsqdVO xmbgsqdVO = xmbgsqdDVMapStruct.toVO(xmbgsqdDTO);
+
+        // 获取变更后的项目建设小组成员
+        List<PmsXmbgxzDTO> xmbgxzDTOList = xmbgxzEntityService.findByDjbh(djbh);
+        List<PmsXmbgxzVO> pmsXmbgxzVOList = xmbgxzDVMapStruct.toVO(xmbgxzDTOList);
+
+        // 获取变更前的项目建设小组成员（当前项目小组成员）
+        List<PmsGroupMemberDTO> beforeGroupMemberDTOList = pmsGroupMemberEntityService.findByBid(xmbgsqdDTO.getXmbh());
+        List<PmsGroupMemberVO> beforeGroupMemberVOList = pmsGroupMemberDVMapStruct.toVO(beforeGroupMemberDTOList);
+
+        // 查询原申报书附件列表
+        List<AttachmentVO> ysbsList = attachmentService.queryAttachmentsByBill(
+                BillnoType.BGD.getModCode(), djbh, "项目变更", "原申报书");
+
+        // 查询现申报书附件列表
+        List<AttachmentVO> xsbsList = attachmentService.queryAttachmentsByBill(
+                BillnoType.BGD.getModCode(), djbh, "项目变更", "现申报书");
+
+        // 查询原建设方案附件列表
+        List<AttachmentVO> yjsfaList = attachmentService.queryAttachmentsByBill(
+                BillnoType.BGD.getModCode(), djbh, "项目变更", "原建设方案");
+
+        // 查询现建设方案附件列表
+        List<AttachmentVO> xjsfaList = attachmentService.queryAttachmentsByBill(
+                BillnoType.BGD.getModCode(), djbh, "项目变更", "现建设方案");
+
+        XmbgsqdBillParam param = new XmbgsqdBillParam();
+        param.setXmbgsqdVO(xmbgsqdVO);
+        param.setXmbgxzList(pmsXmbgxzVOList);
+        param.setGroupMemberBeforeList(beforeGroupMemberVOList);
+        param.setYsbsList(ysbsList);
+        param.setXsbsList(xsbsList);
+        param.setYjsfaList(yjsfaList);
+        param.setXjsfaList(xjsfaList);
+        return param;
+    }
+
+    @Override
+    public PageInfo<PmsXmbgsqdDTO> queryList(XmbgsqdQueryParams queryParams) {
+        // 执行分页查询
+        PageHelper.startPage(queryParams.getPageNum(), queryParams.getPageSize());
+        List<PmsXmbgsqdDTO> dtoList = baseMapper.queryList(
+                LoginInfo.getCurrCorpCode(),
+                LoginInfo.getCurrAccountantYear(),
+                queryParams
+        );
+        PageInfo<PmsXmbgsqdDTO> pageInfo = new PageInfo<>(dtoList);
+
+        return pageInfo;
+    }
+
+    @Override
+    public List<PmsXmbgsqdDTO> findByXmbh(String xmbh) {
+        return baseMapper.findByXmbh(
+                LoginInfo.getCurrCorpCode(),
+                LoginInfo.getCurrAccountantYear(),
+                xmbh
+        );
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByDjbh(String djbh) {
+        LambdaUpdateWrapper<PmsXmbgsqdEntity> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PmsXmbgsqdEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PmsXmbgsqdEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .eq(PmsXmbgsqdEntity::getDel, false)
+                .eq(PmsXmbgsqdEntity::getDjbh, djbh)
+                .set(PmsXmbgsqdEntity::getDel, true)
+                .set(PmsXmbgsqdEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
+                .set(PmsXmbgsqdEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())
+                .set(PmsXmbgsqdEntity::getDelTime, LocalDateTime.now());
+        update(wrapper);
+    }
+
+    @Override
+    public PmsXmbgsqdDTO selectByDjbh(String djbh) {
+        PmsXmbgsqdEntity entity = getOne(new LambdaQueryWrapper<PmsXmbgsqdEntity>()
+                .eq(PmsXmbgsqdEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PmsXmbgsqdEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .eq(PmsXmbgsqdEntity::getDel, false)
+                .eq(PmsXmbgsqdEntity::getDjbh, djbh));
+        return xmbgsqdEDMapStruct.toDTO(entity);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer nextSHJD) {
         PmsXmbgsqdDTO entity = Optional.ofNullable(selectByDjbh(param.getBillNo()))
@@ -337,7 +266,7 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
         entity.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
         entity.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
         entity.setUpdateTime(LocalDateTime.now());
-        
+
         if (StringUtils.isNotBlank(param.getCzmc())) {
             switch (param.getCzmc()) {
                 case "提交":
@@ -360,93 +289,6 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
         }
         PmsXmbgsqdEntity xmbgsqdEntity = xmbgsqdEDMapStruct.toEntity(entity);
         updateById(xmbgsqdEntity);
-    }
-
-    /**
-     * 终审后更新项目信息
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public void updateProjectInfo(PmsXmbgsqdDTO xmbgsqdDTO) {
-        // 获取项目信息
-        PmsXmxxDTO pmsXmxxDTO = pmsXmxxEntityService.findByXmbh(xmbgsqdDTO.getXmbh());
-        String gsdm = LoginInfo.getCurrCorpCode();
-        String kjnd = LoginInfo.getCurrAccountantYear();
-        String xmbh = pmsXmxxDTO.getXmbh();
-
-        // 更新负责人
-        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxFzr())) {
-            pmsXmxxDTO.setXmfzrdm(xmbgsqdDTO.getXXmfzrdm());
-            pmsXmxxDTO.setXmfzrmc(xmbgsqdDTO.getXXmfzrmc());
-        }
-
-        // 更新资金预算
-        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxZjys())) {
-            pmsXmxxDTO.setZjjhys(xmbgsqdDTO.getXXmys());
-        }
-
-        // 如果变更申报书，处理申报书附件
-        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxSbs())
-                && Boolean.TRUE.equals(pmsXmxxDTO.getSfscsbs())) {
-            replaceAttachmentFromBgdToPms(
-                    xmbgsqdDTO.getDjbh(), xmbh, gsdm, kjnd, "现申报书", "申报书");
-        }
-
-        // 如果变更建设方案，处理建设方案附件
-        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxJsfa())
-                && Boolean.TRUE.equals(pmsXmxxDTO.getSfscjsfa())) {
-            replaceAttachmentFromBgdToPms(
-                    xmbgsqdDTO.getDjbh(), xmbh, gsdm, kjnd, "现建设方案", "建设方案");
-        }
-        
-        // 更新建设小组成员
-        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxJsxzcy())) {
-            // 删除原有小组成员
-            pmsGroupMemberEntityService.del(pmsXmxxDTO.getXmbh());
-            
-            // 获取变更后的小组成员
-            List<PmsXmbgxzDTO> xmbgxzDTOList = xmbgxzEntityService.findByDjbh(xmbgsqdDTO.getDjbh());
-            
-            // 转换为项目建设小组成员并保存
-            List<PmsGroupMemberDTO> groupMemberDTOList = xmbgxzDTOList.stream().map(xmbgxz -> {
-                PmsGroupMemberDTO groupMember = new PmsGroupMemberDTO();
-                groupMember.setGsdm(xmbgxz.getGsdm());
-                groupMember.setKjnd(xmbgxz.getKjnd());
-                groupMember.setXmbh(xmbgxz.getXmbh());
-                groupMember.setXmlsh(pmsXmxxDTO.getXmlsh());
-                groupMember.setXh(xmbgxz.getXh().intValue());
-                groupMember.setBmdm(xmbgxz.getBmdm());
-                groupMember.setBmmc(xmbgxz.getBmmc());
-                groupMember.setGroupMemberId(xmbgxz.getGroupMemberId());
-                groupMember.setGroupMemberName(xmbgxz.getGroupMemberName());
-                groupMember.setFg(xmbgxz.getFg());
-                groupMember.setRemark(xmbgxz.getRemark());
-                return groupMember;
-            }).collect(Collectors.toList());
-            
-            pmsGroupMemberEntityService.saveList(groupMemberDTOList, 
-                    pmsXmxxDTO.getXmlsh(), pmsXmxxDTO.getXmbh());
-        }
-        
-        // 保存项目信息
-        pmsXmxxEntityService.updateByxmbh(pmsXmxxDTO, pmsXmxxDTO.getXmbh());
-    }
-
-    /**
-     * 校验变更选项：负责人、资金预算、申报书、建设方案、建设小组成员不能全部为 0/false/null
-     */
-    private void validateChangeOptions(PmsXmbgsqdDTO xmbgsqdDTO) {
-        if (StringUtils.isBlank(xmbgsqdDTO.getBgsy())) {
-            throw new GlobalException("请填写变更事由");
-        }
-        boolean allFalse =
-                (xmbgsqdDTO.getBgxxFzr() == null || !xmbgsqdDTO.getBgxxFzr()) &&
-                (xmbgsqdDTO.getBgxxZjys() == null || !xmbgsqdDTO.getBgxxZjys()) &&
-                (xmbgsqdDTO.getBgxxSbs() == null || !xmbgsqdDTO.getBgxxSbs()) &&
-                (xmbgsqdDTO.getBgxxJsfa() == null || !xmbgsqdDTO.getBgxxJsfa()) &&
-                (xmbgsqdDTO.getBgxxJsxzcy() == null || !xmbgsqdDTO.getBgxxJsxzcy());
-        if (allFalse) {
-            throw new GlobalException("变更信息不能为空");
-        }
     }
 
     @Override
@@ -545,38 +387,196 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
         return baseMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
                         rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
                 .map(item -> {
-            JSONArray jsonArray = new JSONArray();
-            CheckBillVO checkBillVO = new CheckBillVO();
-            BeanUtils.copyProperties(item, checkBillVO);
-            if (item.getXXmfzrmc() != null) {
-                JSONObject json1 = new JSONObject();
-                json1.put("label", "原项目负责人");
-                json1.put("value", item.getYXmfzrmc());
-                jsonArray.add(json1);
-                JSONObject json3 = new JSONObject();
-                json3.put("label", "现项目负责人");
-                json3.put("value", item.getXXmfzrmc());
-                jsonArray.add(json3);
-            }
-            if (item.getXXmys() != null) {
-                JSONObject json2 = new JSONObject();
-                json2.put("label", "原项目预算");
-                json2.put("value", item.getYXmys());
-                jsonArray.add(json2);
-                JSONObject json4 = new JSONObject();
-                json4.put("label", "现项目预算");
-                json4.put("value", item.getXXmys());
-                jsonArray.add(json4);
-            }
-            JSONObject json5 = new JSONObject();
-            json5.put("label", "变更事由");
-            json5.put("value", item.getBgsy());
-            jsonArray.add(json5);
-            checkBillVO.setZhaiYaoList(jsonArray);
-            checkBillVO.setBillType(BillnoType.BGD.getComment());
-            checkBillVO.setBillTypeId(BillnoType.BGD.getBillType());
-            return checkBillVO;
-        }).collect(Collectors.toList());
+                    JSONArray jsonArray = new JSONArray();
+                    CheckBillVO checkBillVO = new CheckBillVO();
+                    BeanUtils.copyProperties(item, checkBillVO);
+                    if (item.getXXmfzrmc() != null) {
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "原项目负责人");
+                        json1.put("value", item.getYXmfzrmc());
+                        jsonArray.add(json1);
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label", "现项目负责人");
+                        json3.put("value", item.getXXmfzrmc());
+                        jsonArray.add(json3);
+                    }
+                    if (item.getXXmys() != null) {
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "原项目预算");
+                        json2.put("value", item.getYXmys());
+                        jsonArray.add(json2);
+                        JSONObject json4 = new JSONObject();
+                        json4.put("label", "现项目预算");
+                        json4.put("value", item.getXXmys());
+                        jsonArray.add(json4);
+                    }
+                    JSONObject json5 = new JSONObject();
+                    json5.put("label", "变更事由");
+                    json5.put("value", item.getBgsy());
+                    jsonArray.add(json5);
+                    checkBillVO.setZhaiYaoList(jsonArray);
+                    checkBillVO.setBillType(BillnoType.BGD.getComment());
+                    checkBillVO.setBillTypeId(BillnoType.BGD.getBillType());
+                    return checkBillVO;
+                }).collect(Collectors.toList());
+    }
+
+    public String selectMaxDjbh() {
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        String busiDate = LoginInfo.getCurrBusiDate();
+
+        if (busiDate == null) {
+            throw new IllegalStateException("业务日期不能为空");
+        }
+        busiDate = busiDate.replace("-", "");
+        busiDate = busiDate.substring(0, 8);
+        StringBuilder bef = new StringBuilder("BGD");
+        LambdaQueryWrapper<PmsXmbgsqdEntity> ew = new LambdaQueryWrapper<>();
+        int maxBillCode = 0;
+        ew.eq(PmsXmbgsqdEntity::getGsdm, gsdm)
+                .eq(PmsXmbgsqdEntity::getKjnd, kjnd)
+                .likeRight(PmsXmbgsqdEntity::getDjbh, bef.append(busiDate))
+                .orderByDesc(PmsXmbgsqdEntity::getDjbh);
+
+        List<PmsXmbgsqdEntity> list = list(ew);
+        if (!list.isEmpty()) {
+            PmsXmbgsqdEntity entity = list.get(0);
+            maxBillCode = Integer.parseInt(entity.getDjbh().substring(entity.getDjbh().length() - 3));
+        }
+        int newBillCode = maxBillCode + 1;
+        String billCode = String.format("%03d", newBillCode);
+        return bef.append(billCode).toString();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PmsXmbgsqdDTO insert(PmsXmbgsqdDTO xmbgsqdDTO) {
+        // 校验变更选项不能为空
+        validateChangeOptions(xmbgsqdDTO);
+
+        String djbh = selectMaxDjbh();
+        xmbgsqdDTO.setDjbh(djbh);
+        xmbgsqdDTO.setGsdm(LoginInfo.getCurrCorpCode());
+        xmbgsqdDTO.setKjnd(LoginInfo.getCurrAccountantYear());
+        xmbgsqdDTO.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
+        xmbgsqdDTO.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
+        xmbgsqdDTO.setCreateTime(LocalDateTime.now());
+        xmbgsqdDTO.setSqrdm(LoginInfo.getCurrEmployeeCode());
+        xmbgsqdDTO.setSqrmc(LoginInfo.getCurrEmployeeName());
+        xmbgsqdDTO.setSqrq(LocalDateTime.now());
+        xmbgsqdDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
+        xmbgsqdDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
+        xmbgsqdDTO.setShzt(1);
+        xmbgsqdDTO.setDel(false);
+
+        PmsXmbgsqdEntity entity = xmbgsqdEDMapStruct.toEntity(xmbgsqdDTO);
+        boolean save = save(entity);
+        if (save) {
+            return selectByDjbh(djbh);
+        } else {
+            throw new GlobalException("保存失败");
+        }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PmsXmbgsqdDTO update(PmsXmbgsqdDTO xmbgsqdDTO) {
+        // 校验变更选项不能为空
+        validateChangeOptions(xmbgsqdDTO);
+
+        xmbgsqdDTO.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
+        xmbgsqdDTO.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
+        xmbgsqdDTO.setUpdateTime(LocalDateTime.now());
+
+        PmsXmbgsqdEntity entity = xmbgsqdEDMapStruct.toEntity(xmbgsqdDTO);
+        updateById(entity);
+        return selectByDjbh(xmbgsqdDTO.getDjbh());
+    }
+
+    /**
+     * 终审后更新项目信息
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void updateProjectInfo(PmsXmbgsqdDTO xmbgsqdDTO) {
+        // 获取项目信息
+        PmsXmxxDTO pmsXmxxDTO = pmsXmxxEntityService.findByXmbh(xmbgsqdDTO.getXmbh());
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        String xmbh = pmsXmxxDTO.getXmbh();
+
+        // 更新负责人
+        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxFzr())) {
+            pmsXmxxDTO.setXmfzrdm(xmbgsqdDTO.getXXmfzrdm());
+            pmsXmxxDTO.setXmfzrmc(xmbgsqdDTO.getXXmfzrmc());
+        }
+
+        // 更新资金预算
+        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxZjys())) {
+            pmsXmxxDTO.setZjjhys(xmbgsqdDTO.getXXmys());
+        }
+
+        // 如果变更申报书，处理申报书附件
+        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxSbs())
+                && Boolean.TRUE.equals(pmsXmxxDTO.getSfscsbs())) {
+            replaceAttachmentFromBgdToPms(
+                    xmbgsqdDTO.getDjbh(), xmbh, gsdm, kjnd, "现申报书", "申报书");
+        }
+
+        // 如果变更建设方案，处理建设方案附件
+        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxJsfa())
+                && Boolean.TRUE.equals(pmsXmxxDTO.getSfscjsfa())) {
+            replaceAttachmentFromBgdToPms(
+                    xmbgsqdDTO.getDjbh(), xmbh, gsdm, kjnd, "现建设方案", "建设方案");
+        }
+
+        // 更新建设小组成员
+        if (Boolean.TRUE.equals(xmbgsqdDTO.getBgxxJsxzcy())) {
+            // 删除原有小组成员
+            pmsGroupMemberEntityService.del(pmsXmxxDTO.getXmbh());
+
+            // 获取变更后的小组成员
+            List<PmsXmbgxzDTO> xmbgxzDTOList = xmbgxzEntityService.findByDjbh(xmbgsqdDTO.getDjbh());
+
+            // 转换为项目建设小组成员并保存
+            List<PmsGroupMemberDTO> groupMemberDTOList = xmbgxzDTOList.stream().map(xmbgxz -> {
+                PmsGroupMemberDTO groupMember = new PmsGroupMemberDTO();
+                groupMember.setGsdm(xmbgxz.getGsdm());
+                groupMember.setKjnd(xmbgxz.getKjnd());
+                groupMember.setXmbh(xmbgxz.getXmbh());
+                groupMember.setXmlsh(pmsXmxxDTO.getXmlsh());
+                groupMember.setXh(xmbgxz.getXh().intValue());
+                groupMember.setBmdm(xmbgxz.getBmdm());
+                groupMember.setBmmc(xmbgxz.getBmmc());
+                groupMember.setGroupMemberId(xmbgxz.getGroupMemberId());
+                groupMember.setGroupMemberName(xmbgxz.getGroupMemberName());
+                groupMember.setFg(xmbgxz.getFg());
+                groupMember.setRemark(xmbgxz.getRemark());
+                return groupMember;
+            }).collect(Collectors.toList());
+
+            pmsGroupMemberEntityService.saveList(groupMemberDTOList,
+                    pmsXmxxDTO.getXmlsh(), pmsXmxxDTO.getXmbh());
+        }
+
+        // 保存项目信息
+        pmsXmxxEntityService.updateByxmbh(pmsXmxxDTO, pmsXmxxDTO.getXmbh());
+    }
+
+    /**
+     * 校验变更选项：负责人、资金预算、申报书、建设方案、建设小组成员不能全部为 0/false/null
+     */
+    private void validateChangeOptions(PmsXmbgsqdDTO xmbgsqdDTO) {
+        if (StringUtils.isBlank(xmbgsqdDTO.getBgsy())) {
+            throw new GlobalException("请填写变更事由");
+        }
+        boolean allFalse =
+                (xmbgsqdDTO.getBgxxFzr() == null || !xmbgsqdDTO.getBgxxFzr()) &&
+                        (xmbgsqdDTO.getBgxxZjys() == null || !xmbgsqdDTO.getBgxxZjys()) &&
+                        (xmbgsqdDTO.getBgxxSbs() == null || !xmbgsqdDTO.getBgxxSbs()) &&
+                        (xmbgsqdDTO.getBgxxJsfa() == null || !xmbgsqdDTO.getBgxxJsfa()) &&
+                        (xmbgsqdDTO.getBgxxJsxzcy() == null || !xmbgsqdDTO.getBgxxJsxzcy());
+        if (allFalse) {
+            throw new GlobalException("变更信息不能为空");
+        }
     }
 
     /**
@@ -636,15 +636,15 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
         if (xmbh == null || djbh == null) {
             return;
         }
-        
+
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
-        
+
         // 如果bgxxSbs为是，复制申报书附件
         if (Boolean.TRUE.equals(bgxxSbs)) {
             copyAttachmentFromPmsToBgd(xmbh, djbh, gsdm, kjnd, "申报书", "原申报书");
         }
-        
+
         // 如果bgxxJsfa为是，复制建设方案附件
         if (Boolean.TRUE.equals(bgxxJsfa)) {
             copyAttachmentFromPmsToBgd(xmbh, djbh, gsdm, kjnd, "建设方案", "原建设方案");
@@ -695,4 +695,3 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
         }
     }
 }
-
