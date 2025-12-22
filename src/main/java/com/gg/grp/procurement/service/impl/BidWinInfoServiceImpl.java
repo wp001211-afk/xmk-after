@@ -329,7 +329,7 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return commonAuditMapper.validAuditNodeCommon("JSXMK.BID_WIN_INFO", "DJBH",
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.BID_WIN_INFO",
                 mlid, jdshtj, kjnd, gsdm);
     }
 

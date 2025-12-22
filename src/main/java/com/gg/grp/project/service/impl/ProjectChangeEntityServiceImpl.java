@@ -315,7 +315,7 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return commonAuditMapper.validAuditNodeCommon("JSXMK.PMS_XMXX_CHANGE", "DJBH",
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.PMS_XMXX_CHANGE",
                 mlid, jdshtj, kjnd, gsdm);
     }
 

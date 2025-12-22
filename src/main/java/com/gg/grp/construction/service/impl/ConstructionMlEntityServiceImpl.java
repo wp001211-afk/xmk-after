@@ -277,7 +277,7 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return commonAuditMapper.validAuditNodeCommon("JSXMK.CONSTRUCTION_PROJECT_ML", "DJBH",
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.CONSTRUCTION_PROJECT_ML",
                 mlid, jdshtj, kjnd, gsdm);
     }
 

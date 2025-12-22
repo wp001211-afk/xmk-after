@@ -330,7 +330,7 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return commonAuditMapper.validAuditNodeCommon("JSXMK.BID_DOCUMENT_UPLOAD", "DJBH",
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.BID_DOCUMENT_UPLOAD",
                 mlid, jdshtj, kjnd, gsdm);
     }
 

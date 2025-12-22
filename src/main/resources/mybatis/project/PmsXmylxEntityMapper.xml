@@ -41,6 +41,17 @@
         <result property="xmjyfaFileId" column="XMJYFA_FILE_ID" />
         <result property="xmjyfaFileName" column="XMJYFA_FILE_NAME" />
         <result property="remark" column="REMARK" />
+        <result property="bxxm" column="BXXM" />
+        <result property="ssrid" column="SSRID" />
+        <result property="ssrmc" column="SSRMC" />
+        <result property="ssrq" column="SSRQ" />
+        <result property="flowCode" column="FLOW_CODE" />
+        <result property="currentShjd" column="CURRENT_SHJD" />
+        <result property="nextShjd" column="NEXT_SHJD" />
+        <result property="shrid" column="SHRID" />
+        <result property="shrmc" column="SHRMC" />
+        <result property="shrq" column="SHRQ" />
+        <result property="shzt" column="SHZT" />
         <result property="createPeopleId" column="CREATE_PEOPLE_ID" />
         <result property="createPeopleName" column="CREATE_PEOPLE_NAME" />
         <result property="createTime" column="CREATE_TIME" />
@@ -58,8 +69,10 @@
         ZXDM,ZXMC,ZXLXDM,ZXLXMC,SBND,SBBMDM,SBBMMC,
         SBBH,SBZT,SBSJ,JSCYBMDM,JSCYBMMC,XMFZRDM,XMFZRMC,
         XMFZR_PHONE,XMXZDM,XMXZMC,ZJJHYS,SYBMDM,
-        SYBMMC,SYZQ,SYLXDM,SYLXMC,NDXTGLYDM,NDXTGLYMC,XMSBS_FILE_ID,
-        XMSBS_FILE_NAME,XMJYFA_FILE_ID,XMJYFA_FILE_NAME,REMARK,CREATE_PEOPLE_ID,
+        SYBMMC,SYZQ,SYLXDM,SYLXMC,NDXTGLYDM,NDXTGLYMC,        XMSBS_FILE_ID,
+        XMSBS_FILE_NAME,XMJYFA_FILE_ID,XMJYFA_FILE_NAME,REMARK,BXXM,
+        SSRID,SSRMC,SSRQ,FLOW_CODE,CURRENT_SHJD,NEXT_SHJD,SHRID,SHRMC,SHRQ,SHZT,
+        CREATE_PEOPLE_ID,
         CREATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,UPDATE_PEOPLE_NAME,UPDATE_TIME,
         DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME,DEL
     </sql>
@@ -170,6 +183,80 @@
           AND userData.ZYDM = #{zydm}
         GROUP BY PYSP.KJND, PYSP.TYPE_NAME, PYSP.SPECIAL_PROJECT_NAME, PYSP.START_DATE, PYSP.END_DATE,
                  PYSP.OPERATION, PYSP.PLAN_OUTSIDE_APPLY
+    </select>
+
+    <!-- 验证审核节点 -->
+    <select id="validAuditNode" resultType="java.lang.Boolean">
+        select case when count(distinct ml.XMBH) = 1 then 1 else 0 end
+        from JSXMK.PMS_XMYLX ml
+        left join PUBBMXX sbbm ON ml.gsdm = sbbm.gsdm and ml.kjnd = sbbm.kjnd and ml.SBBMDM = sbbm.bmdm
+        left join pubzyxx sbzy ON sbbm.gsdm = sbzy.gsdm and sbbm.kjnd = sbzy.kjnd and sbbm.fzrdm = sbzy.zydm
+        where ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd} and ml.XMBH = #{mlid}
+        <if test="jdshtj != null and jdshtj != ''">
+            and (${jdshtj})
+        </if>
+    </select>
+
+    <!-- 查找审核人信息 -->
+    <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
+        select top(1) shrdm, shrmc
+        from (
+                 ${shtj}
+                 ) a
+        where gsdm = #{gsdm}
+          and kjnd = #{kjnd}
+          and XMBH = #{mlid}
+    </select>
+
+    <!-- 查询项目备选单列表 -->
+    <!-- 查询条件：bxxm为否的数据，或bxxm为是且审核状态是已终审的数据 -->
+    <select id="queryBxxmList" resultMap="BaseResultMap" parameterType="java.util.Map">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM PMS_XMYLX
+        WHERE GSDM = #{gsdm}
+        AND DEL = 0
+        AND (
+            (BXXM = '0' OR BXXM IS NULL)
+            OR (BXXM = '1' AND SHZT = 4)
+        )
+        <if test="kjnd != null and kjnd != ''">
+            AND KJND = #{kjnd}
+        </if>
+        <if test="xmbh != null and xmbh != ''">
+            AND XMBH LIKE '%' || #{xmbh} || '%'
+        </if>
+        <if test="xmmc != null and xmmc != ''">
+            AND XMMC LIKE '%' || #{xmmc} || '%'
+        </if>
+        <if test="jscybmmc != null and jscybmmc != ''">
+            AND JSCYBMMC LIKE '%' || #{jscybmmc} || '%'
+        </if>
+        <if test="xmfzrmc != null and xmfzrmc != ''">
+            AND XMFZRMC LIKE '%' || #{xmfzrmc} || '%'
+        </if>
+        <if test="sbzt != null and sbzt != ''">
+            AND SBZT = #{sbzt}
+        </if>
+        <if test="zxdm != null and zxdm != ''">
+            AND ZXDM = #{zxdm}
+        </if>
+        <if test="zxmc != null and zxmc != ''">
+            AND ZXMC LIKE '%' || #{zxmc} || '%'
+        </if>
+        <if test="zxlxdm != null and zxlxdm != ''">
+            AND ZXLXDM = #{zxlxdm}
+        </if>
+        <if test="zxlxmc != null and zxlxmc != ''">
+            AND ZXLXMC LIKE '%' || #{zxlxmc} || '%'
+        </if>
+        <if test="startTime != null">
+            AND SBSJ &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND SBSJ &lt;= #{endTime}
+        </if>
+        ORDER BY CREATE_TIME DESC, XMBH DESC
     </select>
 </mapper>
 

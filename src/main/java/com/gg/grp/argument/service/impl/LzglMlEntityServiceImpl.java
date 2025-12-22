@@ -363,7 +363,7 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return commonAuditMapper.validAuditNodeCommon("LZGL_ML", "DJBH",
+        return commonAuditMapper.validAuditNodeCommon("LZGL_ML",
                 mlid, jdshtj, kjnd, gsdm);
     }
 

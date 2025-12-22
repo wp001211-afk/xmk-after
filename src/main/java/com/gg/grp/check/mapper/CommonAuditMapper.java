@@ -19,7 +19,6 @@ public interface CommonAuditMapper {
     /**
      * 验证审核节点（通用方法）
      * @param tableName 表名
-     * @param pkField 主键字段名
      * @param mlid 模块ID/单据编号
      * @param con 审核条件
      * @param kjnd 会计年度
@@ -27,7 +26,6 @@ public interface CommonAuditMapper {
      * @return 是否有效
      */
     Boolean validAuditNodeCommon(@Param("tableName") String tableName,
-                                 @Param("pkField") String pkField,
                                  @Param("mlid") String mlid,
                                  @Param("con") String con,
                                  @Param("kjnd") String kjnd,

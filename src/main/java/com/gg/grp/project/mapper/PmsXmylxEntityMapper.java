@@ -1,5 +1,6 @@
 package com.gg.grp.project.mapper;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.gg.grp.project.model.PmsXmylxEntity;
 import com.gg.grp.project.vo.ProjectStatisticsVO;
@@ -53,7 +54,41 @@ public interface PmsXmylxEntityMapper extends BaseMapper<PmsXmylxEntity> {
      * 查询项目统计信息
      * @return 项目统计信息
      */
-    List<ProjectStatisticsVO> queryProjectStatistics(@Param("zydm")String zydm);
+    List<ProjectStatisticsVO> queryProjectStatistics();
+
+    /**
+     * 验证审核节点
+     * @param mlid 目录ID/项目编号
+     * @param jdshtj 节点审核条件
+     * @param kjnd 会计年度
+     * @param gsdm 公司代码
+     * @return 验证结果
+     */
+    Boolean validAuditNode(@Param("mlid") String mlid,
+                           @Param("jdshtj") String jdshtj,
+                           @Param("kjnd") String kjnd,
+                           @Param("gsdm") String gsdm);
+
+    /**
+     * 查找审核人信息
+     * @param mlid 目录ID/项目编号
+     * @param shtj 审核条件
+     * @param kjnd 会计年度
+     * @param gsdm 公司代码
+     * @return 审核人信息（JSON格式）
+     */
+    JSONObject findAuditorInfo(@Param("mlid") String mlid,
+                               @Param("shtj") String shtj,
+                               @Param("kjnd") String kjnd,
+                               @Param("gsdm") String gsdm);
+
+    /**
+     * 查询项目备选单列表
+     * 查询条件：bxxm为否的数据，或bxxm为是且审核状态是已终审的数据
+     * @param params 查询参数
+     * @return 项目预立项列表
+     */
+    List<PmsXmylxEntity> queryBxxmList(Map<String, Object> params);
 }
 
 

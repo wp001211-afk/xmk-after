@@ -1,10 +1,15 @@
 package com.gg.grp.project.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.check.service.CheckBillMet;
+import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.project.dto.PmsXmylxDTO;
 import com.gg.grp.project.mapStruct.PmsXmylxEDMapStruct;
 import com.gg.grp.project.mapper.PmsXmylxEntityMapper;
@@ -23,6 +28,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 项目预立项Service实现
@@ -31,9 +37,9 @@ import java.util.Map;
  * @description 针对表【PMS_XMYLX(项目预立项表)】的数据库操作Service实现
  * @createDate 2025-11-14
  */
-@Service
+@Service("pmsXmylxEntityServiceImpl")
 public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper, PmsXmylxEntity>
-        implements PmsXmylxEntityService {
+        implements PmsXmylxEntityService, CheckBillMet {
 
     @Autowired
     private PmsXmylxEDMapStruct pmsXmylxEDMapStruct;
@@ -245,6 +251,149 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
     @Override
     public List<ProjectStatisticsVO> queryProjectStatistics() {
         return baseMapper.queryProjectStatistics(LoginInfo.getCurrEmployeeCode());
+    }
+
+    @Override
+    public PageInfo<PmsXmylxDTO> queryBxxmList(ProjectPreQueryParams queryParams) {
+        // 构建查询参数
+        Map<String, Object> params = new HashMap<>();
+        params.put("gsdm", LoginInfo.getCurrCorpCode());
+        
+        // 添加查询条件
+        if (StringUtils.isNotBlank(queryParams.getKjnd())) {
+            params.put("kjnd", queryParams.getKjnd());
+        }
+        if (StringUtils.isNotBlank(queryParams.getXmbh())) {
+            params.put("xmbh", queryParams.getXmbh());
+        }
+        if (StringUtils.isNotBlank(queryParams.getXmmc())) {
+            params.put("xmmc", queryParams.getXmmc());
+        }
+        if (StringUtils.isNotBlank(queryParams.getJscybmmc())) {
+            params.put("jscybmmc", queryParams.getJscybmmc());
+        }
+        if (StringUtils.isNotBlank(queryParams.getXmfzrmc())) {
+            params.put("xmfzrmc", queryParams.getXmfzrmc());
+        }
+        if (StringUtils.isNotBlank(queryParams.getSbzt())) {
+            params.put("sbzt", queryParams.getSbzt());
+        }
+        if (StringUtils.isNotBlank(queryParams.getZxdm())) {
+            params.put("zxdm", queryParams.getZxdm());
+        }
+        if (StringUtils.isNotBlank(queryParams.getZxmc())) {
+            params.put("zxmc", queryParams.getZxmc());
+        }
+        if (StringUtils.isNotBlank(queryParams.getZxlxdm())) {
+            params.put("zxlxdm", queryParams.getZxlxdm());
+        }
+        if (StringUtils.isNotBlank(queryParams.getZxlxmc())) {
+            params.put("zxlxmc", queryParams.getZxlxmc());
+        }
+        if (queryParams.getStartTime() != null) {
+            params.put("startTime", queryParams.getStartTime());
+        }
+        if (queryParams.getEndTime() != null) {
+            params.put("endTime", queryParams.getEndTime());
+        }
+
+        // 执行分页查询
+        PageHelper.startPage(queryParams.getPageNum(), queryParams.getPageSize());
+        List<PmsXmylxEntity> entities = baseMapper.queryBxxmList(params);
+        PageInfo<PmsXmylxEntity> pageInfo = new PageInfo<>(entities);
+        
+        // 转换为DTO
+        PageInfo<PmsXmylxDTO> result = new PageInfo<>();
+        result.setTotal(pageInfo.getTotal());
+        result.setPageNum(pageInfo.getPageNum());
+        result.setPageSize(pageInfo.getPageSize());
+        result.setPages(pageInfo.getPages());
+        result.setList(pmsXmylxEDMapStruct.toDTO(entities));
+        
+        return result;
+    }
+
+    @Override
+    public void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer nextSHJD) {
+        PmsXmylxDTO dto = Optional.ofNullable(findByXmbh(param.getBillNo()))
+                .orElseThrow(() -> new GlobalException("项目预立项不存在！"));
+        dto.setShzt(shzt);
+        dto.setCurrentShjd(currSHJD);
+        dto.setNextShjd(nextSHJD);
+        dto.setFlowCode(flowCode);
+        dto.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
+        dto.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
+        dto.setUpdateTime(LocalDateTime.now());
+
+        if (StringUtils.isNotBlank(param.getCzmc())) {
+            switch (param.getCzmc()) {
+                case "提交":
+                    dto.setSsrid(LoginInfo.getCurrEmployeeCode());
+                    dto.setSsrmc(LoginInfo.getCurrEmployeeName());
+                    dto.setSsrq(LocalDateTime.now());
+                    break;
+                case "审核":
+                    dto.setShrid(LoginInfo.getCurrEmployeeCode());
+                    dto.setShrmc(LoginInfo.getCurrEmployeeName());
+                    dto.setShrq(LocalDateTime.now());
+                    break;
+                default:
+                    break;
+            }
+        }
+        PmsXmylxEntity entity = pmsXmylxEDMapStruct.toEntity(dto);
+        updateById(entity);
+    }
+
+    @Override
+    public Object getByIdOrBh(Long id, String bh) {
+        if (id != null) {
+            return getById(id);
+        }
+        if (bh != null) {
+            return findByXmbh(bh);
+        }
+        return null;
+    }
+
+    @Override
+    public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
+        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
+    }
+
+    @Override
+    public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
+        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
+        // 项目预立项审核查询功能待实现
+        return new java.util.ArrayList<>();
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
+        // 项目预立项审核查询功能待实现
+        return new java.util.ArrayList<>();
+    }
+
+    @Override
+    public Long findLogTotal(QueryCheckParam param) {
+        // 项目预立项审核日志总数查询功能待实现
+        return 0L;
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param) {
+        // 项目预立项已审核查询功能待实现
+        return new java.util.ArrayList<>();
+    }
+
+    @Override
+    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
+        // 项目预立项已审核查询功能待实现
+        return new java.util.ArrayList<>();
     }
 }
 
