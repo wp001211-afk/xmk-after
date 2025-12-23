@@ -17,6 +17,7 @@ import java.util.Arrays;
 @NoArgsConstructor
 public enum ModeInfo {
 
+    PMB("PMB", "100"),
     PMS("PMS", "101"),
     PCB("PCB", "102"),
     BGD("BGD", "103"),
