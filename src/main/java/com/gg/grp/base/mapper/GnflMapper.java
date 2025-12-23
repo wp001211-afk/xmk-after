@@ -20,7 +20,8 @@ public interface GnflMapper extends BaseMapper<GpmGnfl> {
      */
     @Select("SELECT g.* FROM GPM_GNFL g " +
             "INNER JOIN GPM_ROLEGNFL rg ON g.CODE = rg.GNFLCODE " +
-            "WHERE rg.ROLECODE = #{roleCode}")
+            "WHERE rg.ROLECODE = #{roleCode} " +
+            "AND g.STATUS = '1'")
     List<GpmGnfl> getFunctionsByRoleCode(@Param("roleCode") String roleCode);
 
     List<UserGnflUrlVO> getUserGnflUrl(

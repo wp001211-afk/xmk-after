@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -67,6 +68,20 @@ public class AuditServiceImpl implements AuditService {
         // 查询单据目前情况--判断单据是否存在
         Object obj = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
                 .orElseThrow(() -> new GlobalException("单据不存在"));
+
+        // 检查单据状态，如果已经是已提交、审核中或已终审，则不允许重复提交
+        Integer currentStatus = getShztFromObject(obj);
+        if (currentStatus != null) {
+            if (currentStatus.equals(BillCheckStatusEnum.COMMIT.getStatus())) {
+                throw new GlobalException("单据状态为" + BillCheckStatusEnum.COMMIT.getName() + "，不允许重复提交");
+            }
+            if (currentStatus.equals(BillCheckStatusEnum.AUDIT.getStatus())) {
+                throw new GlobalException("单据状态为" + BillCheckStatusEnum.AUDIT.getName() + "，不允许重复提交");
+            }
+            if (currentStatus.equals(BillCheckStatusEnum.REVIEWED.getStatus())) {
+                throw new GlobalException("单据状态为" + BillCheckStatusEnum.REVIEWED.getName() + "，不允许重复提交");
+            }
+        }
 
         // 获取工作流实体
         PubWorkFlowEntity workflow = pubWorkFlowEntityService
@@ -485,6 +500,40 @@ public class AuditServiceImpl implements AuditService {
         } catch (Exception e) {
             throw new GlobalException("单据未拥有填报人字段，请联系管理员查看");
         }
+    }
+
+    /**
+     * 通过反射获取单据的审核状态
+     * @param obj 单据对象
+     * @return 审核状态，如果获取失败返回null
+     */
+    private Integer getShztFromObject(Object obj) {
+        if (obj == null) {
+            return null;
+        }
+        try {
+            Class<?> objClass = obj.getClass();
+            // 先尝试通过getter方法获取
+            try {
+                Method getShztMethod = objClass.getMethod("getShzt");
+                Object result = getShztMethod.invoke(obj);
+                if (result instanceof Integer) {
+                    return (Integer) result;
+                }
+            } catch (NoSuchMethodException e) {
+                // 如果getter方法不存在，尝试直接获取字段
+                Field field = objClass.getDeclaredField("shzt");
+                field.setAccessible(true);
+                Object result = field.get(obj);
+                if (result instanceof Integer) {
+                    return (Integer) result;
+                }
+            }
+        } catch (Exception e) {
+            // 如果获取失败，返回null，不抛出异常，允许继续执行
+            return null;
+        }
+        return null;
     }
 
 }

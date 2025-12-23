@@ -352,7 +352,7 @@ public class RoleUserServiceImpl extends ServiceImpl<RoleUserMapper, GpmRoleUser
         List<JSONObject> gnflLists = baseMapper.getGNFLByRole(roleDto);
         //过滤角色权限项
         List<JSONObject> newGnflLists = gnflLists.stream().
-                filter(e -> !e.getString("CODE") .contains("8013"))
+                filter(e -> e.getInteger("CODE") != 8013)
                 .collect(Collectors.toList());
 
         List<JSONObject> resultList = new ArrayList<>();

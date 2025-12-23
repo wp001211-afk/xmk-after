@@ -69,10 +69,11 @@
                a.NAME
         FROM GPM_GNFL a
         LEFT JOIN GPM_ROLEGNFL b ON a.CODE = b.GNFLCODE
+        WHERE a.STATUS = '1'
         <if test="roleCode != null and roleCode != ''">
             AND b.ROLECODE = #{roleCode}
         </if>
-        WHERE a.CODE LIKE '80%'
+        AND a.CODE LIKE '80%'
         ORDER BY a.CODE
     </select>
 
@@ -83,6 +84,7 @@
         WHERE roleuser.GSDM = #{gsdm}
         AND roleuser.KJND = #{kjnd}
         AND roleuser.ZYDM = #{zydm}
+        AND gnfl.STATUS = '1'
     </select>
     <select id="queryDataNameList" resultType="com.gg.grp.base.model.vo.RoleUserListVO">
         SELECT

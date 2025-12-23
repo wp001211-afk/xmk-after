@@ -2,7 +2,9 @@ package com.gg.grp.project.mapper;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.project.model.PmsXmylxEntity;
+import com.gg.grp.project.vo.CheckProjectBillVO;
 import com.gg.grp.project.vo.ProjectStatisticsVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -89,6 +91,38 @@ public interface PmsXmylxEntityMapper extends BaseMapper<PmsXmylxEntity> {
      * @return 项目预立项列表
      */
     List<PmsXmylxEntity> queryBxxmList(Map<String, Object> params);
+
+    /**
+     * 查询待审核单据列表
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param param 查询参数
+     * @param rn 行号
+     * @param total 总数
+     * @param proposer 申请人
+     * @param zyxm 职员姓名
+     * @return 待审核单据列表
+     */
+    List<CheckProjectBillVO> queryCheckBill(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                                            @Param("p") QueryCheckParam param, @Param("rn") Long rn,
+                                            @Param("total") Long total, @Param("proposer") String proposer,
+                                            @Param("zyxm") String zyxm);
+
+    /**
+     * 查询已审核单据列表
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param param 查询参数
+     * @param rn 行号
+     * @param total 总数
+     * @param proposer 申请人
+     * @param zyxm 职员姓名
+     * @return 已审核单据列表
+     */
+    List<CheckProjectBillVO> queryCheckedBill(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                                               @Param("p") QueryCheckParam param, @Param("rn") Long rn,
+                                               @Param("total") Long total, @Param("proposer") String proposer,
+                                               @Param("zyxm") String zyxm);
 }
 
 

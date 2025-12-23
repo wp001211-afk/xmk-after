@@ -1,25 +1,38 @@
 package com.gg.grp.project.service.impl;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.vo.CheckBillVO;
+import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsXmylxDTO;
+import com.gg.grp.project.mapStruct.PmsFundsSourceDVMapStruct;
+import com.gg.grp.project.mapStruct.PmsXmylxDVMapStruct;
 import com.gg.grp.project.mapStruct.PmsXmylxEDMapStruct;
 import com.gg.grp.project.mapper.PmsXmylxEntityMapper;
 import com.gg.grp.project.model.PmsXmylxEntity;
+import com.gg.grp.project.param.ProjectPreParam;
 import com.gg.grp.project.param.ProjectPreQueryParams;
+import com.gg.grp.project.service.PmsFundsSourceEntityService;
 import com.gg.grp.project.service.PmsXmylxEntityService;
+import com.gg.grp.project.vo.PmsFundsSourceVO;
+import com.gg.grp.project.vo.PmsXmylxVO;
 import com.gg.grp.project.vo.ProjectStatisticsVO;
+import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +42,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * 项目预立项Service实现
@@ -39,10 +53,19 @@ import java.util.Optional;
  */
 @Service("pmsXmylxEntityServiceImpl")
 public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper, PmsXmylxEntity>
-        implements PmsXmylxEntityService, CheckBillMet {
+        implements PmsXmylxEntityService, ProjectLifeService, ProjectUpdateAudit, CheckBillMet {
 
     @Autowired
     private PmsXmylxEDMapStruct pmsXmylxEDMapStruct;
+
+    @Autowired
+    private PmsXmylxDVMapStruct pmsXmylxDVMapStruct;
+
+    @Autowired
+    private PmsFundsSourceEntityService pmsFundsSourceEntityService;
+
+    @Autowired
+    private PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -231,6 +254,9 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         if (queryParams.getEndTime() != null) {
             params.put("endTime", queryParams.getEndTime());
         }
+        if (queryParams.getBxxm() != null) {
+            params.put("bxxm", queryParams.getBxxm());
+        }
 
         // 执行分页查询
         PageHelper.startPage(queryParams.getPageNum(), queryParams.getPageSize());
@@ -368,32 +394,123 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
 
     @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
-        // 项目预立项审核查询功能待实现
-        return new java.util.ArrayList<>();
+        return queryCheckBill(param, 0L, 0L);
     }
 
     @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
-        // 项目预立项审核查询功能待实现
-        return new java.util.ArrayList<>();
+        return baseMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(), LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put(AuditStatusConstants.LABEL_KEY, "年度");
+                        json1.put(AuditStatusConstants.VALUE_KEY, item.getYear());
+                        JSONObject json2 = new JSONObject();
+                        json2.put(AuditStatusConstants.LABEL_KEY, "类型");
+                        json2.put(AuditStatusConstants.VALUE_KEY, item.getXmlx());
+                        JSONObject json3 = new JSONObject();
+                        json3.put(AuditStatusConstants.LABEL_KEY, "项目名称");
+                        json3.put(AuditStatusConstants.VALUE_KEY, item.getBillName());
+                        JSONObject json4 = new JSONObject();
+                        json4.put(AuditStatusConstants.LABEL_KEY, "申报部门");
+                        json4.put(AuditStatusConstants.VALUE_KEY, item.getSbbmmc());
+                        JSONObject json5 = new JSONObject();
+                        json5.put(AuditStatusConstants.LABEL_KEY, "项目负责人");
+                        json5.put(AuditStatusConstants.VALUE_KEY, item.getXmfzrmc());
+                        JSONObject json6 = new JSONObject();
+                        json6.put(AuditStatusConstants.LABEL_KEY, "项目性质");
+                        json6.put(AuditStatusConstants.VALUE_KEY, item.getXmxz());
+                        JSONObject json7 = new JSONObject();
+                        json7.put(AuditStatusConstants.LABEL_KEY, "项目计划预算");
+                        json7.put(AuditStatusConstants.VALUE_KEY, item.getMoney());
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        jsonArray.add(json4);
+                        jsonArray.add(json5);
+                        jsonArray.add(json6);
+                        jsonArray.add(json7);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.PMS.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).filter(item -> item != null).collect(Collectors.toList());
     }
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
-        // 项目预立项审核日志总数查询功能待实现
         return 0L;
     }
 
     @Override
     public List<CheckBillVO> queryCheckedBill(QueryCheckParam param) {
-        // 项目预立项已审核查询功能待实现
-        return new java.util.ArrayList<>();
+        return queryCheckedBill(param, 0L, 0L);
     }
 
     @Override
     public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
-        // 项目预立项已审核查询功能待实现
-        return new java.util.ArrayList<>();
+        return baseMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(), LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put(AuditStatusConstants.LABEL_KEY, "年度");
+                        json1.put(AuditStatusConstants.VALUE_KEY, item.getYear());
+                        JSONObject json2 = new JSONObject();
+                        json2.put(AuditStatusConstants.LABEL_KEY, "类型");
+                        json2.put(AuditStatusConstants.VALUE_KEY, item.getXmlx());
+                        JSONObject json3 = new JSONObject();
+                        json3.put(AuditStatusConstants.LABEL_KEY, "项目名称");
+                        json3.put(AuditStatusConstants.VALUE_KEY, item.getBillName());
+                        JSONObject json4 = new JSONObject();
+                        json4.put(AuditStatusConstants.LABEL_KEY, "申报部门");
+                        json4.put(AuditStatusConstants.VALUE_KEY, item.getSbbmmc());
+                        JSONObject json5 = new JSONObject();
+                        json5.put(AuditStatusConstants.LABEL_KEY, "项目负责人");
+                        json5.put(AuditStatusConstants.VALUE_KEY, item.getXmfzrmc());
+                        JSONObject json6 = new JSONObject();
+                        json6.put(AuditStatusConstants.LABEL_KEY, "项目性质");
+                        json6.put(AuditStatusConstants.VALUE_KEY, item.getXmxz());
+                        JSONObject json7 = new JSONObject();
+                        json7.put(AuditStatusConstants.LABEL_KEY, "项目计划预算");
+                        json7.put(AuditStatusConstants.VALUE_KEY, item.getMoney());
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        jsonArray.add(json4);
+                        jsonArray.add(json5);
+                        jsonArray.add(json6);
+                        jsonArray.add(json7);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.PMS.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).filter(item -> item != null).collect(Collectors.toList());
+    }
+
+    @Override
+    public Object getDetail(String projectId, Long moduleId, String moduleNO) {
+        PmsXmylxDTO pmsXmylxDTO = findByXmbh(moduleNO);
+        PmsXmylxVO pmsXmylxVO = pmsXmylxDVMapStruct.toVO(pmsXmylxDTO);
+
+        List<PmsFundsSourceDTO> fundsSourceDTOS = pmsFundsSourceEntityService.findByBid(moduleNO);
+        List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(fundsSourceDTOS);
+
+        ProjectPreParam param = new ProjectPreParam();
+        param.setBaseInfo(pmsXmylxVO);
+        param.setFundsSourceList(fundsSourceVOS);
+        return param;
     }
 }
 

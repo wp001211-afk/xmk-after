@@ -78,6 +78,11 @@ public class ProjectPreQueryParams {
     private String zxlxmc;
 
     /**
+     * 备选项目 1是 0否
+     */
+    @JSONField(name = "bxxm")
+    private String bxxm;
+    /**
      * 申报开始时间
      */
     @JSONField(name = "startTime")

@@ -15,6 +15,7 @@
             ru.zydm = #{zydm}
           AND ru.gsdm = #{gsdm}
           AND ru.kjnd = #{kjnd}
+          AND g.STATUS = '1'
           AND g.url IS NOT NULL
         ORDER BY
             g.code
