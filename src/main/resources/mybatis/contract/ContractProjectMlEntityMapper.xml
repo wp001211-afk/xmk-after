@@ -68,9 +68,9 @@
             xmxx.XMFZRMC,
             xmxx.ZJJHYS,
             xmxx.SBSJ,
-            bwi.CGFABH,
-            bwi.CGFAMC,
-            bwi.CGJE AS cgMoney,
+            spi.CGFABH,
+            spi.CGFAMC,
+            spi.CG_MONEY AS cgMoney,
             bwi.ZBDW,
             bwi.ZBJE,
             spi.CGLXDM,
@@ -82,38 +82,15 @@
             cpm.CG_JEDX,
             cpm.GLXMSGLC,
             cpm.REMARK,
-            cpm.TBRDM,
-            cpm.TBRMC,
-            cpm.TBND,
-            cpm.TBBMDM,
-            cpm.TBBMMC,
-            cpm.SSRID,
-            cpm.SSRMC,
-            cpm.SSRQ,
-            cpm.FLOW_CODE,
-            cpm.CURRENT_SHJD,
-            cpm.NEXT_SHJD,
-            cpm.SHRID,
-            cpm.SHRMC,
-            cpm.SHRQ,
-            cpm.SHZT,
-            cpm.CREATE_PEOPLE_ID,
-            cpm.CREATE_PEOPLE_NAME,
-            cpm.CREATE_TIME,
-            cpm.UPDATE_PEOPLE_ID,
-            cpm.UPDATE_PEOPLE_NAME,
-            cpm.UPDATE_TIME,
-            cpm.DEL_PEOPLE_ID,
-            cpm.DEL_PEOPLE_NAME,
-            cpm.DEL_TIME,
-            cpm.DEL
+            cpm.SHZT
         FROM
-            BID_WIN_INFO bwi
-                LEFT JOIN PMS_XMXX xmxx ON xmxx.XMBH = bwi.XMBH
-                LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON spi.CGFABH = bwi.CGFABH
-                LEFT JOIN CONTRACT_PROJECT_ML cpm ON bwi.CGFABH = cpm.CGFABH
+            SG_PROCUREMENT_INFORMATION spi
+            LEFT JOIN PMS_XMXX xmxx ON xmxx.XMBH = spi.XMBH
+            LEFT JOIN BID_WIN_INFO bwi ON  bwi.CGFABH = spi.CGFABH
+            LEFT JOIN CONTRACT_PROJECT_ML cpm ON spi.CGFABH = cpm.CGFABH
         WHERE
-            bwi.SHZT = 4
+            (spi.CGLXMC = '学院集中采购' AND  bwi.SHZT = 4)
+           OR (spi.CGLXMC != '学院集中采购')
     </select>
 
 

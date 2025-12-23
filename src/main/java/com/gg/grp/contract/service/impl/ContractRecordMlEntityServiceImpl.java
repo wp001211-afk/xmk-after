@@ -219,11 +219,29 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
         PageHelper.startPage(param.getPageNum(), param.getPageSize());
         List<ContractRecordMlVO> list = baseMapper.queryNeedRecordList(param, LoginInfo.getCurrCorpCode());
         list.forEach(item -> {
-            if ("0".equals(item.getIsBeian())){
+            if (StringUtils.isNotBlank(item.getDjbh()) && item.getShzt() != null) {
+                switch (item.getShzt()) {
+                    case 1:
+                        item.setIsBeian("已备案，待提交");
+                        break;
+                    case 2:
+                        item.setIsBeian("已备案，待审核");
+                        break;
+                    case 3:
+                        item.setIsBeian("已备案，审核中");
+                        break;
+                    case 4:
+                        item.setIsBeian("已备案完成");
+                        break;
+                    case 5:
+                        item.setIsBeian("已备案，审核退回");
+                        break;
+                    default:
+                        item.setIsBeian("否");
+                        break;
+                }
+            } else {
                 item.setIsBeian("否");
-            }
-            if ("1".equals(item.getIsBeian())){
-                item.setIsBeian("是");
             }
             if (StringTool.isNotEmpty(item.getHtbh())){
                 List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.CPB.getModCode(), item.getHtbh(), "签订项目","合同附件");

@@ -54,7 +54,7 @@ public interface PmsXmylxEntityMapper extends BaseMapper<PmsXmylxEntity> {
      * 查询项目统计信息
      * @return 项目统计信息
      */
-    List<ProjectStatisticsVO> queryProjectStatistics();
+    List<ProjectStatisticsVO> queryProjectStatistics(@Param("zydm")String zydm);
 
     /**
      * 验证审核节点

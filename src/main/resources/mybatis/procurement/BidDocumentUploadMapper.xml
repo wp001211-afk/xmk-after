@@ -223,10 +223,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         WHERE sgml.SHZT = 4 AND sgml.GSDM = #{gsdm} AND sgml.KJND = #{kjnd}
         AND (
         <!-- 情况1: 不需要下达确认书，只看主表状态 -->
-        (spi.IS_NEED_XDQRS = 0)
+        (spi.IS_NEED_XDQRS = 0 or (spi.IS_NEED_XDQRS = 1 AND spi.CGLXMC != '学院集中采购'))
         OR
         <!-- 情况2: 需要下达确认书，且下达确认书审核状态为4-->
-        (spi.IS_NEED_XDQRS = 1 AND notice.SHZT = 4)
+        (spi.IS_NEED_XDQRS = 1 AND spi.CGLXMC= '学院集中采购' AND notice.SHZT = 4)
         )
         <if test="param.xmbh != null and param.xmbh != ''">
             AND notice.XMBH = #{param.xmbh}

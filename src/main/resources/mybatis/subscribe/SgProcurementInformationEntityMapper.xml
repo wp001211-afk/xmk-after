@@ -78,7 +78,7 @@
                 LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON sgml.XMBH = spi.XMBH
                 LEFT JOIN PMS_XMXX xmxx ON xmxx.XMBH = spi.XMBH
                 LEFT JOIN CONFIRMATION_NOTICE notice on notice.CGFABH = spi.CGFABH
-        WHERE sgml.SHZT = 4 AND spi.IS_NEED_XDQRS = 1 AND SGML.GSDM = #{gsdm}
+        WHERE sgml.SHZT = 4 AND spi.IS_NEED_XDQRS = 1 AND spi.CGLXMC = '学院集中采购' AND SGML.GSDM = #{gsdm}
         <if test="param.xmbh != null and param.xmbh != ''">
             AND xmxx.XMBH = #{param.xmbh}
         </if>

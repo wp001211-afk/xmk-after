@@ -68,11 +68,15 @@
             spi.CG_MONEY,
             spi.JEDX AS cgMoneyJedx,
             cpm.XMBH,
-            cpm.XMMC
+            cpm.XMMC,
+            crm.ID,
+            crm.DJBH,
+            crm.SHZT
         FROM
             CONTRACT_PROJECT_ML cpm
                 LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON cpm.DJBH = cpg.DJBH
                 LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON cpm.CGFABH = spi.CGFABH
+                LEFT JOIN CONTRACT_RECORD_ML crm ON cpg.HTBH= crm.HTBH
         --  LEFT JOIN CONFIRMATION_NOTICE cn ON spi.CGFABH = cn.CGFABH
         WHERE
             cpm.SHZT = '2' AND spi.IS_NEED_XDQRS = '1' AND cpm.DEL = '0'
