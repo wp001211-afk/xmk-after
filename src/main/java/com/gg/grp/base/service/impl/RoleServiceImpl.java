@@ -133,12 +133,12 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, GpmRole> implements
      */
     @Override
     public Result saveRole(RoleDto roleDto) {
-        LambdaQueryWrapper<GpmRole> roleCheckWrapper = new LambdaQueryWrapper<>();
-        roleCheckWrapper.eq(GpmRole::getRoleCode,roleDto.getRoleCode());
-        GpmRole roleCheck = this.getOne(roleCheckWrapper);
-        if (roleCheck != null){
-            return Result.error("角色编码已存在");
-        }
+//        LambdaQueryWrapper<GpmRole> roleCheckWrapper = new LambdaQueryWrapper<>();
+//        roleCheckWrapper.eq(GpmRole::getRoleCode,roleDto.getRoleCode());
+//        GpmRole roleCheck = this.getOne(roleCheckWrapper);
+//        if (roleCheck != null){
+//            return Result.error("角色编码已存在");
+//        }
 
         if (StringUtils.isNotEmpty(roleDto.getId())){
             LambdaUpdateWrapper<GpmRole> updateWrapper = new LambdaUpdateWrapper<>();
