@@ -6,7 +6,10 @@ import com.gg.grp.argument.model.LzglXmxxEntity;
 import com.gg.grp.argument.service.LzglXmxxEntityService;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillEventType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
@@ -42,10 +45,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author: WangPeng
@@ -84,6 +89,8 @@ public class SgglMlController {
     private PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
     @Autowired
     private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
 //    /**
 //     * 根据项目编号查询项目详情
@@ -256,6 +263,12 @@ public class SgglMlController {
         List<SgProcurementInformationDTO> sgProcurementInformationDTOList = sgProcurementInformationDVMapStruct.toDTO(sgProcurementInformationVOList);
         List<SgProcurementInformationDTO> sgProcurementInformationDTOS = sgProcurementInformationEntityService.saveList(sgProcurementInformationDTOList, newDjbh, sgglMlVO.getXmbh());
 
+        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.LZD,
+                BillEventType.COMMONSAVE,Long.valueOf(sgglMlDTO.getId())
+                , sgglMlDTO.getDjbh(),sgglMlDTO.getXmbh(), null,DocumentStatus.LZJD.getModeCode());
+        applicationEventPublisher.publishEvent(billCommonEvent);
+
         List<SgZjysmxVO> sgZjysmxVOList = param.getSgZjysmxVOList();
         List<SgZjysmxDTO> sgZjysmxDTOList = sgZjysmxDVMapStrcut.toDTO(sgZjysmxVOList);
         List<SgZjysmxDTO> sgZjysmxDTOS = sgZjysmxEntityService.saveList(sgZjysmxDTOList, newDjbh, sgglMlVO.getXmbh());
@@ -315,6 +328,13 @@ public class SgglMlController {
     public Result<SubscribeBillParam> deleteByDjbh(String djbh) {
 
         try {
+            Optional.ofNullable(sgglMlEntityService.findByDjbh(djbh)).ifPresent(item->{
+                //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+                BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.LZD,
+                        BillEventType.COMMONDELETE,Long.valueOf(item.getId())
+                        , item.getDjbh(),item.getXmbh(), null,DocumentStatus.LZJD.getModeCode());
+                applicationEventPublisher.publishEvent(billCommonEvent);
+            });
             sgglMlEntityService.del(djbh);
             sgProcurementInformationEntityService.del(djbh);
             sgZjysmxEntityService.del(djbh);

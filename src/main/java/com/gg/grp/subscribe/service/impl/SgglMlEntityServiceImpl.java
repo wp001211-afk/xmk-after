@@ -10,7 +10,9 @@ import com.gg.grp.argument.service.LzglXmxxEntityService;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
@@ -19,6 +21,7 @@ import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.vo.CheckBillVO;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
@@ -54,6 +57,7 @@ import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -104,6 +108,8 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
     private PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
     @Autowired
     private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     public SgglMlDTO saveOne(SgglMlDTO sgglMlDTO, String djbh) {
@@ -278,6 +284,12 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
                         PmsXmxxDTO xmxxDTO = pmsXmxxService.findByXmbh(entity.getXmbh());
                         xmxxDTO.setLczt(5);
                         pmsXmxxService.updateOne(xmxxDTO,entity.getXmbh());
+
+                        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+                        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CGZBJG,
+                                BillEventType.SGBCHECK,Long.valueOf(entity.getId())
+                                , entity.getDjbh(),entity.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+                        applicationEventPublisher.publishEvent(billCommonEvent);
                     }
                     entity.setShrid(LoginInfo.getCurrEmployeeCode());
                     entity.setShrmc(LoginInfo.getCurrEmployeeName());

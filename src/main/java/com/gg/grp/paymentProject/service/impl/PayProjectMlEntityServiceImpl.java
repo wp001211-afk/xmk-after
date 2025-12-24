@@ -34,7 +34,7 @@ import java.util.List;
 * @description 针对表【PAY_PROJECT_ML(项目支付申请单)】的数据库操作Service实现
 * @createDate 2025-12-18 11:16:38
 */
-@Service
+@Service("payProjectMlEntityServiceImpl")
 public class PayProjectMlEntityServiceImpl extends ServiceImpl<PayProjectMlEntityMapper, PayProjectMlEntity>
     implements PayProjectMlEntityService{
 

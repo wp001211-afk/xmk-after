@@ -30,7 +30,7 @@ public class ProjectListener {
      * 监听项目保存的事件
      * @param event 项目保存的事件
      */
-    @EventListener(condition = "#event.type==T(com.gg.grp.base.common.enums.BillEventType).PWSSAVE")
+    @EventListener(condition = "#event.type==T(com.gg.grp.base.common.enums.BillEventType).PMSSAVE")
     private void handlerProjectSave(BillCommonEvent event){
         log.info("监听项目保存事件，开始构建项目过程");
         Long id = event.getId();

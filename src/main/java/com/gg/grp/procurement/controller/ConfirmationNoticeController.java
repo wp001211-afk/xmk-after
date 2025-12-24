@@ -2,8 +2,11 @@ package com.gg.grp.procurement.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.pojo.ConfirmationNotice;
 import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
@@ -15,12 +18,14 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Optional;
 
 /**
  * 确认书下达表Controller
@@ -35,6 +40,8 @@ public class ConfirmationNoticeController {
 
     @Autowired
     private IConfirmationNoticeService confirmationNoticeService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
 
     /**
@@ -106,7 +113,13 @@ public class ConfirmationNoticeController {
         if (!result || !StringUtils.hasText(entity.getDjbh())) {
             return Result.error("新增失败");
         }
+
         ConfirmationNoticeVO vo = confirmationNoticeService.selectConfirmationNoticeByDjbh(entity.getDjbh());
+        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.XDD,
+                BillEventType.COMMONSAVE,vo.getConfirmationId()
+                , vo.getDjbh(),vo.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+        applicationEventPublisher.publishEvent(billCommonEvent);
         return vo != null ? Result.success(vo) : Result.error("新增成功，但查询返回为空");
     }
 
@@ -163,9 +176,15 @@ public class ConfirmationNoticeController {
      * 删除单个确认书下达表
      */
     @Operation(summary = "删除单个确认书下达表")
-    @PostMapping("/delete/{djbh}")
-    public Result<String> removeOne(
-            @Parameter(description = "单据编号") @PathVariable String djbh) {
+    @PostMapping("/delete")
+    public Result<String> removeOne(@Parameter(description = "单据编号")  String djbh) {
+        Optional.ofNullable(confirmationNoticeService.selectConfirmationNoticeByDjbh(djbh)).ifPresent(item->{
+            //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+            BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.XDD,
+                    BillEventType.COMMONDELETE,item.getConfirmationId()
+                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+            applicationEventPublisher.publishEvent(billCommonEvent);
+        });
         boolean result = confirmationNoticeService.deleteConfirmationNoticeByDjbh(djbh);
         if (result) {
             return Result.success("删除成功");

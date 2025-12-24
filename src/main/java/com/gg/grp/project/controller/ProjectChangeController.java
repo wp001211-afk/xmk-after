@@ -1,9 +1,12 @@
 package com.gg.grp.project.controller;
 
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.project.dto.PmsFundsSourceDTO;
 import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
@@ -19,6 +22,7 @@ import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -26,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * @author: WangPeng
@@ -58,6 +63,8 @@ public class ProjectChangeController {
     private ProjectChangeDVMapStruct projectChangeDVMapStruct;
     @Autowired
     private ProjectFileChangeEntityService projectFileChangeEntityService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     /**
      * 查询待修订的项目列表
@@ -96,6 +103,13 @@ public class ProjectChangeController {
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
         List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(projectChangeDTO.getXmbh());
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
+
+        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PCB,
+                BillEventType.PCBSAVE, Long.valueOf(projectChangeDTO.getId())
+                , projectChangeDTO.getDjbh(), projectChangeDTO.getXmbh(), null,DocumentStatus.XDJD.getModeCode());
+        applicationEventPublisher.publishEvent(billCommonEvent);
+
 
         ProjectChangeBillParam param = new ProjectChangeBillParam();
         param.setProjectChangeVO(projectChangeVO);
@@ -149,13 +163,21 @@ public class ProjectChangeController {
     }
     /**
      * 删除项目修订信息
-     * @param param 项目编号
+     * @param djbh 项目编号
      * @return 项目信息
      */
     @RequestMapping(value = "/delete",method = {RequestMethod.POST})
-    public Result<ProjectChangeBillParam> delete(@RequestBody ProjectChangeBillParam param){
-        projectChangeEntityService.deleteByDjbh(param.getProjectChangeVO().getDjbh());
-        projectFileChangeEntityService.delBydjbh(param.getProjectChangeVO().getDjbh());
+    public Result<ProjectChangeBillParam> delete( String  djbh){
+
+        Optional.ofNullable(projectChangeEntityService.selectByDjbh(djbh)).ifPresent(item->{
+            //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+            BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PCB,
+                    BillEventType.COMMONDELETE,Long.valueOf(item.getId())
+                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.PCB.getModeCode());
+            applicationEventPublisher.publishEvent(billCommonEvent);
+        });
+        projectChangeEntityService.deleteByDjbh(djbh);
+        projectFileChangeEntityService.delBydjbh(djbh);
         return Result.success("删除成功");
     }
 }

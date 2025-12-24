@@ -9,7 +9,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
@@ -18,6 +20,7 @@ import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.vo.CheckBillVO;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.procurement.mapper.BidWinInfoMapper;
 import com.gg.grp.procurement.model.dto.BidWinInfoDTO;
 import com.gg.grp.procurement.model.pojo.BidDocumentUpload;
@@ -34,6 +37,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -61,6 +65,8 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
     SgProcurementInformationEntityService sgProcurementInformationEntityService;
     @Autowired
     private CommonAuditMapper commonAuditMapper;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
     @Override
     public IPage<BidWinInfoVO> selectBidWinInfoPage(BidWinInfoDTO dto) {
         Page<BidWinInfo> page = dto.getPage();
@@ -305,6 +311,13 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
                     entity.setSsrq(LocalDateTime.now());
                     break;
                 case "审核":
+                    if (shzt == 4){
+                        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+                        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.KBD,
+                                BillEventType.COMMONCHECK,entity.getWinId()
+                                , entity.getDjbh(),entity.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+                        applicationEventPublisher.publishEvent(billCommonEvent);
+                    }
                     entity.setShrid(LoginInfo.getCurEmployeeCode());
                     entity.setShrmc(LoginInfo.getCurrEmployeeName());
                     entity.setShrq(LocalDateTime.now());

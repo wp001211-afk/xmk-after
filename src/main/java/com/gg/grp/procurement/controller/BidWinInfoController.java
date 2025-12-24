@@ -3,8 +3,11 @@ package com.gg.grp.procurement.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.procurement.model.dto.BidDocumentUploadDTO;
 import com.gg.grp.procurement.model.dto.BidWinInfoDTO;
 import com.gg.grp.procurement.model.pojo.BidDocumentUpload;
@@ -18,6 +21,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -27,6 +31,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
 /**
  * 中标信息录入表Controller
@@ -41,6 +46,8 @@ public class BidWinInfoController {
 
     @Autowired
     private IBidWinInfoService bidWinInfoService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @Operation(summary = "分页查询待开标信息列表")
     @PostMapping("/queryDkbList")
@@ -85,6 +92,11 @@ public class BidWinInfoController {
             return Result.error("新增失败");
         }
         BidWinInfoVO vo = bidWinInfoService.selectBidWinInfoByDjbh(entity.getDjbh());
+        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.KBD,
+                BillEventType.COMMONSAVE,vo.getWinId()
+                , vo.getDjbh(),vo.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+        applicationEventPublisher.publishEvent(billCommonEvent);
         return vo != null ? Result.success(vo) : Result.error("新增成功，但查询返回为空");
     }
 
@@ -122,8 +134,15 @@ public class BidWinInfoController {
     }
 
     @Operation(summary = "删除单个中标信息录入")
-    @PostMapping("/delete/{djbh}")
-    public Result<String> removeOne(@Parameter(description = "单据编号") @PathVariable String djbh) {
+    @PostMapping("/delete")
+    public Result<String> removeOne(@Parameter(description = "单据编号") String djbh) {
+        Optional.ofNullable(bidWinInfoService.selectBidWinInfoByDjbh(djbh)).ifPresent(item->{
+            //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+            BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.KBD,
+                    BillEventType.COMMONDELETE,item.getWinId()
+                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+            applicationEventPublisher.publishEvent(billCommonEvent);
+        });
         boolean result = bidWinInfoService.deleteBidWinInfoByDjbh(djbh);
         return result ? Result.success("删除成功") : Result.error("删除失败");
     }

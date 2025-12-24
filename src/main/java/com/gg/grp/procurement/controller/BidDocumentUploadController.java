@@ -3,8 +3,11 @@ package com.gg.grp.procurement.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.procurement.model.dto.BidDocumentUploadDTO;
 import com.gg.grp.procurement.model.pojo.BidDocumentUpload;
 import com.gg.grp.procurement.model.vo.BidDocumentUploadVO;
@@ -17,6 +20,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +30,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
 /**
  * 招标文件上传表Controller
@@ -39,6 +44,8 @@ public class BidDocumentUploadController {
 
     @Autowired
     private IBidDocumentUploadService bidDocumentUploadService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @Operation(summary = "分页查询待上传招标文件列表")
     @PostMapping("/queryDscList")
@@ -87,6 +94,11 @@ public class BidDocumentUploadController {
             return Result.error("新增失败");
         }
         BidDocumentUploadVO vo = bidDocumentUploadService.selectBidDocumentUploadByDjbh(djbh);
+        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.ZBD,
+                BillEventType.COMMONSAVE,vo.getBidId()
+                , vo.getDjbh(),vo.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+        applicationEventPublisher.publishEvent(billCommonEvent);
         return vo != null ? Result.success(vo) : Result.error("新增成功，但查询返回为空");
     }
 
@@ -124,8 +136,15 @@ public class BidDocumentUploadController {
     }
 
     @Operation(summary = "删除单个招标文件上传记录")
-    @PostMapping("/delete/{djbh}")
-    public Result<String> removeOne(@Parameter(description = "单据编号") @PathVariable String djbh) {
+    @PostMapping("/delete")
+    public Result<String> removeOne(@Parameter(description = "单据编号")  String djbh) {
+        Optional.ofNullable(bidDocumentUploadService.selectBidDocumentUploadByDjbh(djbh)).ifPresent(item->{
+            //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+            BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.ZBD,
+                    BillEventType.COMMONDELETE,item.getBidId()
+                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+            applicationEventPublisher.publishEvent(billCommonEvent);
+        });
         boolean result = bidDocumentUploadService.deleteBidDocumentUploadByDjbh(djbh);
         return result ? Result.success("删除成功") : Result.error("删除失败");
     }

@@ -138,7 +138,7 @@ public class PmsXmxxController {
 
         //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
         BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PMS,
-                BillEventType.PWSSAVE, pmsXmxxDTO.getId()
+                BillEventType.PMSSAVE, pmsXmxxDTO.getId()
                 , pmsXmxxDTO.getXmbh(), pmsXmxxDTO.getXmbh(), pmsXmxxDTO.getId(),null);
         //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
         Long configId = Optional.ofNullable(param.getPmsXmxxVO().getConfigId()).orElse(1L);
