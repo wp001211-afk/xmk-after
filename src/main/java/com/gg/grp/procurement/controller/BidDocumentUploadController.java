@@ -126,7 +126,7 @@ public class BidDocumentUploadController {
     }
 
     @Operation(summary = "批量删除招标文件上传记录")
-    @PostMapping("/delete")
+    @PostMapping("/bachDelete")
     public Result<String> remove(@RequestBody String[] djbhs) {
         if (djbhs == null || djbhs.length == 0) {
             return Result.error("请选择要删除的数据");
