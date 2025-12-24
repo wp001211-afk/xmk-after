@@ -80,6 +80,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         a.TBRMC as proposer,
         a.CREATE_TIME as sbsj,
         --         a.na as billName,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         a.XMBH as xmbh,
         a.BSBH,
         a.KBDD,
@@ -114,7 +116,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </if>
         order by a.DJBH desc
         )
-        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
     <select id="queryCheckedBill" resultType="com.gg.grp.procurement.model.vo.CheckBidDocumentUploadBillVO">
         select * from
@@ -130,6 +133,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 --         a.MONEY as money,
         a.SHZT as status,
         a.XMBH as xmbh,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         a.BSBH,
         a.KBDD,
         a.kbsj,
@@ -155,7 +160,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         WHERE AUD.gsdm = #{gsdm}
         AND  AUD.kjnd = #{kjnd}
         AND  AUD.AUDITORID = #{proposer}
-        AND  AUD.ATYPE IN ( '已审核', '退回编制人' )
+        AND  AUD.NODESEQ != '-9'
+        AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
         AND a.DEL = 0
         <if test="p.startTime != null ">
             and AUD.SERVDATETIME &gt;= #{p.startTime}
@@ -168,7 +174,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </if>
         ORDER BY ADATETIME DESC
         )
-        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
     <select id="queryDscList" resultType="com.gg.grp.procurement.model.vo.BidDocumentUploadVO">
         SELECT

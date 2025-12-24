@@ -16,6 +16,7 @@ import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
@@ -75,6 +76,8 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
     private ContractRecordDVMapStruct contractRecordDVMapStruct;
     @Autowired
     private ContractRecordQrsxxDVMapStruct contractRecordQrsxxDVMapStruct;
+    @Autowired
+    private CommonAuditMapper commonAuditMapper;
 
     @Override
     public String selectMaxDjbh() {
@@ -321,8 +324,14 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
     }
 
     @Override
+    public Long findCheckBillTotal(QueryCheckParam param) {
+        return commonAuditMapper.findCheckBillTotal("JSXMK.CONTRACT_RECORD_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+    }
+
+    @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
-        return Collections.emptyList();
+        return queryCheckBill(param,0L,0L);
     }
 
     @Override
@@ -375,7 +384,8 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
-        return 0L;
+        return commonAuditMapper.findLogTotal("JSXMK.CONTRACT_RECORD_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                LoginInfo.getCurrEmployeeCode());
     }
 
     @Override

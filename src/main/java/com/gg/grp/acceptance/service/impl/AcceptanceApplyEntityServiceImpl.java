@@ -272,7 +272,7 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return commonAuditMapper.validAuditNodeCommon("JSXMK.CONTRACT_PROJECT_ML",
+        return commonAuditMapper.validAuditNodeCommon("JSXMK.ACCEPTANCE_APPLY_ML",
                 mlid, jdshtj, kjnd, gsdm);
     }
 
@@ -285,6 +285,12 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
     public Object getDetail(String projectId, Long moduleId, String moduleNO) {
         AcceptanceApplyDTO dto = findByDjbh(moduleNO);
         return acceptanceApplyDVMapStruct.toVO(dto);
+    }
+
+    @Override
+    public Long findCheckBillTotal(QueryCheckParam param) {
+        return commonAuditMapper.findCheckBillTotal("JSXMK.ACCEPTANCE_APPLY_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
     }
 
     @Override
@@ -325,7 +331,8 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
-        return 0L;
+        return commonAuditMapper.findLogTotal("JSXMK.ACCEPTANCE_APPLY_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                LoginInfo.getCurrEmployeeCode());
     }
 
     @Override

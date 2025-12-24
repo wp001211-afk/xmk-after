@@ -4,6 +4,7 @@ import com.alibaba.fastjson.annotation.JSONField;
 import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
 import com.gg.grp.base.common.deserializer.BillnoTypeByModeDeserializer;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.CheckBillType;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -44,7 +45,7 @@ public class QueryCheckParam {
      * 单据类型
      */
     @JSONField(name = "billType", serialize = false,deserializeUsing = BillnoTypeByModeDeserializer.class)
-    protected BillnoType billType;
+    protected CheckBillType billType;
 
     /**
      * 单据编号

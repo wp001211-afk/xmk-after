@@ -44,6 +44,7 @@ import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.gg.grp.subscribe.vo.SgglMlVO;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.sun.org.apache.bcel.internal.generic.RETURN;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -338,6 +339,13 @@ public class ContractProjectMlEntityServiceImpl extends ServiceImpl<ContractProj
     }
 
     @Override
+    public Long findCheckBillTotal(QueryCheckParam param) {
+//        return commonAuditMapper.findCheckBillTotal("JSXMK.CONTRACT_PROJECT_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+//                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+        return 0L;
+    }
+
+    @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
         return queryCheckBill(param, 0L, 0L);
     }
@@ -379,6 +387,8 @@ public class ContractProjectMlEntityServiceImpl extends ServiceImpl<ContractProj
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
+//        return commonAuditMapper.findLogTotal("JSXMK.CONTRACT_PROJECT_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+//                LoginInfo.getCurrEmployeeCode());
         return 0L;
     }
 

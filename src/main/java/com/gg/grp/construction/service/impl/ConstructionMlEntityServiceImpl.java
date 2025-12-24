@@ -305,6 +305,13 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
     }
 
     @Override
+    public Long findCheckBillTotal(QueryCheckParam param) {
+//        return commonAuditMapper.findCheckBillTotal("JSXMK.CONSTRUCTION_PROJECT_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+//                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+        return 0L;
+    }
+
+    @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
         return Collections.emptyList();
     }
@@ -316,6 +323,8 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
+//        return commonAuditMapper.findLogTotal("JSXMK.CONSTRUCTION_PROJECT_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+//                LoginInfo.getCurrEmployeeCode());
         return 0L;
     }
 

@@ -275,6 +275,8 @@
             (case when a.SHRQ is null then a.SSRQ else a.SHRQ end) AS fqsj,
             a.XMMC as billName,
             a.SBND as year,
+            count(a.XMBH) over() AS total,
+            (#{rn} + row_number() over(order by a.XMBH)) AS rn,
             a.SBBMDM as sbbmdm,
             a.SBBMMC as sbbmmc,
             a.ZJJHYS as money,
@@ -312,7 +314,8 @@
             </if>
             order by a.XMBH desc
         )
-        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
 
     <!-- 查询已审核单据列表 -->
@@ -327,6 +330,8 @@
                 a.CREATE_TIME as sbsj,
                 aud.SERVDATETIME as fqsj,
                 a.XMMC as billName,
+                count(a.XMBH) over() AS total,
+                (#{rn} + row_number() over(order by a.XMBH)) AS rn,
                 a.SBND as year,
                 a.SBBMDM as sbbmdm,
                 a.SBBMMC as sbbmmc,
@@ -358,7 +363,8 @@
             WHERE AUD.gsdm = #{gsdm}
             AND  AUD.kjnd = #{kjnd}
             AND  AUD.AUDITORID = #{proposer}
-            AND  AUD.ATYPE IN ( '已审核', '退回编制人' )
+            AND  AUD.NODESEQ != '-9'
+            AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
             AND a.DEL = 0
             <if test="p.startTime != null ">
                 and AUD.SERVDATETIME &gt;= #{p.startTime}
@@ -371,7 +377,55 @@
             </if>
             ORDER BY AUD.ADATETIME DESC
         )
-        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+    </select>
+    <select id="findLogTotal" resultType="java.lang.Long">
+        select
+        count( xmxx.xmbh)
+        from  PMS_XMYLX xmxx
+        left join PUBAUDITLOG log ON xmxx.gsdm = log.gsdm and xmxx.kjnd = log.kjnd and xmxx.xmbh = log.billid
+        where xmxx.del = 0 and xmxx.gsdm = #{gsdm} and xmxx.kjnd = #{kjnd}
+        <if test="p.billNo != null and p.billNo != ''">
+            and xmxx.xmbh = #{p.billNo}
+        </if>
+        <if test="p.status != null">
+            and xmxx.SHZT  = #{p.status}
+        </if>
+        <if test="p.startTime != null ">
+            and log.SERVDATETIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and log.SERVDATETIME &lt;= #{p.endTime}
+        </if>
+        and log.nodeseq != '-9'
+        AND log.ATYPE IN ('已审核', '退回制编人')
+        and log.auditorid = #{proposer}
+    </select>
+    <select id="findCheckBillTotal" resultType="java.lang.Long">
+        select
+        count(distinct a.xmbh)
+        from PMS_XMYLX a
+        right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND
+        and a.GSDM = flow.GSDM
+        and a.XMBH = flow.DJH
+        and a.NEXT_SHJD = flow.AUDIT_FLAG
+        where a.DEL = 0
+        AND a.shzt in (2,3)
+        AND flow.ISAUDIT = 0
+        AND a.GSDM = #{gsdm}
+        AND a.KJND = #{kjnd}
+        AND INSTR(flow.shr, #{zydm}) > 0
+        AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.XMBH = #{p.billNo}
+        </if>
+        <if test="p.startTime != null ">
+            and a.SBSJ &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and a.SBSJ &lt;= #{p.endTime}
+        </if>
     </select>
 </mapper>
 

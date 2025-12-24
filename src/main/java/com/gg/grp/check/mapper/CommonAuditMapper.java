@@ -1,6 +1,7 @@
 package com.gg.grp.check.mapper;
 
 import com.alibaba.fastjson.JSONObject;
+import com.gg.grp.check.param.QueryCheckParam;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -44,5 +45,31 @@ public interface CommonAuditMapper {
                                      @Param("con") String con,
                                      @Param("kjnd") String kjnd,
                                      @Param("gsdm") String gsdm);
+
+
+    /**
+     * 查询审核日志记录数
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param param QuerySimpleParam模型
+     * @param proposer 审核人
+     * @return 审核日志记录数
+     */
+    Long findLogTotal(@Param("tableName") String tableName,@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                      @Param("p") QueryCheckParam param, @Param("proposer") String proposer);
+
+
+    /**
+     * 获取审核总条数
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param tableName 表名
+     * @param param QuerySimpleParam模型
+     * @param zydm 职员代码
+     * @param zyxm 职员姓名
+     * @return 待审核的总条数
+     */
+    Long findCheckBillTotal(@Param("tableName") String tableName,@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                            @Param("p") QueryCheckParam param, @Param("zydm") String zydm, @Param("zyxm") String zyxm);
 }
 

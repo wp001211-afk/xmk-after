@@ -169,4 +169,16 @@ public class CheckBillVO {
     @JSONField(name = "billTypeId")
     @Schema(description = "单据类型ID")
     private String billTypeId;
+
+    /**
+     * 总数(分页)
+     */
+    @JSONField(name = "total")
+    @Schema(description = "总数(分页)")
+    private Long total;
+
+    /**
+     * 记录序号
+     */
+    private Long rn;
 }

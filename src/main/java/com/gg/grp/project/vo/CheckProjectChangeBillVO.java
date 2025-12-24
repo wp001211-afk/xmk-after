@@ -80,4 +80,14 @@ public class CheckProjectChangeBillVO {
      * 资金计划预算——修订前
      */
     private BigDecimal zjjhysBefore;
+
+    /**
+     * 总数(分页)
+     */
+    private Long total;
+
+    /**
+     * 记录序号
+     */
+    private Long rn;
 }

@@ -91,4 +91,14 @@ public class CheckBidWinInfoBillVO {
 
     /** 原因 */
     private String yuanYin;
+
+    /**
+     * 总数(分页)
+     */
+    private Long total;
+
+    /**
+     * 记录序号
+     */
+    private Long rn;
 }

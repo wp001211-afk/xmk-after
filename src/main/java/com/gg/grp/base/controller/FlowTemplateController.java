@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.CheckBillType;
 import com.gg.grp.check.model.PubObjFlowTempEntity;
 import com.gg.grp.base.model.vo.BillTypeVO;
 import com.gg.grp.base.model.vo.CheckFlowTemplateBillVO;
@@ -68,7 +69,18 @@ public class FlowTemplateController {
                 .convertListTo(typeList, BillTypeVO::new);
         return Result.success("查询所有单据类型成功!", billTypeVoS);
     }
-
+    /**
+     * 获取所有审核单据类型
+     * @return
+     */
+    @GetMapping("/getCheckBillType")
+    public Result<List<BillTypeVO>> getCheckBillType() {
+        List<CheckBillType> typeList = Arrays.stream(CheckBillType.values())
+                .collect(Collectors.toList());
+        List<BillTypeVO> billTypeVoS = BeanConvertUtils
+                .convertListTo(typeList, BillTypeVO::new);
+        return Result.success("查询所有单据类型成功!", billTypeVoS);
+    }
     /**
      * 获取单据类型的审核节点及其审核人
      * @param billTypeId 单据类型id

@@ -91,4 +91,14 @@ public class CheckBidDocumentUploadBillVO {
      * 开标时间
      */
     private LocalDateTime kbsj;
+
+    /**
+     * 总数(分页)
+     */
+    private Long total;
+
+    /**
+     * 记录序号
+     */
+    private Long rn;
 }

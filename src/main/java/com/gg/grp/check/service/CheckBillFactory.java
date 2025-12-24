@@ -1,6 +1,7 @@
 package com.gg.grp.check.service;
 
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.CheckBillType;
 import org.springframework.stereotype.Component;
 
 /**
@@ -16,6 +17,6 @@ public interface CheckBillFactory {
      * @param billType 单据类型
      * @return BeforehandBillMet方法模型
      */
-    CheckBillMet createBill(BillnoType billType);
+    CheckBillMet createBill(CheckBillType billType);
 }
 

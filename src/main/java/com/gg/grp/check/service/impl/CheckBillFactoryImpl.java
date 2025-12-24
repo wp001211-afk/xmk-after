@@ -1,6 +1,8 @@
 package com.gg.grp.check.service.impl;
 
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.CheckBillType;
+import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.utils.SpringUtils;
 import com.gg.grp.check.service.CheckBillFactory;
 import com.gg.grp.check.service.CheckBillMet;
@@ -16,7 +18,7 @@ import org.springframework.stereotype.Component;
 public class CheckBillFactoryImpl implements CheckBillFactory {
 
     @Override
-    public CheckBillMet createBill(BillnoType billType) {
+    public CheckBillMet createBill(CheckBillType billType) {
         CheckBillMet checkBillMet;
         switch (billType){
             case PMB:
@@ -60,8 +62,9 @@ public class CheckBillFactoryImpl implements CheckBillFactory {
                 checkBillMet = SpringUtils.getBean("contractRecordMlEntityServiceImpl");
                 break;
             default:
-                checkBillMet = SpringUtils.getBean("projectQryServiceImpl");
-//                throw new GlobalException(400, "单据类型:" +  billType.getComment() + "不存在");
+//                checkBillMet = null;
+//                checkBillMet = SpringUtils.getBean("projectQryServiceImpl");
+                throw new GlobalException(400, "单据类型:" +  billType.getComment() + "不存在");
         }
         return checkBillMet;
     }

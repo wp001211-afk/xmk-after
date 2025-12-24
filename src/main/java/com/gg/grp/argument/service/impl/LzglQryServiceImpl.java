@@ -18,6 +18,7 @@ import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.model.pojo.PubBmxx;
 import com.gg.grp.base.service.BmxxService;
+import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
@@ -55,6 +56,8 @@ public class LzglQryServiceImpl implements LzglQryService,CheckBillMet {
     private LzglMlEDMapStruct lzglMlEDMapStruct;
     @Autowired
     private PubObjFlowEntityService pubObjFlowEntityService;
+    @Autowired
+    private CommonAuditMapper commonAuditMapper;
 
     private LambdaQueryWrapper<LzglMlEntity> buildCommonQueryWrapper(LzglQueryParams param, boolean needUserFilter) {
         String gsdm = LoginInfo.getCurrCorpCode();
@@ -299,6 +302,12 @@ public PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams par
 
 
     @Override
+    public Long findCheckBillTotal(QueryCheckParam param) {
+        return commonAuditMapper.findCheckBillTotal("JSXMK.LZGL_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+    }
+
+    @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
         return queryCheckBill(param, 0L, 0L);
     }
@@ -335,7 +344,8 @@ public PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams par
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
-        return 0L;
+        return commonAuditMapper.findLogTotal("JSXMK.LZGL_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                LoginInfo.getCurrEmployeeCode());
     }
 
     @Override

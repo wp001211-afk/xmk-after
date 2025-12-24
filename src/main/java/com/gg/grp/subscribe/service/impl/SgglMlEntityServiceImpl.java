@@ -352,6 +352,12 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
     }
 
     @Override
+    public Long findCheckBillTotal(QueryCheckParam param) {
+        return commonAuditMapper.findCheckBillTotal("JSXMK.SGGL_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+    }
+
+    @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
         return queryCheckBill(param, 0L, 0L);
     }
@@ -401,7 +407,8 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
-        return 0L;
+        return commonAuditMapper.findLogTotal("JSXMK.SGGL_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                LoginInfo.getCurrEmployeeCode());
     }
 
     @Override

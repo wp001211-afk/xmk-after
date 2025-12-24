@@ -80,6 +80,8 @@
         a.TBRMC as proposer,
         a.CREATE_TIME as sbsj,
 --         a.na as billName,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         a.XMBH as xmbh,
         a.ZJJHYS_AFTER as zjjhysAfter,
         a.ZJJHYS_BEFORE as zjjhysBefore,
@@ -114,7 +116,8 @@
         </if>
         order by a.DJBH desc
         )
-        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
     <select id="queryCheckedBill" resultType="com.gg.grp.project.vo.CheckProjectChangeBillVO">
         select * from
@@ -127,6 +130,8 @@
         a.CREATE_TIME as sbsj,
         aud.SERVDATETIME as fqsj,
 --         a.DJMC as billName,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         a.MONEY as money,
         a.SHZT as status,
         a.XMBH as xmbh,
@@ -154,7 +159,8 @@
         WHERE AUD.gsdm = #{gsdm}
         AND  AUD.kjnd = #{kjnd}
         AND  AUD.AUDITORID = #{proposer}
-        AND  AUD.ATYPE IN ( '已审核', '退回编制人' )
+        AND  AUD.NODESEQ != '-9'
+        AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
         AND a.DEL = 0
         <if test="p.startTime != null ">
             and AUD.SERVDATETIME &gt;= #{p.startTime}
@@ -167,7 +173,8 @@
         </if>
         ORDER BY ADATETIME DESC
         )
-        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
 
 </mapper>

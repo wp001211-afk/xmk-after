@@ -13,6 +13,12 @@ import java.util.List;
  */
 public interface CheckBillMet {
     /**
+     * 查询待审核总数
+     * @param param QuerySimpleParam模型
+     * @return 总数
+     */
+    Long findCheckBillTotal(QueryCheckParam param);
+    /**
      * 审核未审核简易信息
      * @param param QuerySimpleParam模型
      * @return BillSimpleCustom模型

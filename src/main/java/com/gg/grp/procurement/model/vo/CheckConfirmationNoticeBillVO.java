@@ -93,4 +93,13 @@ public class CheckConfirmationNoticeBillVO {
 
     private String xdsj;
 
+    /**
+     * 总数(分页)
+     */
+    private Long total;
+
+    /**
+     * 记录序号
+     */
+    private Long rn;
 }

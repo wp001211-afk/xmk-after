@@ -123,6 +123,29 @@ public interface PmsXmylxEntityMapper extends BaseMapper<PmsXmylxEntity> {
                                                @Param("p") QueryCheckParam param, @Param("rn") Long rn,
                                                @Param("total") Long total, @Param("proposer") String proposer,
                                                @Param("zyxm") String zyxm);
+
+    /**
+     * 查询审核日志记录数
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param param QuerySimpleParam模型
+     * @param proposer 审核人
+     * @return 审核日志记录数
+     */
+    Long findLogTotal(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                      @Param("p") QueryCheckParam param, @Param("proposer") String proposer);
+
+    /**
+     * 获取审核简易信息记录数
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param param QuerySimpleParam模型
+     * @param zydm 职员代码
+     * @param zyxm 职员姓名
+     * @return 简易信息记录数
+     */
+    Long findCheckBillTotal(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                            @Param("p") QueryCheckParam param, @Param("zydm") String zydm, @Param("zyxm") String zyxm);
 }
 
 

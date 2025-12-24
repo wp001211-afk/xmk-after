@@ -1,6 +1,8 @@
 package com.gg.grp.acceptance.vo;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import com.gg.grp.contract.vo.ContractProjectGlmxVO;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -87,4 +89,13 @@ public class CheckAcceptanceBillVO {
     /** 合同金额 */
     private BigDecimal htje;
 
+    /**
+     * 总数(分页)
+     */
+    private Long total;
+
+    /**
+     * 记录序号
+     */
+    private Long rn;
 }

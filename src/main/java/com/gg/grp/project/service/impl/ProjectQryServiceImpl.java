@@ -182,6 +182,12 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
     }
 
     @Override
+    public Long findCheckBillTotal(QueryCheckParam param) {
+        return pmsXmxxMapper.findCheckBillTotal(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+    }
+
+    @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
         return queryCheckBill(param, 0L, 0L);
     }
@@ -234,7 +240,8 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
-        return 0L;
+        return pmsXmxxMapper.findLogTotal(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                LoginInfo.getCurrEmployeeCode());
     }
 
     @Override

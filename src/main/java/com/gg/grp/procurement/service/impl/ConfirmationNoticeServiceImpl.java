@@ -378,6 +378,12 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
     }
 
     @Override
+    public Long findCheckBillTotal(QueryCheckParam param) {
+        return commonAuditMapper.findCheckBillTotal("JSXMK.CONFIRMATION_NOTICE",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+    }
+
+    @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
         return queryCheckBill(param, 0L, 0L);
     }
@@ -434,7 +440,8 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
-        return 0L;
+        return commonAuditMapper.findLogTotal("JSXMK.CONFIRMATION_NOTICE",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                LoginInfo.getCurrEmployeeCode());
     }
 
     @Override

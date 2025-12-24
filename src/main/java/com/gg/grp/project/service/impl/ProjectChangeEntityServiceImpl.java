@@ -155,6 +155,7 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         projectChangeDTO.setXmbh(lzglXmxxDTO.getXmbh());
         projectChangeDTO.setDjbh(djbh);
         projectChangeDTO.setBgsx(0);
+        projectChangeDTO.setXdzt(0);
         projectChangeDTO.setZjjhysBefore(lzglXmxxDTO.getXmys());
         projectChangeDTO.setGsdm(LoginInfo.getCurrCorpCode());
         projectChangeDTO.setKjnd(LoginInfo.getCurrAccountantYear());
@@ -347,6 +348,12 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
     }
 
     @Override
+    public Long findCheckBillTotal(QueryCheckParam param) {
+        return commonAuditMapper.findCheckBillTotal("JSXMK.PMS_XMXX_CHANGE",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+    }
+
+    @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
         return queryCheckBill(param, 0L, 0L);
     }
@@ -384,7 +391,8 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
-        return 0L;
+        return commonAuditMapper.findLogTotal("JSXMK.PMS_XMXX_CHANGE",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                LoginInfo.getCurrEmployeeCode());
     }
 
     @Override

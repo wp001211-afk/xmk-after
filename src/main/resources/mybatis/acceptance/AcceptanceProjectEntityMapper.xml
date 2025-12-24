@@ -55,7 +55,7 @@
 
     <select id="validAuditNode" resultType="java.lang.Boolean">
         select case when count(distinct ml.DJBH) = 1 then 1 else 0 end
-        from JSXMK.CONTRACT_PROJECT_ML  ml
+        from JSXMK.ACCEPTANCE_PROJECT_ML  ml
         left join PUBBMXX  sbbm ON ml.gsdm = sbbm.gsdm and ml.kjnd = sbbm.kjnd and ml.TBBMDM = sbbm.bmdm
         left join pubzyxx  sbzy ON sbbm.gsdm = sbzy.gsdm and sbbm.kjnd = sbzy.kjnd and sbbm.fzrdm = sbzy.zydm
         where ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd} and ml.DJBH = #{mlid}
@@ -84,6 +84,8 @@
         a.TBRMC as proposer,
         a.CREATE_TIME as sbsj,
         --         a.na as billName,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         a.XMBH as xmbh,
         a.XMMC,
         a.HTJE,
@@ -120,7 +122,8 @@
         </if>
         order by a.DJBH desc
         )
-        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
 
     <select id="queryCheckedBill" resultType="com.gg.grp.acceptance.vo.CheckAcceptanceBillVO">
@@ -141,6 +144,8 @@
         a.HTJE as money,
         a.SHZT as status,
         a.XMBH as xmbh,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         (case
         when flow.specificCheckPerson is null
         OR flow.specificCheckPerson = '' then flow.SHRMC
@@ -162,8 +167,9 @@
         LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
         WHERE AUD.gsdm = #{gsdm}
         AND  AUD.kjnd = #{kjnd}
+        AND  AUD.NODESEQ != '-9'
         AND  AUD.AUDITORID = #{proposer}
-        AND  AUD.ATYPE IN ( '已审核', '退回编制人' )
+        AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
         AND a.DEL = 0
         <if test="p.startTime != null ">
             and AUD.SERVDATETIME &gt;= #{p.startTime}
@@ -176,7 +182,8 @@
         </if>
         ORDER BY ADATETIME DESC
         )
-        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
     <select id="queryDxmysList" resultType="com.gg.grp.acceptance.vo.AcceptanceProjectVO">
         SELECT

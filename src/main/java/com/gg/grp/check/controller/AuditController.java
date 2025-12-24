@@ -2,6 +2,7 @@ package com.gg.grp.check.controller;
 
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.CheckBillType;
 import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.tool.FieldValidator;
 import com.gg.grp.check.param.AuditParam;
@@ -170,16 +171,15 @@ public class AuditController {
         long rn = 0L;
         total = 0L;
         List<CheckBillVO> result = new LinkedList<>();
-        for (BillnoType billType : BillnoType.values()) {
+        for (CheckBillType billType : CheckBillType.values()) {
             CheckBillMet billMet = checkBillFactory.createBill(billType);
             List<CheckBillVO> customs = billMet.queryCheckBill(param, rn, (long) result.size());
 
-            if (!customs.isEmpty() && customs.size()>0) {
-                rn += customs.size();
-
-                total += customs.size();
+            if (!customs.isEmpty()) {
+                rn += customs.get(0).getTotal();
+                total += customs.get(0).getTotal();
             } else {
-                long num = Optional.ofNullable(billMet.findLogTotal(param)).orElse(0L);
+                long num = Optional.ofNullable(billMet.findCheckBillTotal(param)).orElse(0L);
                 rn += num;
                 total += num;
             }
@@ -212,22 +212,23 @@ public class AuditController {
         long rn = 0L;
         total = 0L;
         List<CheckBillVO> result = new LinkedList<>();
-        for (BillnoType billType : BillnoType.values()) {
+        for (CheckBillType billType : CheckBillType.values()) {
             CheckBillMet billMet = checkBillFactory.createBill(billType);
-            List<CheckBillVO> customs = billMet.queryCheckedBill(param, rn, (long) result.size());
-
-            if (!customs.isEmpty() && customs.size()>0) {
-                rn += customs.size();
-
-                total += customs.size();
-            } else {
-                long num = Optional.ofNullable(billMet.findLogTotal(param)).orElse(0L);
-                rn += num;
-                total += num;
-            }
-
-            result.addAll(customs);
-
+//            if (billMet!=null){
+                List<CheckBillVO> customs = billMet.queryCheckedBill(param, rn, (long) result.size());
+                if (!customs.isEmpty()) {
+                    rn += customs.get(0).getTotal();
+                    total += customs.get(0).getTotal();
+                } else {
+                    long num = Optional.ofNullable(billMet.findLogTotal(param)).orElse(0L);
+                    rn += num;
+                    total += num;
+                }
+                result.addAll(customs);
+//            }else {
+//                rn += 0;
+//                total += 0;
+//            }
         }
         // 添加排序逻辑
         result.sort((a, b) -> b.getFqsj().compareTo(a.getFqsj()));

@@ -396,4 +396,9 @@ public class GbiZbxmb {
     @JSONField(serialize = false, deserialize = false)
     @TableField(exist = false)
     private Long total;
+
+    /**
+     * 记录序号
+     */
+    private Long rn;
 } 

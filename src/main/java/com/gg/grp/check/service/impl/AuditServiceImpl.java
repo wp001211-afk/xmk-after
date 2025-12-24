@@ -312,7 +312,7 @@ public class AuditServiceImpl implements AuditService {
 
         for(int i = 0; i < logList.size(); i++){
             PubAuditLogEntity model = logList.get(i);
-            if(!"退回编制人".equals(model.getAtype())){
+            if(!"退回制编人".equals(model.getAtype())){
                 String nextAuditor;
                 //后面是否还有节点(true-有, false-无)
                 boolean flag = i + 1 < logList.size();

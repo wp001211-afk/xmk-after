@@ -142,6 +142,8 @@
         a.SQRMC as proposer,
         a.CREATE_TIME as sbsj,
         --         a.na as billName,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         a.XMBH as xmbh,
         a.SHZT as status,
         a.BGSY as bgsy,
@@ -180,7 +182,8 @@
         </if>
         order by a.DJBH desc
         )
-        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
 
     <!-- 查询已审核单据 -->
@@ -195,6 +198,8 @@
         a.CREATE_TIME as sbsj,
         aud.SERVDATETIME as fqsj,
         --         a.DJMC as billName,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         a.SHZT as status,
         a.XMBH as xmbh,
         a.BGSY as bgsy,
@@ -226,7 +231,8 @@
         WHERE AUD.gsdm = #{gsdm}
         AND  AUD.kjnd = #{kjnd}
         AND  AUD.AUDITORID = #{proposer}
-        AND  AUD.ATYPE IN ( '已审核', '退回编制人' )
+        AND  AUD.NODESEQ != '-9'
+        AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
         AND a.DEL = 0
         <if test="p.startTime != null ">
             and AUD.SERVDATETIME &gt;= #{p.startTime}
@@ -239,7 +245,8 @@
         </if>
         ORDER BY ADATETIME DESC
         )
-        WHERE ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
 
     <!-- 分页查询项目变更申请单列表 -->
