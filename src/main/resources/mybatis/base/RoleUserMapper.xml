@@ -53,7 +53,8 @@
     </select>
 
     <select id="getGNFLByRole" resultType="com.alibaba.fastjson.JSONObject" parameterType="com.gg.grp.base.model.dto.RoleDto">
-        SELECT b.GNFLCODE,a.CODE,
+        SELECT b.GNFLCODE,
+               a.CODE,
                CASE LENGTH(a.CODE)
                    WHEN 0 THEN
                        ''
@@ -68,12 +69,10 @@
                    END pCode,
                a.NAME
         FROM GPM_GNFL a
-        LEFT JOIN GPM_ROLEGNFL b ON a.CODE = b.GNFLCODE
-        WHERE a.STATUS = '1'
-        <if test="roleCode != null and roleCode != ''">
+                 LEFT JOIN GPM_ROLEGNFL b ON a.CODE = b.GNFLCODE
             AND b.ROLECODE = #{roleCode}
-        </if>
-        AND a.CODE LIKE '80%'
+        WHERE a.STATUS = '1'
+          AND a.CODE LIKE '80%'
         ORDER BY a.CODE
     </select>
 
