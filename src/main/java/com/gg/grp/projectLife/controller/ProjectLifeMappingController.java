@@ -2,6 +2,10 @@ package com.gg.grp.projectLife.controller;
 
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.check.service.CheckBillMet;
+import com.gg.grp.project.dto.PmsGroupMemberDTO;
+import com.gg.grp.project.mapStruct.PmsGroupMemberDVMapStruct;
+import com.gg.grp.project.service.PmsGroupMemberEntityService;
+import com.gg.grp.project.vo.PmsGroupMemberVO;
 import com.gg.grp.projectLife.model.vo.ProjectLifeNode;
 import com.gg.grp.projectLife.model.vo.ProjectProcessVO;
 import com.gg.grp.projectLife.service.ProjectLifeMappingService;
@@ -9,6 +13,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,7 +29,8 @@ import java.util.Map;
 public class ProjectLifeMappingController {
 
     private final ProjectLifeMappingService projectLifeService;
-
+    private final PmsGroupMemberEntityService pmsGroupMemberEntityService;
+    private final PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
     /**
      * 获取项目生命周期进度
      */
@@ -59,5 +65,15 @@ public class ProjectLifeMappingController {
         return Result.success(list);
     }
 
-
+    @Operation(summary = "获取项目相关流程")
+    @PostMapping("/ConstructionMember")
+    public Result ConstructionMember(
+            @Parameter(description="项目编号", required = true)
+            @RequestParam(name = "projectBh",required = true)
+            String projectBh)
+    {
+        List<PmsGroupMemberDTO> groupMemberDTOS = pmsGroupMemberEntityService.findByBid(projectBh);
+        List<PmsGroupMemberVO> vo = pmsGroupMemberDVMapStruct.toVO(groupMemberDTOS);
+        return Result.success(vo);
+    }
 }
