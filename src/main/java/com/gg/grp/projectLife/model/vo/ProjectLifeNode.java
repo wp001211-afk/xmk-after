@@ -67,9 +67,9 @@ public class ProjectLifeNode {
     @JSONField(name = "sortOrder")
     private Double sortOrder;
 
-    @Schema($schema = "创建时间")
-    @JSONField(name = "createTime")
-    private LocalDateTime createTime;
+//    @Schema($schema = "创建时间")
+//    @JSONField(name = "createTime")
+//    private LocalDateTime createTime;
 
     @Schema($schema = "阶段编号")
     @JSONField(name = "moduleBh")

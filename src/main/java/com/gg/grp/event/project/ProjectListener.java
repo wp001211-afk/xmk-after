@@ -53,7 +53,7 @@ public class ProjectListener {
                     .moduleId(projectId)
                     .moduleBh(projectBh)
                     .stageCode(modeCode.getModeCode())
-                    .stageName(modeCode.getModeName())
+                    .stageName(item.getNodeDesc())
                     .moduleTable(modeCode.getServiceName()) // 查询详情的服务
                     .parentStageId(null)
                     .status("未开始")

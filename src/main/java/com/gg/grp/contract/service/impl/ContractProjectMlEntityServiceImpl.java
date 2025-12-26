@@ -9,7 +9,9 @@ import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.base.common.tool.StringTool;
@@ -35,6 +37,7 @@ import com.gg.grp.contract.service.ContractProjectMlEntityService;
 import com.gg.grp.contract.mapper.ContractProjectMlEntityMapper;
 import com.gg.grp.contract.vo.ContractProjectGlmxVO;
 import com.gg.grp.contract.vo.ContractProjectMlVO;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
@@ -48,6 +51,7 @@ import com.sun.org.apache.bcel.internal.generic.RETURN;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -79,6 +83,8 @@ public class ContractProjectMlEntityServiceImpl extends ServiceImpl<ContractProj
     private ContractProjectGlmxDVMapStruct contractProjectGlmxDVMapStruct;
     @Autowired
     private AttachmentService attachmentService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     public ContractProjectMlDTO saveOne(ContractProjectMlDTO contractProjectMlDTO, String djbh) {
@@ -296,6 +302,11 @@ public class ContractProjectMlEntityServiceImpl extends ServiceImpl<ContractProj
                     dto.setSsrid(LoginInfo.getCurrEmployeeCode());
                     dto.setSsrmc(LoginInfo.getCurrEmployeeName());
                     dto.setSsrq(LocalDateTime.now());
+                    //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+                    BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CPB,
+                            BillEventType.COMMONCHECK,Long.valueOf(dto.getId())
+                            , dto.getDjbh(),dto.getXmbh(), null,DocumentStatus.QDJD.getModeCode());
+                    applicationEventPublisher.publishEvent(billCommonEvent);
                     break;
                 case "审核":
                     if (shzt == 4) {

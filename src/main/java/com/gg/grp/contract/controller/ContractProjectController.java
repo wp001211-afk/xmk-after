@@ -1,7 +1,9 @@
 package com.gg.grp.contract.controller;
 
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.vo.CheckBillVO;
@@ -16,6 +18,7 @@ import com.gg.grp.contract.service.ContractProjectGlmxEntityService;
 import com.gg.grp.contract.service.ContractProjectMlEntityService;
 import com.gg.grp.contract.vo.ContractProjectGlmxVO;
 import com.gg.grp.contract.vo.ContractProjectMlVO;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.procurement.model.vo.BidDocumentUploadVO;
 import com.gg.grp.procurement.model.vo.BidWinInfoVO;
 import com.gg.grp.procurement.service.IBidDocumentUploadService;
@@ -29,6 +32,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.*;
 
@@ -56,6 +60,8 @@ public class ContractProjectController {
     private ContractProjectMlDVMapStruct contractProjectMlDVMapStruct;
     @Autowired
     private IBidWinInfoService bidWinInfoService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     /**
      * 查询待签订列表信息
@@ -115,6 +121,12 @@ public class ContractProjectController {
         List<ContractProjectGlmxDTO> projectGlmxDTOS1 = contractProjectGlmxEntityService.saveList(projectGlmxDTOS, newDjbh);
         List<ContractProjectGlmxVO> returnProjectGlmxVOList = contractProjectGlmxDVMapStruct.toVO(projectGlmxDTOS1);
 
+        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CPB,
+                BillEventType.COMMONSAVE,Long.valueOf(contractProjectMlDTO1.getId())
+                , contractProjectMlDTO1.getDjbh(),contractProjectMlDTO1.getXmbh(), null,DocumentStatus.QDJD.getModeCode());
+        applicationEventPublisher.publishEvent(billCommonEvent);
+
         param.setContractProjectMlVO(returnContractProjectMlVO);
         param.setContractProjectGlmxVOList(returnProjectGlmxVOList);
         return Result.success(param);
@@ -168,6 +180,14 @@ public class ContractProjectController {
     @Schema(description = "删除签订信息")
     @RequestMapping(value = "/delete", method = {RequestMethod.POST})
     public Result<String> delete(String djbh) {
+
+        Optional.ofNullable(contractProjectMlEntityService.findByDjbh(djbh)).ifPresent(item->{
+            //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+            BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CPB,
+                    BillEventType.COMMONDELETE,Long.valueOf(item.getId())
+                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.QDJD.getModeCode());
+            applicationEventPublisher.publishEvent(billCommonEvent);
+        });
         contractProjectMlEntityService.del(djbh);
         contractProjectGlmxEntityService.del(djbh);
         return Result.success("删除成功");

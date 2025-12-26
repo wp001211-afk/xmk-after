@@ -17,7 +17,9 @@ import com.gg.grp.argument.model.LzglMlEntity;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
@@ -31,6 +33,7 @@ import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.contract.dto.ContractProjectGlmxDTO;
 import com.gg.grp.contract.dto.ContractProjectMlDTO;
 import com.gg.grp.contract.model.ContractProjectMlEntity;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageHelper;
@@ -38,6 +41,7 @@ import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -62,6 +66,8 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
     private AcceptanceApplyDVMapStruct acceptanceApplyDVMapStruct;
     @Autowired
     private CommonAuditMapper commonAuditMapper;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
     @Override
     public PageInfo<AcceptanceApplyVO> queryDysApplyList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
@@ -246,6 +252,11 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
 //                        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(entity.getXmbh());
 //                        xmxxDTO.setLczt(5);
 //                        pmsXmxxEntityService.updateOne(xmxxDTO,entity.getXmbh());
+                        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+                        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.AAB,
+                                BillEventType.COMMONCHECK,Long.valueOf(dto.getId())
+                                , dto.getDjbh(),dto.getXmbh(), null,DocumentStatus.YSJD.getModeCode());
+                        applicationEventPublisher.publishEvent(billCommonEvent);
                     }
                     dto.setShrid(LoginInfo.getCurrEmployeeCode());
                     dto.setShrmc(LoginInfo.getCurrEmployeeName());

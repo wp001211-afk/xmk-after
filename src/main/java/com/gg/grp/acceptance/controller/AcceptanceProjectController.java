@@ -9,12 +9,18 @@ import com.gg.grp.acceptance.service.AcceptanceProjectEntityService;
 import com.gg.grp.acceptance.vo.AcceptanceApplyVO;
 import com.gg.grp.acceptance.vo.AcceptanceProjectVO;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillEventType;
+import com.gg.grp.base.common.enums.DocumentStatus;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 /**
  * @author: WangPeng
@@ -31,6 +37,8 @@ public class AcceptanceProjectController {
     private AcceptanceProjectEntityService acceptanceProjectEntityService;
     @Autowired
     private AcceptanceProjectDVMapStruct acceptanceProjectDVMapStruct;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @Operation(summary = "分页查询待项目验收列表")
     @PostMapping("/queryDxmysList")
@@ -49,6 +57,11 @@ public class AcceptanceProjectController {
         String maxDjbh = acceptanceProjectEntityService.selectMaxDjbh();
         AcceptanceProjectDTO dto = acceptanceProjectDVMapStruct.toDTO(acceptanceApplyVO);
         AcceptanceProjectDTO acceptanceProjectDTO = acceptanceProjectEntityService.saveOne(dto, maxDjbh);
+        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PAB,
+                BillEventType.COMMONSAVE,Long.valueOf(acceptanceProjectDTO.getId())
+                , acceptanceProjectDTO.getDjbh(),acceptanceProjectDTO.getXmbh(), null,DocumentStatus.YSJD.getModeCode());
+        applicationEventPublisher.publishEvent(billCommonEvent);
         return Result.success(acceptanceProjectDVMapStruct.toVO(acceptanceProjectDTO));
     }
 
@@ -83,6 +96,13 @@ public class AcceptanceProjectController {
      */
     @RequestMapping(value = "delete",method = {RequestMethod.POST})
     public Result<AcceptanceApplyVO> delete( String djbh ){
+        Optional.ofNullable(acceptanceProjectEntityService.findByDjbh(djbh)).ifPresent(item->{
+            //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+            BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PAB,
+                    BillEventType.COMMONDELETE,Long.valueOf(item.getId())
+                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.YSJD.getModeCode());
+            applicationEventPublisher.publishEvent(billCommonEvent);
+        });
         acceptanceProjectEntityService.del(djbh);
         return Result.success("删除成功");
     }

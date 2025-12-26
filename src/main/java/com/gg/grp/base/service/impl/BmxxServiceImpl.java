@@ -33,10 +33,17 @@ public class BmxxServiceImpl extends ServiceImpl<BmxxMapper, PubBmxx> implements
         queryWrapper.eq(PubBmxx::getBmdm, deptCode);
         return this.getOne(queryWrapper);
     }
+    public PubBmxx getByDeptCode(String deptCode,String gsdm,String kjnd) {
+        LambdaQueryWrapper<PubBmxx> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(PubBmxx::getGsdm,gsdm);
+        queryWrapper.eq(PubBmxx::getKjnd,kjnd);
+        queryWrapper.eq(PubBmxx::getBmdm, deptCode);
+        return this.getOne(queryWrapper);
+    }
 
     @Override
-    public String getDeptNameByCode(String deptCode) {
-        PubBmxx pubBmxx = getByDeptCode(deptCode);
+    public String getDeptNameByCode(String deptCode,String gsdm,String kjnd) {
+        PubBmxx pubBmxx = getByDeptCode(deptCode, gsdm, kjnd);
         return pubBmxx != null ? pubBmxx.getBmmc() : null;
     }
 
@@ -127,6 +134,7 @@ public class BmxxServiceImpl extends ServiceImpl<BmxxMapper, PubBmxx> implements
         queryWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear());
         queryWrapper.eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode());
         queryWrapper.ne(PubBmxx::getBmmc, "停用");
+        queryWrapper.eq(PubBmxx::getSyzt , "1");
 
         // 如果queryDTO不为空，则添加查询条件
         if (queryDTO != null) {
@@ -172,7 +180,7 @@ public class BmxxServiceImpl extends ServiceImpl<BmxxMapper, PubBmxx> implements
             DeptTreeVO currentDept = deptMap.get(deptCode);
 
             // 根据部门代码长度判断级次，每4位为一个级次
-            if (deptCode.length() <= 4) {
+            if (deptCode.length() <= 3) {
                 // 一级部门，作为根节点
                 rootDepts.add(currentDept);
             } else {
@@ -197,11 +205,11 @@ public class BmxxServiceImpl extends ServiceImpl<BmxxMapper, PubBmxx> implements
      * @return 父部门代码
      */
     private String getParentDeptCode(String deptCode) {
-        if (deptCode == null || deptCode.length() <= 4) {
+        if (deptCode == null || deptCode.length() <= 3) {
             return null;
         }
         // 每2位为一个级次，父部门代码为当前代码去掉最后2位
-        return deptCode.substring(0, deptCode.length() - 2);
+        return deptCode.substring(0, deptCode.length() - 3);
     }
 
 }

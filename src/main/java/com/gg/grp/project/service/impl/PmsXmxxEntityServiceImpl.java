@@ -39,6 +39,8 @@ import com.gg.grp.project.vo.PmsXmxxVO;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.sun.org.apache.bcel.internal.generic.NEW;
+import fr.opensagres.xdocreport.template.ITemplateEngine;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -242,6 +244,16 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         dto.forEach(item -> {
             List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), null,null);
             item.setFiles(attachmentVOS);
+            if (item.getSfjslz() && item.getSfkxxlz()) {
+                item.setLzzt("技术论证、可行性论证已论证");
+            } else if (item.getSfjslz()) {
+                item.setLzzt("技术论证已论证");
+            } else if (item.getSfkxxlz()) {
+                item.setLzzt("可行性论证已论证");
+            } else {
+                // 如果都不通过，可以不设置或设置为其他状态
+                 item.setLzzt("未论证");
+            }
         });
 
 //        // 批量获取所有附件信息

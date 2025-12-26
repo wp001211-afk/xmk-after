@@ -14,6 +14,8 @@ import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
+import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.project.service.PmsXmxxEntityService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -38,6 +40,8 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
     private LzglXmxxEDMapStruct lzglXmxxEDMapStruct;
     @Autowired
     private AttachmentService attachmentService;
+    @Autowired
+    private PmsXmxxEntityService  pmsXmxxEntityService;
 
 
     @Override
@@ -49,6 +53,14 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
             List<LzglXmxxDTO> dtos = lzglXmxxDTOS.stream().peek(item -> {
+                PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(item.getXmbh());
+                if (item.getJslz().contains("技术论证")){
+                    xmxxDTO.setSfjslz(true);
+                }
+                if (item.getJslz().contains("可行性论证")){
+                    xmxxDTO.setSfkxxlz(true);
+                }
+                pmsXmxxEntityService.updateOne(xmxxDTO,item.getXmbh());
                 item.setGsdm(gsdm);
                 item.setKjnd(kjnd);
                 item.setCreatePeopleId(zydm);

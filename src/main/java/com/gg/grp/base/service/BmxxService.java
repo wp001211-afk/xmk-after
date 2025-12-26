@@ -28,7 +28,7 @@ public interface BmxxService extends IService<PubBmxx> {
      * @param deptCode 部门代码
      * @return 部门名称
      */
-    String getDeptNameByCode(String deptCode);
+    String getDeptNameByCode(String deptCode,String gsdm,String kjnd);
     
     /**
      * 根据部门代码查询部门信息

@@ -1,5 +1,6 @@
 package com.gg.grp.project.dto;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import lombok.Data;
 
@@ -344,4 +345,19 @@ public class PmsXmxxDTO {
      * 附件审核状态（0初始值,1上传了一个附件终审,2两个附件都上传了）
      */
     private Integer fjshzt;
+
+    /**
+     * 是否通过技术论证（0未通过 1已通过）
+     */
+    private Boolean sfjslz;
+
+    /**
+     * 是否通过可行性论证（0未通过 1已通过）
+     */
+    private Boolean sfkxxlz;
+
+    /**
+     * 论证状态
+     */
+    private String lzzt;
 }

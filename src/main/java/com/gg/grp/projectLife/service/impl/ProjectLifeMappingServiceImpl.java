@@ -37,18 +37,18 @@ public class ProjectLifeMappingServiceImpl implements ProjectLifeMappingService 
             return new ArrayList<>();
         }
         //取出没有父节点的节点
-        Map<Long, List<ProjectLifeNode>> childMap = projectLifeNodes.stream()
-                .filter(projectLifeNode -> projectLifeNode.getParentStageId() == null)
-                .collect(Collectors.groupingBy(ProjectLifeNode::getParentStageId));
-        childMap.forEach((parentId, children) -> {
-            children.sort(Comparator.comparing(ProjectLifeNode::getSortOrder));
-        });
+//        Map<Long, List<ProjectLifeNode>> childMap = projectLifeNodes.stream()
+//                .filter(projectLifeNode -> projectLifeNode.getParentStageId() == null)
+//                .collect(Collectors.groupingBy(ProjectLifeNode::getParentStageId));
+//        childMap.forEach((parentId, children) -> {
+//            children.sort(Comparator.comparing(ProjectLifeNode::getSortOrder));
+//        });
         //查询项目计划表
         List<ProjectLifePlanVO> projectLifePlanVOS =  projectLifePlanService.getBatchByProjectId(idList);
         Map<Long, List<ProjectLifePlanVO>> planMap = projectLifePlanVOS.stream().collect(Collectors.groupingBy(ProjectLifePlanVO::getProjectLifeId));
 
         projectLifeNodes.forEach(projectLifeNode -> {
-                projectLifeNode.setChildren(childMap.get(projectLifeNode.getId()));
+//                projectLifeNode.setChildren(childMap.get(projectLifeNode.getId()));
                 projectLifeNode.setPlans(planMap.get(projectLifeNode.getId()));
         });
         List<ProjectLifeNode> rootNode = projectLifeNodes.stream()

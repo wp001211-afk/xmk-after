@@ -9,7 +9,9 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
+import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.base.common.tool.StringTool;
@@ -39,6 +41,7 @@ import com.gg.grp.contract.mapper.ContractRecordMlEntityMapper;
 import com.gg.grp.contract.service.ContractRecordQrsxxEntityService;
 import com.gg.grp.contract.vo.ContractRecordMlVO;
 import com.gg.grp.contract.vo.ContractRecordQrsxxVO;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.paymentProject.param.PayParam;
 import com.gg.grp.procurement.service.IConfirmationNoticeService;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
@@ -47,6 +50,7 @@ import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
@@ -78,6 +82,8 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
     private ContractRecordQrsxxDVMapStruct contractRecordQrsxxDVMapStruct;
     @Autowired
     private CommonAuditMapper commonAuditMapper;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     public String selectMaxDjbh() {
@@ -289,6 +295,11 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
 //                        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(entity.getXmbh());
 //                        xmxxDTO.setLczt(5);
 //                        pmsXmxxEntityService.updateOne(xmxxDTO,entity.getXmbh());
+                        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+                        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CRB,
+                                BillEventType.COMMONCHECK,Long.valueOf(dto.getId())
+                                , dto.getDjbh(),dto.getXmbh(), null,DocumentStatus.QDJD.getModeCode());
+                        applicationEventPublisher.publishEvent(billCommonEvent);
                     }
                     dto.setShrid(LoginInfo.getCurrEmployeeCode());
                     dto.setShrmc(LoginInfo.getCurrEmployeeName());

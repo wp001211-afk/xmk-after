@@ -407,4 +407,16 @@ public class PmsXmxxEntity {
      * 搭配shzt 字段使用 审核状态（1,0）和（4,1）
      */
     private Integer fjshzt;
+
+    /**
+     * 是否通过技术论证（0未通过 1已通过）
+     */
+    @TableField(value = "SFJSLZ")
+    private Boolean sfjslz;
+
+    /**
+     * 是否通过可行性论证（0未通过 1已通过）
+     */
+    @TableField(value = "SFKXXLZ")
+    private Boolean sfkxxlz;
 }

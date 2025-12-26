@@ -374,6 +374,27 @@ PmsXmxxVO {
     @Schema(description = "附件审核状态")
     private Integer fjshzt;
 
+    /**
+     * 是否通过技术论证（0未通过 1已通过）
+     */
+    @JSONField(name = "sfjslz")
+    @Schema(description = "是否通过技术论证")
+    private Boolean sfjslz;
+
+    /**
+     * 是否通过可行性论证（0未通过 1已通过）
+     */
+    @JSONField(name = "sfkxxlz")
+    @Schema(description = "是否通过可行性论证")
+    private Boolean sfkxxlz;
+
+    /**
+     * 论证状态
+     */
+    @JSONField(name = "lzzt")
+    @Schema(description = "论证状态")
+    private String lzzt;
+
 //    /**
 //     * 创建人ID
 //     */

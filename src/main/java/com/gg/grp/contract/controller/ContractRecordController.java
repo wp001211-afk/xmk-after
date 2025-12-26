@@ -3,6 +3,8 @@ package com.gg.grp.contract.controller;
 import com.gg.grp.acceptance.dto.AcceptanceApplyDTO;
 import com.gg.grp.acceptance.vo.AcceptanceApplyVO;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillEventType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.contract.dto.ContractRecordMlDTO;
 import com.gg.grp.contract.dto.ContractRecordQrsxxDTO;
 import com.gg.grp.contract.mapStruct.ContractRecordDVMapStruct;
@@ -13,6 +15,7 @@ import com.gg.grp.contract.service.ContractRecordMlEntityService;
 import com.gg.grp.contract.service.ContractRecordQrsxxEntityService;
 import com.gg.grp.contract.vo.ContractRecordMlVO;
 import com.gg.grp.contract.vo.ContractRecordQrsxxVO;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.paymentProject.param.PayParam;
 import com.gg.grp.procurement.service.IConfirmationNoticeService;
 import com.gg.grp.procurement.service.impl.ConfirmationNoticeServiceImpl;
@@ -21,7 +24,10 @@ import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 /**
  * @author: WangPeng
@@ -44,6 +50,8 @@ public class ContractRecordController {
     private ContractRecordQrsxxDVMapStruct contractRecordQrsxxDVMapStruct;
     @Autowired
     private IConfirmationNoticeService confirmationNoticeService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     /**
      * 查询待备案合同列表
@@ -103,7 +111,11 @@ public class ContractRecordController {
         ContractRecordQrsxxDTO contractRecordQrsxxDTO = contractRecordQrsxxDVMapStruct.toDTO(contractRecordQrsxxVO);
         ContractRecordQrsxxDTO returnContractRecordQrsxxDTO = contractRecordQrsxxEntityService.saveOne(contractRecordQrsxxDTO, maxDjbh);
         ContractRecordQrsxxVO returnContractRecordQrsxxVO = contractRecordQrsxxDVMapStruct.toVO(returnContractRecordQrsxxDTO);
-
+        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CRB,
+                BillEventType.COMMONSAVE,Long.valueOf(returnContractRecordMlDTO.getId())
+                , returnContractRecordMlDTO.getDjbh(),returnContractRecordMlDTO.getXmbh(), null,DocumentStatus.QDJD.getModeCode());
+        applicationEventPublisher.publishEvent(billCommonEvent);
         param.setContractRecordMlVO(returnContractRecordMlVO);
         param.setContractRecordQrsxxVO(returnContractRecordQrsxxVO);
 
@@ -162,6 +174,13 @@ public class ContractRecordController {
      */
     @RequestMapping(value = "delete",method = {RequestMethod.POST})
     public Result<ContractRecordBillParam> delete( String djbh ){
+        Optional.ofNullable(contractRecordMlEntityService.findByDjbh(djbh)).ifPresent(item->{
+            //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+            BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CRB,
+                    BillEventType.COMMONDELETE,Long.valueOf(item.getId())
+                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+            applicationEventPublisher.publishEvent(billCommonEvent);
+        });
         contractRecordMlEntityService.del(djbh);
         contractRecordQrsxxEntityService.del(djbh);
         return Result.success("删除成功");

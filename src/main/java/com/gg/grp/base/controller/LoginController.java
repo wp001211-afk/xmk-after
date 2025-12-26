@@ -99,8 +99,9 @@ public class LoginController {
         LambdaQueryWrapper<PubZyxx> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(PubZyxx::getEmployeeCode, userName);
         String gsdm = StaticValue.getGsdm();
-        queryWrapper.eq(PubZyxx::getGsdm, StaticValue.getGsdm());
-        queryWrapper.eq(PubZyxx::getKjnd, loginDTO.getBusinessDate().substring(0, 4));
+        String kjnd = loginDTO.getBusinessDate().substring(0, 4);
+        queryWrapper.eq(PubZyxx::getGsdm, gsdm);
+        queryWrapper.eq(PubZyxx::getKjnd, kjnd);
         List<PubZyxx> pubZyxxes = zyxxService.list(queryWrapper);
         PubZyxx pubZyxx = pubZyxxes.get(0);
 
@@ -109,7 +110,7 @@ public class LoginController {
             String deptName = null;
             if (pubZyxx.getBmdm() != null) {
                 try {
-                    deptName = bmxxService.getDeptNameByCode(pubZyxx.getBmdm());
+                    deptName = bmxxService.getDeptNameByCode(pubZyxx.getBmdm(),gsdm,kjnd);
                 } catch (Exception e) {
                     System.err.println("获取部门名称失败: " + e.getMessage());
                     deptName = ""; // 设置为空字符串而不是null
@@ -267,7 +268,7 @@ public class LoginController {
             String deptName = null;
             if (pubZyxx.getBmdm() != null) {
                 try {
-                    deptName = bmxxService.getDeptNameByCode(pubZyxx.getBmdm());
+                    deptName = bmxxService.getDeptNameByCode(pubZyxx.getBmdm(),LoginInfo.getCurrCorpCode(), newKjnd);
                 } catch (Exception e) {
                     System.err.println("获取部门名称失败: " + e.getMessage());
                     deptName = ""; // 设置为空字符串而不是null

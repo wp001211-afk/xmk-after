@@ -1,6 +1,8 @@
 package com.gg.grp.construction.controller;
 
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillEventType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.construction.dto.ConstructionContentDTO;
 import com.gg.grp.construction.dto.ConstructionMlDTO;
 import com.gg.grp.construction.dto.ConstructionPlanDTO;
@@ -14,6 +16,7 @@ import com.gg.grp.construction.service.ConstructionPlanEntityService;
 import com.gg.grp.construction.vo.ConstructionContentVO;
 import com.gg.grp.construction.vo.ConstructionMlVO;
 import com.gg.grp.construction.vo.ConstructionPlanVO;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.gg.grp.subscribe.service.SgProcurementInformationEntityService;
 import com.github.pagehelper.PageInfo;
@@ -21,9 +24,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author: WangPeng
@@ -49,6 +54,8 @@ public class constructionController {
     private ConstructionPlanDVMapStruct constructionPlanDVMapStruct;
     @Autowired
     private SgProcurementInformationEntityService sgProcurementInformationEntityService;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
     @Operation(summary = "分页查询待建设项目列表")
     @PostMapping("/queryDjsList")
     public Result<PageInfo<ConstructionMlVO>> queryDscList(@RequestBody SubscribeQryParam dto) {
@@ -110,7 +117,11 @@ public class constructionController {
         List<ConstructionPlanDTO> planDTOS = constructionPlanDVMapStruct.toDTO(param.getConstructionPlanVOList());
         List<ConstructionPlanDTO> planDTOS1 = constructionPlanEntityService.saveList(planDTOS, newDjbh);
         List<ConstructionPlanVO> returnPlanVOList = constructionPlanDVMapStruct.toVO(planDTOS1);
-
+        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CPD,
+                BillEventType.COMMONSAVE,Long.valueOf(constructionMlDTO1.getId())
+                , constructionMlDTO1.getDjbh(),constructionMlDTO1.getXmbh(), null,DocumentStatus.JSJD.getModeCode());
+        applicationEventPublisher.publishEvent(billCommonEvent);
         param.setConstructionMlVO(rfeturnConstructionMlVO);
         param.setConstructionContentVOList(returnContentVOList);
         param.setConstructionPlanVOList(returnPlanVOList);
@@ -178,6 +189,13 @@ public class constructionController {
     @Schema(description = "删除建设项目信息")
     @RequestMapping(value = "/delete", method = {RequestMethod.POST})
     public Result<String> delete(String djbh) {
+        Optional.ofNullable(constructionMlEntityService.findByDjbh(djbh)).ifPresent(item->{
+            //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+            BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CPD,
+                    BillEventType.COMMONDELETE,Long.valueOf(item.getId())
+                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.JSJD.getModeCode());
+            applicationEventPublisher.publishEvent(billCommonEvent);
+        });
         constructionMlEntityService.del(djbh);
         constructionContentEntityService.del(djbh);
         constructionPlanEntityService.del(djbh);

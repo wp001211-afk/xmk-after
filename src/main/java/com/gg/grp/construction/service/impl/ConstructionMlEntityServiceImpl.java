@@ -7,6 +7,8 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
+import com.gg.grp.base.common.enums.BillEventType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
@@ -31,6 +33,7 @@ import com.gg.grp.construction.service.ConstructionPlanEntityService;
 import com.gg.grp.construction.vo.ConstructionContentVO;
 import com.gg.grp.construction.vo.ConstructionMlVO;
 import com.gg.grp.construction.vo.ConstructionPlanVO;
+import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.gg.grp.subscribe.dto.SgglMlDTO;
@@ -40,6 +43,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -70,6 +74,8 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
     private ConstructionContentDVMapStruct constructionContentDVMapStruct;
     @Autowired
     private ConstructionPlanDVMapStruct constructionPlanDVMapStruct;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     public PageInfo<ConstructionMlVO> queryDjsList(SubscribeQryParam dto) {
@@ -230,20 +236,25 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
 
     @Override
     public void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer nextSHJD) {
-        ConstructionMlDTO entity = Optional.ofNullable(findByDjbh(param.getBillNo())).orElseThrow(() -> new GlobalException("项目申报单不存在！"));
-        entity.setShzt(shzt);
-        entity.setCurrentShjd(currSHJD);
-        entity.setNextShjd(nextSHJD);
-        entity.setFlowCode(flowCode);
-        entity.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
-        entity.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
-        entity.setUpdateTime(LocalDateTime.now());
+        ConstructionMlDTO dto = Optional.ofNullable(findByDjbh(param.getBillNo())).orElseThrow(() -> new GlobalException("项目申报单不存在！"));
+        dto.setShzt(shzt);
+        dto.setCurrentShjd(currSHJD);
+        dto.setNextShjd(nextSHJD);
+        dto.setFlowCode(flowCode);
+        dto.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
+        dto.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
+        dto.setUpdateTime(LocalDateTime.now());
         if (StringUtils.isNotBlank(param.getCzmc())) {
             switch (param.getCzmc()) {
                 case "提交":
-                    entity.setSsrid(LoginInfo.getCurrEmployeeCode());
-                    entity.setSsrmc(LoginInfo.getCurrEmployeeName());
-                    entity.setSsrq(LocalDateTime.now());
+                    dto.setSsrid(LoginInfo.getCurrEmployeeCode());
+                    dto.setSsrmc(LoginInfo.getCurrEmployeeName());
+                    dto.setSsrq(LocalDateTime.now());
+                    //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+                    BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CPD,
+                            BillEventType.COMMONCHECK,Long.valueOf(dto.getId())
+                            , dto.getDjbh(),dto.getXmbh(), null,DocumentStatus.JSJD.getModeCode());
+                    applicationEventPublisher.publishEvent(billCommonEvent);
                     break;
                 case "审核":
 //                    if (shzt == 4) {
@@ -252,15 +263,15 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
 //                        xmxxDTO.setLczt(5);
 //                        pmsXmxxService.updateOne(xmxxDTO,entity.getXmbh());
 //                    }
-                    entity.setShrid(LoginInfo.getCurrEmployeeCode());
-                    entity.setShrmc(LoginInfo.getCurrEmployeeName());
-                    entity.setShrq(LocalDateTime.now());
+                    dto.setShrid(LoginInfo.getCurrEmployeeCode());
+                    dto.setShrmc(LoginInfo.getCurrEmployeeName());
+                    dto.setShrq(LocalDateTime.now());
                     break;
                 default:
                     break;
             }
         }
-        ConstructionMlEntity constructionMlEntity = constructionMlEDMapStruct.toEntity(entity);
+        ConstructionMlEntity constructionMlEntity = constructionMlEDMapStruct.toEntity(dto);
         updateById(constructionMlEntity);
     }
 
