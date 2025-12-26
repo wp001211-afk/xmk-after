@@ -6,6 +6,7 @@ import com.gg.grp.base.common.deserializer.BillnoTypeByModeDeserializer;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.enums.CheckBillType;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
  * @version: v1.0
  */
 @Data
+@Accessors(chain = true)
 public class QueryCheckParam {
 
     /**

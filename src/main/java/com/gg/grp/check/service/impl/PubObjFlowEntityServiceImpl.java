@@ -8,10 +8,13 @@ import com.gg.grp.check.mapper.PubObjFlowEntityMapper;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.service.PubObjFlowEntityService;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 对象流程Service实现类
@@ -19,6 +22,8 @@ import java.util.List;
  */
 @Service
 public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMapper, PubObjFlowEntity> implements PubObjFlowEntityService {
+    @Autowired
+    private PubObjFlowEntityMapper baseMapper;
 
     /**
      * 校验当前审核节点是否包含登录人 查看是否有权限审核
@@ -171,5 +176,10 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
                 .set(PubObjFlowEntity::getIsaudit, isAudit)
                 .set(PubObjFlowEntity::getSpecificCheckPerson, auditName);
         update(null, updateWrapper);
+    }
+
+    @Override
+    public List<PubObjFlowEntity> selectBatchByDjh(Set<String> moduleBhS) {
+        return baseMapper.selectBatchByDjh(moduleBhS);
     }
 } 

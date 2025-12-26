@@ -46,7 +46,7 @@ public class AuditServiceImpl implements AuditService {
     private final ApplicationContext applicationContext;
     private final PubWorkFlowEntityService pubWorkFlowEntityService;
     private final ApplicationEventPublisher eventPublisher;
-    // 修改和查询的服务必须分开 每个单据审核后的扩展自己实现
+    //修改和查询的服务必须分开 每个单据审核后的扩展自己实现
     private final Map<String, ProjectUpdateAudit> projectUpdateAuditMap;
     private final PubObjFlowTempEntityService pubObjFlowTempEntityService;
     private final PubAuditLogEntityService pubAuditLogEntityService;
@@ -103,7 +103,7 @@ public class AuditServiceImpl implements AuditService {
         objectService.updateState(param, flowCode, BillCheckStatusEnum.COMMIT.getStatus(), AuditStatusConstants.START_CHECK_NODE, beginSHJD);
 
         // 获取项目生命周期服务并返回详情
-        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
+        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
         return projectLifeService.getDetail(null, param.getBillId(), param.getBillNo());
     }
 
@@ -160,7 +160,7 @@ public class AuditServiceImpl implements AuditService {
         PubWorkFlowEntity workflow = pubWorkFlowEntityService
                 .findByCon(types.getModCode(), types.getCode());
 
-        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
+        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
         String flowcode = workflow.getFlowCode();
         Class<?> objClass = obj.getClass();
 
@@ -183,7 +183,7 @@ public class AuditServiceImpl implements AuditService {
         Object obj = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
                 .orElseThrow(() -> new GlobalException("单据不存在"));
         PubWorkFlowEntity workFlowEntity = pubWorkFlowEntityService.findByCon(types.getModCode(), types.getCode());
-        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
+        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
         String flowCode = workFlowEntity.getFlowCode();
         Class<?> objClass = obj.getClass();
         objectService.updateState(param, flowCode, BillCheckStatusEnum.RETURN.getStatus(),AuditStatusConstants.CURRENT_CHECK_NODE, AuditStatusConstants.START_CHECK_NODE);
@@ -201,7 +201,7 @@ public class AuditServiceImpl implements AuditService {
                 .orElseThrow(() -> new GlobalException("单据不存在"));
 
         PubWorkFlowEntity workflow = pubWorkFlowEntityService.findByCon(types.getModCode(), types.getCode());
-        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
+        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
         String flowcode = workflow.getFlowCode();
         Class<?> objClass = obj.getClass();
         Integer objAxisjid = getObjNextShjd(objClass, obj);
@@ -268,7 +268,7 @@ public class AuditServiceImpl implements AuditService {
 
     @Override
     public JSONObject queryCheckLog(AuditParam param, BillnoType types, DocumentStatus status) {
-        ProjectUpdateAudit objectService = Optional.ofNullable(projectUpdateAuditMap.get(status.getServiceName()))
+        ProjectUpdateAudit objectService = Optional.ofNullable(projectUpdateAuditMap.get(status.getObjectServiceName()))
                 .orElseThrow(() -> new GlobalException("单据服务不存在，请联系管理员"));
         Object object = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
                 .orElseThrow(() -> new GlobalException("单据不存在，请联系管理员"));
@@ -358,7 +358,7 @@ public class AuditServiceImpl implements AuditService {
                 .orElseThrow(() -> new GlobalException("单据不存在"));
         //获取审批流id
         PubWorkFlowEntity workflow = pubWorkFlowEntityService.findByCon(types.getModCode(), types.getCode());
-        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getServiceName());
+        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
         String flowCode = workflow.getFlowCode();
         Class<?> objClass = obj.getClass();
         //获取各个节点信息

@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.util.StringUtils;
+import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -32,12 +34,16 @@ public class GlobalExceptionHandler {
         log.info("业务异常信息: ", e);
 
         String clientIp = getClientIp(request);
+
+
         System.err.println("业务异常: " + e.getMessage() + ", IP: " + clientIp + ", Code: " + e.getCode());
 
         e.printStackTrace();
         // 返回自定义错误码和错误信息
         return Result.error(e.getCode(), e.getMessage());
     }
+
+
 
     /**
      * 处理限流异常

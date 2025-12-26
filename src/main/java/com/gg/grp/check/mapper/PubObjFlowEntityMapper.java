@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 对象流程映射器接口
@@ -38,4 +39,6 @@ public interface PubObjFlowEntityMapper extends BaseMapper<PubObjFlowEntity> {
      * @return 删除的记录数
      */
     int deleteByBillno(@Param("billno") String billno);
-} 
+
+    List<PubObjFlowEntity> selectBatchByDjh(@Param("moduleBhS") Set<String> moduleBhS);
+}

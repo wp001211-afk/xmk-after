@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.gg.grp.check.model.PubObjFlowEntity;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 对象流程Service接口
@@ -116,4 +117,11 @@ public interface PubObjFlowEntityService extends IService<PubObjFlowEntity> {
      */
     void updateIsAuditAndSpecificCheckPerson(String flowCode, String djlx, String djh, Integer node,
                                              String isAudit, String auditName);
-} 
+
+    /**
+     * 根据单据编号批量查询最后一条的审核记录
+     * @param moduleBhS 单据编号
+     * @return 最后一条的审核记录
+     */
+    List<PubObjFlowEntity>  selectBatchByDjh(Set<String> moduleBhS);
+}

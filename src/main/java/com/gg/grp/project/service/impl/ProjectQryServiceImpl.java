@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
  * @version: v1.0
  */
 @Transactional
-@Service
+@Service("ProjectQryServiceImpl")
 public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
 
     @Autowired

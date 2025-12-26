@@ -7,6 +7,7 @@ package com.gg.grp.check.interfacefile;
  * @version: v1.0
  */
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.gg.grp.check.param.AuditParam;
 
@@ -52,5 +53,7 @@ public interface ProjectUpdateAudit {
      * @return 审核人信息（JSON格式）
      */
     JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm);
+
+
 }
 

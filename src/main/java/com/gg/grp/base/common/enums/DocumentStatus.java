@@ -6,6 +6,8 @@ import lombok.Getter;
 import java.util.stream.Stream;
 
 /**
+ * 注，实现ProjectLifeService与ProjectUpdateAudit实现接口都由objectServiceName这一个实现类全部实现了
+ * 故目前serviceName是用于记录实现CheckBillMet的类名
  * @author: WangPeng
  * @createTime: 2025/11/14 15:28
  * @description:
@@ -13,10 +15,10 @@ import java.util.stream.Stream;
  */
 @Getter
 public enum DocumentStatus {
-    PMS("000101", "pmsXmxxEntityServiceImpl", "pmsXmxxEntityServiceImpl", "项目申报", "PMS", 1.0),
+    PMS("000101", "ProjectQryServiceImpl", "pmsXmxxEntityServiceImpl", "项目申报", "PMS", 1.0),
     PMB("000102", "pmsXmylxEntityServiceImpl", "pmsXmylxEntityServiceImpl", "项目备选单", "PMB", 0.5),
     LZJD("", "", "", "项目论证阶段", "LZJD", 2.0),
-    LZD("000201", "LzglMlEntityServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.1),
+    LZD("000201", "LzglQryServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.1),
     XDJD("", "", "", "项目修订阶段", "XDJD", 3.0),
     PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 3.1),
 

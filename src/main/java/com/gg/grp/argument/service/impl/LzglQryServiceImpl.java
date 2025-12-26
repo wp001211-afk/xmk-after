@@ -43,7 +43,7 @@ import java.util.stream.Collectors;
  * @description:
  * @version: v1.0
  */
-@Service
+@Service("LzglQryServiceImpl")
 public class LzglQryServiceImpl implements LzglQryService,CheckBillMet {
 
     @Autowired
