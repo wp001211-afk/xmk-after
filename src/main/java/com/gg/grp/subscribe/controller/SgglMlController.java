@@ -264,9 +264,9 @@ public class SgglMlController {
         List<SgProcurementInformationDTO> sgProcurementInformationDTOS = sgProcurementInformationEntityService.saveList(sgProcurementInformationDTOList, newDjbh, sgglMlVO.getXmbh());
 
         //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
-        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.LZD,
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.SGB,
                 BillEventType.COMMONSAVE,Long.valueOf(sgglMlDTO.getId())
-                , sgglMlDTO.getDjbh(),sgglMlDTO.getXmbh(), null,DocumentStatus.LZJD.getModeCode());
+                , sgglMlDTO.getDjbh(),sgglMlDTO.getXmbh(), null,DocumentStatus.SGJD.getModeCode());
         applicationEventPublisher.publishEvent(billCommonEvent);
 
         List<SgZjysmxVO> sgZjysmxVOList = param.getSgZjysmxVOList();
@@ -330,9 +330,9 @@ public class SgglMlController {
         try {
             Optional.ofNullable(sgglMlEntityService.findByDjbh(djbh)).ifPresent(item->{
                 //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
-                BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.LZD,
+                BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.SGB,
                         BillEventType.COMMONDELETE,Long.valueOf(item.getId())
-                        , item.getDjbh(),item.getXmbh(), null,DocumentStatus.LZJD.getModeCode());
+                        , item.getDjbh(),item.getXmbh(), null,DocumentStatus.SGJD.getModeCode());
                 applicationEventPublisher.publishEvent(billCommonEvent);
             });
             sgglMlEntityService.del(djbh);

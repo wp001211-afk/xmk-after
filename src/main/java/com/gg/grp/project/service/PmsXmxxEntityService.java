@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.model.PmsXmxxEntity;
+import com.gg.grp.project.vo.PmsXmxxVO;
 import com.github.pagehelper.PageInfo;
 
 /**
@@ -67,4 +68,6 @@ public interface PmsXmxxEntityService extends IService<PmsXmxxEntity> {
     void updateLcztByXmbhList(String xmbh, Integer lczt);
 
     void updateByxmbh(PmsXmxxDTO pmsXmxxDTO, String xmbh);
+
+    PageInfo<PmsXmxxDTO> queryDlzList(QueryCheckParam dto);
 }

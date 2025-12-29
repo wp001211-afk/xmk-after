@@ -23,6 +23,8 @@ public class FlowTemplateAuditorVO implements TableVO {
      */
     private String shtj;
 
+    private String jdshtj;
+
     /**
      * 和另一个审核人的工号和姓名是否相等
      * @param otherAuditor 另一个审核人

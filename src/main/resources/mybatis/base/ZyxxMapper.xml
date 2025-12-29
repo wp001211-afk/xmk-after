@@ -17,7 +17,7 @@
         LEFT JOIN PUBBMXX b ON z.BMDM = b.BMDM AND z.GSDM = b.GSDM AND z.KJND = b.KJND
         WHERE z.GSDM = #{gsdm}
           AND z.KJND = #{kjnd}
-          AND z.SYZT != '0'
+          AND z.syzt NOT IN ('2', '3')
           AND z.ZYXM != '停用'
         <if test="condition != null and condition != ''">
             AND (z.ZYDM LIKE '%' || #{condition} || '%'

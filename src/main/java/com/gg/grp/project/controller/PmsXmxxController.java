@@ -23,7 +23,10 @@ import com.gg.grp.project.vo.PmsFundsSourceVO;
 import com.gg.grp.project.vo.PmsGroupMemberVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.github.pagehelper.PageInfo;
+import com.sun.org.apache.bcel.internal.generic.NEW;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.*;
@@ -248,6 +251,22 @@ public class PmsXmxxController {
         PageInfo pageInfo = pmsXmxxEntityService.queryXmxxByLczt(lczt,param);
         pageInfo.setList(pmsXmxxDVMapStruct.toVO(pageInfo.getList()));
         return Result.success(pageInfo);
+    }
+
+
+    /**
+     * 查询待论证的项目列表
+     * @param dto 查询参数
+     * @return 项目列表
+     */
+    @Operation(summary = "分页查询待论证的项目列表")
+    @PostMapping("/queryDlzList")
+    public Result<PageInfo<PmsXmxxVO>> queryDlzList(@RequestBody QueryCheckParam dto) {
+        PageInfo<PmsXmxxDTO> page = pmsXmxxEntityService.queryDlzList(dto);
+        PageInfo<PmsXmxxVO> VOPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(page, VOPageInfo);
+        VOPageInfo.setList(pmsXmxxDVMapStruct.toVO(page.getList()));
+        return Result.success(VOPageInfo);
     }
 
 

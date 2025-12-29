@@ -95,7 +95,7 @@ public class FlowTemplateController {
         LambdaQueryWrapper<PubObjFlowTempEntity> pubObjFlowTempWrapper = new LambdaQueryWrapper<>();
         pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getGsdm, LoginInfo.getCurrCorpCode());
         pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getDjlxid, billTypeId);
-        pubObjFlowTempWrapper.orderByAsc(PubObjFlowTempEntity::getJdmc);
+        pubObjFlowTempWrapper.orderByAsc(PubObjFlowTempEntity::getJddm);
         List<PubObjFlowTempEntity> pubObjFlowTempList = pubObjFlowTempService.list(pubObjFlowTempWrapper);
         List<FlowTemplateNodeVO> nodeVoList = new ArrayList<>();
 

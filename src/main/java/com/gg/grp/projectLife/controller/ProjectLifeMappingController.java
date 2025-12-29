@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/projectLife/mapping")
+@RequestMapping("/projectLife/mapping")
 @RequiredArgsConstructor
 @Tag(name = "项目生命周期管理")
 public class ProjectLifeMappingController {

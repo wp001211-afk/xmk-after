@@ -233,9 +233,29 @@ public class ContractProjectMlEntityServiceImpl extends ServiceImpl<ContractProj
         PageHelper.startPage(param.getPageNum(), param.getPageSize());
         List<ContractProjectMlVO> list =baseMapper.queryDqdList(param,gsdm,kjnd);
         list.forEach(item -> {
-            if (StringTool.isNotEmpty(item.getDjbh())){
-                item.setQdzt("已签订");
-            }else {
+
+            if (StringUtils.isNotBlank(item.getDjbh()) && item.getShzt() != null) {
+                switch (item.getShzt()) {
+                    case 1:
+                        item.setQdzt("已签订，待提交");
+                        break;
+                    case 2:
+                        item.setQdzt("已签订，待审核");
+                        break;
+                    case 3:
+                        item.setQdzt("已签订，审核中");
+                        break;
+                    case 4:
+                        item.setQdzt("申请完成");
+                        break;
+                    case 5:
+                        item.setQdzt("已申请，审核退回");
+                        break;
+                    default:
+                        item.setQdzt("未签订");
+                        break;
+                }
+            } else {
                 item.setQdzt("未签订");
             }
         });

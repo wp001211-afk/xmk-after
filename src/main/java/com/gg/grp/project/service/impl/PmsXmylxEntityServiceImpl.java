@@ -78,6 +78,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
             dto.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
             dto.setXmlsh(xmlsh);
             dto.setXmbh(xmbh);
+            dto.setShzt(1);
             dto.setSbzt("未申报");
 
             PmsXmylxEntity entity = pmsXmylxEDMapStruct.toEntity(dto);

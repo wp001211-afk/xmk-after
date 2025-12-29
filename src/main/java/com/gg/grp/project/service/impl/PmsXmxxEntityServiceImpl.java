@@ -42,6 +42,7 @@ import com.github.pagehelper.PageInfo;
 import com.sun.org.apache.bcel.internal.generic.NEW;
 import fr.opensagres.xdocreport.template.ITemplateEngine;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -225,6 +226,15 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
                 .eq(PmsXmxxEntity::getDel, 0)
                 .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
                 .eq(PmsXmxxEntity::getLczt, lczt);
+
+//        if (lczt == 2){
+//            wrapper.and(w -> w.eq(PmsXmxxEntity::getSfjslz, false)
+//                    .or()
+//                    .eq(PmsXmxxEntity::getSfkxxlz, false));
+////            wrapper.eq(PmsXmxxEntity::getSfjslz,false).or().eq(PmsXmxxEntity::getSfkxxlz,false);
+//        }else {
+//            wrapper.eq(PmsXmxxEntity::getLczt,lczt);
+//        }
         if ( pubBmxx.getFzrdm()!=null && pubBmxx.getFzrdm().equals(zydm)){
             wrapper.eq(PmsXmxxEntity::getSbbmdm,deptCode);
         }else {
@@ -236,6 +246,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         if (StringUtils.isNotBlank(param.getBillNo())){
             wrapper.like(PmsXmxxEntity::getXmbh, param.getBillNo());
         }
+        wrapper.orderByDesc(PmsXmxxEntity::getCreateTime);
 
         PageHelper.startPage(param.getPageNum(), param.getPageSize());
         List<PmsXmxxEntity> list = list(wrapper);
@@ -247,11 +258,11 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
             if (item.getSfjslz() && item.getSfkxxlz()) {
                 item.setLzzt("技术论证、可行性论证已论证");
             } else if (item.getSfjslz()) {
-                item.setLzzt("技术论证已论证");
+                item.setLzzt("技术论证已论证，待可行性论证");
             } else if (item.getSfkxxlz()) {
-                item.setLzzt("可行性论证已论证");
+                item.setLzzt("可行性论证已论证，待技术论证");
             } else {
-                // 如果都不通过，可以不设置或设置为其他状态
+                // 如果都不通过
                  item.setLzzt("未论证");
             }
         });
@@ -322,6 +333,40 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         if (!updated) {
             throw new GlobalException("更新异常");
         }
+    }
+
+    @Override
+    public PageInfo<PmsXmxxDTO> queryDlzList(QueryCheckParam dto) {
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+                .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus());
+        if (StringUtils.isNotBlank(dto.getBillNo())){
+            wrapper.like(PmsXmxxEntity::getXmbh, dto.getBillNo());
+        }
+        wrapper.orderByDesc(PmsXmxxEntity::getCreateTime);
+        List<PmsXmxxEntity> list = list(wrapper);
+        PageInfo<PmsXmxxEntity> pageInfo = new PageInfo<>(list);
+        PageInfo<PmsXmxxDTO> dtoPageInfo = new PageInfo<>();
+        List<PmsXmxxDTO> dtos = pmsXmxxEDMapStruct.toDTO(list);
+        dtos.forEach(item -> {
+//            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), null,null);
+//            item.setFiles(attachmentVOS);
+            if (item.getSfjslz() && item.getSfkxxlz()) {
+                item.setLzzt("技术论证、可行性论证已论证");
+            } else if (item.getSfjslz()) {
+                item.setLzzt("技术论证已论证，待可行性论证");
+            } else if (item.getSfkxxlz()) {
+                item.setLzzt("可行性论证已论证，待技术论证");
+            } else {
+                // 如果都不通过
+                item.setLzzt("未论证");
+            }
+        });
+        BeanUtils.copyProperties(pageInfo, dtoPageInfo);
+        dtoPageInfo.setList(dtos);
+        return dtoPageInfo;
     }
 
     @Override

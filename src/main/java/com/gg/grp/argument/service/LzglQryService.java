@@ -2,6 +2,9 @@ package com.gg.grp.argument.service;
 
 import com.gg.grp.argument.dto.LzglMlDTO;
 import com.gg.grp.argument.param.LzglQueryParams;
+import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.project.vo.PmsXmxxVO;
+import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageInfo;
 
 /**
@@ -22,7 +25,7 @@ public interface LzglQryService {
 
     /**
      * 搜索汇总论证信息列表
-     * @param params 搜索参数
+     * @param params 搜索参数333
      * @return 搜索结果
      */
     PageInfo<LzglMlDTO> queryArgumentSummaryList(LzglQueryParams params);
@@ -47,5 +50,6 @@ public interface LzglQryService {
      * @return 搜索结果
      */
     PageInfo<LzglMlDTO> querySupplementedMeetingSummary(LzglQueryParams params);
+
 }
 

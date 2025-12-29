@@ -33,5 +33,6 @@
         <foreach collection="jddm" item="item" open="(" separator="," close=")">
             #{item}
         </foreach>
+        ORDER BY JDDM
     </select>
 </mapper> 
