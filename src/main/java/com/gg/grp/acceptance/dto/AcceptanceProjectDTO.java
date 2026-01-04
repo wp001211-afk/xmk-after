@@ -1,5 +1,6 @@
 package com.gg.grp.acceptance.dto;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -45,34 +46,34 @@ public class AcceptanceProjectDTO {
     private String xmmc;
 
     /**
-     * 采购方案编号
+     * 验收负责人代码
      */
-    private String cgfabh;
+    private String ysfzrdm;
 
     /**
-     * 采购方案名称
+     * 验收负责人名称
      */
-    private String cgfamc;
+    private String ysfzrmc;
 
     /**
-     * 合同编号
+     * 验收部门代码
      */
-    private String htbh;
+    private String ysbmdm;
 
     /**
-     * 合同金额
+     * 验收部门名称
      */
-    private BigDecimal htje;
+    private String ysbmmc;
 
     /**
-     * 合同金额大写
+     * 验收时间
      */
-    private String htjeJedx;
+    private LocalDateTime yssj;
 
     /**
-     * 是否有加密狗
+     * 验收地点
      */
-    private Boolean isEncryptionDog;
+    private String ysdd;
 
     /**
      * 审核状态

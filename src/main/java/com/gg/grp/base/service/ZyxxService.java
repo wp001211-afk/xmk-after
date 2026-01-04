@@ -16,4 +16,11 @@ public interface ZyxxService extends IService<PubZyxx> {
      * @return 员工信息
      */
     PubZyxx getByEmployeeCode(String employeeCode);
+
+    /**
+     * 获取用户信息
+     * @param employeeCode 员工代码
+     * @return 用户信息
+     */
+    PubZyxx getUserInfo(String employeeCode);
 }

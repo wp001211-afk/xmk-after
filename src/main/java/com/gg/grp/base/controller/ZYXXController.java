@@ -56,12 +56,12 @@ public class ZYXXController {
         String gsdm = StringUtils.isNotBlank(zyxxDTO.getGsdm()) ? zyxxDTO.getGsdm() : LoginInfo.getCurrCorpCode();
         String kjnd = StringUtils.isNotBlank(zyxxDTO.getKjnd()) ? zyxxDTO.getKjnd() : LoginInfo.getCurrAccountantYear();
         String condition = zyxxDTO.getCondition();
-        
+        String bmdm = StringUtils.isNotBlank(zyxxDTO.getBmdm()) ? zyxxDTO.getBmdm() : null;
         Page<AllPersonAndDeptListVO> page = new Page<>();
         page.setCurrent(zyxxDTO.getPages());
         page.setSize(zyxxDTO.getPageNum());
         
-        IPage<AllPersonAndDeptListVO> employees = zyxxMapper.selectZyxxWithDeptPageList(page, gsdm, kjnd, condition);
+        IPage<AllPersonAndDeptListVO> employees = zyxxMapper.selectZyxxWithDeptPageList(page, gsdm, kjnd, condition,bmdm);
         
         // 对身份证号进行脱敏处理
         if (employees.getRecords() != null && !employees.getRecords().isEmpty()) {

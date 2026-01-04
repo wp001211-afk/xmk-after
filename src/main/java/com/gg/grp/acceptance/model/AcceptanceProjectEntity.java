@@ -52,40 +52,40 @@ public class AcceptanceProjectEntity {
     private String xmmc;
 
     /**
-     * 采购方案编号
+     * 验收负责人代码
      */
-    @TableField(value = "CGFABH")
-    private String cgfabh;
+    @TableField(value = "YSFZRDM")
+    private String ysfzrdm;
 
     /**
-     * 采购方案名称
+     * 验收负责人名称
      */
-    @TableField(value = "CGFAMC")
-    private String cgfamc;
+    @TableField(value = "YSFZRMC")
+    private String ysfzrmc;
 
     /**
-     * 合同编号
+     * 验收部门代码
      */
-    @TableField(value = "HTBH")
-    private String htbh;
+    @TableField(value = "YSBMDM")
+    private String ysbmdm;
 
     /**
-     * 合同金额
+     * 验收部门名称
      */
-    @TableField(value = "HTJE")
-    private BigDecimal htje;
+    @TableField(value = "YSBMMC")
+    private String ysbmmc;
 
     /**
-     * 合同金额大写
+     * 验收时间
      */
-    @TableField(value = "HTJE_JEDX")
-    private String htjeJedx;
+    @TableField(value = "YSSJ")
+    private LocalDateTime yssj;
 
     /**
-     * 是否有加密狗
+     * 验收地点
      */
-    @TableField(value = "IS_ENCRYPTION_DOG")
-    private Boolean isEncryptionDog;
+    @TableField(value = "YSDD")
+    private String ysdd;
 
     /**
      * 审核状态

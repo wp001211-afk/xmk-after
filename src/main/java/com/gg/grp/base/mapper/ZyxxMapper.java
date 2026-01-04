@@ -32,5 +32,8 @@ public interface ZyxxMapper extends BaseMapper<PubZyxx> {
     IPage<AllPersonAndDeptListVO> selectZyxxWithDeptPageList(Page<AllPersonAndDeptListVO> page,
                                                              @Param("gsdm") String gsdm,
                                                              @Param("kjnd") String kjnd,
-                                                             @Param("condition") String condition);
+                                                             @Param("condition") String condition,
+                                                             @Param("bmdm") String bmdm);
+
+    PubZyxx getUserInfo(@Param("zydm") String employeeCode, @Param("gsdm") String currCorpCode, @Param("kjnd") String currAccountantYear);
 }

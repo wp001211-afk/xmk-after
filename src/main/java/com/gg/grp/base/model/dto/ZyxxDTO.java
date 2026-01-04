@@ -10,4 +10,5 @@ public class ZyxxDTO {
     private int pageNum;
     private String gsdm;
     private String kjnd;
+    private String bmdm;// 部门代码
 }
