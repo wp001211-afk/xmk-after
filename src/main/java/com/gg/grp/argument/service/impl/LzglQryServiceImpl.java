@@ -25,6 +25,7 @@ import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.service.PubObjFlowEntityService;
 import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.project.model.PmsXmxxEntity;
+import com.gg.grp.project.vo.PmsXmxxVO;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
@@ -92,6 +93,7 @@ public class LzglQryServiceImpl implements LzglQryService,CheckBillMet {
         if (StringUtils.isNotBlank(param.getHybt())) {
             wrapper.like(LzglMlEntity::getHybt, param.getHybt());
         }
+        wrapper.orderByDesc(LzglMlEntity::getCreateTime);
 
         return wrapper;
     }

@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/projectLife/mapping")
+@RequestMapping("/projectLife/mapping")
 @RequiredArgsConstructor
 @Tag(name = "项目生命周期管理")
 public class ProjectLifeMappingController {

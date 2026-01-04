@@ -219,6 +219,7 @@
         FROM PMS_XMYLX
         WHERE GSDM = #{gsdm}
         AND DEL = 0
+          AND SBZT = '未申报'
         AND (
             (BXXM = '0' OR BXXM IS NULL)
             OR (BXXM = '1' AND SHZT = 4)

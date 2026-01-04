@@ -131,6 +131,7 @@
         <if test="param.endTime != null">
             and sgml.CREATE_TIME &lt;= #{param.endTime}
         </if>
+        order by xmxx.CREATE_TIME desc
     </select>
 
     <select id="validAuditNode" resultType="java.lang.Boolean">

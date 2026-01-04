@@ -3,6 +3,7 @@ package com.gg.grp.project.vo;
 import com.alibaba.fastjson.annotation.JSONField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
+import com.gg.grp.base.common.serializer.BillCheckStatusObjectSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -344,8 +345,7 @@ public class PmsXmylxVO {
     /**
      * 状态
      */
-    @JSONField(name = "state",deserializeUsing = BillCheckStatusJsonDeserializer.class)
-    @Schema(description = "状态")
+    @JSONField(name = "state",serializeUsing = BillCheckStatusObjectSerializer.class, deserializeUsing = BillCheckStatusJsonDeserializer.class)
     private String state;
 
 }
