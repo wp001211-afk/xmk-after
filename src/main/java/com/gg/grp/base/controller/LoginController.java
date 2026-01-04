@@ -227,18 +227,14 @@ public class LoginController {
         // 获取当前用户信息
         JSONObject loginInfo = (JSONObject) JSONObject.toJSON(LoginInfo.getLoginInfo());
         if (loginInfo != null) {
-            LambdaQueryWrapper<PubBmxx> deptWrapper = new LambdaQueryWrapper<>();
-            deptWrapper.eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode())
-                    .eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
-                    .eq(PubBmxx::getBmdm, LoginInfo.getCurrDeptCode());
-            PubBmxx pubBmxx = bmxxService.getOne(deptWrapper);
-            LambdaQueryWrapper<PubZyxx> userWrapper = new LambdaQueryWrapper<>();
-            userWrapper.eq(PubZyxx::getGsdm, LoginInfo.getCurrCorpCode())
-                    .eq(PubZyxx::getKjnd, LoginInfo.getCurrAccountantYear())
-                    .eq(PubZyxx::getEmployeeCode, LoginInfo.getCurrEmployeeCode());
-            PubZyxx pubZyxx = zyxxService.getOne(userWrapper);
-            loginInfo.put("tel", StringUtils.isNotBlank(pubZyxx.getTel()) ? pubZyxx.getTel() : "");
-            loginInfo.put("deptName", StringUtils.isNotBlank(pubBmxx.getBmmc()) ? pubBmxx.getBmmc() : "");
+            PubZyxx userInfo = zyxxService.getUserInfo(LoginInfo.getCurrEmployeeCode());
+            loginInfo.put("tel", StringUtils.isNotBlank(userInfo.getTel()) ? userInfo.getTel() : "");
+            loginInfo.put("deptName", StringUtils.isNotBlank(userInfo.getBmmc()) ? userInfo.getBmmc() : "");
+            loginInfo.put("email", StringUtils.isNotBlank(userInfo.getEmail()) ? userInfo.getEmail() : "");
+            loginInfo.put("bmfzrdm", StringUtils.isNotBlank(userInfo.getBmfzrdm()) ? userInfo.getBmfzrdm() : "");
+            loginInfo.put("bmfzrmc", StringUtils.isNotBlank(userInfo.getBmfzrmc()) ? userInfo.getBmfzrmc() : "");
+            loginInfo.put("bmfzrTel", StringUtils.isNotBlank(userInfo.getBmfzrTel()) ? userInfo.getBmfzrTel(): "");
+            loginInfo.put("xb", StringUtils.isNotBlank(userInfo.getXb()) ? userInfo.getXb(): "");
         }
         return Result.success("查询成功!", loginInfo);
     }

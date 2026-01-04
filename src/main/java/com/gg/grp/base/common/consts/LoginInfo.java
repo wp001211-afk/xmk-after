@@ -2,6 +2,8 @@ package com.gg.grp.base.common.consts;
 
 import lombok.Data;
 
+import java.io.StringReader;
+
 /**
  * 全局登录信息类
  *
@@ -154,4 +156,10 @@ public class LoginInfo {
      * 业务时间
      */
     private String czyId;
+
+    private String bmfzrdm;
+
+    private String bmfzrmc;
+
+    private String bmfzrTel;
 }

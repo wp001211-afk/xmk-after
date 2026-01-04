@@ -57,39 +57,46 @@ public class AcceptanceProjectVO {
     private String xmmc;
 
     /**
-     * 采购方案编号
+     * 验收负责人代码
      */
-    @JSONField(name = "cgfabh")
-    @Schema(description = "采购方案编号")
-    private String cgfabh;
+    @JSONField(name = "ysfzrdm")
+    @Schema(description = "验收负责人代码")
+    private String ysfzrdm;
 
     /**
-     * 采购方案名称
+     * 验收负责人名称
      */
-    @JSONField(name = "cgfamc")
-    @Schema(description = "采购方案名称")
-    private String cgfamc;
+    @JSONField(name = "ysfzrmc")
+    @Schema(description = "验收负责人名称")
+    private String ysfzrmc;
 
     /**
-     * 合同金额
+     * 验收部门代码
      */
-    @JSONField(name = "htje")
-    @Schema(description = "合同金额")
-    private BigDecimal htje;
+    @JSONField(name = "ysbmdm")
+    @Schema(description = "验收部门代码")
+    private String ysbmdm;
 
     /**
-     * 合同金额大写
+     * 验收部门名称
      */
-    @JSONField(name = "htjeJedx")
-    @Schema(description = "合同金额大写")
-    private String htjeJedx;
+    @JSONField(name = "ysbmmc")
+    @Schema(description = "验收部门名称")
+    private String ysbmmc;
 
     /**
-     * 是否有加密狗
+     * 验收时间
      */
-    @JSONField(name = "isEncryptionDog")
-    @Schema(description = "是否有加密狗")
-    private String isEncryptionDog;
+    @JSONField(name = "yssj")
+    @Schema(description = "验收时间")
+    private LocalDateTime yssj;
+
+    /**
+     * 验收地点
+     */
+    @JSONField(name = "ysdd")
+    @Schema(description = "验收地点")
+    private String ysdd;
 
     /**
      * 审核状态

@@ -11,11 +11,12 @@
             <result property="djbh" column="DJBH" />
             <result property="xmbh" column="XMBH" />
             <result property="xmmc" column="XMMC" />
-            <result property="cgfabh" column="CGFABH" />
-            <result property="cgfamc" column="CGFAMC" />
-            <result property="htje" column="HTJE" />
-            <result property="htjeJedx" column="HTJE_JEDX" />
-            <result property="isEncryptionDog" column="IS_ENCRYPTION_DOG" />
+            <result property="ysfzrdm" column="YSFZRMC" />
+            <result property="ysfzrdm" column="YSFZRDM" />
+            <result property="ysbmdm" column="YSBMDM" />
+            <result property="ysbmmc" column="YSBMMC" />
+            <result property="yssj" column="YSSJ" />
+            <result property="ysdd" column="YSDD" />
             <result property="shzt" column="SHZT" />
             <result property="tbrdm" column="TBRDM" />
             <result property="tbrmc" column="TBRMC" />
@@ -88,10 +89,10 @@
         (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         a.XMBH as xmbh,
         a.XMMC,
-        a.HTJE,
-        a.CGFABH,
-        a.CGFAMC,
-        a.HTJE as money,
+--         a.HTJE,
+--         a.CGFABH,
+--         a.CGFAMC,
+--         a.HTJE as money,
         a.SHZT as status,
         (case when a.SHRQ is null then a.SSRQ else a.SHRQ end) AS fqsj,
         (case when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
@@ -138,10 +139,10 @@
         aud.SERVDATETIME as fqsj,
         --         a.DJMC as billName,
         a.XMMC,
-        a.HTJE,
-        a.CGFABH,
-        a.CGFAMC,
-        a.HTJE as money,
+--         a.HTJE,
+--         a.CGFABH,
+--         a.CGFAMC,
+--         a.HTJE as money,
         a.SHZT as status,
         a.XMBH as xmbh,
         count(a.DJBH) over() AS total,

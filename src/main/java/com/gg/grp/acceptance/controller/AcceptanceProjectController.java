@@ -1,12 +1,17 @@
 package com.gg.grp.acceptance.controller;
 
+import com.gg.grp.acceptance.Param.AcceptanceProjectBillParam;
 import com.gg.grp.acceptance.dto.AcceptanceApplyDTO;
 import com.gg.grp.acceptance.dto.AcceptanceProjectDTO;
+import com.gg.grp.acceptance.dto.AcceptanceProjectMxxxDTO;
 import com.gg.grp.acceptance.mapStruct.AcceptanceApplyDVMapStruct;
 import com.gg.grp.acceptance.mapStruct.AcceptanceProjectDVMapStruct;
+import com.gg.grp.acceptance.mapStruct.AcceptanceProjectMxxxDVMapStruct;
 import com.gg.grp.acceptance.service.AcceptanceApplyEntityService;
 import com.gg.grp.acceptance.service.AcceptanceProjectEntityService;
+import com.gg.grp.acceptance.service.AcceptanceProjectMxxxEntityService;
 import com.gg.grp.acceptance.vo.AcceptanceApplyVO;
+import com.gg.grp.acceptance.vo.AcceptanceProjectMxxxVO;
 import com.gg.grp.acceptance.vo.AcceptanceProjectVO;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillEventType;
@@ -16,10 +21,12 @@ import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -31,14 +38,19 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/xmysgl")
 @Tag(name = "项目验收管理", description = "项目验收管理")
+@RequiredArgsConstructor
 public class AcceptanceProjectController {
 
-    @Autowired
-    private AcceptanceProjectEntityService acceptanceProjectEntityService;
-    @Autowired
-    private AcceptanceProjectDVMapStruct acceptanceProjectDVMapStruct;
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+
+    private final AcceptanceProjectEntityService acceptanceProjectEntityService;
+
+    private final AcceptanceProjectDVMapStruct acceptanceProjectDVMapStruct;
+
+    private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final AcceptanceProjectMxxxDVMapStruct acceptanceProjectMxxxDVMapStruct;
+
+    private final AcceptanceProjectMxxxEntityService acceptanceProjectMxxxEntityService;
 
     @Operation(summary = "分页查询待项目验收列表")
     @PostMapping("/queryDxmysList")
@@ -49,33 +61,50 @@ public class AcceptanceProjectController {
 
     /**
      * 保存项目验收申请信息
-     * @param acceptanceApplyVO 参数类
+     * @param param 参数类
      * @return 结果
      */
     @RequestMapping(value = "save",method = {RequestMethod.POST})
-    public Result<AcceptanceProjectVO> save(@RequestBody AcceptanceProjectVO acceptanceApplyVO){
+    public Result<AcceptanceProjectBillParam> save(@RequestBody AcceptanceProjectBillParam param){
         String maxDjbh = acceptanceProjectEntityService.selectMaxDjbh();
-        AcceptanceProjectDTO dto = acceptanceProjectDVMapStruct.toDTO(acceptanceApplyVO);
+
+        AcceptanceProjectDTO dto = acceptanceProjectDVMapStruct.toDTO(param.getBaseInfo());
         AcceptanceProjectDTO acceptanceProjectDTO = acceptanceProjectEntityService.saveOne(dto, maxDjbh);
+        AcceptanceProjectVO returnAcceptanceProjectVO = acceptanceProjectDVMapStruct.toVO(acceptanceProjectDTO);
+
+        List<AcceptanceProjectMxxxDTO> mxxxDTOList = acceptanceProjectMxxxDVMapStruct.toDTO(param.getXmxxListVO());
+        List<AcceptanceProjectMxxxDTO> mxxxDTOS = acceptanceProjectMxxxEntityService.saveList(mxxxDTOList, maxDjbh);
+        List<AcceptanceProjectMxxxVO> returnMxxxDTOS = acceptanceProjectMxxxDVMapStruct.toVO(mxxxDTOS);
         //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
         BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PAB,
                 BillEventType.COMMONSAVE,Long.valueOf(acceptanceProjectDTO.getId())
                 , acceptanceProjectDTO.getDjbh(),acceptanceProjectDTO.getXmbh(), null,DocumentStatus.YSJD.getModeCode());
         applicationEventPublisher.publishEvent(billCommonEvent);
-        return Result.success(acceptanceProjectDVMapStruct.toVO(acceptanceProjectDTO));
+
+        param.setBaseInfo(returnAcceptanceProjectVO);
+        param.setXmxxListVO(returnMxxxDTOS);
+        return Result.success(param);
     }
 
     /**
      * 修改项目验收申请信息
-     * @param acceptanceApplyVO 参数类
+     * @param param 参数类
      * @return 结果
      */
     @RequestMapping(value = "update",method = {RequestMethod.POST})
-    public Result<AcceptanceProjectVO> update(@RequestBody AcceptanceProjectVO acceptanceApplyVO){
-        String djbh = acceptanceApplyVO.getDjbh();
-        AcceptanceProjectDTO dto = acceptanceProjectDVMapStruct.toDTO(acceptanceApplyVO);
+    public Result<AcceptanceProjectBillParam> update(@RequestBody AcceptanceProjectBillParam param){
+        String djbh = param.getBaseInfo().getDjbh();
+        AcceptanceProjectDTO dto = acceptanceProjectDVMapStruct.toDTO(param.getBaseInfo());
         AcceptanceProjectDTO acceptanceProjectDTO = acceptanceProjectEntityService.updateOne(dto, djbh);
-        return Result.success(acceptanceProjectDVMapStruct.toVO(acceptanceProjectDTO));
+        AcceptanceProjectVO returnAcceptanceProjectVO = acceptanceProjectDVMapStruct.toVO(acceptanceProjectDTO);
+
+        List<AcceptanceProjectMxxxDTO> mxxxDTOList = acceptanceProjectMxxxDVMapStruct.toDTO(param.getXmxxListVO());
+        List<AcceptanceProjectMxxxDTO> mxxxDTOS = acceptanceProjectMxxxEntityService.updateList(mxxxDTOList, djbh);
+        List<AcceptanceProjectMxxxVO> returnMxxxDTOS = acceptanceProjectMxxxDVMapStruct.toVO(mxxxDTOS);
+
+        param.setBaseInfo(returnAcceptanceProjectVO);
+        param.setXmxxListVO(returnMxxxDTOS);
+        return Result.success(param);
     }
 
     /**
@@ -84,9 +113,17 @@ public class AcceptanceProjectController {
      * @return 结果
      */
     @RequestMapping(value = "findByDjbh",method = {RequestMethod.POST})
-    public Result<AcceptanceProjectVO> findByDjbh( String djbh ){
+    public Result<AcceptanceProjectBillParam> findByDjbh( String djbh ){
+
+        AcceptanceProjectBillParam param = new AcceptanceProjectBillParam();
         AcceptanceProjectDTO acceptanceApplyDTO = acceptanceProjectEntityService.findByDjbh(djbh);
-        return Result.success(acceptanceProjectDVMapStruct.toVO(acceptanceApplyDTO));
+        AcceptanceProjectVO returnAcceptanceProjectVO = acceptanceProjectDVMapStruct.toVO(acceptanceApplyDTO);
+
+        List<AcceptanceProjectMxxxDTO> mxxxDTOList = acceptanceProjectMxxxEntityService.findByDjbh(djbh);
+        List<AcceptanceProjectMxxxVO> returnMxxxDTOS = acceptanceProjectMxxxDVMapStruct.toVO(mxxxDTOList);
+        param.setBaseInfo(returnAcceptanceProjectVO);
+        param.setXmxxListVO(returnMxxxDTOS);
+        return Result.success(param);
     }
 
     /**
@@ -104,6 +141,7 @@ public class AcceptanceProjectController {
             applicationEventPublisher.publishEvent(billCommonEvent);
         });
         acceptanceProjectEntityService.del(djbh);
+        acceptanceProjectMxxxEntityService.del(djbh);
         return Result.success("删除成功");
     }
 

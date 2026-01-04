@@ -29,5 +29,5 @@ public class AllPersonAndDeptListVO {
     /**
      * 密码
      */
-    private String password;
+//    private String password;
 }

@@ -13,6 +13,7 @@ import com.gg.grp.acceptance.model.AcceptanceApplyEntity;
 import com.gg.grp.acceptance.model.AcceptanceProjectEntity;
 import com.gg.grp.acceptance.service.AcceptanceProjectEntityService;
 import com.gg.grp.acceptance.mapper.AcceptanceProjectEntityMapper;
+import com.gg.grp.acceptance.service.AcceptanceProjectMxxxEntityService;
 import com.gg.grp.acceptance.vo.AcceptanceProjectVO;
 import com.gg.grp.argument.model.LzglMlEntity;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
@@ -35,16 +36,19 @@ import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
+import java.io.FileInputStream;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.PriorityQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -54,17 +58,19 @@ import java.util.stream.Collectors;
 * @createDate 2025-12-16 17:23:24
 */
 @Service("acceptanceProjectEntityServiceImpl")
+@RequiredArgsConstructor
 public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptanceProjectEntityMapper, AcceptanceProjectEntity>
     implements AcceptanceProjectEntityService, ProjectLifeService, ProjectUpdateAudit, CheckBillMet {
 
-    @Autowired
-    private AcceptanceProjectDVMapStruct acceptanceProjectDVMapStruct;
-    @Autowired
-    private AcceptanceProjectEDMapStruct acceptanceProjectEDMapStruct;
-    @Autowired
-    private CommonAuditMapper commonAuditMapper;
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final AcceptanceProjectDVMapStruct acceptanceProjectDVMapStruct;
+
+    private final AcceptanceProjectEDMapStruct acceptanceProjectEDMapStruct;
+
+    private final CommonAuditMapper commonAuditMapper;
+
+    private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final AcceptanceProjectMxxxEntityService acceptanceProjectMxxxEntityService;
     @Override
     public AcceptanceProjectDTO saveOne(AcceptanceProjectDTO acceptanceProjectDTO, String djbh) {
         try {
@@ -80,7 +86,6 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
             acceptanceProjectDTO.setTbrmc(LoginInfo.getCurrEmployeeName());
             acceptanceProjectDTO.setTbbmdm(LoginInfo.getCurrDeptCode());
             acceptanceProjectDTO.setTbbmmc(LoginInfo.getCurrDeptName());
-            acceptanceProjectDTO.setHtjeJedx(AmountToChineseUtil.convert(acceptanceProjectDTO.getHtje()));
             acceptanceProjectDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
             acceptanceProjectDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
             acceptanceProjectDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
@@ -107,7 +112,6 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
         acceptanceProjectDTO.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
         acceptanceProjectDTO.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
         acceptanceProjectDTO.setUpdateTime(LocalDateTime.now());
-        acceptanceProjectDTO.setHtjeJedx(AmountToChineseUtil.convert(acceptanceProjectDTO.getHtje()));
         AcceptanceProjectEntity entity = acceptanceProjectEDMapStruct.toEntity(acceptanceProjectDTO);
 
         LambdaUpdateWrapper<AcceptanceProjectEntity> ew = new LambdaUpdateWrapper<>();
@@ -304,6 +308,7 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
 
     @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
+        AtomicInteger xh = new AtomicInteger(1);
         return baseMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
                         rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
                 .map(item -> {
@@ -311,18 +316,25 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
                         JSONArray jsonArray = new JSONArray();
                         CheckBillVO checkBillVO = new CheckBillVO();
                         BeanUtils.copyProperties(item, checkBillVO);
-                        JSONObject json1 = new JSONObject();
-                        json1.put("label", "项目名称");
-                        json1.put("value",item.getXmmc());
-                        JSONObject json2 = new JSONObject();
-                        json2.put("label", "采购方案名称");
-                        json2.put("value",item.getCgfamc());
-                        JSONObject json3 = new JSONObject();
-                        json3.put("label","合同金额");
-                        json3.put("value",item.getHtje());
-                        jsonArray.add(json1);
-                        jsonArray.add(json2);
-                        jsonArray.add(json3);
+                        acceptanceProjectMxxxEntityService.findByDjbh(item.getBillNo()).stream().forEach(mxxxDto -> {
+                            int increment = xh.getAndIncrement();
+                            JSONObject json1 = new JSONObject();
+                            json1.put("label", "项目名称");
+                            json1.put("value",item.getXmmc());
+                            JSONObject json2 = new JSONObject();
+                            json2.put("label", "采购方案名称"+ increment);
+                            json2.put("value",mxxxDto.getCgfamc());
+                            JSONObject json3 = new JSONObject();
+                            json3.put("label", "合同编号" + increment);
+                            json3.put("value",mxxxDto.getHtbh());
+                            JSONObject json4 = new JSONObject();
+                            json4.put("label","合同金额"+ increment);
+                            json4.put("value",mxxxDto.getHtje());
+                            jsonArray.add(json1);
+                            jsonArray.add(json2);
+                            jsonArray.add(json3);
+                            jsonArray.add(json4);
+                        });
                         checkBillVO.setZhaiYaoList(jsonArray);
                         checkBillVO.setBillType(BillnoType.PAB.getComment());
                         checkBillVO.setBillTypeId(BillnoType.PAB.getBillType());
@@ -345,6 +357,7 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
 
     @Override
     public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
+        AtomicInteger xh = new AtomicInteger(1);
         return baseMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
                         rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
                 .map(item -> {
@@ -352,18 +365,25 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
                         JSONArray jsonArray = new JSONArray();
                         CheckBillVO checkBillVO = new CheckBillVO();
                         BeanUtils.copyProperties(item, checkBillVO);
-                        JSONObject json1 = new JSONObject();
-                        json1.put("label", "项目名称");
-                        json1.put("value",item.getXmmc());
-                        JSONObject json2 = new JSONObject();
-                        json2.put("label", "采购方案名称");
-                        json2.put("value",item.getCgfamc());
-                        JSONObject json3 = new JSONObject();
-                        json3.put("label","合同金额");
-                        json3.put("value",item.getHtje());
-                        jsonArray.add(json1);
-                        jsonArray.add(json2);
-                        jsonArray.add(json3);
+                        acceptanceProjectMxxxEntityService.findByDjbh(item.getBillNo()).stream().forEach(mxxxDto -> {
+                            int increment = xh.getAndIncrement();
+                            JSONObject json1 = new JSONObject();
+                            json1.put("label", "项目名称");
+                            json1.put("value",item.getXmmc());
+                            JSONObject json2 = new JSONObject();
+                            json2.put("label", "采购方案名称"+ increment);
+                            json2.put("value",mxxxDto.getCgfamc());
+                            JSONObject json3 = new JSONObject();
+                            json3.put("label", "合同编号" + increment);
+                            json3.put("value",mxxxDto.getHtbh());
+                            JSONObject json4 = new JSONObject();
+                            json4.put("label","合同金额"+ increment);
+                            json4.put("value",mxxxDto.getHtje());
+                            jsonArray.add(json1);
+                            jsonArray.add(json2);
+                            jsonArray.add(json3);
+                            jsonArray.add(json4);
+                        });
                         checkBillVO.setZhaiYaoList(jsonArray);
                         checkBillVO.setBillType(BillnoType.PAB.getComment());
                         checkBillVO.setBillTypeId(BillnoType.PAB.getBillType());
