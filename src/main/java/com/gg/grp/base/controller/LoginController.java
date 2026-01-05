@@ -136,7 +136,8 @@ public class LoginController {
             loginInfo.setCorpCode(pubZyxx.getGsdm());
             loginInfo.setDeptCode(pubZyxx.getBmdm());
             loginInfo.setDeptName(deptName);
-            loginInfo.setAccountantYear(pubZyxx.getKjnd());
+//            loginInfo.setAccountantYear(pubZyxx.getKjnd());
+            loginInfo.setAccountantYear(loginDTO.getBusinessDate().substring(0, 4));
             loginInfo.setBusiDate(loginDTO.getBusinessDate());
             loginInfo.setCzyId(pubZyxx.getEmployeeCode());
             LoginInfo.setLoginInfo(loginInfo);

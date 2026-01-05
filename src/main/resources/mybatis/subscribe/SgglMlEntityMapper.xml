@@ -268,6 +268,54 @@
         WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
         AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
+    <select id="queryMyApplications" resultType="com.gg.grp.subscribe.vo.CheckSubscribeBillVO">
+        SELECT * from(
+        SELECT
+        a.DJBH as billNo,
+        a.REMARK as remark,
+        a.TBRDM as proposerId,
+        a.TBRMC as proposer,
+        flow.NODE_NAME AS nodeName ,
+        p.FLOWNAME as flowName,
+        (case when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
+        else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
+        a.CREATE_TIME AS fqsj,
+        a.CREATE_TIME as sbsj,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
+        a.XMBH as xmbh,
+        xmxx.XMMC,
+        xmxx.SBND,
+        xmxx.ZJJHYS as zjzxys,
+        a.XBGHBZ as xbghbz,
+        a.DWHBZ as dwhbz,
+        a.MONEY as money,
+        a.SHZT as status
+        from SGGL_ML a
+        LEFT JOIN PUBWORKFLOW p ON  a.FLOW_CODE = p.FLOWCODE
+        LEFT JOIN PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+        WHERE
+        a.DEL = 0
+        AND a.GSDM = #{ gsdm }
+        AND a.KJND = #{ kjnd }
+        AND a.CREATE_PEOPLE_ID= #{proposer}
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.DJBH = #{p.billNo}
+        </if>
+        <if test="p.status != null and p.status != ''">
+            and a.SHZT  = #{p.status}
+        </if>
+        <if test="p.startTime != null ">
+            and a.CREATE_TIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and a.CREATE_TIME &lt;= #{p.endTime}
+        </if>
+        order by a.DJBH desc
+        )
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+    </select>
 
 
 </mapper>

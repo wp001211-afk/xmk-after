@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.gg.grp.contract.param.ContractProjectQryParam;
 import com.gg.grp.contract.vo.CheckContractProjectBillVO;
 import com.gg.grp.contract.vo.ContractProjectMlVO;
+import com.gg.grp.project.vo.CheckXmbgsqdVO;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.gg.grp.subscribe.vo.CheckSubscribeBillVO;
 import org.apache.ibatis.annotations.Param;
@@ -73,6 +74,21 @@ public interface ContractProjectMlEntityMapper extends BaseMapper<ContractProjec
                                                 @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
     List<ContractProjectMlVO> queryContractList(@Param("param") ContractProjectQryParam param, @Param("gsdm") String gsdm);
+
+    /**
+     * 获取我的申请
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param param QuerySimpleParam模型
+     * @param rn 记录序号
+     * @param total 当前结果数量
+     * @param proposer 审核人
+     * @return BillSimpleCustom模型
+     */
+    List<CheckContractProjectBillVO> queryMyApplications(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                                             @Param("p") QueryCheckParam param, @Param("rn") Long rn,
+                                             @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
+
 }
 
 

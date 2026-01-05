@@ -428,6 +428,81 @@
             and a.SBSJ &lt;= #{p.endTime}
         </if>
     </select>
+    <select id="queryMyApplications" resultType="com.gg.grp.project.vo.CheckProjectBillVO">
+        SELECT * from(
+            SELECT
+                a.XMBH as billNo,
+--                 flow.NODE_NAME as nodeName,
+                a.REMARK as remark,
+                a.CREATE_PEOPLE_ID as proposerId,
+                a.CREATE_PEOPLE_NAME as proposer,
+        flow.NODE_NAME AS nodeName ,
+        p.FLOWNAME as flowName,
+        (case when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
+        else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
+        a.CREATE_TIME AS fqsj,
+                a.CREATE_TIME as sbsj,
+                a.XMMC as billName,
+                a.SBND as year,
+                count(a.XMBH) over() AS total,
+                (#{rn} + row_number() over(order by a.XMBH)) AS rn,
+                a.SBBMDM as sbbmdm,
+                a.SBBMMC as sbbmmc,
+                a.ZJJHYS as money,
+                a.XMFZRDM as xmfzrdm,
+                a.XMFZRMC as xmfzrmc,
+                a.SHZT as status,
+                a.ZXLXMC as xmlx,
+                a.XMXZMC as xmxz
+            from
+                PMS_XMYLX a
+                LEFT JOIN PUBWORKFLOW p ON  a.FLOW_CODE = p.FLOWCODE
+                LEFT JOIN PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.XMBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+            WHERE
+                a.DEL = 0
+                AND a.GSDM = #{ gsdm }
+                AND a.KJND = #{ kjnd }
+                AND a.CREATE_PEOPLE_ID= #{proposer}
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.XMBH = #{p.billNo}
+        </if>
+        <if test="p.status != null and p.status != ''">
+            and a.SHZT  = #{p.status}
+        </if>
+        <if test="p.startTime != null ">
+            and a.SBSJ &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and a.SBSJ &lt;= #{p.endTime}
+        </if>
+        order by a.XMBH desc
+        )
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+    </select>
+    <select id="findMyApplicationsTotal" resultType="java.lang.Long">
+        select
+            count(a.XMBH)
+        from
+            PMS_XMYLX a
+        where
+            a.DEL = 0
+            AND a.GSDM = #{gsdm}
+            AND a.KJND = #{kjnd}
+            AND a.CREATE_PEOPLE_ID= #{zydm}
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.XMBH like '%'|| #{p.billNo} || '%'
+        </if>
+        <if test="p.startTime != null ">
+            and a.SBSJ &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and a.SBSJ &lt;= #{p.endTime}
+        </if>
+        <if test="p.status != null and p.status != ''">
+            and a.SHZT  = #{p.status}
+        </if>
+    </select>
 </mapper>
 
 

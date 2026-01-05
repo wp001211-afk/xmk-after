@@ -48,7 +48,7 @@
     </select>
     <select id="findCheckBillTotal" resultType="java.lang.Long">
         select
-        count(distinct ml.DJBH)
+        count( ml.DJBH)
         from ${tableName} ml
         RIGHT JOIN PUB_OBJ_FLOW flow on ml.kjnd = flow.KJND
             AND ml.GSDM = flow.GSDM
@@ -69,6 +69,30 @@
         </if>
         <if test="p.endTime != null ">
             and ml.CREATE_TIME &lt;= #{p.endTime}
+        </if>
+    </select>
+
+    <select id="findMyApplicationsTotal" resultType="java.lang.Long">
+        select
+            count(ml.DJBH)
+        from
+            ${tableName}  ml
+        where
+        ml.DEL = 0
+            AND ml.GSDM = #{gsdm}
+            AND ml.KJND = #{kjnd}
+            AND ml.CREATE_PEOPLE_ID= #{zydm}
+        <if test="p.billNo != null and p.billNo != ''">
+            and ml.DJBH like '%'|| #{p.billNo} || '%'
+        </if>
+        <if test="p.startTime != null ">
+            and ml.CREATE_TIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and ml.CREATE_TIME &lt;= #{p.endTime}
+        </if>
+        <if test="p.status != null and p.status != ''">
+            and ml.SHZT  = #{p.status}
         </if>
     </select>
 

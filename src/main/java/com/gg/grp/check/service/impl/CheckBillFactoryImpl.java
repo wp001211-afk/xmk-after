@@ -49,9 +49,9 @@ public class CheckBillFactoryImpl implements CheckBillFactory {
                 checkBillMet = SpringUtils.getBean("xmbgsqdEntityServiceImpl");
                 break;
                 //TODO 合同项目单的待审核查询和已审核查询 打开注释即可查询 目前不需要
-//            case CPB:
-//                checkBillMet = SpringUtils.getBean("contractProjectMlEntityServiceImpl");
-//                break;
+            case CPB:
+                checkBillMet = SpringUtils.getBean("contractProjectMlEntityServiceImpl");
+                break;
             case AAB:
                 checkBillMet = SpringUtils.getBean("acceptanceApplyEntityServiceImpl");
                 break;
@@ -61,6 +61,12 @@ public class CheckBillFactoryImpl implements CheckBillFactory {
             case CRB:
                 checkBillMet = SpringUtils.getBean("contractRecordMlEntityServiceImpl");
                 break;
+            case CPD:
+                checkBillMet = SpringUtils.getBean("constructionMlEntityServiceImpl");
+                break;
+//            case PPB:
+//                checkBillMet = SpringUtils.getBean("contractRecordMlEntityServiceImpl");
+//                break;
             default:
 //                checkBillMet = null;
 //                checkBillMet = SpringUtils.getBean("projectQryServiceImpl");
