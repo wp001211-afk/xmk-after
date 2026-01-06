@@ -10,6 +10,7 @@ import com.gg.grp.argument.model.LzglMlEntity;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.enums.DocumentStatus;
@@ -232,9 +233,14 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         wrapper.eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ProjectChangeEntity::getDel, false);
 //                .eq(ProjectChangeEntity::getXdzt, 0);
-        if (StringUtils.isNotBlank(params.getXmbh())){
-            wrapper.eq(ProjectChangeEntity::getXmbh, params.getXmbh());
+        if (StringUtils.isNotBlank(params.getCondition())){
+            wrapper.like(ProjectChangeEntity::getXmbh, params.getCondition())
+                    .or()
+                    .like(ProjectChangeEntity::getXmmc, params.getCondition());
         }
+//        if (StringUtils.isNotBlank(params.getXmbh())){
+//            wrapper.eq(ProjectChangeEntity::getXmbh, params.getXmbh());
+//        }
         if (StringUtils.isNotBlank(params.getKjnd())){
             wrapper.eq(ProjectChangeEntity::getKjnd, params.getKjnd());
         }
@@ -440,6 +446,66 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
                     }
                     return null;
                 }).collect(Collectors.toList());
+    }
+
+
+    @Override
+    public Long findMyApplicationsTotal(QueryCheckParam param) {
+        return baseMapper.findMyApplicationsTotal(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyApplications(QueryCheckParam param) {
+        return queryMyApplications(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyApplications(QueryCheckParam param, Long rn, Long total) {
+        return baseMapper.queryMyApplications(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "项目编号");
+                        json1.put("value",item.getXmbh());
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "修订前——资金计划金额");
+                        json2.put("value",item.getZjjhysBefore());
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label","修订后——资金计划金额");
+                        json3.put("value",item.getZjjhysAfter());
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.PCB.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.PCB.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
+    }
+
+    @Override
+    public Long findMyPendingTasksTotal(QueryCheckParam param) {
+        param.setStatus(BillCheckStatusEnum.SAVE.getStatus());
+        return findMyApplicationsTotal( param);
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyPendingTasks(QueryCheckParam param) {
+        param.setStatus(BillCheckStatusEnum.SAVE.getStatus());
+        return queryMyApplications(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyPendingTasks(QueryCheckParam param, Long rn, Long total) {
+        param.setStatus(BillCheckStatusEnum.SAVE.getStatus());
+        return queryMyApplications(param, rn, total);
     }
 }
 

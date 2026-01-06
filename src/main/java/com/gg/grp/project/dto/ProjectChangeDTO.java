@@ -44,6 +44,11 @@ public class ProjectChangeDTO {
     private String xmbh;
 
     /**
+     * 项目名称
+     */
+    private String xmmc;
+
+    /**
      * 资金计划预算——变更前
      */
     private BigDecimal zjjhysBefore;

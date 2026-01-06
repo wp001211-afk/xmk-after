@@ -6,6 +6,7 @@ import com.gg.grp.base.common.deserializer.BillnoTypeByModeDeserializer;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.enums.CheckBillType;
 import lombok.Data;
+import org.openxmlformats.schemas.drawingml.x2006.chart.STErrBarType;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
@@ -62,4 +63,9 @@ public class QueryCheckParam {
     protected Integer status;
 
     private String kjnd;
+
+    /**
+     * 查询条件
+     */
+    private String condition;
 }

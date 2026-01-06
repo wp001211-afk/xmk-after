@@ -56,5 +56,51 @@ public interface CheckBillMet {
      * @return BillSimpleCustom模型
      */
     List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total);
+
+    /**
+     * 查询我的申请总数
+     * @param param QuerySimpleParam模型
+     * @return 总数
+     */
+    Long findMyApplicationsTotal(QueryCheckParam param);
+
+    /**
+     * 获取我的申请
+     * @param param QuerySimpleParam模型
+     * @return BillSimpleCustom模型
+     */
+    List<CheckBillVO> queryMyApplications(QueryCheckParam param);
+
+    /**
+     * 获取我的申请
+     * @param param QuerySimpleParam模型
+     * @param rn 记录序号
+     * @param total 当前结果数量
+     * @return BillSimpleCustom模型
+     */
+    List<CheckBillVO> queryMyApplications(QueryCheckParam param, Long rn, Long total);
+
+    /**
+     * 获取我的待办总数
+     * @param param QuerySimpleParam模型
+     * @return 总数
+     */
+    Long findMyPendingTasksTotal (QueryCheckParam param);
+    /**
+     * 获取我的待办
+     * @param param QuerySimpleParam模型
+     * @return 总数
+     */
+    List<CheckBillVO>  queryMyPendingTasks (QueryCheckParam param);
+
+    /**
+     * 获取我的待办
+     * @param param QuerySimpleParam模型
+     * @param rn 记录序号
+     * @param total 当前结果数量
+     * @return BillSimpleCustom模型
+     */
+    List<CheckBillVO> queryMyPendingTasks (QueryCheckParam param, Long rn, Long total);
+
 }
 

@@ -151,6 +151,20 @@ public class LzglXmxxVO {
     @Schema(description = "附件")
     private List<AttachmentVO> files;
 
+    /**
+     * 校办公会附件
+     */
+    @JSONField(name = "xbghFiles")
+    @Schema(description = "校办公会附件")
+    private List<AttachmentVO> xbghFiles;
+
+    /**
+     * 党委会附件
+     */
+    @JSONField(name = "dwhFiles")
+    @Schema(description = "党委会附件")
+    private List<AttachmentVO> dwhFiles;
+
 //    /**
 //     * 创建人ID
 //     */

@@ -236,6 +236,89 @@ public class AuditController {
         pageInfo.setTotal(total);
         return Result.success(pageInfo);
     }
+
+    /**
+     * 查询我的申请列表
+     */
+    @PostMapping(value = "queryMyApplications")
+    public Result<Object> queryMyApplications(@RequestBody QueryCheckParam param) {
+        long total;
+
+        if (param.getBillType() != null) {
+            CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
+            List<CheckBillVO> customs = billMet.queryMyApplications(param);
+            total = !customs.isEmpty() ? customs.size() : 0;
+            PageInfo<CheckBillVO> pageInfo = new PageInfo<>(customs);
+            pageInfo.setTotal(total);
+            return Result.success(pageInfo);
+        }
+
+        long rn = 0L;
+        total = 0L;
+        List<CheckBillVO> result = new LinkedList<>();
+        for (CheckBillType billType : CheckBillType.values()) {
+            CheckBillMet billMet = checkBillFactory.createBill(billType);
+            List<CheckBillVO> customs = billMet.queryMyApplications(param, rn, (long) result.size());
+
+            if (!customs.isEmpty()) {
+                rn += customs.get(0).getTotal();
+                total += customs.get(0).getTotal();
+            } else {
+                long num = Optional.ofNullable(billMet.findMyApplicationsTotal(param)).orElse(0L);
+                rn += num;
+                total += num;
+            }
+
+            result.addAll(customs);
+
+        }
+        // 添加排序逻辑
+        result.sort((a, b) -> b.getSbsj().compareTo(a.getSbsj()));
+        PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
+        pageInfo.setTotal(total);
+        return Result.success(pageInfo);
+    }
+
+    /**
+     * 查询我的代办列表
+     */
+    @PostMapping(value = "queryMyPendingTasks")
+    public Result<Object> queryMyPendingTasks(@RequestBody QueryCheckParam param) {
+        long total;
+        if (param.getBillType() != null) {
+            CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
+            List<CheckBillVO> customs = billMet.queryMyPendingTasks(param);
+            total = !customs.isEmpty() ? customs.size() : 0;
+            PageInfo<CheckBillVO> pageInfo = new PageInfo<>(customs);
+            pageInfo.setTotal(total);
+            return Result.success(pageInfo);
+        }
+
+        long rn = 0L;
+        total = 0L;
+        List<CheckBillVO> result = new LinkedList<>();
+        for (CheckBillType billType : CheckBillType.values()) {
+            CheckBillMet billMet = checkBillFactory.createBill(billType);
+            List<CheckBillVO> customs = billMet.queryMyPendingTasks(param, rn, (long) result.size());
+
+            if (!customs.isEmpty()) {
+                rn += customs.get(0).getTotal();
+                total += customs.get(0).getTotal();
+            } else {
+                long num = Optional.ofNullable(billMet.findMyPendingTasksTotal(param)).orElse(0L);
+                rn += num;
+                total += num;
+            }
+
+            result.addAll(customs);
+
+        }
+        // 添加排序逻辑
+        result.sort((a, b) -> b.getSbsj().compareTo(a.getSbsj()));
+        PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
+        pageInfo.setTotal(total);
+        return Result.success(pageInfo);
+    }
     private void validateParam (AuditParam param){
         FieldValidator.requireNonBlank(param.getBillNo(), "单据编号");
 //        FieldValidator.requireNonNull(param.getBillId(), "单据ID");

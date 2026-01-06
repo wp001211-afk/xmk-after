@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.mapper.AttachmentRelMapper;
@@ -49,6 +50,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -700,5 +702,74 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
                 }
             }
         }
+    }
+
+
+    @Override
+    public Long findMyApplicationsTotal(QueryCheckParam param) {
+        return commonAuditMapper.findMyApplicationsTotal("JSXMK.PMS_XMBGSQD",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyApplications(QueryCheckParam param) {
+        return queryMyApplications(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyApplications(QueryCheckParam param, Long rn, Long total) {
+        return  baseMapper.queryMyApplications(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    JSONArray jsonArray = new JSONArray();
+                    CheckBillVO checkBillVO = new CheckBillVO();
+                    BeanUtils.copyProperties(item, checkBillVO);
+                    if (item.getXXmfzrmc() != null) {
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "原项目负责人");
+                        json1.put("value", item.getYXmfzrmc());
+                        jsonArray.add(json1);
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label", "现项目负责人");
+                        json3.put("value", item.getXXmfzrmc());
+                        jsonArray.add(json3);
+                    }
+                    if (item.getXXmys() != null) {
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "原项目预算");
+                        json2.put("value", item.getYXmys());
+                        jsonArray.add(json2);
+                        JSONObject json4 = new JSONObject();
+                        json4.put("label", "现项目预算");
+                        json4.put("value", item.getXXmys());
+                        jsonArray.add(json4);
+                    }
+                    JSONObject json5 = new JSONObject();
+                    json5.put("label", "变更事由");
+                    json5.put("value", item.getBgsy());
+                    jsonArray.add(json5);
+                    checkBillVO.setZhaiYaoList(jsonArray);
+                    checkBillVO.setBillType(BillnoType.BGD.getComment());
+                    checkBillVO.setBillTypeId(BillnoType.BGD.getBillType());
+                    return checkBillVO;
+                }).collect(Collectors.toList());
+    }
+
+    @Override
+    public Long findMyPendingTasksTotal(QueryCheckParam param) {
+        param.setStatus(BillCheckStatusEnum.SAVE.getStatus());
+        return findMyApplicationsTotal( param);
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyPendingTasks(QueryCheckParam param) {
+        param.setStatus(BillCheckStatusEnum.SAVE.getStatus());
+        return queryMyApplications(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyPendingTasks(QueryCheckParam param, Long rn, Long total) {
+        param.setStatus(BillCheckStatusEnum.SAVE.getStatus());
+        return queryMyApplications(param, rn, total);
     }
 }

@@ -109,5 +109,10 @@ public class ProjectPreQueryParams {
      */
     @JSONField(name = "pageSize")
     private Integer pageSize = 20;
+
+    /**
+     * 模糊查询条件
+     */
+    private String condition;
 }
 

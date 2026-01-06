@@ -46,6 +46,12 @@ public class ProjectChangeEntity {
     private String xmbh;
 
     /**
+     * 项目名称
+     */
+    @TableField(value = "XMMC")
+    private String xmmc;
+
+    /**
      * 资金计划预算——变更前
      */
     @TableField(value = "ZJJHYS_BEFORE")

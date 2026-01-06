@@ -113,6 +113,11 @@ public class ProjectQueryParams {
     @JSONField(name = "pageSize")
     private Integer pageSize;
 
+    /**
+     * 模糊查询条件
+     */
+    private String condition;
+
 
 
 }

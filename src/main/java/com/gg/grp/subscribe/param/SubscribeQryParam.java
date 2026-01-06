@@ -93,4 +93,9 @@ public class SubscribeQryParam {
     @JSONField(name = "pageSize")
     private Integer pageSize;
 
+    /**
+     * 查询条件
+     */
+    private String condition;
+
 }

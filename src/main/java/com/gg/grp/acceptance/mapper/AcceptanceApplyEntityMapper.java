@@ -7,6 +7,7 @@ import com.gg.grp.acceptance.vo.AcceptanceApplyVO;
 import com.gg.grp.acceptance.vo.CheckAcceptanceBillVO;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.contract.vo.CheckContractProjectBillVO;
+import com.gg.grp.project.vo.CheckXmbgsqdVO;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import org.apache.ibatis.annotations.Param;
 
@@ -70,6 +71,21 @@ public interface AcceptanceApplyEntityMapper extends BaseMapper<AcceptanceApplyE
     List<CheckAcceptanceBillVO> queryCheckedBill(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
                                                       @Param("p") QueryCheckParam param, @Param("rn") Long rn,
                                                       @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
+
+
+    /**
+     * 获取我的申请
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param param QuerySimpleParam模型
+     * @param rn 记录序号
+     * @param total 当前结果数量
+     * @param proposer 审核人
+     * @return BillSimpleCustom模型
+     */
+    List<CheckAcceptanceBillVO> queryMyApplications(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                                             @Param("p") QueryCheckParam param, @Param("rn") Long rn,
+                                             @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
 }
 

@@ -21,11 +21,11 @@ public interface AcceptanceProjectDVMapStruct extends DtoMapper<AcceptanceProjec
 
     @Override
     @Mapping(target = "state",source = "shzt")
-    @Mapping(target = "isEncryptionDog", source = "isEncryptionDog", qualifiedByName = "boolToString")
+//    @Mapping(target = "isEncryptionDog", source = "isEncryptionDog", qualifiedByName = "boolToString")
     AcceptanceProjectVO toVO(AcceptanceProjectDTO dto);
 
     @Override
-    @Mapping(target = "isEncryptionDog", source = "isEncryptionDog", qualifiedByName = "stringToBool")
+//    @Mapping(target = "isEncryptionDog", source = "isEncryptionDog", qualifiedByName = "stringToBool")
     AcceptanceProjectDTO toDTO(AcceptanceProjectVO vo);
 
     @Override

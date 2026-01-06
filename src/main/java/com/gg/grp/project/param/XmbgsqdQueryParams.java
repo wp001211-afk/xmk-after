@@ -80,5 +80,15 @@ public class XmbgsqdQueryParams {
      */
     @JSONField(name = "pageSize")
     private Integer pageSize = 20;
+
+    /**
+     * 查询条件
+     */
+    private String condition;
+
+    /**
+     * 会计年度
+     */
+    private String kjnd;
 }
 

@@ -1,10 +1,13 @@
 package com.gg.grp.construction.mapper;
 
 import com.alibaba.fastjson.JSONObject;
+import com.gg.grp.argument.vo.CheckLZDBillVO;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.construction.model.ConstructionMlEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.gg.grp.construction.vo.CheckConstructionMlBillVO;
 import com.gg.grp.construction.vo.ConstructionMlVO;
+import com.gg.grp.project.vo.CheckXmbgsqdVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.gg.grp.subscribe.vo.CheckSubscribeBillVO;
@@ -74,6 +77,19 @@ public interface ConstructionMlEntityMapper extends BaseMapper<ConstructionMlEnt
                                                 @Param("p") QueryCheckParam param, @Param("rn") Long rn,
                                                 @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
+    /**
+     * 获取我的申请
+     * @param gsdm 公司代码
+     * @param kjnd 会计年度
+     * @param param QuerySimpleParam模型
+     * @param rn 记录序号
+     * @param total 当前结果数量
+     * @param proposer 审核人
+     * @return BillSimpleCustom模型
+     */
+    List<CheckConstructionMlBillVO> queryMyApplications(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+                                                        @Param("p") QueryCheckParam param, @Param("rn") Long rn,
+                                                        @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
 }
 

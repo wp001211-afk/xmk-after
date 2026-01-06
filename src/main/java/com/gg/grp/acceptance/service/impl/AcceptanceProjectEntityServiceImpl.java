@@ -392,6 +392,73 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
                     return null;
                 }).collect(Collectors.toList());
     }
+
+    @Override
+    public Long findMyApplicationsTotal(QueryCheckParam param) {
+        return commonAuditMapper.findMyApplicationsTotal("JSXMK.ACCEPTANCE_PROJECT_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyApplications(QueryCheckParam param) {
+        return queryMyApplications(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyApplications(QueryCheckParam param, Long rn, Long total) {
+        AtomicInteger xh = new AtomicInteger(1);
+        return baseMapper.queryMyApplications(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        acceptanceProjectMxxxEntityService.findByDjbh(item.getBillNo()).stream().forEach(mxxxDto -> {
+                            int increment = xh.getAndIncrement();
+                            JSONObject json1 = new JSONObject();
+                            json1.put("label", "项目名称");
+                            json1.put("value",item.getXmmc());
+                            JSONObject json2 = new JSONObject();
+                            json2.put("label", "采购方案名称"+ increment);
+                            json2.put("value",mxxxDto.getCgfamc());
+                            JSONObject json3 = new JSONObject();
+                            json3.put("label", "合同编号" + increment);
+                            json3.put("value",mxxxDto.getHtbh());
+                            JSONObject json4 = new JSONObject();
+                            json4.put("label","合同金额"+ increment);
+                            json4.put("value",mxxxDto.getHtje());
+                            jsonArray.add(json1);
+                            jsonArray.add(json2);
+                            jsonArray.add(json3);
+                            jsonArray.add(json4);
+                        });
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.PAB.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.PAB.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
+    }
+
+    @Override
+    public Long findMyPendingTasksTotal(QueryCheckParam param) {
+        param.setStatus(BillCheckStatusEnum.SAVE.getStatus());
+        return findMyApplicationsTotal( param);
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyPendingTasks(QueryCheckParam param) {
+        param.setStatus(BillCheckStatusEnum.SAVE.getStatus());
+        return queryMyApplications(param, 0L, 0L);
+    }
+
+    @Override
+    public List<CheckBillVO> queryMyPendingTasks(QueryCheckParam param, Long rn, Long total) {
+        param.setStatus(BillCheckStatusEnum.SAVE.getStatus());
+        return queryMyApplications(param, rn, total);
+    }
 }
 
 
