@@ -544,4 +544,14 @@ public class AttachmentServiceImpl implements AttachmentService {
         });
         return attachmentlist;
     }
-} 
+
+    @Override
+    public List<AttachmentVO> queryBatchAttachmentsBybhList(List<String> bhList) {
+        List<AttachmentVO> attachmentlist = attachmentMapper.queryBatchAttachmentsBybhList(bhList);
+        attachmentlist.forEach(attachmentVO -> {
+            attachmentVO.setDownloadUrl(finalBaseUrl + downloadUrlPrefix + attachmentVO.getFjid());
+            attachmentVO.setPreviewUrl(finalBaseUrl + previewUrlPrefix + attachmentVO.getFjid());
+        });
+        return attachmentlist;
+    }
+}

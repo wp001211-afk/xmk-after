@@ -124,6 +124,29 @@
             #{djh}
         </foreach>
     </select>
+    <select id="queryBatchAttachmentsBybhList" resultType="com.gg.grp.base.model.vo.AttachmentVO"
+            >
+        SELECT
+        a.FJID as fjid,
+        a.FJMC as fjmc,
+        a.FJMC as name,
+        a.FJLX as fjlx,
+        a.FJDX as fjdx,
+        a.LRR as lrr,
+        a.LR_RQ as lrRq,
+        r.DJLX as djlx,
+        r.DJH as djh,
+        r.LEVEL_TWO_TYPE,
+        r.LEVEL_ONE_TYPE
+        FROM GPM_ATTACHMENT a
+        LEFT JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
+        WHERE r.DEL = '0'
+        AND r.DJH IN
+        <foreach collection="bhList" item="djh" open="(" separator="," close=")">
+            #{djh}
+        </foreach>
+
+    </select>
 
 
 </mapper> 

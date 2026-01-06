@@ -72,4 +72,6 @@ public interface AttachmentService {
     void previewAttachment(String fjid, HttpServletResponse response);
 
     List<AttachmentVO> getAttachmentlist(String djlx,String levelOneType,String levelTwoType);
+
+    List<AttachmentVO> queryBatchAttachmentsBybhList(List<String> bhList);
 }

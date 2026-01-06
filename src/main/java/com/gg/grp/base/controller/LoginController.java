@@ -78,6 +78,7 @@ public class LoginController {
         loginInfomap.put("userCode", userName);
         loginInfomap.put("businessDate", loginDTO.getBusinessDate());
         loginInfomap.put("isCheck", loginDTO.getIsCheck());
+
         String loginInfoJson = JSON.toJSONString(loginInfomap);
 
         // 创建认证令牌，businessDate和isCheck信息已包含在loginInfoJson中

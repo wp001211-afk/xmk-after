@@ -80,4 +80,5 @@ public interface AttachmentMapper extends BaseMapper<GpmAttachment> {
                                                    @Param("djlx") String djlx,
                                                    @Param("djhList") List<String> djhList);
 
+    List<AttachmentVO> queryBatchAttachmentsBybhList(List<String> bhList);
 }

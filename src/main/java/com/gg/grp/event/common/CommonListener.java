@@ -96,7 +96,7 @@ public class CommonListener {
             if (listByProjectIdAndStageCode!=null&&listByProjectIdAndStageCode.size()>0){
                 ProjectLifecycleMapping mapping = listByProjectIdAndStageCode.get(0);
                 if (!mapping.getStatus().equals("审核完结")){
-                    mapping.setStartTime(LocalDateTime.now());
+                    mapping.setEndTime(LocalDateTime.now());
                     mapping.setStatus("审核完结");
                     projectLifecycleMappingService.updateById(mapping);
                 }

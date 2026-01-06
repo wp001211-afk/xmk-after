@@ -82,6 +82,7 @@ public class CommonAopConfig {
         } catch (Throwable e){
             //异常回滚
             transactionManager.rollback(transactionStatus);
+            e.printStackTrace();
             log.error("请求：request:"+requestURI+" 失败。。failed..",  e);
             throw new GlobalException(500, e.getMessage());
         }

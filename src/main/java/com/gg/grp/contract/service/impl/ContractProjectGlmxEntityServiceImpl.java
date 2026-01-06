@@ -157,6 +157,12 @@ public class ContractProjectGlmxEntityServiceImpl extends ServiceImpl<ContractPr
             throw new GlobalException("删除失败！！");
         }
     }
+
+    @Override
+    public List<ContractProjectGlmxEntity> getBatchListByDjbh(List<String> djbhList) {
+
+        return baseMapper.getBatchListByDjbh(djbhList);
+    }
 }
 
 

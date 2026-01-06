@@ -49,4 +49,14 @@
         UPDATE_PEOPLE_ID,UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL,DEL_PEOPLE_ID,
         DEL_PEOPLE_NAME,DEL_TIME
     </sql>
+    <select id="getBatchListByDjbh" resultType="com.gg.grp.contract.model.ContractProjectGlmxEntity"
+           >
+        select <include refid="Base_Column_List"></include>
+        from CONTRACT_PROJECT_GLMX
+        where DJBH in
+        <foreach item="item" collection="djbhList" separator="," open="(" close=")" index="">
+            #{item}
+        </foreach>
+
+    </select>
 </mapper>

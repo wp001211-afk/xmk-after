@@ -164,6 +164,7 @@ public class ContractProjectController {
     public Result<ContractProjectBillParam> queryDetailsBydjbh(String djbh) {
         ContractProjectMlDTO contractProjectMlDTO = contractProjectMlEntityService.findByDjbh(djbh);
         ContractProjectMlVO contractProjectMlVO = contractProjectMlDVMapStruct.toVO(contractProjectMlDTO);
+
         List<ContractProjectGlmxDTO> projectGlmxDTOS = contractProjectGlmxEntityService.findByDjbh(djbh);
         List<ContractProjectGlmxVO> returnProjectGlmxVOList = contractProjectGlmxDVMapStruct.toVO(projectGlmxDTOS);
         ContractProjectBillParam param = new ContractProjectBillParam();
