@@ -98,6 +98,9 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
         if(StringUtils.isNotEmpty(queryParams.getLczt())){
             params.put("lczt",queryParams.getLczt());
         }
+        if (StringUtils.isNotEmpty(queryParams.getCondition())){
+            params.put("condition",queryParams.getCondition());
+        }
     }
     private PageInfo<PmsXmxxDTO> executePagedQuery(Map<String, Object> params, ProjectQueryParams queryParams) {
         PageHelper.startPage(queryParams.getPageNum(), queryParams.getPageSize());

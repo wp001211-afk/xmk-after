@@ -101,20 +101,17 @@
         AND xmxx.GSDM = sgml.GSDM
         AND xmxx.XMBH = sgml.XMBH
         WHERE xmxx.LCZT >=4 AND XMXX.SHZT = 4 AND xmxx.GSDM = #{gsdm}
+        <if test="param.condition !=null and param.condition != '' ">
+            AND (xmxx.XMBH like '%' || #{param.condition} || '%' or xmxx.XMMC like '%' || #{param.condition} || '%')
+        </if>
+        <if test="param.kjnd !=null and param.kjnd != '' ">
+            AND xmxx.KJND =  ${param.kjnd}
+        </if>
         <if test="param.djbh != null and param.djbh != ''">
             and DJBH like '%' || ${param.djbh} || '%'
         </if>
-        <if test="param.xmbh != null and param.xmbh != ''">
-            and XMBH like '%' || ${param.xmbh} || '%'
-        </if>
-        <if test="param.xmmc != null and param.xmmc != ''">
-            and XMMC like '%' || ${param.xmmc} || '%'
-        </if>
-        <if test="param.kjnd != null and param.kjnd != ''">
-            and xmxx.KJND like '%' || ${param.kjnd} || '%'
-        </if>
         <if test="param.zt != null and param.zt != ''">
-            and sgml.SHZT like '%' || ${param.zt} || '%'
+            and sgml.SHZT =  ${param.zt}
         </if>
         <if test="param.sbr != null and param.sbr != ''">
             and xmxx.TBRDM like '%' || ${param.sbr} || '%'

@@ -88,6 +88,12 @@ public class AcceptanceProjectEntity {
     private String ysdd;
 
     /**
+     * 验收合同编号
+     */
+    @TableField(value = "HTBH")
+    private String  htbh;
+
+    /**
      * 审核状态
      */
     @TableField(value = "SHZT")

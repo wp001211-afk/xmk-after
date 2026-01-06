@@ -83,11 +83,8 @@
             xmxx.shzt = 4
           AND sg.SHZT = 4
           AND xmxx.GSDM = #{gsdm}
-        <if test="param.xmbh != null and param.xmbh != ''">
-            AND xmxx.XMBH like '%' || #{param.xmbh} || '%'
-        </if>
-        <if test="param.xmmc != null and param.xmmc != ''">
-            AND xmxx.XMMC like '%' || #{param.xmmc} || '%'
+        <if test="param.condition != null and param.condition != '' ">
+            AND (xmxx.XMBH like '%' || #{param.condition} || '%' or  xmxx.XMMC like '%' || #{param.condition} || '%')
         </if>
         <if test="param.kjnd != null and param.kjnd != ''">
             AND xmxx.KJND = #{param.kjnd}

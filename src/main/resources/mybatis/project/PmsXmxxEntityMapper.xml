@@ -100,6 +100,9 @@
         from PMS_XMXX a
         where a.GSDM = #{gsdm}
           AND a.DEL = 0
+        <if test="condition != null and condition != '' " >
+            and (a.XMMC like '%' || #{condition} || '%' or a.XMBH like '%' || #{condition} || '%')
+        </if>
         <if test="sbrdm != null and sbrdm !=''">
             and a.TBRDM = #{sbrdm}
         </if>

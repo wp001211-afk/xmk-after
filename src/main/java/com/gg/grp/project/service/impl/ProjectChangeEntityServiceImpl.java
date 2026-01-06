@@ -233,9 +233,14 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         wrapper.eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ProjectChangeEntity::getDel, false);
 //                .eq(ProjectChangeEntity::getXdzt, 0);
-        if (StringUtils.isNotBlank(params.getXmbh())){
-            wrapper.eq(ProjectChangeEntity::getXmbh, params.getXmbh());
+        if (StringUtils.isNotBlank(params.getCondition())){
+            wrapper.like(ProjectChangeEntity::getXmbh, params.getCondition())
+                    .or()
+                    .like(ProjectChangeEntity::getXmmc, params.getCondition());
         }
+//        if (StringUtils.isNotBlank(params.getXmbh())){
+//            wrapper.eq(ProjectChangeEntity::getXmbh, params.getXmbh());
+//        }
         if (StringUtils.isNotBlank(params.getKjnd())){
             wrapper.eq(ProjectChangeEntity::getKjnd, params.getKjnd());
         }

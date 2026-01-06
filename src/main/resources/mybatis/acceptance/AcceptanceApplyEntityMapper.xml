@@ -81,11 +81,11 @@
             LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.HTBH = apm.HTBH
         WHERE
             contruction.SHZT = 2 AND  contract.GSDM = #{gsdm}
-        <if test="param.xmbh != null and param.xmbh != ''">
-            AND contruction.XMBH like CONCAT('%',#{param.xmbh},'%')
+        <if test="param.condition != null and param.condition != ''">
+            AND (contruction.XMBH like '%' || #{param.condition} || '%' or contruction.XMMC LIKE '%' || #{param.condition} || '%')
         </if>
-        <if test="param.xmmc != null and param.xmmc != ''">
-            AND contruction.XMMC LIKE CONCAT('%',#{param.xmmc},'%')
+        <if test="param.kjnd != null and param.kjnd != ''">
+            AND contruction.KJND = #{param.kjnd}
         </if>
     </select>
 

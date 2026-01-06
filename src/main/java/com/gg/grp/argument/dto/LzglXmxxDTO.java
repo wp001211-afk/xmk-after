@@ -161,4 +161,14 @@ public class LzglXmxxDTO {
      * 附件列表
      */
     private List<AttachmentVO> files;
+
+    /**
+     * 校办公会附件
+     */
+    private List<AttachmentVO> xbghFiles;
+
+    /**
+     * 党委会附件
+     */
+    private List<AttachmentVO> dwhFiles;
 }

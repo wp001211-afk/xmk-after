@@ -128,8 +128,12 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
                 .eq(LzglXmxxEntity::isDel,false);
         List<LzglXmxxDTO> dto = lzglXmxxEDMapStruct.toDTO(list(ew));
         dto.forEach(item -> {
-            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目论证","专家意见");
+            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","专家意见");
             item.setFiles(attachmentVOS);
+            List<AttachmentVO> ybghFiles = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报", "院办公会");
+            item.setXbghFiles(ybghFiles);
+            List<AttachmentVO> dwhFiles = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报", "党委会");
+            item.setDwhFiles(dwhFiles);
         });
         return dto;
     }

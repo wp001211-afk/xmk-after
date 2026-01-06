@@ -277,7 +277,13 @@
         WHERE xm.DEL = 0
         AND xm.SHZT = 4
         AND xm.GSDM = #{gsdm}
-        AND xm.KJND = #{kjnd}
+        <if test="p.kjnd !=null and p.kjnd !='' ">
+              AND xm.KJND = #{p.kjnd}
+        </if>
+        <if test="p.condition!= null and p.condition != ''">
+            AND (xm.XMBH LIKE '%'|| #{p.condition}|| '%' or xm.XMMC LIKE '%' || #{p.condition} || '%')
+        </if>
+
         <if test="p.djbh != null and p.djbh != ''">
             AND bg.DJBH LIKE CONCAT('%', #{p.djbh}, '%')
         </if>

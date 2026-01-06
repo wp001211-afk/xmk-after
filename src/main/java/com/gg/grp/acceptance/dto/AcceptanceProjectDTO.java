@@ -76,6 +76,11 @@ public class AcceptanceProjectDTO {
     private String ysdd;
 
     /**
+     * 验收合同编号
+     */
+    private String  htbh;
+
+    /**
      * 审核状态
      */
     private Integer shzt;
