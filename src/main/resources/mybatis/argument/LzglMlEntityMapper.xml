@@ -250,4 +250,62 @@
         WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
         AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
+    <select id="queryGuiKouProjectList" resultType="com.gg.grp.project.vo.PmsXmxxVO">
+        select
+            distinct (xmxx.XMBH),
+                     xmxx.ID,
+                     xmxx.GSDM,
+                     xmxx.KJND,
+                     xmxx.XMLSH,
+                     xmxx.XMMC,
+                     xmxx.ZXDM,
+                     xmxx.ZXMC,
+                     xmxx.ZXLXDM,
+                     xmxx.ZXLXMC,
+                     xmxx.TBRDM,
+                     xmxx.TBRMC,
+                     xmxx.SBND,
+                     xmxx.SBBMDM,
+                     xmxx.SBBMMC,
+                     xmxx.JSCYBMDM,
+                     xmxx.JSCYBMMC,
+                     xmxx.XMFZRDM,
+                     xmxx.XMFZRMC,
+                     xmxx.XMFZR_PHONE,
+                     xmxx.XMXZDM,
+                     xmxx.XMXZMC,
+                     xmxx.ZJJHYS,
+                     xmxx.SBSJ,
+                     xmxx.SBJE,
+                     xmxx.JEDX,
+                     xmxx.PROJECT_BEGIN_TIME,
+                     xmxx.PROJECT_END_TIME,
+                     xmxx.XMZQ,
+                     xmxx.SYLXDM,
+                     xmxx.SYLXMC,
+                     xmxx.SYBMDM,
+                     xmxx.SYBMMC,
+                     xmxx.NDXTGLYDM,
+                     xmxx.NDXTGLYMC,
+                     xmxx.IS_NEED_FWQ,
+                     xmxx.GLFWQ,
+                     xmxx.REMARK,
+                     xmxx.SHZT,
+                     xmxx.shzt AS state,
+                     xmxx.LCZT,
+                     xmxx.lcState,
+                     xmxx.SFSCSBS,
+                     xmxx.SFSCJSFA
+        from
+            LZGL_ML lzml
+                left join LZGL_XMXX lzxm on  lzml.DJBH = lzxm.DJBH
+                left join  PMS_XMXX xmxx on lzxm.XMBH = xmxx.XMBH
+        where lzml.SHZT = 4 AND lzml.GSDM = #{gsdm}
+        <if test="param.kjnd != null and param.kjnd != ''">
+            and xmxx.KJND = #{param.kjnd}
+        </if>
+        <if test="param.condition != null and param.condition != ''">
+            and (xmxx.XMBH like '%'||#{param.condition}||'%'  or xmxx.XMMC like '%'||#{param.condition}||'%')
+        </if>
+    </select>
 </mapper>

@@ -99,4 +99,10 @@ public class ContractProjectQryParam {
     @JSONField(name = "pageSize")
     private Integer pageSize;
 
+    /**
+     * 查询条件
+     */
+    @JSONField(name = "condition")
+    private String condition;
+
 }

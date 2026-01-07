@@ -230,7 +230,13 @@
                 LEFT JOIN BID_DOCUMENT_UPLOAD bdu ON bdu.CGFABH = spi.CGFABH
                 LEFT JOIN BID_WIN_INFO bwi ON bwi.CGFABH = bdu.CGFABH
         WHERE
-            bdu.SHZT = 4 AND sgml.GSDM = #{gsdm} AND sgml.KJND = #{kjnd}
+            bdu.SHZT = 4 AND sgml.GSDM = #{gsdm}
+        <if test="param.kjnd != null and param.kjnd != ''">
+            AND xmxx.KJND = #{param.kjnd}
+        </if>
+        <if test="param.condition != null and param.condition != ''">
+            AND (xmxx.XMMC LIKE '%' || #{param.condition} || '%' or xmxx.XMBH LIKE '%' || #{param.condition} || '%')
+        </if>
         <if test="param.xmbh != null and param.xmbh != ''">
             AND notice.XMBH = #{param.xmbh}
         </if>

@@ -340,10 +340,14 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus());
-        if (StringUtils.isNotBlank(dto.getBillNo())){
-            wrapper.like(PmsXmxxEntity::getXmbh, dto.getBillNo());
+        if (StringUtils.isNotBlank(dto.getKjnd())){
+            wrapper.eq(PmsXmxxEntity::getSbnd, dto.getKjnd());
+        }
+        if (StringUtils.isNotBlank(dto.getCondition())){
+            wrapper.like(PmsXmxxEntity::getXmbh, dto.getCondition())
+                    .or()
+                    .like(PmsXmxxEntity::getXmmc, dto.getCondition());
         }
         wrapper.orderByDesc(PmsXmxxEntity::getCreateTime);
         List<PmsXmxxEntity> list = list(wrapper);

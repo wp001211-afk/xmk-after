@@ -3,10 +3,12 @@ package com.gg.grp.argument.mapper;
 import com.alibaba.fastjson.JSONObject;
 import com.gg.grp.argument.model.LzglMlEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.gg.grp.argument.param.LzglQueryParams;
 import com.gg.grp.argument.vo.CheckLZDBillVO;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.project.vo.CheckXmbgsqdVO;
+import com.gg.grp.project.vo.PmsXmxxVO;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.Arrays;
@@ -95,6 +97,7 @@ public interface LzglMlEntityMapper extends BaseMapper<LzglMlEntity> {
                                              @Param("p") QueryCheckParam param, @Param("rn") Long rn,
                                              @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
+    List<PmsXmxxVO> queryGuiKouProjectList(@Param("gsdm") String gsdm, LzglQueryParams param);
 }
 
 

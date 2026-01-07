@@ -275,6 +275,12 @@
                 LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON cpm.DJBH = cpg.DJBH
         WHERE
             cpm.SHZT = 2 AND cpm.GSDM = #{gsdm}
+        <if test="param.kjnd != null and param.kjnd != ''">
+            AND cpm.KJND = #{param.kjnd}
+        </if>
+        <if test="param.condition != null and param.condition != ''">
+            AND (cpm.XMMC LIKE '%' || #{param.condition} || '%' or cpm.XMBH LIKE '%' || #{param.condition} || '%')
+        </if>
         <if test="param.xmbh != null and param.xmbh != ''">
             and cpm.XMBH like '%' || #{param.xmbh} || '%'
         </if>

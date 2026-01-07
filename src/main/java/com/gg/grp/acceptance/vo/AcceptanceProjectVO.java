@@ -147,6 +147,36 @@ public class AcceptanceProjectVO {
     @Schema(description = "申请状态")
     private String applyState;
 
+
+    /**
+     * 采购方案编号
+     */
+    @JSONField(name = "cgfabh")
+    @Schema(description = "采购方案编号")
+    private String cgfabh;
+
+    /**
+     * 采购方案名称
+     */
+    @JSONField(name = "cgfamc")
+    @Schema(description = "采购方案名称")
+    private String cgfamc;
+
+    /**
+     * 合同金额
+     */
+    @JSONField(name = "htje")
+    @Schema(description = "合同金额")
+    private BigDecimal htje;
+
+    /**
+     * 合同金额大写
+     */
+    @JSONField(name = "htjeJedx")
+    @Schema(description = "合同金额大写")
+    private String htjeJedx;
+
+
 //    /**
 //     * 填报人代码
 //     */

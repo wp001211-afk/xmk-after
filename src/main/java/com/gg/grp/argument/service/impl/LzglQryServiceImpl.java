@@ -28,11 +28,15 @@ import com.gg.grp.project.model.PmsXmxxEntity;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import lombok.RequiredArgsConstructor;
+import lombok.val;
 import org.apache.commons.lang3.StringUtils;
+import org.intellij.lang.annotations.PrintFormat;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.io.FileInputStream;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -45,20 +49,16 @@ import java.util.stream.Collectors;
  * @version: v1.0
  */
 @Service
+@RequiredArgsConstructor
 public class LzglQryServiceImpl implements LzglQryService,CheckBillMet {
 
-    @Autowired
-    private BmxxService bmxxService;
-    @Autowired
-    private LzglMlEntityService lzglMlEntityService;
-    @Autowired
-    private LzglMlEntityMapper lzglMlEntityMapper;
-    @Autowired
-    private LzglMlEDMapStruct lzglMlEDMapStruct;
-    @Autowired
-    private PubObjFlowEntityService pubObjFlowEntityService;
-    @Autowired
-    private CommonAuditMapper commonAuditMapper;
+    private final BmxxService bmxxService;
+    private final LzglMlEntityService lzglMlEntityService;
+    private final  LzglMlEntityMapper baseMapper;
+    private final LzglMlEntityMapper lzglMlEntityMapper;
+    private final LzglMlEDMapStruct lzglMlEDMapStruct;
+    private final PubObjFlowEntityService pubObjFlowEntityService;
+    private final CommonAuditMapper commonAuditMapper;
 
     private LambdaQueryWrapper<LzglMlEntity> buildCommonQueryWrapper(LzglQueryParams param, boolean needUserFilter) {
         String gsdm = LoginInfo.getCurrCorpCode();
@@ -66,7 +66,6 @@ public class LzglQryServiceImpl implements LzglQryService,CheckBillMet {
 
         LambdaQueryWrapper<LzglMlEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(LzglMlEntity::getGsdm, gsdm)
-               .eq(LzglMlEntity::getKjnd, kjnd)
                .eq(LzglMlEntity::isDel, false);
 
         if (needUserFilter) {
@@ -81,14 +80,17 @@ public class LzglQryServiceImpl implements LzglQryService,CheckBillMet {
             }
         }
 
+        if (StringUtils.isNotBlank(param.getKjnd())){
+            wrapper.eq(LzglMlEntity::getKjnd, param.getKjnd());
+        }
         if (param.getStartTime() != null) {
             wrapper.ge(LzglMlEntity::getCreateTime, param.getStartTime());
         }
         if (param.getEndTime() != null) {
             wrapper.le(LzglMlEntity::getCreateTime, param.getEndTime());
         }
-        if (StringUtils.isNotBlank(param.getDjbh())) {
-            wrapper.like(LzglMlEntity::getDjbh, param.getDjbh());
+        if (StringUtils.isNotBlank(param.getCondition())) {
+            wrapper.like(LzglMlEntity::getDjbh, param.getCondition());
         }
         if (StringUtils.isNotBlank(param.getHybt())) {
             wrapper.like(LzglMlEntity::getHybt, param.getHybt());
@@ -158,6 +160,13 @@ public PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams par
             }
         });
         return pageInfo;
+    }
+
+    @Override
+    public PageInfo<PmsXmxxVO> queryGuiKouProjectList(LzglQueryParams param) {
+        PageHelper.startPage(param.getPageNum(), param.getPageSize());
+        List<PmsXmxxVO> xmxxVOList = baseMapper.queryGuiKouProjectList(LoginInfo.getCurrCorpCode(),param);
+        return new PageInfo<>(xmxxVOList);
     }
 
 //    @Override
