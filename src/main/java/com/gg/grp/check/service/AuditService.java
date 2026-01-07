@@ -99,6 +99,5 @@ public interface AuditService {
      * @return 分页的审核日志
      */
 //    PageInfo<AuditLogVO> queryUserCheckLog(LogParams params, BillnoType types, DocumentStatus status);
-
 }
 

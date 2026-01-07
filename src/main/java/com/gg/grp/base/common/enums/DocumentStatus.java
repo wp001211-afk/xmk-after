@@ -33,7 +33,7 @@ public enum DocumentStatus {
     CRB("000502", "contractRecordMlEntityServiceImpl", "contractRecordMlEntityServiceImpl", "合同备案单", "CRB", 9.0),
     JSJD("", "", "", "项目建设阶段", "JSJD", 10.0),
     CPD("000601", "constructionMlEntityServiceImpl", "constructionMlEntityServiceImpl", "建设项目单", "CPD", 10.1),
-    YSJD("", " ", "", "项目验收申请单", "YSJD", 11.0),
+    YSJD("", "", "", "项目验收申请单", "YSJD", 11.0),
     AAB("000701", "acceptanceApplyEntityServiceImpl", "acceptanceApplyEntityServiceImpl", "项目验收申请单", "AAB", 11.1),
     PAB("000702", "acceptanceProjectEntityServiceImpl", "acceptanceProjectEntityServiceImpl", "项目验收单", "PAB", 12.0),
     ZFJD("", "", "", "项目支付阶段", "ZFJD", 13.0),

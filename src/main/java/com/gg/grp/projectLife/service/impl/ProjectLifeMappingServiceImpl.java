@@ -38,7 +38,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
-
+import com.alibaba.fastjson.JSON;
+import java.util.HashMap;
+import java.util.Map;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -148,7 +150,7 @@ public class ProjectLifeMappingServiceImpl implements ProjectLifeMappingService 
                     .setStartTime(moduleTableMap.get(item.getModcode()))
                     .setLcm(flowMap.get(item.getFlowcode()));
             if (checkBillVOS!=null&&checkBillVOS.size() > 0){
-                vo.setZhaiYaoList(checkBillVOS.get(0).getZhaiYaoList());
+                vo.setZhaiYaoList( checkBillVOS.get(0).getZhaiYaoList());
             }
             return vo;
         }).collect(Collectors.toList());

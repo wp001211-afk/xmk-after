@@ -8,6 +8,8 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -34,5 +36,4 @@ public class ProjectProcessVO {
     @JSONField(name = "zhaiYaoList")
     @Schema(description = "摘要列表")
     private JSONArray zhaiYaoList;
-
 }

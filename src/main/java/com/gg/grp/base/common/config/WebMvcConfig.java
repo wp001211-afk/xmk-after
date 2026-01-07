@@ -12,10 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.HandlerTypePredicate;
-import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.config.annotation.*;
 
 import javax.annotation.PostConstruct;
 import java.io.File;
@@ -108,10 +105,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
         // 3. 配置序列化规则
         fastJsonConfig.setSerializerFeatures(
+                SerializerFeature.WriteMapNullValue,    // 必须先有这个，否则null字段会被过滤掉
                 // 输出key时使用双引号
                 SerializerFeature.QuoteFieldNames,
                 SerializerFeature.PrettyFormat,    // 格式化输出
-                SerializerFeature.WriteMapNullValue,    // 输出空值字段
                 SerializerFeature.WriteNullStringAsEmpty, // String null -> ""
                 SerializerFeature.WriteNullListAsEmpty,    // List null -> []
                 SerializerFeature.WriteNullBooleanAsFalse, // Boolean null -> false
@@ -150,5 +147,17 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
         // 8. 将FastJson转换器添加到转换器列表中，并优先使用
         converters.add(0, fastConverter);
+    }
+
+
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**") // 允许所有路径
+                .allowedOriginPatterns("*") // 允许所有域名访问
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // 允许的HTTP方法
+                .allowedHeaders("*") // 允许所有请求头
+                .exposedHeaders("Authorization")
+                .allowCredentials(true) // 允许发送Cookie
+                .maxAge(3600); // 预检请求的有效期，单位为秒
     }
 }

@@ -352,27 +352,27 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
                     if (item.getXXmfzrmc() != null) {
                         JSONObject json1 = new JSONObject();
                         json1.put("label", "原项目负责人");
-                        json1.put("value", item.getYXmfzrmc());
+                        json1.put("value", item.getYXmfzrmc() != null ? item.getYXmfzrmc() : "");
                         jsonArray.add(json1);
                         JSONObject json3 = new JSONObject();
                         json3.put("label", "现项目负责人");
-                        json3.put("value", item.getXXmfzrmc());
+                        json3.put("value", item.getXXmfzrmc() != null ? item.getXXmfzrmc() : "");
                         jsonArray.add(json3);
                     }
                     if (item.getXXmys() != null) {
                         JSONObject json2 = new JSONObject();
                         json2.put("label", "原项目预算");
-                        json2.put("value", item.getYXmys());
+                        json2.put("value", item.getYXmys() != null ? item.getYXmys() : 0);
                         jsonArray.add(json2);
                         JSONObject json4 = new JSONObject();
                         json4.put("label", "现项目预算");
-                        json4.put("value", item.getXXmys());
+                        json4.put("value", item.getXXmys() != null ? item.getXXmys() : 0);
                         jsonArray.add(json4);
                     }
                     JSONObject json5 = new JSONObject();
                     json5.put("label", "变更事由");
-                    json5.put("value", item.getBgsy());
-                    jsonArray.add(json5);
+                    json5.put("value", item.getBgsy() != null ? item.getBgsy() : "");
+
                     checkBillVO.setZhaiYaoList(jsonArray);
                     checkBillVO.setBillType(BillnoType.BGD.getComment());
                     checkBillVO.setBillTypeId(BillnoType.BGD.getBillType());
@@ -402,27 +402,26 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
                     if (item.getXXmfzrmc() != null) {
                         JSONObject json1 = new JSONObject();
                         json1.put("label", "原项目负责人");
-                        json1.put("value", item.getYXmfzrmc());
+                        json1.put("value", item.getYXmfzrmc() != null ? item.getYXmfzrmc() : "");
                         jsonArray.add(json1);
                         JSONObject json3 = new JSONObject();
                         json3.put("label", "现项目负责人");
-                        json3.put("value", item.getXXmfzrmc());
+                        json3.put("value", item.getXXmfzrmc() != null ? item.getXXmfzrmc() : "");
                         jsonArray.add(json3);
                     }
                     if (item.getXXmys() != null) {
                         JSONObject json2 = new JSONObject();
                         json2.put("label", "原项目预算");
-                        json2.put("value", item.getYXmys());
+                        json2.put("value", item.getYXmys() != null ? item.getYXmys() : 0);
                         jsonArray.add(json2);
                         JSONObject json4 = new JSONObject();
                         json4.put("label", "现项目预算");
-                        json4.put("value", item.getXXmys());
+                        json4.put("value", item.getXXmys() != null ? item.getXXmys() : 0);
                         jsonArray.add(json4);
                     }
                     JSONObject json5 = new JSONObject();
                     json5.put("label", "变更事由");
-                    json5.put("value", item.getBgsy());
-                    jsonArray.add(json5);
+                    json5.put("value", item.getBgsy() != null ? item.getBgsy() : "");
                     checkBillVO.setZhaiYaoList(jsonArray);
                     checkBillVO.setBillType(BillnoType.BGD.getComment());
                     checkBillVO.setBillTypeId(BillnoType.BGD.getBillType());
@@ -727,26 +726,26 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
                     if (item.getXXmfzrmc() != null) {
                         JSONObject json1 = new JSONObject();
                         json1.put("label", "原项目负责人");
-                        json1.put("value", item.getYXmfzrmc());
+                        json1.put("value", item.getYXmfzrmc() != null ? item.getYXmfzrmc() : "");
                         jsonArray.add(json1);
                         JSONObject json3 = new JSONObject();
                         json3.put("label", "现项目负责人");
-                        json3.put("value", item.getXXmfzrmc());
+                        json3.put("value", item.getXXmfzrmc() != null ? item.getXXmfzrmc() : "");
                         jsonArray.add(json3);
                     }
                     if (item.getXXmys() != null) {
                         JSONObject json2 = new JSONObject();
                         json2.put("label", "原项目预算");
-                        json2.put("value", item.getYXmys());
+                        json2.put("value", item.getYXmys() != null ? item.getYXmys() : 0);
                         jsonArray.add(json2);
                         JSONObject json4 = new JSONObject();
                         json4.put("label", "现项目预算");
-                        json4.put("value", item.getXXmys());
+                        json4.put("value", item.getXXmys() != null ? item.getXXmys() : 0);
                         jsonArray.add(json4);
                     }
                     JSONObject json5 = new JSONObject();
                     json5.put("label", "变更事由");
-                    json5.put("value", item.getBgsy());
+                    json5.put("value", item.getBgsy() != null ? item.getBgsy() : "");
                     jsonArray.add(json5);
                     checkBillVO.setZhaiYaoList(jsonArray);
                     checkBillVO.setBillType(BillnoType.BGD.getComment());

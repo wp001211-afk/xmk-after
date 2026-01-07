@@ -388,15 +388,15 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
                         List<SgProcurementInformationDTO> sgmxDTOList = sgProcurementInformationEntityService.findByDjbh(item.getBillNo());
                         JSONObject json1 = new JSONObject();
                         json1.put("label", "年度");
-                        json1.put("value",item.getSbnd());
+                        json1.put("value", item.getSbnd() != null ? item.getSbnd() : "");
                         jsonArray.add(json1);
                         JSONObject json2 = new JSONObject();
                         json2.put("label", "项目名称");
-                        json2.put("value",item.getXmmc());
+                        json2.put("value", item.getXmmc() != null ? item.getXmmc() : "");
                         jsonArray.add(json2);
                         JSONObject json3 = new JSONObject();
                         json3.put("label", "资金执行预算");
-                        json3.put("value",item.getZjzxys());
+                        json3.put("value", item.getZjzxys() != null ? item.getZjzxys() : 0);
                         jsonArray.add(json3);
                         sgmxDTOList.forEach(sgmxDTO -> {
                             int increment = xh.getAndIncrement();
@@ -442,15 +442,15 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
                         List<SgProcurementInformationDTO> sgmxDTOList = sgProcurementInformationEntityService.findByDjbh(item.getBillNo());
                         JSONObject json1 = new JSONObject();
                         json1.put("label", "年度");
-                        json1.put("value",item.getSbnd());
+                        json1.put("value", item.getSbnd() != null ? item.getSbnd() : "");
                         jsonArray.add(json1);
                         JSONObject json2 = new JSONObject();
                         json2.put("label", "项目名称");
-                        json2.put("value",item.getXmmc());
+                        json2.put("value", item.getXmmc() != null ? item.getXmmc() : "");
                         jsonArray.add(json2);
                         JSONObject json3 = new JSONObject();
                         json3.put("label", "资金执行预算");
-                        json3.put("value",item.getZjzxys());
+                        json3.put("value", item.getZjzxys() != null ? item.getZjzxys() : 0);
                         jsonArray.add(json3);
                         sgmxDTOList.forEach(sgmxDTO -> {
                             int increment = xh.getAndIncrement();
@@ -498,15 +498,15 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
                         List<SgProcurementInformationDTO> sgmxDTOList = sgProcurementInformationEntityService.findByDjbh(item.getBillNo());
                         JSONObject json1 = new JSONObject();
                         json1.put("label", "年度");
-                        json1.put("value",item.getSbnd());
+                        json1.put("value", item.getSbnd() != null ? item.getSbnd() : "");
                         jsonArray.add(json1);
                         JSONObject json2 = new JSONObject();
                         json2.put("label", "项目名称");
-                        json2.put("value",item.getXmmc());
+                        json2.put("value", item.getXmmc() != null ? item.getXmmc() : "");
                         jsonArray.add(json2);
                         JSONObject json3 = new JSONObject();
                         json3.put("label", "资金执行预算");
-                        json3.put("value",item.getZjzxys());
+                        json3.put("value", item.getZjzxys() != null ? item.getZjzxys() : 0);
                         jsonArray.add(json3);
                         sgmxDTOList.forEach(sgmxDTO -> {
                             int increment = xh.getAndIncrement();
