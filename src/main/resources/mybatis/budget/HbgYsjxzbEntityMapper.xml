@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.budget.mapper.HbgYsjxzbEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.budget.model.HbgYsjxzbEntity">
+            <id property="id" column="ID" />
+            <result property="gsdm" column="GSDM" />
+            <result property="kjnd" column="KJND" />
+            <result property="xmbh" column="XMBH" />
+            <result property="djbh" column="DJBH" />
+            <result property="xh" column="XH" />
+            <result property="firstIndexCode" column="FIRST_INDEX_CODE" />
+            <result property="firstIndexName" column="FIRST_INDEX_NAME" />
+            <result property="secondIndexCode" column="SECOND_INDEX_CODE" />
+            <result property="secondIndexName" column="SECOND_INDEX_NAME" />
+            <result property="zbmc" column="ZBMC" />
+            <result property="computeSign" column="COMPUTE_SIGN" />
+            <result property="zbz" column="ZBZ" />
+            <result property="unit" column="UNIT" />
+            <result property="quanZhong" column="QUAN_ZHONG" />
+            <result property="remark" column="REMARK" />
+            <result property="createPeopleId" column="CREATE_PEOPLE_ID" />
+            <result property="createPeopleName" column="CREATE_PEOPLE_NAME" />
+            <result property="createTime" column="CREATE_TIME" />
+            <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" />
+            <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" />
+            <result property="updateTime" column="UPDATE_TIME" />
+            <result property="delPeopleId" column="DEL_PEOPLE_ID" />
+            <result property="delPeopleName" column="DEL_PEOPLE_NAME" />
+            <result property="delTime" column="DEL_TIME" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID,GSDM,KJND,XMBH,DJBH,XH,
+        FIRST_INDEX_CODE,FIRST_INDEX_NAME,SECOND_INDEX_CODE,SECOND_INDEX_NAME,ZBMC,
+        COMPUTE_SIGN,ZBZ,UNIT,QUAN_ZHONG,REMARK,
+        CREATE_PEOPLE_ID,CREATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,UPDATE_PEOPLE_NAME,
+        UPDATE_TIME,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME
+    </sql>
+</mapper>

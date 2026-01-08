@@ -30,7 +30,8 @@ public enum ModeInfo {
     CRB("CRB", "502"),
     CPD("CPD", "601"),
     AAB("AAB", "701"),
-    PAB("PAB", "702");
+    PAB("PAB", "702"),
+    GBS("GBS", "901"),;
     /**
      * 模型名称
      */
