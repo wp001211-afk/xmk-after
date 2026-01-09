@@ -70,7 +70,7 @@ public class PmsXmjxzbEntityServiceImpl extends ServiceImpl<PmsXmjxzbEntityMappe
             String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
-            Map<Boolean, List<PmsXmjxzbDTO>> map = list.stream().collect(Collectors.partitioningBy(item -> StringTool.isNotEmpty(item.getDjbh())));
+            Map<Boolean, List<PmsXmjxzbDTO>> map = list.stream().collect(Collectors.partitioningBy(item -> StringTool.isNotEmpty(item.getXmbh())));
             List<PmsXmjxzbDTO> updatePmsXmjxzbDTOS = map.get(true);
             if (!updatePmsXmjxzbDTOS.isEmpty()){
                 mapStruct.toEntity(updatePmsXmjxzbDTOS).forEach(item -> {
