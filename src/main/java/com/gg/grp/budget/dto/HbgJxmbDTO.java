@@ -10,9 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 预算申报-绩效目标表（对应预算申报时的年度绩效表）
- * @TableName HBG_JXMB
  */
-@TableName(value ="HBG_JXMB")
 @Data
 public class HbgJxmbDTO {
     /**

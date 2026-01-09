@@ -9,9 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 预算申报- 项目概述表
- * @TableName HGB_XMGS
  */
-@TableName(value ="HBG_XMGS")
 @Data
 public class HbgXmgsDTO {
     /**

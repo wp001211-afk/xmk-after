@@ -8,10 +8,8 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 预算申报- 项目概述表
- * @TableName HGB_XMGS
+ * 预算申报- 项目概述表VO
  */
-@TableName(value ="HBG_XMGS")
 @Data
 public class HbgXmgsVO {
     /**

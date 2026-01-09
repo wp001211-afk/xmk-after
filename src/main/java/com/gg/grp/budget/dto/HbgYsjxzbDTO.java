@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 
 /**
  * 预算绩效指标表
- * @TableName HBG_YSJXZB
  */
 @Data
 public class HbgYsjxzbDTO {

@@ -10,8 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 预算申报——项目目录表
- * @TableName HBG_XMML
+ * 预算申报——项目目录表VO
  */
 @Data
 public class HbgXmmlVO {

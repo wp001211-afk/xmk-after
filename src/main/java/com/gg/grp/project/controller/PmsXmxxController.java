@@ -11,21 +11,16 @@ import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.base.utils.UpdateAttachmentRelUtils;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.event.model.BillCommonEvent;
-import com.gg.grp.project.dto.PmsFundsSourceDTO;
-import com.gg.grp.project.dto.PmsGroupMemberDTO;
-import com.gg.grp.project.dto.PmsXmxxDTO;
-import com.gg.grp.project.mapStruct.PmsFundsSourceDVMapStruct;
-import com.gg.grp.project.mapStruct.PmsGroupMemberDVMapStruct;
-import com.gg.grp.project.mapStruct.PmsXmxxDVMapStruct;
+import com.gg.grp.project.dto.*;
+import com.gg.grp.project.mapStruct.*;
 import com.gg.grp.project.param.ProjectBillParam;
 import com.gg.grp.project.service.*;
-import com.gg.grp.project.vo.PmsFundsSourceVO;
-import com.gg.grp.project.vo.PmsGroupMemberVO;
-import com.gg.grp.project.vo.PmsXmxxVO;
+import com.gg.grp.project.vo.*;
 import com.github.pagehelper.PageInfo;
 import com.sun.org.apache.bcel.internal.generic.NEW;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -44,29 +39,25 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/project")
+@RequiredArgsConstructor
 @Tag(name = "项目申报管理", description = "项目申报管理接口")
 public class PmsXmxxController {
 
-    @Autowired
-    private PmsXmxxEntityService pmsXmxxEntityService;
-    @Autowired
-    private PmsFundsSourceEntityService pmsFundsSourceEntityService;
-    @Autowired
-    private PmsGroupMemberEntityService pmsGroupMemberEntityService;
-    @Autowired
-    private PmsXmxxDVMapStruct pmsXmxxDVMapStruct;
-    @Autowired
-    private PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
-    @Autowired
-    private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
-    @Autowired
-    private PmsXmylxEntityService pmsXmylxEntityService;
-    @Autowired
-    private AttachmentService attachmentService;
-    @Autowired
-    private ProjectChangeEntityService projectChangeEntityService;
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final PmsXmxxEntityService pmsXmxxEntityService;
+    private final PmsFundsSourceEntityService pmsFundsSourceEntityService;
+    private final PmsGroupMemberEntityService pmsGroupMemberEntityService;
+    private final PmsXmxxDVMapStruct pmsXmxxDVMapStruct;
+    private final PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
+    private final PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
+    private final PmsXmylxEntityService pmsXmylxEntityService;
+    private final AttachmentService attachmentService;
+    private final ApplicationEventPublisher applicationEventPublisher;
+    private final PmsCsyjmxEntityService pmsCsyjmxEntityService;
+    private final PmsCsyjDVMapStruct pmsCsyjDVMapStruct;
+    private final PmsNdjxEntityService pmsNdjxEntityService;
+    private final PmsNdJxDVMaPStruct pmsNdJxDVMaPStruct;
+    private final PmsXmjxzbEntityService pmsXmjxzbEntityService;
+    private final PmsXmjxzbDVMapStruct pmsXmjxzbDVMapStruct;
     /**
      * 保存项目信息
      * @param param 项目信息参数
@@ -113,6 +104,27 @@ public class PmsXmxxController {
         List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.saveList(groupMemberDTOS, newXmlsh, newXmbh);
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
 
+        List<PmsCsyjVO> csyjList = param.getCsyjList();
+        if (csyjList.isEmpty()){
+            throw new RuntimeException("请填写测算依据");
+        }
+        List<PmsCsyjDTO> csyjDTOS = pmsCsyjDVMapStruct.toDTO(csyjList);
+        List<PmsCsyjDTO> pmsCsyjDTOS = pmsCsyjmxEntityService.insertList(csyjDTOS, newXmbh);
+        List<PmsCsyjVO> csyjVOS = pmsCsyjDVMapStruct.toVO(pmsCsyjDTOS);
+
+        PmsNdjxVO ndjxVO = param.getNdjxVO();
+        PmsNdJxDTO ndjxDTO = pmsNdJxDVMaPStruct.toDTO(ndjxVO);
+        PmsNdJxDTO pmsNdjxDTO = pmsNdjxEntityService.saveOne(ndjxDTO, newXmbh);
+        PmsNdjxVO pmsNdjxVO = pmsNdJxDVMaPStruct.toVO(pmsNdjxDTO);
+
+        List<PmsXmjxzbVO> xmjxzbList = param.getXmjxzbList();
+        if (xmjxzbList.isEmpty()){
+            throw new RuntimeException("请填写项目绩效指标");
+        }
+        List<PmsXmjxzbDTO> xmjxzbDTOS = pmsXmjxzbDVMapStruct.toDTO(xmjxzbList);
+        List<PmsXmjxzbDTO> pmsXmjxzbDTOS = pmsXmjxzbEntityService.insertList(xmjxzbDTOS, newXmbh);
+        List<PmsXmjxzbVO> xmjxzbVOS = pmsXmjxzbDVMapStruct.toVO(pmsXmjxzbDTOS);
+
         if (param.getSblx()==2){
             UpdateAttachmentRelUtils.updateRel(BillnoType.PMS, newXmbh);
         }
@@ -138,6 +150,9 @@ public class PmsXmxxController {
         param.setPmsXmxxVO(pmsXmxxVO);
         param.setFundsSourceList(fundsSourceVOS);
         param.setGroupMemberList(groupMemberVOS);
+        param.setCsyjList(csyjVOS);
+        param.setNdjxVO(pmsNdjxVO);
+        param.setXmjxzbList(xmjxzbVOS);
 
         //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
         BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PMS,
@@ -163,13 +178,27 @@ public class PmsXmxxController {
 
         List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(xmbh);
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
+
         List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(xmbh);
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
+
+        List<PmsCsyjDTO> pmsCsyjDTOS = pmsCsyjmxEntityService.findByDjbh(xmbh);
+        List<PmsCsyjVO> csyjVOS = pmsCsyjDVMapStruct.toVO(pmsCsyjDTOS);
+
+        PmsNdJxDTO pmsNdjxDTO = pmsNdjxEntityService.findByDjbh(xmbh);
+        PmsNdjxVO pmsNdjxVO = pmsNdJxDVMaPStruct.toVO(pmsNdjxDTO);
+
+        List<PmsXmjxzbDTO> pmsXmjxzbDTOS = pmsXmjxzbEntityService.findByDjbh(xmbh);
+        List<PmsXmjxzbVO> xmjxzbVOS = pmsXmjxzbDVMapStruct.toVO(pmsXmjxzbDTOS);
+
 
         ProjectBillParam param = new ProjectBillParam();
         param.setPmsXmxxVO(pmsXmxxVO);
         param.setFundsSourceList(fundsSourceVOS);
         param.setGroupMemberList(groupMemberVOS);
+        param.setCsyjList(csyjVOS);
+        param.setNdjxVO(pmsNdjxVO);
+        param.setXmjxzbList(xmjxzbVOS);
         return Result.success(param);
 
     }
@@ -212,6 +241,21 @@ public class PmsXmxxController {
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
         param.setGroupMemberList(groupMemberVOS);
 
+        List<PmsCsyjDTO> csyjDTOS = pmsCsyjDVMapStruct.toDTO(param.getCsyjList());
+        List<PmsCsyjDTO> pmsCsyjDTOS = pmsCsyjmxEntityService.updateList(csyjDTOS, param.getPmsXmxxVO().getXmbh());
+        List<PmsCsyjVO> csyjVOS = pmsCsyjDVMapStruct.toVO(pmsCsyjDTOS);
+        param.setCsyjList(csyjVOS);
+
+        PmsNdJxDTO pmsNdjxDTO = pmsNdJxDVMaPStruct.toDTO(param.getNdjxVO());
+        pmsNdjxDTO = pmsNdjxEntityService.updateOne(pmsNdjxDTO, param.getPmsXmxxVO().getXmbh());
+        PmsNdjxVO pmsNdjxVO = pmsNdJxDVMaPStruct.toVO(pmsNdjxDTO);
+        param.setNdjxVO(pmsNdjxVO);
+
+        List<PmsXmjxzbDTO> xmjxzbDTOS = pmsXmjxzbDVMapStruct.toDTO(param.getXmjxzbList());
+        List<PmsXmjxzbDTO> pmsXmjxzbDTOS = pmsXmjxzbEntityService.updateList(xmjxzbDTOS, param.getPmsXmxxVO().getXmbh());
+        List<PmsXmjxzbVO> xmjxzbVOS = pmsXmjxzbDVMapStruct.toVO(pmsXmjxzbDTOS);
+        param.setXmjxzbList(xmjxzbVOS);
+
         return Result.success(param);
     }
 
@@ -227,6 +271,9 @@ public class PmsXmxxController {
             pmsXmxxEntityService.del(xmbh);
             pmsFundsSourceEntityService.del(xmbh);
             pmsGroupMemberEntityService.del(xmbh);
+            pmsCsyjmxEntityService.del(xmbh);
+            pmsNdjxEntityService.del(xmbh);
+            pmsXmjxzbEntityService.del(xmbh);
             BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PMS,
                     BillEventType.COMMONDELETE, pmsXmxxDTO.getId()
                     , pmsXmxxDTO.getXmbh(), pmsXmxxDTO.getXmbh(), pmsXmxxDTO.getId(),null);

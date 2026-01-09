@@ -9,10 +9,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 预算申报-绩效目标表（对应预算申报时的年度绩效表）
- * @TableName HBG_JXMB
+ * 预算申报-绩效目标表VO
+ * （对应预算申报时的年度绩效表）
  */
-@TableName(value ="HBG_JXMB")
 @Data
 public class HbgJxmbVO {
     /**

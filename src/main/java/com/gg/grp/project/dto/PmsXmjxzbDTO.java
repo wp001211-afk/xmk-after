@@ -1,0 +1,135 @@
+package com.gg.grp.project.dto;
+
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+/**
+ * 项目绩效指标表DTO
+ */
+@Data
+public class PmsXmjxzbDTO {
+    /**
+     * 主键ID
+     */
+    private Long id;
+
+    /**
+     * 公司代码
+     */
+    private String gsdm;
+
+    /**
+     * 会计年度
+     */
+    private String kjnd;
+
+    /**
+     * 项目编号
+     */
+    private String xmbh;
+
+    /**
+     * 序号
+     */
+    private Integer xh;
+
+    /**
+     * 一级指标代码
+     */
+    private String firstIndexCode;
+
+    /**
+     * 一级指标名称
+     */
+    private String firstIndexName;
+
+    /**
+     * 二级指标代码
+     */
+    private String secondIndexCode;
+
+    /**
+     * 二级指标名称
+     */
+    private String secondIndexName;
+
+    /**
+     * 指标名称
+     */
+    private String zbmc;
+
+    /**
+     * 计算符号
+     */
+    private String computeSign;
+
+    /**
+     * 指标值
+     */
+    private String zbz;
+
+    /**
+     * 单位
+     */
+    private String unit;
+
+    /**
+     * 权重
+     */
+    private String quanZhong;
+
+    /**
+     * 备注
+     */
+    private String remark;
+
+    /**
+     * 创建人ID
+     */
+    private String createPeopleId;
+
+    /**
+     * 创建人名称
+     */
+    private String createPeopleName;
+
+    /**
+     * 创建时间
+     */
+    private LocalDateTime createTime;
+
+    /**
+     * 修改人ID
+     */
+    private String updatePeopleId;
+
+    /**
+     * 修改人名称
+     */
+    private String updatePeopleName;
+
+    /**
+     * 修改时间
+     */
+    private LocalDateTime updateTime;
+
+    /**
+     * 删除人ID
+     */
+    private String delPeopleId;
+
+    /**
+     * 删除人名称
+     */
+    private String delPeopleName;
+
+    /**
+     * 删除时间
+     */
+    private LocalDateTime delTime;
+    /**
+     * 删除标识
+     */
+    private Boolean del;
+}

@@ -101,6 +101,7 @@ public class budgetQryServiceImpl implements BudgetQryService{
 
         return convertToDTOPageInfo(list);
     }
+
     private LambdaQueryWrapper<HbgXmmlEntity> buildCommonQueryWrapper(BudgetQueryParam param, String gsdm, boolean includeCreator) {
         LambdaQueryWrapper<HbgXmmlEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(HbgXmmlEntity::getGsdm, gsdm)

@@ -9,10 +9,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 预算经费明细表——（与项目明细对应）
- * @TableName HBG_JFB
+ * 预算经费明细表VO
+ * （与项目明细对应）
  */
-@TableName(value ="HBG_JFB")
 @Data
 public class HbgJfbVO {
     /**
