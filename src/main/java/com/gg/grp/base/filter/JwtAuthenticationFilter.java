@@ -17,6 +17,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -131,7 +132,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 "/#/**","/","/upload/**", "/api/v3/api-docs/**",
                 "/swagger-ui/**", "/swagger-resources/**", "/v2/api-docs", "/webjars/**",
                 "/static/**", "/assets/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
-                "/static/index.html", "/WEB-INF/**", "/doc.html", "/v3/api-docs/**", "/swagger-ui.html"
+                "/static/index.html", "/WEB-INF/**", "/doc.html", "/v3/api-docs/**", "/swagger-ui.html","/sso/login"
+                ,"/sso/callback"
         };
 
         for (String pattern : publicPaths) {
@@ -142,11 +144,26 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         return false;
     }
 
+    /**
+     * 解析JWT token，支持从Header和Cookie中读取
+     */
     private String parseJwt(HttpServletRequest request) {
+        // 首先尝试从Authorization Header中读取
         String headerAuth = request.getHeader("Authorization");
         if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
             return headerAuth.substring(7);
         }
+
+        // 如果Header中没有，尝试从Cookie中读取
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("Authorization".equals(cookie.getName()) && StringUtils.hasText(cookie.getValue())) {
+                    return cookie.getValue();
+                }
+            }
+        }
+
         return null;
     }
 } 

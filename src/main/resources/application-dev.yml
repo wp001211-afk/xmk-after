@@ -22,3 +22,11 @@ spring:
           username: zcgl
           password: 12345678
           type: com.alibaba.druid.pool.DruidDataSource
+
+sso:
+  client-id: DQ6lrtalhLRmqu34Mp
+  client-secret: 472410ba39af4b2ab15001a05a0b363e
+  redirect-uri: http://172.16.3.145:8082/grp/sso/callback
+  authorization-uri: http://220.202.141.103:8002/cas/oauth2.0/authorize
+  access-token-uri: http://220.202.141.103:8002/cas/oauth2.0/accessToken
+  user-info-uri: http://220.202.141.103:8002/cas/oauth2.0/profile
