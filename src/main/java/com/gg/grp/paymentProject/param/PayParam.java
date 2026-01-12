@@ -19,7 +19,9 @@ public class PayParam {
     /**
      * 模糊查询条件
      */
-    private String con;
+    private String condition;
+
+    private String kjnd;
 
     private Integer pageNum;
 

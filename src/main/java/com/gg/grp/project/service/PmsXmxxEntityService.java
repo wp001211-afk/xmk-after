@@ -1,6 +1,7 @@
 package com.gg.grp.project.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.gg.grp.budget.param.BudgetQueryParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.model.PmsXmxxEntity;
@@ -70,4 +71,6 @@ public interface PmsXmxxEntityService extends IService<PmsXmxxEntity> {
     void updateByxmbh(PmsXmxxDTO pmsXmxxDTO, String xmbh);
 
     PageInfo<PmsXmxxDTO> queryDlzList(QueryCheckParam dto);
+
+    PageInfo<PmsXmxxVO> queryDsqBudgetProject(QueryCheckParam param);
 }

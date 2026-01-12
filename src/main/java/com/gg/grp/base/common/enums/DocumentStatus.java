@@ -38,7 +38,8 @@ public enum DocumentStatus {
     PAB("000702", "acceptanceProjectEntityServiceImpl", "acceptanceProjectEntityServiceImpl", "项目验收单", "PAB", 12.0),
     ZFJD("", "", "", "项目支付阶段", "ZFJD", 13.0),
     PPB("000801", "payProjectMlEntityServiceImpl", "payProjectMlEntityServiceImpl", "项目支付单", "PPB", 13.1),
-    BGD("000103", "xmbgsqdEntityServiceImpl", "xmbgsqdEntityServiceImpl", "项目变更申请单", "BGD", 20.0),;
+    BGD("000103", "xmbgsqdEntityServiceImpl", "xmbgsqdEntityServiceImpl", "项目变更申请单", "BGD", 20.0),
+    GBS("000901", "hbgXmmlEntityServiceImpl", "hbgXmmlEntityServiceImpl", "预算申请单", "GBS", 21.0);
     private final String flowCode;
     private final String serviceName;
     private final String objectServiceName;

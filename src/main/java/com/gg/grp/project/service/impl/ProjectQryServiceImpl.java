@@ -199,49 +199,61 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
 
     @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
-        return pmsXmxxMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
-                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
-                .map(item -> {
-                    if (item != null) {
-                        JSONArray jsonArray = new JSONArray();
-                        CheckBillVO checkBillVO = new CheckBillVO();
-                        BeanUtils.copyProperties(item,checkBillVO);
-                        JSONObject json1 = new JSONObject();
-                        json1.put(AuditStatusConstants.LABEL_KEY, "年度");
-                        json1.put(AuditStatusConstants.VALUE_KEY, item.getYear() != null ? item.getYear() : "");
-                        JSONObject json2 = new JSONObject();
-                        json2.put(AuditStatusConstants.LABEL_KEY, "类型");
-                        json2.put(AuditStatusConstants.VALUE_KEY, item.getXmlx() != null ? item.getXmlx() : "");
-                        JSONObject json3 = new JSONObject();
-                        json3.put(AuditStatusConstants.LABEL_KEY, "项目名称");
-                        json3.put(AuditStatusConstants.VALUE_KEY, item.getBillName() != null ? item.getBillName() : "");
-                        JSONObject json4 = new JSONObject();
-                        json4.put(AuditStatusConstants.LABEL_KEY, "申报部门");
-                        json4.put(AuditStatusConstants.VALUE_KEY, item.getSbbmmc() != null ? item.getSbbmmc() : "");
-                        JSONObject json5 = new JSONObject();
-                        json5.put(AuditStatusConstants.LABEL_KEY, "项目负责人");
-                        json5.put(AuditStatusConstants.VALUE_KEY, item.getXmfzrmc() != null ? item.getXmfzrmc() : "");
-                        JSONObject json6 = new JSONObject();
-                        json6.put(AuditStatusConstants.LABEL_KEY, "项目性质");
-                        json6.put(AuditStatusConstants.VALUE_KEY, item.getXmxz() != null ? item.getXmxz() : "");
-                        JSONObject json7 = new JSONObject();
-                        json7.put(AuditStatusConstants.LABEL_KEY, "项目计划预算");
-                        json7.put(AuditStatusConstants.VALUE_KEY, item.getMoney() != null ? item.getMoney() : 0);
-                        jsonArray.add(json1);
-                        jsonArray.add(json2);
-                        jsonArray.add(json3);
-                        jsonArray.add(json4);
-                        jsonArray.add(json5);
-                        jsonArray.add(json6);
-                        jsonArray.add(json7);
-                        checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.PMS.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
-                        return checkBillVO;
-                    }
-                    return null;
-                }).collect(Collectors.toList());
+        List<?> items = pmsXmxxMapper.queryCheckBill(
+            LoginInfo.getCurrCorpCode(),
+            LoginInfo.getCurrAccountantYear(),
+            param, rn, total,
+            LoginInfo.getCurrEmployeeCode(),
+            LoginInfo.getCurrEmployeeName()
+        );
+        return convertToCheckBillVOList(items);
     }
+
+//    @Override
+//    public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
+//        return pmsXmxxMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+//                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+//                .map(item -> {
+//                    if (item != null) {
+//                        JSONArray jsonArray = new JSONArray();
+//                        CheckBillVO checkBillVO = new CheckBillVO();
+//                        BeanUtils.copyProperties(item,checkBillVO);
+//                        JSONObject json1 = new JSONObject();
+//                        json1.put(AuditStatusConstants.LABEL_KEY, "年度");
+//                        json1.put(AuditStatusConstants.VALUE_KEY, item.getYear());
+//                        JSONObject json2 = new JSONObject();
+//                        json2.put(AuditStatusConstants.LABEL_KEY, "类型");
+//                        json2.put(AuditStatusConstants.VALUE_KEY,item.getXmlx() );
+//                        JSONObject json3 = new JSONObject();
+//                        json3.put(AuditStatusConstants.LABEL_KEY, "项目名称");
+//                        json3.put(AuditStatusConstants.VALUE_KEY, item.getBillName());
+//                        JSONObject json4 = new JSONObject();
+//                        json4.put(AuditStatusConstants.LABEL_KEY, "申报部门");
+//                        json4.put(AuditStatusConstants.VALUE_KEY, item.getSbbmmc());
+//                        JSONObject json5 = new JSONObject();
+//                        json5.put(AuditStatusConstants.LABEL_KEY, "项目负责人");
+//                        json5.put(AuditStatusConstants.VALUE_KEY, item.getXmfzrmc());
+//                        JSONObject json6 = new JSONObject();
+//                        json6.put(AuditStatusConstants.LABEL_KEY, "项目性质");
+//                        json6.put(AuditStatusConstants.VALUE_KEY, item.getXmxz());
+//                        JSONObject json7 = new JSONObject();
+//                        json7.put(AuditStatusConstants.LABEL_KEY, "项目计划预算");
+//                        json7.put(AuditStatusConstants.VALUE_KEY, item.getMoney());
+//                        jsonArray.add(json1);
+//                        jsonArray.add(json2);
+//                        jsonArray.add(json3);
+//                        jsonArray.add(json4);
+//                        jsonArray.add(json5);
+//                        jsonArray.add(json6);
+//                        jsonArray.add(json7);
+//                        checkBillVO.setZhaiYaoList(jsonArray);
+//                        checkBillVO.setBillType(BillnoType.PMS.getComment());
+//                        checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
+//                        return checkBillVO;
+//                    }
+//                    return null;
+//                }).collect(Collectors.toList());
+//    }
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
@@ -256,49 +268,60 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
 
     @Override
     public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
-        return pmsXmxxMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
-                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
-                .map(item -> {
-                    if (item != null) {
-                        JSONArray jsonArray = new JSONArray();
-                        CheckBillVO checkBillVO = new CheckBillVO();
-                        BeanUtils.copyProperties(item,checkBillVO);
-                        JSONObject json1 = new JSONObject();
-                        json1.put(AuditStatusConstants.LABEL_KEY, "年度");
-                        json1.put(AuditStatusConstants.VALUE_KEY, item.getYear() != null ? item.getYear() : "");
-                        JSONObject json2 = new JSONObject();
-                        json2.put(AuditStatusConstants.LABEL_KEY, "类型");
-                        json2.put(AuditStatusConstants.VALUE_KEY, item.getXmlx() != null ? item.getXmlx() : "");
-                        JSONObject json3 = new JSONObject();
-                        json3.put(AuditStatusConstants.LABEL_KEY, "项目名称");
-                        json3.put(AuditStatusConstants.VALUE_KEY, item.getBillName() != null ? item.getBillName() : "");
-                        JSONObject json4 = new JSONObject();
-                        json4.put(AuditStatusConstants.LABEL_KEY, "申报部门");
-                        json4.put(AuditStatusConstants.VALUE_KEY, item.getSbbmmc() != null ? item.getSbbmmc() : "");
-                        JSONObject json5 = new JSONObject();
-                        json5.put(AuditStatusConstants.LABEL_KEY, "项目负责人");
-                        json5.put(AuditStatusConstants.VALUE_KEY, item.getXmfzrmc() != null ? item.getXmfzrmc() : "");
-                        JSONObject json6 = new JSONObject();
-                        json6.put(AuditStatusConstants.LABEL_KEY, "项目性质");
-                        json6.put(AuditStatusConstants.VALUE_KEY, item.getXmxz() != null ? item.getXmxz() : "");
-                        JSONObject json7 = new JSONObject();
-                        json7.put(AuditStatusConstants.LABEL_KEY, "项目计划预算");
-                        json7.put(AuditStatusConstants.VALUE_KEY, item.getMoney() != null ? item.getMoney() : 0);
-                        jsonArray.add(json1);
-                        jsonArray.add(json2);
-                        jsonArray.add(json3);
-                        jsonArray.add(json4);
-                        jsonArray.add(json5);
-                        jsonArray.add(json6);
-                        jsonArray.add(json7);
-                        checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.PMS.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
-                        return checkBillVO;
-                    }
-                    return null;
-                }).collect(Collectors.toList());
+        List<?> items = pmsXmxxMapper.queryCheckedBill(
+            LoginInfo.getCurrCorpCode(),
+            LoginInfo.getCurrAccountantYear(),
+            param, rn, total,
+            LoginInfo.getCurrEmployeeCode(),
+            LoginInfo.getCurrEmployeeName()
+        );
+        return convertToCheckBillVOList(items);
     }
+//    @Override
+//    public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
+//        return pmsXmxxMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+//                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+//                .map(item -> {
+//                    if (item != null) {
+//                        JSONArray jsonArray = new JSONArray();
+//                        CheckBillVO checkBillVO = new CheckBillVO();
+//                        BeanUtils.copyProperties(item,checkBillVO);
+//                        JSONObject json1 = new JSONObject();
+//                        json1.put(AuditStatusConstants.LABEL_KEY, "年度");
+//                        json1.put(AuditStatusConstants.VALUE_KEY, item.getYear());
+//                        JSONObject json2 = new JSONObject();
+//                        json2.put(AuditStatusConstants.LABEL_KEY, "类型");
+//                        json2.put(AuditStatusConstants.VALUE_KEY,item.getXmlx() );
+//                        JSONObject json3 = new JSONObject();
+//                        json3.put(AuditStatusConstants.LABEL_KEY, "项目名称");
+//                        json3.put(AuditStatusConstants.VALUE_KEY, item.getBillName());
+//                        JSONObject json4 = new JSONObject();
+//                        json4.put(AuditStatusConstants.LABEL_KEY, "申报部门");
+//                        json4.put(AuditStatusConstants.VALUE_KEY, item.getSbbmmc());
+//                        JSONObject json5 = new JSONObject();
+//                        json5.put(AuditStatusConstants.LABEL_KEY, "项目负责人");
+//                        json5.put(AuditStatusConstants.VALUE_KEY, item.getXmfzrmc());
+//                        JSONObject json6 = new JSONObject();
+//                        json6.put(AuditStatusConstants.LABEL_KEY, "项目性质");
+//                        json6.put(AuditStatusConstants.VALUE_KEY, item.getXmxz());
+//                        JSONObject json7 = new JSONObject();
+//                        json7.put(AuditStatusConstants.LABEL_KEY, "项目计划预算");
+//                        json7.put(AuditStatusConstants.VALUE_KEY, item.getMoney());
+//                        jsonArray.add(json1);
+//                        jsonArray.add(json2);
+//                        jsonArray.add(json3);
+//                        jsonArray.add(json4);
+//                        jsonArray.add(json5);
+//                        jsonArray.add(json6);
+//                        jsonArray.add(json7);
+//                        checkBillVO.setZhaiYaoList(jsonArray);
+//                        checkBillVO.setBillType(BillnoType.PMS.getComment());
+//                        checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
+//                        return checkBillVO;
+//                    }
+//                    return null;
+//                }).collect(Collectors.toList());
+//    }
 
 
     @Override
@@ -314,49 +337,61 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
 
     @Override
     public List<CheckBillVO> queryMyApplications(QueryCheckParam param, Long rn, Long total) {
-        return pmsXmxxMapper.queryMyApplications(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
-                rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
-                .map(item -> {
-                    if (item != null) {
-                        JSONArray jsonArray = new JSONArray();
-                        CheckBillVO checkBillVO = new CheckBillVO();
-                        BeanUtils.copyProperties(item,checkBillVO);
-                        JSONObject json1 = new JSONObject();
-                        json1.put(AuditStatusConstants.LABEL_KEY, "年度");
-                        json1.put(AuditStatusConstants.VALUE_KEY, item.getYear() != null ? item.getYear() : "");
-                        JSONObject json2 = new JSONObject();
-                        json2.put(AuditStatusConstants.LABEL_KEY, "类型");
-                        json2.put(AuditStatusConstants.VALUE_KEY, item.getXmlx() != null ? item.getXmlx() : "");
-                        JSONObject json3 = new JSONObject();
-                        json3.put(AuditStatusConstants.LABEL_KEY, "项目名称");
-                        json3.put(AuditStatusConstants.VALUE_KEY, item.getBillName() != null ? item.getBillName() : "");
-                        JSONObject json4 = new JSONObject();
-                        json4.put(AuditStatusConstants.LABEL_KEY, "申报部门");
-                        json4.put(AuditStatusConstants.VALUE_KEY, item.getSbbmmc() != null ? item.getSbbmmc() : "");
-                        JSONObject json5 = new JSONObject();
-                        json5.put(AuditStatusConstants.LABEL_KEY, "项目负责人");
-                        json5.put(AuditStatusConstants.VALUE_KEY, item.getXmfzrmc() != null ? item.getXmfzrmc() : "");
-                        JSONObject json6 = new JSONObject();
-                        json6.put(AuditStatusConstants.LABEL_KEY, "项目性质");
-                        json6.put(AuditStatusConstants.VALUE_KEY, item.getXmxz() != null ? item.getXmxz() : "");
-                        JSONObject json7 = new JSONObject();
-                        json7.put(AuditStatusConstants.LABEL_KEY, "项目计划预算");
-                        json7.put(AuditStatusConstants.VALUE_KEY, item.getMoney() != null ? item.getMoney() : 0);
-                        jsonArray.add(json1);
-                        jsonArray.add(json2);
-                        jsonArray.add(json3);
-                        jsonArray.add(json4);
-                        jsonArray.add(json5);
-                        jsonArray.add(json6);
-                        jsonArray.add(json7);
-                        checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.PMS.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
-                        return checkBillVO;
-                    }
-                    return null;
-                }).collect(Collectors.toList());
+        List<?> items = pmsXmxxMapper.queryMyApplications(
+            LoginInfo.getCurrCorpCode(),
+            LoginInfo.getCurrAccountantYear(),
+            param, rn, total,
+            LoginInfo.getCurrEmployeeCode(),
+            LoginInfo.getCurrEmployeeName()
+        );
+        return convertToCheckBillVOList(items);
     }
+
+//    @Override
+//    public List<CheckBillVO> queryMyApplications(QueryCheckParam param, Long rn, Long total) {
+//        return pmsXmxxMapper.queryMyApplications(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+//                rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+//                .map(item -> {
+//                    if (item != null) {
+//                        JSONArray jsonArray = new JSONArray();
+//                        CheckBillVO checkBillVO = new CheckBillVO();
+//                        BeanUtils.copyProperties(item,checkBillVO);
+//                        JSONObject json1 = new JSONObject();
+//                        json1.put(AuditStatusConstants.LABEL_KEY, "年度");
+//                        json1.put(AuditStatusConstants.VALUE_KEY, item.getYear());
+//                        JSONObject json2 = new JSONObject();
+//                        json2.put(AuditStatusConstants.LABEL_KEY, "类型");
+//                        json2.put(AuditStatusConstants.VALUE_KEY,item.getXmlx() );
+//                        JSONObject json3 = new JSONObject();
+//                        json3.put(AuditStatusConstants.LABEL_KEY, "项目名称");
+//                        json3.put(AuditStatusConstants.VALUE_KEY, item.getBillName());
+//                        JSONObject json4 = new JSONObject();
+//                        json4.put(AuditStatusConstants.LABEL_KEY, "申报部门");
+//                        json4.put(AuditStatusConstants.VALUE_KEY, item.getSbbmmc());
+//                        JSONObject json5 = new JSONObject();
+//                        json5.put(AuditStatusConstants.LABEL_KEY, "项目负责人");
+//                        json5.put(AuditStatusConstants.VALUE_KEY, item.getXmfzrmc());
+//                        JSONObject json6 = new JSONObject();
+//                        json6.put(AuditStatusConstants.LABEL_KEY, "项目性质");
+//                        json6.put(AuditStatusConstants.VALUE_KEY, item.getXmxz());
+//                        JSONObject json7 = new JSONObject();
+//                        json7.put(AuditStatusConstants.LABEL_KEY, "项目计划预算");
+//                        json7.put(AuditStatusConstants.VALUE_KEY, item.getMoney());
+//                        jsonArray.add(json1);
+//                        jsonArray.add(json2);
+//                        jsonArray.add(json3);
+//                        jsonArray.add(json4);
+//                        jsonArray.add(json5);
+//                        jsonArray.add(json6);
+//                        jsonArray.add(json7);
+//                        checkBillVO.setZhaiYaoList(jsonArray);
+//                        checkBillVO.setBillType(BillnoType.PMS.getComment());
+//                        checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
+//                        return checkBillVO;
+//                    }
+//                    return null;
+//                }).collect(Collectors.toList());
+//    }
 
     @Override
     public Long findMyPendingTasksTotal(QueryCheckParam param) {
@@ -375,4 +410,63 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
         param.setStatus(BillCheckStatusEnum.SAVE.getStatus());
         return queryMyApplications(param, rn, total);
     }
+
+    /**
+     * 通用的CheckBillVO转换方法
+     * @param items 项目数据列表
+     * @return CheckBillVO列表
+     */
+    private List<CheckBillVO> convertToCheckBillVOList(List<?> items) {
+        if (items == null || items.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        return items.stream()
+                .filter(item -> item != null)
+                .map(item -> {
+                    JSONArray jsonArray = new JSONArray();
+                    CheckBillVO checkBillVO = new CheckBillVO();
+                    BeanUtils.copyProperties(item, checkBillVO);
+
+                    // 添加摘要信息
+                    addSummaryItem(jsonArray, "年度", getPropertyValue(item, "year"));
+                    addSummaryItem(jsonArray, "类型", getPropertyValue(item, "xmlx"));
+                    addSummaryItem(jsonArray, "项目名称", getPropertyValue(item, "billName"));
+                    addSummaryItem(jsonArray, "申报部门", getPropertyValue(item, "sbbmmc"));
+                    addSummaryItem(jsonArray, "项目负责人", getPropertyValue(item, "xmfzrmc"));
+                    addSummaryItem(jsonArray, "项目性质", getPropertyValue(item, "xmxz"));
+                    addSummaryItem(jsonArray, "项目计划预算", getPropertyValue(item, "money"));
+
+                    checkBillVO.setZhaiYaoList(jsonArray);
+                    checkBillVO.setBillType(BillnoType.PMS.getComment());
+                    checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
+
+                    return checkBillVO;
+                })
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 添加单个摘要项
+     */
+    private void addSummaryItem(JSONArray jsonArray, String label, Object value) {
+        JSONObject json = new JSONObject();
+        json.put(AuditStatusConstants.LABEL_KEY, label);
+        json.put(AuditStatusConstants.VALUE_KEY, value);
+        jsonArray.add(json);
+    }
+
+    /**
+     * 通过反射获取对象属性值
+     */
+    private Object getPropertyValue(Object obj, String propertyName) {
+        try {
+            java.lang.reflect.Method method = obj.getClass().getMethod("get" +
+                Character.toUpperCase(propertyName.charAt(0)) + propertyName.substring(1));
+            return method.invoke(obj);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
 }

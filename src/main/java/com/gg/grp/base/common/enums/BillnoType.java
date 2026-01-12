@@ -52,7 +52,8 @@ public enum BillnoType {
     CPD(601, "CPD", "CPD", "建设项目单", "cpd-01"),
     AAB(701, "AAB", "AAB", "项目验收申请单", "aab-01"),
     PAB(702, "PAB", "PAB", "项目验收单", "pab-01"),
-    PPB(801, "PPB", "PPB", "项目支付单", "ppb-01");
+    PPB(801, "PPB", "PPB", "项目支付单", "ppb-01"),
+    GBS(901, "GBS", "GBS", "预算申请单", "gbs-01");
 
     private Integer code;
 

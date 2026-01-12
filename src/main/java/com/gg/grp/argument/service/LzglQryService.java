@@ -51,5 +51,12 @@ public interface LzglQryService {
      */
     PageInfo<LzglMlDTO> querySupplementedMeetingSummary(LzglQueryParams params);
 
+    /**
+     * 查询归口项目列表
+     * @param params 搜索参数
+     *
+     */
+    PageInfo<PmsXmxxVO> queryGuiKouProjectList(LzglQueryParams params);
+
 }
 

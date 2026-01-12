@@ -74,47 +74,51 @@
     </sql>
     <select id="queryNeedPayList" resultType="com.gg.grp.paymentProject.vo.PayProjectMlVO">
         SELECT
-            apm.XMBH,
-            apm.xmmc,
-            apm.CGFABH,
-            apm.CGFAMC,
-            apm.HTBH,
-            apm.HTJE,
-            spi.CG_MONEY,
-            cpg.HTYFK AS HTYFKJE,
-            cpg.DWKHYH as KHYH,
-            cpg.YHZH as FKZH,
-            cpg.FKFSDM,
-            cpg.FKFSMC,
-            cpg.IS_BEIAN,
-            cpg.QYDW,
-            cpg.QYF_TEL,
-            -- 修改计算公式：合同总金额 - 合同预付款 - 已付款总额
-            apm.HTJE - cpg.HTYFK - COALESCE(ppm_total.YFKZJE, 0) as XFKZJE,
-            -- 合同付款比例（已付款总额/合同总金额）
-            ROUND((cpg.HTYFK + COALESCE(ppm_total.YFKZJE, 0)) * 100.0 / NULLIF(apm.HTJE, 0), 2) || '%' AS HTFKBFB,
-            ppm_total.YFKZJE
---             ppm.ID,
---             ppm.DJBH,
---             ppm.BCZFJE,
---             ppm.REMARK,
---             ppm.SHZT
+        apm.XMBH,
+        apm.xmmc,
+        apmx.CGFABH,
+        apmx.CGFAMC,
+        apmx.HTBH,
+        apmx.HTJE,
+        spi.CG_MONEY,
+        cpg.HTYFK AS HTYFKJE,
+        cpg.DWKHYH as KHYH,
+        cpg.YHZH as FKZH,
+        cpg.FKFSDM,
+        cpg.FKFSMC,
+        cpg.IS_BEIAN,
+        cpg.QYDW,
+        cpg.QYF_TEL,
+        -- 修改计算公式：合同总金额 - 合同预付款 - 已付款总额
+        apmx.HTJE - cpg.HTYFK - COALESCE(ppm_total.YFKZJE, 0) as XFKZJE,
+        -- 合同付款比例（已付款总额/合同总金额）
+        ROUND((cpg.HTYFK + COALESCE(ppm_total.YFKZJE, 0)) * 100.0 / NULLIF(apmx.HTJE, 0), 2) || '%' AS HTFKBFB,
+        ppm_total.YFKZJE
         FROM
-            ACCEPTANCE_PROJECT_ML apm
-                LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON apm.HTBH = cpg.HTBH
-                LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON spi.CGFABH = apm.CGFABH
---                 LEFT JOIN PAY_PROJECT_ML ppm ON ppm.HTBH = apm.HTBH
-                -- 添加子查询统计每个合同的已付款总额
-                LEFT JOIN (
-                SELECT HTBH, SUM(BCZFJE) AS YFKZJE
-                FROM PAY_PROJECT_ML WHERE GSDM = #{gsdm} AND KJND = #{kjnd}
-                GROUP BY HTBH
-            ) ppm_total ON ppm_total.HTBH = apm.HTBH
+        ACCEPTANCE_PROJECT_ML apm
+        LEFT JOIN  ACCEPTANCE_PROJECT_MXXX apmx ON apm.DJBH = apmx.DJBH
+        LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON apm.HTBH = cpg.HTBH
+        LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON spi.CGFABH = apmx.CGFABH
+        -- 添加子查询统计每个合同的已付款总额
+        LEFT JOIN (
+        SELECT HTBH, SUM(BCZFJE) AS YFKZJE
+        FROM PAY_PROJECT_ML WHERE GSDM = #{gsdm}
+        <if test=" param.kjnd != null and param.kjnd != '' ">
+            AND KJND = #{param.kjnd}
+        </if>
+        GROUP BY HTBH
+        ) ppm_total ON ppm_total.HTBH = apm.HTBH
         WHERE
-            apm.SHZT = 4
-          <if test="param.fkfs != null and param.fkfs != '' ">
+        apm.SHZT = 4
+        <if test=" param.kjnd != null and param.kjnd != '' ">
+            AND apm.KJND = #{param.kjnd}
+        </if>
+        <if test=" param.condition != null and param.condition != '' ">
+            AND (apmx.XMBH like '%' || #{param.condition} ||  '%'  OR apmx.XMMC like '%' || #{param.condition} ||  '%')
+        </if>
+        <if test="param.fkfs != null and param.fkfs != '' ">
               AND cpg.FKFSMC = #{param.fkfs}
-          </if>
+        </if>
 
     </select>
 </mapper>

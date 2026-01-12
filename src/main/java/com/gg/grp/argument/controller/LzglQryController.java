@@ -101,4 +101,15 @@ public class LzglQryController {
         pageInfo.setList(vo);
         return Result.success(pageInfo);
     }
+
+    /**
+     * 查询归口项目列表
+     * @param params 搜索参数 already
+     * @return 搜索结果
+     */
+    @RequestMapping(value = "/queryGuiKouProjectList",method = {RequestMethod.POST})
+    public Result<PageInfo<PmsXmxxVO>> queryGuiKouProjectList(@RequestBody LzglQueryParams params){
+        PageInfo<PmsXmxxVO> pageInfo = lzglQryService.queryGuiKouProjectList(params);
+        return Result.success(pageInfo);
+    }
 }

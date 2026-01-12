@@ -199,7 +199,7 @@
             aam.IS_ENCRYPTION_DOG,
             apm.ID,
             apm.DJBH,
-            apm.HTJE_JEDX,
+            apmx.HTJE_JEDX,
             apm.SHZT
         FROM
             CONSTRUCTION_PROJECT_ML contruction
@@ -207,7 +207,8 @@
                 LEFT JOIN CONTRACT_PROJECT_ML contract ON aam.xmbh = contract.XMBH
         <!--暂时不确定是用采购方案编号 还是合同编号-->
 --                 LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.HTBH = apm.HTBH
-                LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.CGFABH = apm.CGFABH
+                    LEFT JOIN ACCEPTANCE_PROJECT_MXXX apmx   ON aam.CGFABH = apmx.CGFABH
+                    LEFT JOIN ACCEPTANCE_PROJECT_ML apm  ON apmx.DJBH  = apm.djbh
         WHERE
             aam.SHZT = 4 AND aam.GSDM = #{gsdm}
         <if test="param.condition != null and param.condition != ''">

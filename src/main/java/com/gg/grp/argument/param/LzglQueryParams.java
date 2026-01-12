@@ -67,4 +67,18 @@ public class LzglQueryParams {
     @Schema(description = "论证方式")
     private String lzfs;
 
+    /**
+     * 模糊查询条件
+     */
+    @JSONField(name = "condition")
+    @Schema(description = "模糊查询条件")
+    private String condition;
+
+    /**
+     * 年度
+     */
+    @JSONField(name = "kjnd")
+    @Schema(description = "年度")
+    private String kjnd;
+
 }

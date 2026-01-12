@@ -35,9 +35,9 @@ public class PayProjectController {
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
 
-    @Operation(summary = "分页查询待验收申请项目列表")
+    @Operation(summary = "分页查询待支付申请项目列表")
     @PostMapping("/queryDysApplyList")
-    public Result<PageInfo<PayProjectMlVO>> queryDysApplyList(@RequestBody PayParam param) {
+    public Result<PageInfo<PayProjectMlVO>> queryNeedPayList(@RequestBody PayParam param) {
         PageInfo<PayProjectMlVO> page = payProjectMlEntityService.queryNeedPayList(param);
         return Result.success(page);
     }

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.budget.mapper.HbgJfbEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.budget.model.HbgJfbEntity">
+            <id property="id" column="ID" />
+            <result property="gsdm" column="GSDM" />
+            <result property="kjnd" column="KJND" />
+            <result property="xmbh" column="XMBH" />
+            <result property="djbh" column="DJBH" />
+            <result property="xh" column="XH" />
+            <result property="ywnr" column="YWNR" />
+            <result property="jjkmdm" column="JJKMDM" />
+            <result property="jjkmmc" column="JJKMMC" />
+            <result property="standard" column="STANDARD" />
+            <result property="jldw1" column="JLDW1" />
+            <result property="number1" column="NUMBER1" />
+            <result property="jldw2" column="JLDW2" />
+            <result property="number2" column="NUMBER2" />
+            <result property="yss" column="YSS" />
+            <result property="zxmdm" column="ZXMDM" />
+            <result property="zxmmc" column="ZXMMC" />
+            <result property="sbje" column="SBJE" />
+            <result property="pfje" column="PFJE" />
+            <result property="czxmdm" column="CZXMDM" />
+            <result property="czxmmc" column="CZXMMC" />
+            <result property="zjlydm" column="ZJLYDM" />
+            <result property="zjlymc" column="ZJLYMC" />
+            <result property="kjkmdm" column="KJKMDM" />
+            <result property="kjkmmc" column="KJKMMC" />
+            <result property="remark" column="REMARK" />
+            <result property="createPeopleId" column="CREATE_PEOPLE_ID" />
+            <result property="createPeopleName" column="CREATE_PEOPLE_NAME" />
+            <result property="createTime" column="CREATE_TIME" />
+            <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" />
+            <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" />
+            <result property="updateTime" column="UPDATE_TIME" />
+            <result property="delPeopleId" column="DEL_PEOPLE_ID" />
+            <result property="delPeopleName" column="DEL_PEOPLE_NAME" />
+            <result property="delTime" column="DEL_TIME" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID,GSDM,KJND,XMBH,DJBH,XH,
+        YWNR,JJKMDM,JJKMMC,STANDARD,JLDW1,
+        NUMBER1,JLDW2,NUMBER2,YSS,ZXMDM,
+        ZXMMC,SBJE,PFJE,CZXMDM,CZXMMC,
+        ZJLYDM,ZJLYMC,KJKMDM,KJKMMC,REMARK,
+        CREATE_PEOPLE_ID,CREATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,UPDATE_PEOPLE_NAME,
+        UPDATE_TIME,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME
+    </sql>
+</mapper>

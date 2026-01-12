@@ -81,13 +81,13 @@
         WHERE
             cpm.SHZT = '2' AND spi.IS_NEED_XDQRS = '1' AND cpm.DEL = '0'
         AND cpm.GSDM = #{gsdm}
-        <if test=" param.con != null and param.con != ''">
-            AND (cpm.XMMC like '%' || #{param.con} || '%'
-                OR cpm.XMBH like '%' || #{param.con} || '%'
-                OR spi.CGFABH like '%' || #{param.con} || '%'
-                OR spi.CGFAMC like '%' || #{param.con} || '%'
-                OR cpg.HTBH like '%' || #{param.con} || '%'
-                OR cpg.HTJE like '%' || #{param.con} || '%')
+         <if test=" param.kjnd != null and param.kjnd != ''">
+            AND cpm.KJND = #{param.kjnd}
+        </if>
+        <if test=" param.condition != null and param.condition != ''">
+            AND (cpm.XMMC like '%' || #{param.condition} || '%'
+                OR cpm.XMBH like '%' || #{param.condition} || '%'
+                )
         </if>
         ORDER BY
             cpm.CREATE_TIME DESC

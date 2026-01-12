@@ -18,11 +18,11 @@
             <result property="unit" column="UNIT" />
             <result property="sfzh" column="SFZH" />
             <result property="del" column="DEL" />
-            <result property="creatorPersion" column="CREATOR_PERSION" />
-            <result property="updatePersion" column="UPDATE_PERSION" />
+            <result property="creatorPersonal" column="CREATOR_PERSION" />
+            <result property="updatePersonal" column="UPDATE_PERSION" />
             <result property="creatorTime" column="CREATOR_TIME" />
             <result property="updateTime" column="UPDATE_TIME" />
-            <result property="delPersion" column="DEL_PERSION" />
+            <result property="delPersonal" column="DEL_PERSION" />
             <result property="delTime" column="DEL_TIME" />
             <result property="sex" column="SEX" />
             <result property="dept" column="DEPT" />

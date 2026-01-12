@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.budget.mapper.HbgXmmlEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.gg.grp.budget.model.HbgXmmlEntity">
+            <id property="id" column="ID" />
+            <result property="gsdm" column="GSDM" />
+            <result property="kjnd" column="KJND" />
+            <result property="ysbh" column="YSBH" />
+            <result property="xmbh" column="XMBH" />
+            <result property="xmmc" column="XMMC" />
+            <result property="xmnd" column="XMND" />
+            <result property="xmfzrdm" column="XMFZRDM" />
+            <result property="xmfzrmc" column="XMFZRMC" />
+            <result property="xmfzrTel" column="XMFZR_TEL" />
+            <result property="xmlbdm" column="XMLBDM" />
+            <result property="xmlbmc" column="XMLBMC" />
+            <result property="gnkmdm" column="GNKMDM" />
+            <result property="gnkmmc" column="GNKMMC" />
+            <result property="jjkmdm" column="JJKMDM" />
+            <result property="jjkmmc" column="JJKMMC" />
+            <result property="xmfldm" column="XMFLDM" />
+            <result property="xmflmc" column="XMFLMC" />
+            <result property="xmsbje" column="XMSBJE" />
+            <result property="xmpfje" column="XMPFJE" />
+            <result property="xmkzje" column="XMKZJE" />
+            <result property="czbkje" column="CZBKJE" />
+            <result property="bz" column="BZ" />
+            <result property="xmsbsm" column="XMSBSM" />
+            <result property="isJxkh" column="IS_JXKH" />
+            <result property="projectSuperior" column="PROJECT_SUPERIOR" />
+            <result property="projectType" column="PROJECT_TYPE" />
+            <result property="xmdl" column="XMDL" />
+            <result property="lrrid" column="LRRID" />
+            <result property="lrrmc" column="LRRMC" />
+            <result property="lrrTel" column="LRR_TEL" />
+            <result property="lrrq" column="LRRQ" />
+            <result property="ssrid" column="SSRID" />
+            <result property="ssrmc" column="SSRMC" />
+            <result property="ssrq" column="SSRQ" />
+            <result property="flowCode" column="FLOW_CODE" />
+            <result property="currentShjd" column="CURRENT_SHJD" />
+            <result property="nextShjd" column="NEXT_SHJD" />
+            <result property="shrid" column="SHRID" />
+            <result property="shrmc" column="SHRMC" />
+            <result property="shrq" column="SHRQ" />
+            <result property="createPeopleId" column="CREATE_PEOPLE_ID" />
+            <result property="createPeopleName" column="CREATE_PEOPLE_NAME" />
+            <result property="createTime" column="CREATE_TIME" />
+            <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" />
+            <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" />
+            <result property="updateTime" column="UPDATE_TIME" />
+            <result property="delPeopleId" column="DEL_PEOPLE_ID" />
+            <result property="delPeopleName" column="DEL_PEOPLE_NAME" />
+            <result property="delTime" column="DEL_TIME" />
+            <result property="del" column="DEL" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID,GSDM,KJND,YSBH,XMBH,XMMC,
+        XMND,XMFZRDM,XMFZRMC,XMFZR_TEL,XMLBDM,
+        XMLBMC,GNKMDM,GNKMMC,JJKMDM,JJKMMC,
+        XMFLDM,XMFLMC,XMSBJE,XMPFJE,XMKZJE,
+        CZBKJE,BZ,XMSBSM,IS_JXKH,PROJECT_SUPERIOR,
+        PROJECT_TYPE,XMDL,LRRID,LRRMC,LRR_TEL,
+        LRRQ,SSRID,SSRMC,SSRQ,FLOW_CODE,
+        CURRENT_SHJD,NEXT_SHJD,SHRID,SHRMC,SHRQ,
+        CREATE_PEOPLE_ID,CREATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,UPDATE_PEOPLE_NAME,
+        UPDATE_TIME,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME,DEL
+    </sql>
+    <select id="validAuditNode" resultType="java.lang.Boolean">
+        select case when count(distinct ml.XMBH) = 1 then 1 else 0 end
+        from HBG_XMML  ml
+        left join PUBBMXX  yssbbm ON ml.gsdm = yssbbm.gsdm and ml.kjnd = yssbbm.kjnd and ml.YSSBBMDM = yssbbm.bmdm
+        left join PUBBMXX  xmsbbm ON ml.gsdm = xmsbbm.gsdm and ml.kjnd = xmsbbm.kjnd and ml.XMSBBMDM = xmsbbm.BMDM
+        left join pubzyxx  yssbzy ON yssbbm.gsdm = yssbzy.gsdm and yssbbm.kjnd = yssbzy.kjnd and yssbbm.fzrdm = yssbzy.zydm
+        left join pubzyxx  xmsbzy ON xmsbbm.gsdm = xmsbzy.gsdm and xmsbbm.kjnd = xmsbzy.kjnd and xmsbbm.fzrdm = xmsbzy.zydm
+        where ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd} and ml.YSBH = #{mlid}
+        <if test="con != null and con != ''">
+            and (${con})
+        </if>
+    </select>
+    <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
+        select top(1) shrdm, shrmc
+        from (
+                 ${con}
+                 ) a
+        where gsdm = #{gsdm}
+          and kjnd = #{kjnd}
+          and YSBH = #{mlid}
+    </select>
+    <select id="queryCheckBill" resultType="com.gg.grp.budget.vo.CheckBudgetBillVO">
+        select
+        a.YSBH as billNo,
+        flow.NODE_NAME as nodeName,
+        a.REMARK as remark,
+        a.CREATE_PEOPLE_ID as proposerId,
+        a.CREATE_PEOPLE_NAME as proposer,
+        a.CREATE_TIME as sbsj,
+        count(a.YSBH) over() AS total,
+        (row_number() over(order by a.YSBH)) AS rn,
+        a.XMBH as xmbh,
+        a.XMMC,
+        a.XMND,
+        a.XMFZRDM,
+        a.XMFZRMC,
+        a.XMFZR_TEL,
+        a.XMSXDM,
+        a.XMSXMC,
+        a.XMSBBMDM,
+        a.XMSBBMMC,
+        a.YSSBBMDM,
+        a.YSSBBMMC,
+        a.XMLBDM,
+        a.XMLBMC,
+        a.GNKMDM,
+        a.GNKMMC,
+        a.JJKMDM,
+        a.JJKMMC,
+        a.XMFLDM,
+        a.XMFLMC,
+        a.XMSBJE,
+        a.XMSBJE_JEDX,
+        a.XMPFJE,
+        a.XMPFJE_JEDX,
+        a.XMKZJE,
+        a.XMKZJE_JEDX,
+        a.CZBKJE,
+        a.CZBKJE_JEDX,
+        a.XMSBSM,
+        a.IS_JXKH,
+        a.PROJECT_SUPERIOR,
+        a.PROJECT_TYPE,
+        a.XMDL,
+        a.SHZT as status,
+        (case when a.SHRQ is null then a.SSRQ else a.SHRQ end) AS fqsj,
+        (case when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
+        else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
+        wf.FLOWNAME as flowName,
+        (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
+        from HBG_XMML a
+        right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.YSBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+        left join PUBWORKFLOW wf on flow.GSDM = wf.GSDM and flow.KJND = wf.KJND and flow.FLOWCODE = wf.FLOWCODE
+        where a.DEL = 0
+        AND a.shzt in (2,3)
+        AND flow.ISAUDIT = 0
+        AND a.GSDM = #{gsdm}
+        AND INSTR(flow.shr, #{proposer}) > 0
+        AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.YSBH = #{p.billNo}
+        </if>
+        <if test="p.status != null and p.status != ''">
+            and a.SHZT  = #{p.status}
+        </if>
+        <if test="p.startTime != null ">
+            and a.CREATE_TIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and a.CREATE_TIME &lt;= #{p.endTime}
+        </if>
+        <if test="p.kjnd != null and p.kjnd != '' ">
+            and a.kjnd = #{p.kjnd}
+        </if>
+        <if test="p.condition != null and p.condition != '' ">
+            and(a.XMBH like '%' || #{p.condition} || '%' or a.XMMC like '%' || #{p.condition} || '%')
+        </if>
+        order by a.YSBH desc
+    </select>
+
+    <select id="queryCheckedBill" resultType="com.gg.grp.budget.vo.CheckBudgetBillVO">
+        SELECT
+        a.YSBH as billNo,
+        flow.NODE_NAME as nodeName,
+        a.REMARK as remark,
+        a.CREATE_PEOPLE_ID as proposerId,
+        a.CREATE_PEOPLE_NAME as proposer,
+        a.CREATE_TIME as sbsj,
+        aud.SERVDATETIME as fqsj,
+        count(a.YSBH) over() AS total,
+        (row_number() over(order by a.YSBH)) AS rn,
+        a.XMBH as xmbh,
+        a.XMMC,
+        a.YSBH,
+        a.XMND,
+        a.XMFZRDM,
+        a.XMFZRMC,
+        a.XMFZR_TEL,
+        a.XMSXDM,
+        a.XMSXMC,
+        a.XMSBBMDM,
+        a.XMSBBMMC,
+        a.YSSBBMDM,
+        a.YSSBBMMC,
+        a.XMLBDM,
+        a.XMLBMC,
+        a.GNKMDM,
+        a.GNKMMC,
+        a.JJKMDM,
+        a.JJKMMC,
+        a.XMFLDM,
+        a.XMFLMC,
+        a.XMSBJE,
+        a.XMSBJE_JEDX,
+        a.XMPFJE,
+        a.XMPFJE_JEDX,
+        a.XMKZJE,
+        a.XMKZJE_JEDX,
+        a.CZBKJE,
+        a.CZBKJE_JEDX,
+        a.XMSBSM,
+        a.IS_JXKH,
+        a.PROJECT_SUPERIOR,
+        a.PROJECT_TYPE,
+        a.XMDL,
+        a.SHZT as status,
+        (case
+        when flow.specificCheckPerson is null
+        OR flow.specificCheckPerson = '' then flow.SHRMC
+        else trim(both ','
+        FROM
+        replace(','|| flow.SHRMC || ',' ,
+        ',' || flow.specificCheckPerson ||',',
+        ',' ))
+        end) AS shrList,
+        wf.FLOWNAME as flowName,
+        (case
+        when flow.audit_aft_flag = '-1' then 1
+        else 0
+        end) AS whetherEnd
+        FROM
+        PUBAUDITLOG AUD
+        LEFT JOIN HBG_XMML a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND  AND AUD.BILLID = a.YSBH
+        left JOIN PUB_OBJ_FLOW flow ON a.kjnd = flow.KJND  AND a.GSDM = flow.GSDM AND a.YSBH = flow.DJH AND a.NEXT_SHJD = flow.AUDIT_FLAG
+        LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
+        WHERE AUD.gsdm = #{gsdm}
+        AND  AUD.AUDITORID = #{proposer}
+        AND  AUD.NODESEQ != '-9'
+        AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
+        AND a.DEL = 0
+        <if test="p.startTime != null ">
+            and AUD.SERVDATETIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and AUD.SERVDATETIME &lt;= #{p.endTime}
+        </if>
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.YSBH = #{p.billNo}
+        </if>
+        <if test="p.kjnd != null and p.kjnd != '' ">
+            and a.kjnd = #{p.kjnd}
+        </if>
+        <if test="p.condition != null and p.condition != '' ">
+            and(a.XMBH like '%' || #{p.condition} || '%' or a.XMMC like '%' || #{p.condition} || '%')
+        </if>
+        ORDER BY ADATETIME DESC
+    </select>
+</mapper>

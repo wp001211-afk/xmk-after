@@ -20,28 +20,19 @@ import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.event.model.BillCommonEvent;
-import com.gg.grp.project.dto.PmsFundsSourceDTO;
-import com.gg.grp.project.dto.PmsGroupMemberDTO;
-import com.gg.grp.project.dto.PmsXmxxDTO;
-import com.gg.grp.project.mapStruct.PmsFundsSourceDVMapStruct;
-import com.gg.grp.project.mapStruct.PmsGroupMemberDVMapStruct;
-import com.gg.grp.project.mapStruct.PmsXmxxDVMapStruct;
-import com.gg.grp.project.mapStruct.PmsXmxxEDMapStruct;
+import com.gg.grp.project.dto.*;
+import com.gg.grp.project.mapStruct.*;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.gg.grp.project.param.ProjectBillParam;
-import com.gg.grp.project.service.PmsFundsSourceEntityService;
-import com.gg.grp.project.service.PmsGroupMemberEntityService;
-import com.gg.grp.project.service.PmsXmxxEntityService;
+import com.gg.grp.project.service.*;
 import com.gg.grp.project.mapper.PmsXmxxEntityMapper;
-import com.gg.grp.project.service.PmsXmylxEntityService;
-import com.gg.grp.project.vo.PmsFundsSourceVO;
-import com.gg.grp.project.vo.PmsGroupMemberVO;
-import com.gg.grp.project.vo.PmsXmxxVO;
+import com.gg.grp.project.vo.*;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.sun.org.apache.bcel.internal.generic.NEW;
 import fr.opensagres.xdocreport.template.ITemplateEngine;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,29 +49,26 @@ import java.util.*;
 * @createDate 2025-11-12 11:32:14
 */
 @Service("pmsXmxxEntityServiceImpl")
+@RequiredArgsConstructor
 public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, PmsXmxxEntity>
     implements PmsXmxxEntityService, ProjectUpdateAudit, ProjectLifeService {
 
-    @Autowired
-    private PmsXmxxEDMapStruct pmsXmxxEDMapStruct;
-    @Autowired
-    private PmsFundsSourceEntityService pmsFundsSourceEntityService;
-    @Autowired
-    private PmsGroupMemberEntityService pmsGroupMemberEntityService;
-    @Autowired
-    private PmsXmxxDVMapStruct pmsXmxxDVMapStruct;
-    @Autowired
-    private PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
-    @Autowired
-    private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
-    @Autowired
-    private PmsXmylxEntityService pmsXmylxEntityService;
-    @Autowired
-    private BmxxService bmxxService;
-    @Autowired
-    private AttachmentService attachmentService;
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final PmsXmxxEDMapStruct pmsXmxxEDMapStruct;
+    private final PmsFundsSourceEntityService pmsFundsSourceEntityService;
+    private final PmsGroupMemberEntityService pmsGroupMemberEntityService;
+    private final PmsXmxxDVMapStruct pmsXmxxDVMapStruct;
+    private final PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
+    private final PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
+    private final PmsXmylxEntityService pmsXmylxEntityService;
+    private final BmxxService bmxxService;
+    private final AttachmentService attachmentService;
+    private final ApplicationEventPublisher applicationEventPublisher;
+    private final PmsCsyjmxEntityService pmsCsyjmxEntityService;
+    private final PmsCsyjDVMapStruct pmsCsyjDVMapStruct;
+    private final PmsNdjxEntityService pmsNdjxEntityService;
+    private final PmsNdJxDVMaPStruct pmsNdJxDVMaPStruct;
+    private final PmsXmjxzbEntityService pmsXmjxzbEntityService;
+    private final PmsXmjxzbDVMapStruct pmsXmjxzbDVMapStruct;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -341,10 +329,14 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus());
-        if (StringUtils.isNotBlank(dto.getBillNo())){
-            wrapper.like(PmsXmxxEntity::getXmbh, dto.getBillNo());
+        if (StringUtils.isNotBlank(dto.getKjnd())){
+            wrapper.eq(PmsXmxxEntity::getSbnd, dto.getKjnd());
+        }
+        if (StringUtils.isNotBlank(dto.getCondition())){
+            wrapper.like(PmsXmxxEntity::getXmbh, dto.getCondition())
+                    .or()
+                    .like(PmsXmxxEntity::getXmmc, dto.getCondition());
         }
         wrapper.orderByDesc(PmsXmxxEntity::getCreateTime);
         List<PmsXmxxEntity> list = list(wrapper);
@@ -368,6 +360,15 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         BeanUtils.copyProperties(pageInfo, dtoPageInfo);
         dtoPageInfo.setList(dtos);
         return dtoPageInfo;
+    }
+
+    @Override
+    public PageInfo<PmsXmxxVO> queryDsqBudgetProject(QueryCheckParam param) {
+        PageHelper.startPage(param.getPageNum(),param.getPageSize());
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        List<PmsXmxxVO> list = baseMapper.queryDsqBudgetProject(param,gsdm,null);
+        return new PageInfo<>(list);
     }
 
     @Override
@@ -479,10 +480,22 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         List<PmsGroupMemberDTO> groupMemberDTOS = pmsGroupMemberEntityService.findByBid(moduleNO);
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(groupMemberDTOS);
 
+        PmsNdJxDTO ndJxDTO = pmsNdjxEntityService.findByDjbh(moduleNO);
+        PmsNdjxVO ndjxVO = pmsNdJxDVMaPStruct.toVO(ndJxDTO);
+
+        List<PmsXmjxzbDTO> xmjxzbDTOS = pmsXmjxzbEntityService.findByDjbh(moduleNO);
+        List<PmsXmjxzbVO> xmjxzbVOS = pmsXmjxzbDVMapStruct.toVO(xmjxzbDTOS);
+
+        List<PmsCsyjDTO> csyjDTOS = pmsCsyjmxEntityService.findByDjbh(moduleNO);
+        List<PmsCsyjVO> csyjVOS = pmsCsyjDVMapStruct.toVO(csyjDTOS);
+
         ProjectBillParam param = new ProjectBillParam();
         param.setPmsXmxxVO(pmsXmxxVO);
         param.setFundsSourceList(fundsSourceVOS);
         param.setGroupMemberList(groupMemberVOS);
+        param.setNdjxVO(ndjxVO);
+        param.setXmjxzbList(xmjxzbVOS);
+        param.setCsyjList(csyjVOS);
         return param;
     }
 }
