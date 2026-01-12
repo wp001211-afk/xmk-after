@@ -6,6 +6,7 @@ import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.gg.grp.project.vo.CheckProjectBillVO;
+import com.gg.grp.project.vo.PmsXmxxVO;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.Arrays;
@@ -127,6 +128,9 @@ public interface PmsXmxxEntityMapper extends BaseMapper<PmsXmxxEntity> {
      */
     Long findMyApplicationsTotal(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
                                  @Param("p") QueryCheckParam param, @Param("zydm") String zydm, @Param("zyxm") String zyxm);
+
+    List<PmsXmxxVO> queryDsqBudgetProject(@Param("param") QueryCheckParam param, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
+
 }
 
 

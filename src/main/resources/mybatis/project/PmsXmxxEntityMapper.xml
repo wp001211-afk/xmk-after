@@ -15,8 +15,8 @@
             <result property="zxmc" column="ZXMC" />
             <result property="zxlxdm" column="ZXLXDM" />
             <result property="zxlxmc" column="ZXLXMC" />
-            <result property="tbrdm" column="SBRDM" />
-            <result property="tbrmc" column="SBRMC" />
+            <result property="tbrdm" column="TBRDM" />
+            <result property="tbrmc" column="TBRMC" />
             <result property="sbnd" column="SBND" />
             <result property="sbbmdm" column="SBBMDM" />
             <result property="sbbmmc" column="SBBMMC" />
@@ -24,7 +24,7 @@
             <result property="jscybmmc" column="JSCYBMMC" />
             <result property="xmfzrdm" column="XMFZRDM" />
             <result property="xmfzrmc" column="XMFZRMC" />
-            <result property="xmfzrPhone" column="FXMFZR_PHONE" />
+            <result property="xmfzrPhone" column="XMFZR_PHONE" />
             <result property="xmxzdm" column="XMXZDM" />
             <result property="xmxzmc" column="XMXZMC" />
             <result property="zjjhys" column="ZJJHYS" />
@@ -69,7 +69,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        ID,GSDM,KJND,XMLSH,XMBH,XMMC,
+        <!--@sql select -->ID,GSDM,KJND,XMLSH,XMBH,XMMC,
         ZXDM,ZXMC,ZXLXDM,ZXLXMC,TBRDM,
         TBRMC,SBND,SBBMDM,SBBMMC,JSCYBMDM,
         JSCYBMMC,XMFZRDM,XMFZRMC,XMFZR_PHONE,XMXZDM,
@@ -80,7 +80,7 @@
         SSRID,SSRMC,SSRQ,FLOW_CODE,CURRENT_SHJD,
         NEXT_SHJD,SHRID,SHRMC,SHRQ,SHZT,
         LCZT,CREATE_PEOPLE_ID,CREATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,
-        UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME,SFSCSBS,SFSCJSFA
+        UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME,SFSCSBS,SFSCJSFA<!--@sql from PMS_XMXX a -->
     </sql>
     <select id="getNewXmlsh" resultType="java.lang.Integer">
         select max(XMLSH) + 1 as newXmlsh
@@ -261,22 +261,22 @@
         <include refid="Base_Column_List"/>
         FROM
         PUBAUDITLOG  aud
-        LEFT JOIN PMS_XMXX  a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND AND AUD.DJH = a.XMBH
+        LEFT JOIN PMS_XMXX  a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND AND AUD.BILLID = a.XMBH
         WHERE aud.gsdm = #{gsdm}
         AND  MODNAME = #{modeName}
         AND  aud.FLOWCODE = #{flowcode}
         AND a.DEL = 0
         <if test="startTime != null ">
-            and a.ADATETIME &gt;= #{startTime}
+            and a.CREATE_TIME &gt;= #{startTime}
         </if>
         <if test="endTime != null ">
-            and a.ADATETIME &lt;= #{endTime}
+            and a.CREATE_TIME &lt;= #{endTime}
         </if>
         <if test = "shzt != null and shzt!='" >
             AND ATYPE = #{shzt}
         </if>
         <if test="sbrdm != null and sbrdm !=''">
-            and a.SBRDM = #{sbrdm}
+            and a.TBRDM = #{sbrdm}
         </if>
         <if test="xmbh != null and xmbh != ''">
             and (a.XMBH like '%' + #{xmbh} + '%')
@@ -386,7 +386,7 @@
             AND AUD.ATYPE = #{shzt}
         </if>
         <if test="sbrdm != null and sbrdm !=''">
-            and a.SBRDM = #{sbrdm}
+            and a.TBRDM = #{sbrdm}
         </if>
         <if test="xmbh != null and xmbh != ''">
             and (a.XMBH like '%' + #{xmbh} + '%')
@@ -420,7 +420,7 @@
         left join PUBBMXX  jscybm ON ml.gsdm = jscybm.gsdm and ml.kjnd = jscybm.kjnd and  jscybm.BMDM = ml.JSCYBMDM
         left join pubzyxx  sbzy ON sbbm.gsdm = sbzy.gsdm and sbbm.kjnd = sbzy.kjnd and sbbm.fzrdm = sbzy.zydm
         left join pubzyxx  syzy ON sybm.gsdm = syzy.gsdm and sybm.kjnd = syzy.kjnd and sybm.fzrdm = syzy.zydm
-        left join pubzyxx  jscyzy ON jscyzy.gsdm = jscybm.gsdm and jscyzy.kjnd = jscybm.kjnd and jscyzy.fzrdm = jscybm.zydm
+        left join pubzyxx  jscyzy ON jscyzy.gsdm = jscybm.gsdm and jscyzy.kjnd = jscybm.kjnd and jscyzy.ZYDM= jscybm.FZRDM
         where ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd} and ml.XMBH = #{mlid}
         <if test="con != null and con != ''">
             and (${con})
@@ -665,4 +665,27 @@
         </if>
     </select>
 
+    <select id="queryDsqBudgetProject" resultType="com.gg.grp.project.vo.PmsXmxxVO">
+        select * from PMS_XMXX xmxx
+        LEFT JOIN (SELECT DISTINCT(lx.xmbh) FROM LZGL_ML lm
+        LEFT JOIN LZGL_XMXX lx ON lm.DJBH = lx.DJBH
+        LEFT JOIN PMS_XMXX_CHANGE pxc  ON pxc.XMBH =lx.XMBH
+        WHERE
+        lm.GSDM = #{gsdm} AND lm.shzt=4 AND
+        (lx.LZJG = '建议实施' OR (lx.LZJG = '建议修订后实施' AND pxc.shzt= 4 ))) lzxm ON xmxx.XMBH = lzxm.xmbh
+        where xmxx.DEL = 0
+        and xmxx.GSDM = #{gsdm}
+        and xmxx.SHZT = 4
+        and xmxx.SFJSLZ = 1
+        and xmxx.SFKXXLZ = 1
+        <if test="param.condition != null and param.condition != '' ">
+            and (XMBH like '%'|| #{param.condition} || '%' or XMMC like '%'|| #{param.condition} || '%')
+        </if>
+        <if test="param.startTime != null ">
+            and xmxx.SBSJ &gt;= #{param.startTime}
+        </if>
+        <if test="param.endTime != null ">
+            and SBSJ &lt;= #{param.endTime}
+        </if>
+    </select>
 </mapper>

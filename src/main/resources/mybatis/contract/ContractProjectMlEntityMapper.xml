@@ -241,30 +241,7 @@
             cpm.ZBJE,
             cpm.GLXMSGLC,
             cpm.REMARK,
---             cpm.TBRDM,
---             cpm.TBRMC,
---             cpm.TBND,
---             cpm.TBBMDM,
---             cpm.TBBMMC,
---             cpm.SSRID,
---             cpm.SSRMC,
---             cpm.SSRQ,
---             cpm.FLOW_CODE,
---             cpm.CURRENT_SHJD,
---             cpm.NEXT_SHJD,
---             cpm.SHRID,
---             cpm.SHRMC,
---             cpm.SHRQ,
             cpm.SHZT,
---             cpm.CREATE_PEOPLE_ID,
---             cpm.CREATE_PEOPLE_NAME,
---             cpm.CREATE_TIME,
---             cpm.UPDATE_PEOPLE_ID,
---             cpm.UPDATE_PEOPLE_NAME,
---             cpm.UPDATE_TIME,
---             cpm.DEL_PEOPLE_ID,
---             cpm.DEL_PEOPLE_NAME,
---             cpm.DEL_TIME,
             cpm.DEL,
             cpg.HTBH,
             cpg.HTJE,
@@ -288,13 +265,10 @@
             and cpm.XMMC like '%' || #{param.xmmc} || '%'
         </if>
         <if test="param.cgfa != null and param.cgfa != ''">
-            and (cpm.CGFABH like '%' || #{param.cgfa} || '%' or cpm.CGFAHMC like '%' || #{param.cgfa} || '%')
+            and (cpm.CGFABH like '%' || #{param.cgfa} || '%' or cpm.CGFAMC like '%' || #{param.cgfa} || '%')
         </if>
         <if test="param.fkzt != null and param.fkzt != ''">
-            and cpg.FKZT = #{param.cgfabh}
-        </if>
-        <if test="param.isBeiAn != null">
-            and cpm.IS_BEIAN = #{param.isBeiAn}
+            and cpg.FKZT = #{param.fkzt}
         </if>
     </select>
     <select id="queryMyApplications" resultType="com.gg.grp.contract.vo.CheckContractProjectBillVO">

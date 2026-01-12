@@ -117,7 +117,7 @@
             and xmxx.TBRDM like '%' || ${param.sbr} || '%'
         </if>
         <if test="param.xmfzr != null and param.xmfzr != ''">
-            and XMFZRDMDM like '%' || ${param.xmfzr} || '%'
+            and xmxx.XMFZRDM like '%' || ${param.xmfzr} || '%'
         </if>
         <if test="param.sbbm != null and param.sbbm != ''">
             and TBBMDM like '%'  ||${param.sbbm} || '%'
@@ -281,9 +281,9 @@
         count(a.DJBH) over() AS total,
         (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         a.XMBH as xmbh,
-        xmxx.XMMC,
-        xmxx.SBND,
-        xmxx.ZJJHYS as zjzxys,
+<!--        a.XMMC,-->
+<!--        a.SBND,-->
+<!--        a.ZJJHYS as zjzxys,-->
         a.XBGHBZ as xbghbz,
         a.DWHBZ as dwhbz,
         a.MONEY as money,

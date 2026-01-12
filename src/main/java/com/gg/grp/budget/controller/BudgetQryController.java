@@ -9,6 +9,9 @@ import com.gg.grp.budget.service.BudgetQryService;
 import com.gg.grp.budget.vo.CheckBudgetBillVO;
 import com.gg.grp.budget.vo.HbgXmmlVO;
 import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.project.service.PmsXmxxEntityService;
+import com.gg.grp.project.vo.PmsXmxxVO;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +38,7 @@ public class BudgetQryController {
 
     private final BudgetQryService budgetQryService;
     private final HbgXmmlDVMapStruct mapStruct;
+    private final PmsXmxxEntityService pmsXmxxEntityService;
 
     /**
      * 查询待审核预算申请列表
@@ -76,6 +80,16 @@ public class BudgetQryController {
     public Result<PageInfo<HbgXmmlVO>> queryBudgetSummaryBillList(@RequestBody BudgetQueryParam param) {
         PageInfo<HbgXmmlDTO> dtoPageInfo = budgetQryService.queryBudgetSummaryBillList(param);
         return Result.success(convertToDTOPageInfo(dtoPageInfo));
+    }
+    /**
+     * 查询待申请预算项目列表
+     * @param  param 查询参数
+     * @return 预算申请列表
+     */
+    @RequestMapping(value = "queryDsqBudgetProject",method = {RequestMethod.POST})
+    public Result<PageInfo<PmsXmxxVO>> queryDsqBudgetProject(@RequestBody QueryCheckParam param) {
+        PageInfo<PmsXmxxVO> voPageInfo = pmsXmxxEntityService.queryDsqBudgetProject(param);
+        return Result.success(voPageInfo);
     }
     private PageInfo<HbgXmmlVO> convertToDTOPageInfo(PageInfo<HbgXmmlDTO> dtoPageInfo) {
         PageInfo<HbgXmmlVO> pageInfoVO = new PageInfo<>();

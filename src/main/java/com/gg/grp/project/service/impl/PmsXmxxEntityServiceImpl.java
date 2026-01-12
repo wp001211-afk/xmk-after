@@ -362,6 +362,15 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     }
 
     @Override
+    public PageInfo<PmsXmxxVO> queryDsqBudgetProject(QueryCheckParam param) {
+        PageHelper.startPage(param.getPageNum(),param.getPageSize());
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        List<PmsXmxxVO> list = baseMapper.queryDsqBudgetProject(param,gsdm,null);
+        return new PageInfo<>(list);
+    }
+
+    @Override
     public Integer getNewXmlsh(String gsdm, String kjnd) {
         Map<String, Object> params = new HashMap<>();
         params.put("gsdm", gsdm);
