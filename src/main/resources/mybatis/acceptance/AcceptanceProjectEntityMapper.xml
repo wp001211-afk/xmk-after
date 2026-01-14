@@ -262,6 +262,52 @@
         WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
         AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
+    <select id="queryYysApplyList" resultType="com.gg.grp.acceptance.vo.AcceptanceProjectVO">
+        SELECT
+            a.id,
+            a.DJBH,
+            a.YSFZRDM,
+            a.YSFZRMC,
+            a.YSBMDM,
+            a.YSBMMC,
+            a.YSSJ,
+            a.YSDD,
+            a.SHZT,
+            mxxx.xmbh,
+            mxxx.xmmc,
+            mxxx.cgfabh,
+            mxxx.cgfamc,
+            mxxx.htje,
+            mxxx.htbh,
+            mxxx.xh
+        from ACCEPTANCE_PROJECT_ML a
+             LEFT JOIN ACCEPTANCE_PROJECT_MXXX mxxx ON mxxx.djbh = a.djbh
+        <where>
+            and a.shzt = 4
+            AND a.CREATE_PEOPLE_ID= #{proposer}
+            <if test="p.kjnd != null and p.kjnd != ''">
+                and a.kjnd = #{p.kjnd}
+            </if>
+            <if test="p.djbh != null and p.djbh != ''">
+                and a.djbh = #{p.djbh}
+            </if>
+            <if test="p.xmbh != null and p.xmbh != ''">
+                and mxxx.xmbh = #{p.xmbh}
+            </if>
+            <if test="p.xmmc != null and p.xmmc != ''">
+                and mxxx.xmmc = #{xmmc}
+            </if>
+            <if test="p.status != null and p.status != ''">
+                and a.SHZT  = #{p.status}
+            </if>
+            <if test="p.startTime != null ">
+                and a.CREATE_TIME &gt;= #{p.startTime}
+            </if>
+            <if test="p.endTime != null ">
+                and a.CREATE_TIME &lt;= #{p.endTime}
+            </if>
+        </where>
+    </select>
 
 
 </mapper>

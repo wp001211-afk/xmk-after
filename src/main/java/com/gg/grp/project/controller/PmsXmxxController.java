@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -105,8 +106,8 @@ public class PmsXmxxController {
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
 
         List<PmsCsyjVO> csyjList = param.getCsyjList();
-        if (csyjList.isEmpty()){
-            throw new RuntimeException("请填写测算依据");
+        if (Objects.isNull(csyjList)||csyjList.isEmpty()){
+            return Result.error("请填写测算依据");
         }
         List<PmsCsyjDTO> csyjDTOS = pmsCsyjDVMapStruct.toDTO(csyjList);
         List<PmsCsyjDTO> pmsCsyjDTOS = pmsCsyjmxEntityService.insertList(csyjDTOS, newXmbh);
@@ -118,8 +119,8 @@ public class PmsXmxxController {
         PmsNdjxVO pmsNdjxVO = pmsNdJxDVMaPStruct.toVO(pmsNdjxDTO);
 
         List<PmsXmjxzbVO> xmjxzbList = param.getXmjxzbList();
-        if (xmjxzbList.isEmpty()){
-            throw new RuntimeException("请填写项目绩效指标");
+        if (Objects.isNull(xmjxzbList)||xmjxzbList.isEmpty()){
+            return Result.error("请填写项目绩效指标");
         }
         List<PmsXmjxzbDTO> xmjxzbDTOS = pmsXmjxzbDVMapStruct.toDTO(xmjxzbList);
         List<PmsXmjxzbDTO> pmsXmjxzbDTOS = pmsXmjxzbEntityService.insertList(xmjxzbDTOS, newXmbh);

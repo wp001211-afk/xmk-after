@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -74,12 +75,25 @@ public class HbgYsjxzbEntityServiceImpl extends ServiceImpl<HbgYsjxzbEntityMappe
             String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
-            Map<Boolean, List<HbgYsjxzbDTO>> map = list.stream().collect(Collectors.partitioningBy(item -> StringTool.isNotEmpty(item.getDjbh())));
-            List<HbgYsjxzbDTO> updateHbgYsjxzbDTOS = map.get(true);
-            if (!updateHbgYsjxzbDTOS.isEmpty()){
-                mapStruct.toEntity(updateHbgYsjxzbDTOS).forEach(item -> {
+            
+            // 获取当前数据库中该项目的所有记录
+            List<HbgYsjxzbEntity> currentEntities = getCurrentRecords(xmbh, djbh);
+            Set<String> currentIds = currentEntities.stream()
+                    .map(entity -> entity.getId().toString())
+                    .collect(Collectors.toSet());
+            
+            // 分离更新和新增的记录 - 根据是否有Djbh来判断
+            Map<Boolean, List<HbgYsjxzbDTO>> partitioned = list.stream()
+                    .collect(Collectors.partitioningBy(item -> StringTool.isNotEmpty(item.getDjbh())));
+            List<HbgYsjxzbDTO> updateHbgYsjxzbDTOS = partitioned.get(true);  // 有Djbh的为更新
+            List<HbgYsjxzbDTO> insertHbgYsjxzbDTOS = partitioned.get(false); // 无Djbh的为新增
+            
+            // 处理更新操作
+            if (!updateHbgYsjxzbDTOS.isEmpty()) {
+                List<HbgYsjxzbEntity> updateEntities = mapStruct.toEntity(updateHbgYsjxzbDTOS);
+                for (HbgYsjxzbEntity entity : updateEntities) {
                     LambdaUpdateWrapper<HbgYsjxzbEntity> ew = new LambdaUpdateWrapper<>();
-                    ew.eq(HbgYsjxzbEntity::getId, item.getId())
+                    ew.eq(HbgYsjxzbEntity::getId, entity.getId())
                             .eq(HbgYsjxzbEntity::getKjnd, kjnd)
                             .eq(HbgYsjxzbEntity::getGsdm, gsdm)
                             .eq(HbgYsjxzbEntity::getXmbh, xmbh)
@@ -87,16 +101,55 @@ public class HbgYsjxzbEntityServiceImpl extends ServiceImpl<HbgYsjxzbEntityMappe
                             .eq(HbgYsjxzbEntity::getDel, false)
                             .set(HbgYsjxzbEntity::getUpdatePeopleId, zydm)
                             .set(HbgYsjxzbEntity::getUpdatePeopleName, zymc);
-                    update(item, ew);
-                });
+                    update(entity, ew);
+                    
+                    // 从当前ID集合中移除已更新的ID
+                    currentIds.remove(entity.getId().toString());
+                }
             }
-            if (!map.get(false).isEmpty()){
-                insertList(map.get(false), xmbh, djbh);
+            
+            // 处理新增操作
+            if (!insertHbgYsjxzbDTOS.isEmpty()) {
+                insertList(insertHbgYsjxzbDTOS, xmbh, djbh);
             }
-            return findByDjbh( djbh);
+            
+            // 删除不存在于新列表中的记录（软删除）
+            if (!currentIds.isEmpty()) {
+                LambdaUpdateWrapper<HbgYsjxzbEntity> deleteEw = new LambdaUpdateWrapper<>();
+                deleteEw.eq(HbgYsjxzbEntity::getGsdm, gsdm)
+                        .eq(HbgYsjxzbEntity::getKjnd, kjnd)
+                        .eq(HbgYsjxzbEntity::getXmbh, xmbh)
+                        .eq(HbgYsjxzbEntity::getDjbh, djbh)
+                        .eq(HbgYsjxzbEntity::getDel, false)
+                        .in(HbgYsjxzbEntity::getId, currentIds)
+                        .set(HbgYsjxzbEntity::getUpdatePeopleId, zydm)
+                        .set(HbgYsjxzbEntity::getUpdatePeopleName, zymc)
+                        .set(HbgYsjxzbEntity::getDelTime, LocalDateTime.now())
+                        .set(HbgYsjxzbEntity::getDel, true)
+                        .set(HbgYsjxzbEntity::getDelPeopleName, zymc)
+                        .set(HbgYsjxzbEntity::getDelPeopleId, zydm);
+                update(deleteEw);
+            }
+            
+            return findByDjbh(djbh);
         } catch (Exception e) {
             throw new GlobalException("修改失败！！");
         }
+    }
+
+    /**
+     * 获取当前数据库中指定项目和单据编号的所有记录
+     */
+    private List<HbgYsjxzbEntity> getCurrentRecords(String xmbh, String djbh) {
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        LambdaQueryWrapper<HbgYsjxzbEntity> ew = new LambdaQueryWrapper<>();
+        ew.eq(HbgYsjxzbEntity::getGsdm, gsdm)
+          .eq(HbgYsjxzbEntity::getKjnd, kjnd)
+          .eq(HbgYsjxzbEntity::getXmbh, xmbh)
+          .eq(HbgYsjxzbEntity::getDjbh, djbh)
+          .eq(HbgYsjxzbEntity::getDel, false);
+        return list(ew);
     }
 
     @Override

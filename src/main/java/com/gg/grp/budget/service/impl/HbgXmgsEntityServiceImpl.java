@@ -99,9 +99,6 @@ public class HbgXmgsEntityServiceImpl extends ServiceImpl<HgbXmgsEntityMapper, H
                 .set(HbgXmgsEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())
                 .set(HbgXmgsEntity::getDelTime, LocalDateTime.now());
         boolean updated = update(ew);
-        if (!updated) {
-            throw new GlobalException("删除异常");
-        }
     }
 }
 

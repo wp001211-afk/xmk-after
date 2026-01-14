@@ -47,7 +47,7 @@ public class AuditController {
      */
     @PostMapping("/{djbs}/commit")
     public Result<Object> commit(@PathVariable("djbs") String djbs, @RequestBody AuditParam param) {
-        validateParam(param);
+        param.validateParam();
         // 获取单据状态和单据类型
         DocumentStatus status = DocumentStatus.findByModeCode(djbs);
         BillnoType types = BillnoType.findByModeCode(djbs);

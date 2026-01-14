@@ -2,6 +2,7 @@ package com.gg.grp.subscribe.param;
 
 import com.alibaba.fastjson.annotation.JSONField;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -80,7 +81,11 @@ public class SubscribeQryParam {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime endTime;
-
+    /**
+     * 单据审核状态
+     */
+    @JSONField(name = "status", serialize = false,deserializeUsing = BillCheckStatusJsonDeserializer.class)
+    private Integer status;
     /**
      * 当前页码
      */

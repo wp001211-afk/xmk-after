@@ -238,7 +238,12 @@
         WHERE AUD.gsdm = #{gsdm}
         AND  AUD.AUDITORID = #{proposer}
         AND  AUD.NODESEQ != '-9'
-        AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
+        <if test="p.atype != null and p.atype != '' ">
+            AND  AUD.ATYPE IN ( #{p.atype} )
+        </if>
+        <if test="p.atype == null or p.atype == '' ">
+            AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
+        </if>
         AND a.DEL = 0
         <if test="p.startTime != null ">
             and AUD.SERVDATETIME &gt;= #{p.startTime}

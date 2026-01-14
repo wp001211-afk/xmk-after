@@ -7,7 +7,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 预算绩效指标表VO
+ * 预算绩效年度指标表VO
  */
 @Data
 public class HbgYsjxzbVO {

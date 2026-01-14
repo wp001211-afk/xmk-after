@@ -18,7 +18,7 @@ public class AcceptanceProjectMxxxEntity {
     /**
      * 主键ID
      */
-    @TableField(value = "ID")
+    @TableId(value = "ID", type = IdType.AUTO)
     private Long id;
 
     /**

@@ -19,35 +19,35 @@ public class BudgetBillParam {
     /**
      * 预算项目信息
      */
-    @JSONField(name = "hbgXmmlVO")
+    @JSONField(name = "baseInfo")
     @Schema(description = "预算项目信息")
     private HbgXmmlVO hbgXmmlVO;
 
     /**
-     * 预算绩效指标信息
+     * 年度预算绩效指标信息
      */
-    @JSONField(name = "hbgYsjxzbVOList")
-    @Schema(description = "预算绩效指标信息")
+    @JSONField(name = "ndjxzbList")
+    @Schema(description = "年度预算绩效指标信息")
     private List<HbgYsjxzbVO> hbgYsjxzbVOList;
 
     /**
-     * 预算经费信息
+     * 预算明细数据
      */
-    @JSONField(name = "hbgJfbVOList")
-    @Schema(description = "预算经费信息")
+    @JSONField(name = "mxsjList")
+    @Schema(description = "预算明细数据")
     private List<HbgJfbVO> hbgJfbVOList;
 
     /**
-     * 预算项目规模信息
+     * 预算项目概述信息
      */
-    @JSONField(name = "hbgXmgsVO")
-    @Schema(description = "预算项目规模信息")
+    @JSONField(name = "xmgs")
+    @Schema(description = "预算项目概述信息")
     private HbgXmgsVO hbgXmgsVO;
 
     /**
      * 预算绩效目标信息
      */
-    @JSONField(name = "hbgJxmbVO")
+    @JSONField(name = "jxmb")
     @Schema(description = "预算绩效目标信息")
     private HbgJxmbVO hbgJxmbVO;
 

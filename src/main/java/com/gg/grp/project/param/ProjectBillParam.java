@@ -35,21 +35,21 @@ public class ProjectBillParam {
     private List<PmsGroupMemberVO> groupMemberList;
 
     /**
-     * 项目测算依据
+     * 项目测算依据--》对应预算的明细数据
      */
-    @JSONField(name = "csyjList")
+    @JSONField(name = "mxsjList")
     private List<PmsCsyjVO> csyjList;
 
     /**
-     * 年度绩效
+     * 年度绩效--》对应预算的绩效目标
      */
-    @JSONField(name = "ndjx")
+    @JSONField(name = "jxmb")
     private PmsNdjxVO ndjxVO;
 
     /**
-     * 项目绩效指标
+     * 项目绩效指标--》对应预算的年度绩效指标
      */
-    @JSONField(name = "xmjxzbList")
+    @JSONField(name = "ndjxzbList")
     private List<PmsXmjxzbVO> xmjxzbList;
 
     /**

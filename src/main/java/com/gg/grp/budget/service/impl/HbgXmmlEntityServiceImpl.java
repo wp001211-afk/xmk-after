@@ -129,7 +129,7 @@ public class HbgXmmlEntityServiceImpl extends ServiceImpl<HbgXmmlEntityMapper, H
         hbgXmmlDTO.setXmpfjeJedx(AmountToChineseUtil.convert(hbgXmmlDTO.getXmpfje()));
         hbgXmmlDTO.setXmkzjeJedx(AmountToChineseUtil.convert(hbgXmmlDTO.getXmkzje()));
         HbgXmmlEntity entity = mapStruct.toEntity(hbgXmmlDTO);
-
+        entity.setShzt(1);
         LambdaUpdateWrapper<HbgXmmlEntity> ew = new LambdaUpdateWrapper<>();
         ew.eq(HbgXmmlEntity::getYsbh, djbh)
                 .eq(HbgXmmlEntity::getGsdm, gsdm)
@@ -254,7 +254,7 @@ public class HbgXmmlEntityServiceImpl extends ServiceImpl<HbgXmmlEntityMapper, H
         param.setHbgXmgsVO(returnHbgXmgsVO);
         param.setHbgYsjxzbVOList(returnHbgYsjxzbVOList);
 
-        return Result.success(param);
+        return param;
     }
 }
 

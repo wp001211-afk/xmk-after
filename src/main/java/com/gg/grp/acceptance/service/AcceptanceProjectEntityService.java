@@ -26,4 +26,6 @@ public interface AcceptanceProjectEntityService extends IService<AcceptanceProje
     void del(String djbh);
 
     PageInfo<AcceptanceProjectVO> queryDxmysList(SubscribeQryParam dto);
+
+    PageInfo<AcceptanceProjectVO> queryYysApplyList(SubscribeQryParam dto);
 }

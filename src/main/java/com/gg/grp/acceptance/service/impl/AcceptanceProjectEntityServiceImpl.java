@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.acceptance.dto.AcceptanceApplyDTO;
 import com.gg.grp.acceptance.dto.AcceptanceProjectDTO;
+import com.gg.grp.acceptance.dto.AcceptanceProjectMxxxDTO;
 import com.gg.grp.acceptance.mapStruct.AcceptanceProjectDVMapStruct;
 import com.gg.grp.acceptance.mapStruct.AcceptanceProjectEDMapStruct;
 import com.gg.grp.acceptance.model.AcceptanceApplyEntity;
@@ -32,6 +33,7 @@ import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.event.model.BillCommonEvent;
+import com.gg.grp.event.model.BillOneToManyEvent;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageHelper;
@@ -201,26 +203,59 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
             if (StringUtils.isNotBlank(item.getDjbh()) && item.getShzt() != null) {
                 switch (item.getShzt()) {
                     case 1:
-                        item.setApplyState("已申请，待提交");
+                        item.setApplyState("已验收，待提交");
                         break;
                     case 2:
-                        item.setApplyState("已申请，待审核");
+                        item.setApplyState("已验收，待审核");
                         break;
                     case 3:
-                        item.setApplyState("已申请，审核中");
+                        item.setApplyState("已验收，审核中");
                         break;
                     case 4:
-                        item.setApplyState("申请完成");
+                        item.setApplyState("验收完成");
                         break;
                     case 5:
-                        item.setApplyState("已申请，审核退回");
+                        item.setApplyState("已验收，审核退回");
                         break;
                     default:
-                        item.setApplyState("未申请");
+                        item.setApplyState("未验收");
                         break;
                 }
             } else {
-                item.setApplyState("未申请");
+                item.setApplyState("未验收");
+            }
+        });
+        return new PageInfo<>(list);
+    }
+
+    @Override
+    public PageInfo<AcceptanceProjectVO> queryYysApplyList(SubscribeQryParam dto) {
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List<AcceptanceProjectVO> list = baseMapper.queryYysApplyList(dto,LoginInfo.getCurrEmployeeCode(), LoginInfo.getCurrCorpCode());
+        list.forEach(item -> {
+            if (StringUtils.isNotBlank(item.getDjbh()) && item.getShzt() != null) {
+                switch (item.getShzt()) {
+                    case 1:
+                        item.setApplyState("已验收，待提交");
+                        break;
+                    case 2:
+                        item.setApplyState("已验收，待审核");
+                        break;
+                    case 3:
+                        item.setApplyState("已验收，审核中");
+                        break;
+                    case 4:
+                        item.setApplyState("验收完成");
+                        break;
+                    case 5:
+                        item.setApplyState("已验收，审核退回");
+                        break;
+                    default:
+                        item.setApplyState("未验收");
+                        break;
+                }
+            } else {
+                item.setApplyState("未验收");
             }
         });
         return new PageInfo<>(list);
@@ -250,9 +285,11 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
 //                        xmxxDTO.setLczt(5);
 //                        pmsXmxxEntityService.updateOne(xmxxDTO,entity.getXmbh());
                         //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
-                        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PAB,
+                        List<AcceptanceProjectMxxxDTO> acceptanceProjectMxxxDTOS = acceptanceProjectMxxxEntityService.findByDjbh(dto.getDjbh());
+                        List<String> xmbhList = acceptanceProjectMxxxDTOS.stream().map(AcceptanceProjectMxxxDTO::getXmbh).collect(Collectors.toList());
+                        BillOneToManyEvent billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.PAB,
                                 BillEventType.COMMONCHECK,Long.valueOf(dto.getId())
-                                , dto.getDjbh(),dto.getXmbh(), null, DocumentStatus.YSJD.getModeCode());
+                                , dto.getDjbh(),xmbhList, null, DocumentStatus.YSJD.getModeCode());
                         applicationEventPublisher.publishEvent(billCommonEvent);
                     }
                     dto.setShrid(LoginInfo.getCurrEmployeeCode());

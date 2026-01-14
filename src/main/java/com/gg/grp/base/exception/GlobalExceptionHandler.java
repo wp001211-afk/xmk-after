@@ -31,14 +31,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(GlobalException.class)
     @ResponseStatus(HttpStatus.OK)
     public Result handleGlobalException(GlobalException e, HttpServletRequest request) {
-        log.info("业务异常信息: ", e);
 
         String clientIp = getClientIp(request);
 
+        log.error("业务异常详情 - Message: {}, IP: {}, Code: {}, StackTrace: ",
+                e.getMessage(), clientIp, e.getCode(), e);
 
         System.err.println("业务异常: " + e.getMessage() + ", IP: " + clientIp + ", Code: " + e.getCode());
 
-        e.printStackTrace();
+        log.error("业务异常完整堆栈: ", e);
         // 返回自定义错误码和错误信息
         return Result.error(e.getCode(), e.getMessage());
     }

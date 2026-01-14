@@ -30,3 +30,10 @@ sso:
   authorization-uri: http://220.202.141.103:8002/cas/oauth2.0/authorize
   access-token-uri: http://220.202.141.103:8002/cas/oauth2.0/accessToken
   user-info-uri: http://220.202.141.103:8002/cas/oauth2.0/profile
+
+
+  arthas:
+    enabled: true
+    telnet-port: 8088
+    http-port: 8563
+    app-name: jsxmk

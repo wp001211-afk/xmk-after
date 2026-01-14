@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 预算经费明细表VO
+ * 预算明细数据VO
  * （与项目明细对应）
  */
 @Data

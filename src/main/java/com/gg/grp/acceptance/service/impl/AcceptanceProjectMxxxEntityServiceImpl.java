@@ -72,7 +72,8 @@ public class AcceptanceProjectMxxxEntityServiceImpl extends ServiceImpl<Acceptan
                 throw new RuntimeException("保存异常");
             }
         } catch (Exception e) {
-            throw new GlobalException("保存失败！！");
+            e.printStackTrace();
+            throw new GlobalException(e);
         }
     }
 

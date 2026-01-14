@@ -71,8 +71,14 @@ public class BudgetController {
 
         HbgXmmlDTO returnHbgXmmlDTO = hbgXmmlEntityService.saveOne(hbgXmmlDTO, djbh);
         HbgJxmbDTO returnHbgJxmbDTO = hbgJxmbEntityService.saveOne(hbgJxmbDTO, xmbh, djbh);
-        List<HbgJfbDTO> returnHbgJfbDTOList = hbgJfbEntityService.insertList(hbgJfbDTOList, xmbh, djbh);
-        HbgXmgsDTO returnHbgXmgsDTO = hbgXmgsEntityService.saveOne(hbgXmgsDTO, xmbh, djbh);
+        List<HbgJfbDTO> returnHbgJfbDTOList = null;
+        if (hbgJfbDTOList != null && hbgJfbDTOList.size() > 0){
+            returnHbgJfbDTOList = hbgJfbEntityService.insertList(hbgJfbDTOList, xmbh, djbh);
+        }
+        HbgXmgsDTO returnHbgXmgsDTO = null;
+        if(hbgXmgsDTO != null){
+            returnHbgXmgsDTO = hbgXmgsEntityService.saveOne(hbgXmgsDTO, xmbh, djbh);
+        }
         List<HbgYsjxzbDTO> returnHbgYsjxzbDTOList = hbgYsjxzbEntityService.insertList(hbgYsjxzbDTOList, xmbh, djbh);
 
         HbgXmmlVO returnHbgXmmlVO = hbgXmmlDVMapStruct.toVO(returnHbgXmmlDTO);

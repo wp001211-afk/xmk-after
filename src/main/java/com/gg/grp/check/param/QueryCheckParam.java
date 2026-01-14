@@ -54,13 +54,19 @@ public class QueryCheckParam {
      * 单据编号
      */
     @JSONField(name = "billNo")
-    protected String billNo;
+    private String billNo;
 
     /**
-     * 状态
+     * 单据审核状态
      */
     @JSONField(name = "status", serialize = false,deserializeUsing = BillCheckStatusJsonDeserializer.class)
-    protected Integer status;
+    private Integer status;
+
+
+    /**
+     * 已审核日志的状态
+     */
+    private String atype;
 
     private String kjnd;
 

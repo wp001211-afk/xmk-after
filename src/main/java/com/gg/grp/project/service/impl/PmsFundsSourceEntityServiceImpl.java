@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -82,28 +83,77 @@ public class PmsFundsSourceEntityServiceImpl extends ServiceImpl<PmsFundsSourceE
     public List<PmsFundsSourceDTO> updateList(List<PmsFundsSourceDTO> pmsFundsSourceDTOS, Integer xmlsh, String xmbh) {
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
-        Map<Boolean, List<PmsFundsSourceDTO>> map = pmsFundsSourceDTOS.stream()
+        
+        // 获取当前数据库中的记录
+        List<PmsFundsSourceEntity> currentEntities = getCurrentRecords(xmlsh, xmbh);
+        Set<Long> currentIds = currentEntities.stream()
+                .map(PmsFundsSourceEntity::getId)
+                .collect(Collectors.toSet());
+        
+        // 分离更新和新增的记录 - 根据是否有项目编号来判断
+        Map<Boolean, List<PmsFundsSourceDTO>> partitioned = pmsFundsSourceDTOS.stream()
                 .collect(Collectors.partitioningBy(item -> StringTool.isNotEmpty(item.getXmbh())));
-        List<PmsFundsSourceDTO> updatePmsFundsSourceDTOS = map.get(true);
+        List<PmsFundsSourceDTO> updatePmsFundsSourceDTOS = partitioned.get(true); // 有项目编号的为更新
+        List<PmsFundsSourceDTO> insertPmsFundsSourceDTOS = partitioned.get(false); // 无项目编号的为新增
+        
+        // 处理更新操作
         if (!updatePmsFundsSourceDTOS.isEmpty()) {
-            pmsFundsSourceEDMapStruct.toEntity(updatePmsFundsSourceDTOS)
-                    .forEach(item -> {
-                        LambdaUpdateWrapper<PmsFundsSourceEntity> ew = new LambdaUpdateWrapper<>();
-                        ew.eq(PmsFundsSourceEntity::getId, item.getId())
-                                .eq(PmsFundsSourceEntity::getXmlsh, xmlsh)
-                                .eq(PmsFundsSourceEntity::getXmbh, xmbh)
-                                .eq(PmsFundsSourceEntity::getGsdm, gsdm)
-                                .eq(PmsFundsSourceEntity::getDel, 0)
-                                .eq(PmsFundsSourceEntity::getKjnd, kjnd)
-                                .set(PmsFundsSourceEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
-                                .set(PmsFundsSourceEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName());
-                        update(item, ew);
-                    });
+            List<PmsFundsSourceEntity> updateEntities = pmsFundsSourceEDMapStruct.toEntity(updatePmsFundsSourceDTOS);
+            for (PmsFundsSourceEntity entity : updateEntities) {
+                LambdaUpdateWrapper<PmsFundsSourceEntity> ew = new LambdaUpdateWrapper<>();
+                ew.eq(PmsFundsSourceEntity::getId, entity.getId())
+                        .eq(PmsFundsSourceEntity::getXmlsh, xmlsh)
+                        .eq(PmsFundsSourceEntity::getXmbh, xmbh)
+                        .eq(PmsFundsSourceEntity::getGsdm, gsdm)
+                        .eq(PmsFundsSourceEntity::getDel, 0)
+                        .eq(PmsFundsSourceEntity::getKjnd, kjnd)
+                        .set(PmsFundsSourceEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
+                        .set(PmsFundsSourceEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName());
+                update(entity, ew);
+                
+                // 从当前ID集合中移除已更新的ID
+                currentIds.remove(entity.getId());
+            }
         }
-        if (!map.get(false).isEmpty()) {
-            saveList(map.get(false), xmlsh, xmbh);
+        
+        // 处理新增操作
+        if (!insertPmsFundsSourceDTOS.isEmpty()) {
+            saveList(insertPmsFundsSourceDTOS, xmlsh, xmbh);
         }
+        
+        // 删除不存在于新列表中的记录（逻辑删除）
+        if (!currentIds.isEmpty()) {
+            LambdaUpdateWrapper<PmsFundsSourceEntity> deleteEw = new LambdaUpdateWrapper<>();
+            deleteEw.eq(PmsFundsSourceEntity::getXmlsh, xmlsh)
+                    .eq(PmsFundsSourceEntity::getXmbh, xmbh)
+                    .eq(PmsFundsSourceEntity::getGsdm, gsdm)
+                    .eq(PmsFundsSourceEntity::getDel, 0)
+                    .eq(PmsFundsSourceEntity::getKjnd, kjnd)
+                    .in(PmsFundsSourceEntity::getId, currentIds)
+                    .set(PmsFundsSourceEntity::getDel, 1)
+                    .set(PmsFundsSourceEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
+                    .set(PmsFundsSourceEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())
+                    .set(PmsFundsSourceEntity::getDelTime, LocalDateTime.now());
+            boolean deleteResult = update(deleteEw);
+            if (!deleteResult) {
+                throw new GlobalException("删除异常");
+            }
+        }
+        
         return findByBid(xmbh);
+    }
+
+    /**
+     * 获取当前数据库中指定项目流水号和项目编号的记录
+     */
+    private List<PmsFundsSourceEntity> getCurrentRecords(Integer xmlsh, String xmbh) {
+        LambdaQueryWrapper<PmsFundsSourceEntity> ew = new LambdaQueryWrapper<>();
+        ew.eq(PmsFundsSourceEntity::getXmlsh, xmlsh)
+                .eq(PmsFundsSourceEntity::getXmbh, xmbh)
+                .eq(PmsFundsSourceEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PmsFundsSourceEntity::getDel, 0)
+                .eq(PmsFundsSourceEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+        return list(ew);
     }
 
     @Override

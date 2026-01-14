@@ -8,7 +8,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 预算申报- 项目概述表VO
+ * 预算申报-项目概述表VO
  */
 @Data
 public class HbgXmgsVO {
@@ -53,8 +53,8 @@ public class HbgXmgsVO {
     /**
      * 立项依据
      */
-    @JSONField(name = "csyj")
-    @Schema(description = "测算依据")
+    @JSONField(name = "lxyj")
+    @Schema(description = "立项依据")
     private String lxyj;
 
     /**
