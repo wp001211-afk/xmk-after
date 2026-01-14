@@ -2,8 +2,6 @@ package com.gg.grp.project.service.impl;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
@@ -11,7 +9,6 @@ import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.check.model.PubWorkFlowEntity;
 import com.gg.grp.check.param.QueryCheckParam;
-import com.gg.grp.check.service.CheckBillFactory;
 import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.service.PubWorkFlowEntityService;
 import com.gg.grp.check.vo.CheckBillVO;
@@ -21,6 +18,7 @@ import com.gg.grp.project.mapper.PmsXmxxEntityMapper;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.gg.grp.project.param.ProjectQueryParams;
 import com.gg.grp.project.service.ProjectQryService;
+import com.gg.grp.project.vo.ProjectProgressVO;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
@@ -184,6 +182,13 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
         pageInfo.setList(pmsXmxxMapStruct.toDTO(entities));
         return pageInfo;
 
+    }
+
+    @Override
+    public PageInfo<ProjectProgressVO> queryProjectProgress(ProjectQueryParams params) {
+        PageHelper.startPage(params.getPageNum(), params.getPageSize());
+        List<ProjectProgressVO> list =pmsXmxxMapper.queryProjectProgress( params, LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear());
+        return new PageInfo<>(list);
     }
 
     @Override
@@ -455,7 +460,6 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
         json.put(AuditStatusConstants.VALUE_KEY, value);
         jsonArray.add(json);
     }
-
     /**
      * 通过反射获取对象属性值
      */

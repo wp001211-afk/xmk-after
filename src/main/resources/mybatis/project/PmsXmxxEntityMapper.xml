@@ -688,4 +688,73 @@
             and SBSJ &lt;= #{param.endTime}
         </if>
     </select>
+
+    <select id="queryProjectProgress" resultType="com.gg.grp.project.vo.ProjectProgressVO">
+        SELECT
+            xmxx.ID,xmxx.GSDM,xmxx.KJND,xmxx.XMLSH,xmxx.XMBH,xmxx.XMMC,xmxx.ZXDM,xmxx.ZXMC,xmxx.ZXLXDM,xmxx.ZXLXMC,xmxx.TBRDM,
+            xmxx.TBRMC,xmxx.SBND,xmxx.SBBMDM,xmxx.SBBMMC,xmxx.JSCYBMDM,xmxx.JSCYBMMC,xmxx.XMFZRDM,xmxx.XMFZRMC,xmxx.XMFZR_PHONE,
+            xmxx.XMXZDM,xmxx.XMXZMC,xmxx.ZJJHYS,xmxx.SBSJ,xmxx.SBJE,xmxx.JEDX,xmxx.PROJECT_BEGIN_TIME,xmxx.PROJECT_END_TIME,
+            xmxx.XMZQ,xmxx.SYLXDM,xmxx.SYLXMC,xmxx.SYBMDM,xmxx.SYBMMC,xmxx.NDXTGLYDM,xmxx.NDXTGLYMC,xmxx.IS_NEED_FWQ,xmxx.GLFWQ,
+            xmxx.REMARK,xmxx.LRRID,xmxx.LRRMC,xmxx.LRRQ,xmxx.SSRID,xmxx.SSRMC,xmxx.SSRQ,xmxx.FLOW_CODE,xmxx.CURRENT_SHJD,xmxx.NEXT_SHJD,
+            xmxx.SHRID,xmxx.SHRMC,xmxx.SHRQ,xmxx.SHZT,xmxx.LCZT,xmxx.CREATE_PEOPLE_ID,xmxx.CREATE_PEOPLE_NAME,xmxx.CREATE_TIME,
+            xmxx.UPDATE_PEOPLE_ID,xmxx.UPDATE_PEOPLE_NAME,xmxx.UPDATE_TIME,xmxx.DEL_PEOPLE_ID,xmxx.DEL_PEOPLE_NAME,xmxx.DEL_TIME,
+            xmxx.DEL,xmxx.SFSCSBS,xmxx.SFSCJSFA,xmxx.FJSHZT,xmxx.SFJSLZ,xmxx.SFKXXLZ,
+            cpm1.htzje as yqdhte,
+            cpm1.FKZT,
+            ppm1.yfkhte as yfkhte,
+            ysxm.xmpfje as xmzxys
+        FROM
+            PMS_XMXX xmxx
+                LEFT JOIN (
+                SELECT
+                    CPM.XMBH,
+                    sum(cpg1.htje) AS htzje,
+                    cpg1.FKZT
+                FROM
+                    CONTRACT_PROJECT_ML cpm
+                        LEFT JOIN
+                    (
+                        SELECT
+                            cpg.DJBH,
+                            SUM(cpg.HTJE) AS htje,
+                            cpg.FKZT
+                        FROM
+                            CONTRACT_PROJECT_GLMX cpg
+                        WHERE
+                            cpg.GSDM = '001' AND cpg.DEL = '0'
+                        GROUP BY
+                            cpg.DJBH,cpg.FKZT  ) cpg1 ON cpg1.DJBH = cpm.DJBH
+                WHERE cpm.GSDM = '001' AND cpm.SHZT = 2 AND cpm.DEL = '0'
+                GROUP BY
+                    cpm.xmbh,cpg1.FKZT) cpm1 ON cpm1.xmbh = xmxx.xmbh
+                LEFT JOIN (
+                SELECT
+                    ppm.XMBH ,
+                    SUM(ppm.BCZFJE) AS yfkhte
+                FROM
+                    PAY_PROJECT_ML ppm
+                WHERE ppm.GSDM = '001' AND ppm.DEL ='0'
+                GROUP BY
+                    ppm.XMBH ) ppm1 ON
+                ppm1.xmbh = xmxx.xmbh
+                LEFT JOIN HBG_XMML ysxm ON ysxm.XMBH = xmxx.XMBH
+                AND ysxm.SHZT = 4
+        WHERE xmxx.GSDM ='001'
+        <if test="param.condition != null and param.condition != '' ">
+            AND (xmxx.XMBH like '%'|| #{param.condition} || '%' or xmxx.XMMC like '%'|| #{param.condition} || '%')
+        </if>
+        <if test="param.startTime != null ">
+            and xmxx.SBSJ &gt;= #{param.startTime}
+        </if>
+        <if test="param.endTime != null ">
+            and xmxx.SBSJ &lt;= #{param.endTime}
+        </if>
+        <if test="param.zt != null and param.zt != ''">
+            and xmxx.SHZT  = #{param.zt}
+        </if>
+        <if test="param.kjnd != null != null and param.kjnd != ''">
+            and xmxx.KJND  = #{param.kjnd}
+        </if>
+        ORDER BY xmxx.CREATE_TIME desc
+    </select>
 </mapper>

@@ -2,14 +2,14 @@ package com.gg.grp.project.mapper;
 
 import com.alibaba.fastjson.JSONObject;
 import com.gg.grp.check.param.QueryCheckParam;
-import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.gg.grp.project.param.ProjectQueryParams;
 import com.gg.grp.project.vo.CheckProjectBillVO;
+import com.gg.grp.project.vo.ProjectProgressVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import org.apache.ibatis.annotations.Param;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -130,6 +130,8 @@ public interface PmsXmxxEntityMapper extends BaseMapper<PmsXmxxEntity> {
                                  @Param("p") QueryCheckParam param, @Param("zydm") String zydm, @Param("zyxm") String zyxm);
 
     List<PmsXmxxVO> queryDsqBudgetProject(@Param("param") QueryCheckParam param, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
+
+    List<ProjectProgressVO> queryProjectProgress(@Param("param") ProjectQueryParams param, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
 
 }
 

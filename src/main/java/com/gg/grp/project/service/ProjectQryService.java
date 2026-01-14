@@ -2,9 +2,8 @@ package com.gg.grp.project.service;
 
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.param.ProjectQueryParams;
+import com.gg.grp.project.vo.ProjectProgressVO;
 import com.github.pagehelper.PageInfo;
-
-import java.util.List;
 
 /**
  * @author: WangPeng
@@ -56,6 +55,8 @@ public interface ProjectQryService {
      * @return
      */
     PageInfo<PmsXmxxDTO> queryCheckLogList(ProjectQueryParams params);
+
+    PageInfo<ProjectProgressVO> queryProjectProgress(ProjectQueryParams params);
 
     /**
      * 8.批量审核操作

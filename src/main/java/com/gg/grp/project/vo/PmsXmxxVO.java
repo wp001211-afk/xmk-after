@@ -22,8 +22,7 @@ import java.util.List;
  * @version: v1.0
  */
 @Data
-public class
-PmsXmxxVO {
+public class PmsXmxxVO {
     /**
      * 主键ID
      */

@@ -1,10 +1,10 @@
 package com.gg.grp.project.controller;
 
 import com.gg.grp.base.common.consts.Result;
-import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.mapStruct.PmsXmxxDVMapStruct;
 import com.gg.grp.project.param.ProjectQueryParams;
 import com.gg.grp.project.service.ProjectQryService;
+import com.gg.grp.project.vo.ProjectProgressVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -109,7 +109,16 @@ public class ProjectQryController {
         pageInfo.setList(mapStruct.toVO(pageInfo.getList()));
         return Result.success(pageInfo);
     }
-
+    /**
+     * 查询项目进度明细列表
+     * @return
+     */
+    @ResponseBody
+    @RequestMapping(value = "queryProjectProgress",method = RequestMethod.POST)
+    public Result<PageInfo<ProjectProgressVO>> queryProjectProgress(@RequestBody ProjectQueryParams params){
+        PageInfo<ProjectProgressVO> pageInfo = service.queryProjectProgress(params);
+        return Result.success(pageInfo);
+    }
 
 
 }

@@ -1,6 +1,7 @@
 package com.gg.grp.check.controller;
 
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.enums.CheckBillType;
 import com.gg.grp.base.common.enums.DocumentStatus;
@@ -306,6 +307,48 @@ public class AuditController {
                 total += customs.get(0).getTotal();
             } else {
                 long num = Optional.ofNullable(billMet.findMyPendingTasksTotal(param)).orElse(0L);
+                rn += num;
+                total += num;
+            }
+
+            result.addAll(customs);
+
+        }
+        // 添加排序逻辑
+        result.sort((a, b) -> b.getSbsj().compareTo(a.getSbsj()));
+        PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
+        pageInfo.setTotal(total);
+        return Result.success(pageInfo);
+    }
+    /**
+     * 查询回收库列表
+     */
+    @PostMapping(value = "queryRecyclingLibrary")
+    public Result<Object> queryRecyclingLibrary(@RequestBody QueryCheckParam param) {
+        long total;
+        //设置状态为退回状态 回收库查询退回阶段的单子
+        param.setStatus(BillCheckStatusEnum.RETURN.getStatus());
+        if (param.getBillType() != null) {
+            CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
+            List<CheckBillVO> customs = billMet.queryMyApplications(param);
+            total = !customs.isEmpty() ? customs.size() : 0;
+            PageInfo<CheckBillVO> pageInfo = new PageInfo<>(customs);
+            pageInfo.setTotal(total);
+            return Result.success(pageInfo);
+        }
+
+        long rn = 0L;
+        total = 0L;
+        List<CheckBillVO> result = new LinkedList<>();
+        for (CheckBillType billType : CheckBillType.values()) {
+            CheckBillMet billMet = checkBillFactory.createBill(billType);
+            List<CheckBillVO> customs = billMet.queryMyApplications(param, rn, (long) result.size());
+
+            if (!customs.isEmpty()) {
+                rn += customs.get(0).getTotal();
+                total += customs.get(0).getTotal();
+            } else {
+                long num = Optional.ofNullable(billMet.findMyApplicationsTotal(param)).orElse(0L);
                 rn += num;
                 total += num;
             }
