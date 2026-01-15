@@ -39,7 +39,6 @@ public class GlobalExceptionHandler {
 
         System.err.println("业务异常: " + e.getMessage() + ", IP: " + clientIp + ", Code: " + e.getCode());
 
-        log.error("业务异常完整堆栈: ", e);
         // 返回自定义错误码和错误信息
         return Result.error(e.getCode(), e.getMessage());
     }
