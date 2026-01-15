@@ -157,6 +157,7 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
         confirmationNotice.setCreateBy(LoginInfo.getCurEmployeeCode());
         confirmationNotice.setTbrdm(LoginInfo.getCurEmployeeCode());
         confirmationNotice.setTbrmc(LoginInfo.getCurrEmployeeName());
+        confirmationNotice.setFlowCode(DocumentStatus.XDD.getFlowCode());
         confirmationNotice.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
         confirmationNotice.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
         return this.save(confirmationNotice);

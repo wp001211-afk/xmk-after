@@ -144,6 +144,7 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
         entity.setCreateBy(LoginInfo.getCurEmployeeCode());
         entity.setTbrdm(LoginInfo.getCurEmployeeCode());
         entity.setTbrmc(LoginInfo.getCurrEmployeeName());
+        entity.setFlowCode(DocumentStatus.KBD.getFlowCode());
         entity.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
         entity.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
         return this.save(entity);

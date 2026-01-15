@@ -124,6 +124,7 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
             acceptanceApplyDTO.setTbbmmc(LoginInfo.getCurrDeptName());
             acceptanceApplyDTO.setHtjeJedx(AmountToChineseUtil.convert(acceptanceApplyDTO.getHtje()));
             acceptanceApplyDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
+            acceptanceApplyDTO.setFlowCode(DocumentStatus.AAB.getFlowCode());
             acceptanceApplyDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
             acceptanceApplyDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
             AcceptanceApplyEntity  entity = acceptanceApplyEDMapStruct.toEntity(acceptanceApplyDTO);

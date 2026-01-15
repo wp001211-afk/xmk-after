@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 @Getter
 public enum DocumentStatus {
     PMS("000101", "ProjectQryServiceImpl", "pmsXmxxEntityServiceImpl", "项目申报", "PMS", 1.0),
-    PMB("000102", "pmsXmylxEntityServiceImpl", "pmsXmylxEntityServiceImpl", "项目备选单", "PMB", 0.5),
+    PMB("000100", "pmsXmylxEntityServiceImpl", "pmsXmylxEntityServiceImpl", "项目备选单", "PMB", 0.5),
     LZJD("", "", "", "项目论证阶段", "LZJD", 2.0),
     LZD("000201", "LzglQryServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.1),
     XDJD("", "", "", "项目修订阶段", "XDJD", 3.0),

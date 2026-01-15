@@ -90,6 +90,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
             pmsXmxxDTO.setShzt(1);
             pmsXmxxDTO.setLczt(1);
             pmsXmxxDTO.setDel(0);
+            pmsXmxxDTO.setFlowCode(DocumentStatus.PMS.getFlowCode());
             pmsXmxxDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
             pmsXmxxDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
             PmsXmxxEntity entity = pmsXmxxEDMapStruct.toEntity(pmsXmxxDTO);

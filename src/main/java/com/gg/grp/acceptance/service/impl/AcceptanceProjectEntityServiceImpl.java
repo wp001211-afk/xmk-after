@@ -88,6 +88,7 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
             acceptanceProjectDTO.setTbrmc(LoginInfo.getCurrEmployeeName());
             acceptanceProjectDTO.setTbbmdm(LoginInfo.getCurrDeptCode());
             acceptanceProjectDTO.setTbbmmc(LoginInfo.getCurrDeptName());
+            acceptanceProjectDTO.setFlowCode(DocumentStatus.PAB.getFlowCode());
             acceptanceProjectDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
             acceptanceProjectDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
             acceptanceProjectDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
@@ -443,11 +444,12 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
 
     @Override
     public List<CheckBillVO> queryMyApplications(QueryCheckParam param, Long rn, Long total) {
-        AtomicInteger xh = new AtomicInteger(1);
+
         return baseMapper.queryMyApplications(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
                         rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
                 .map(item -> {
                     if (item != null) {
+                        AtomicInteger xh = new AtomicInteger(1);
                         JSONArray jsonArray = new JSONArray();
                         CheckBillVO checkBillVO = new CheckBillVO();
                         BeanUtils.copyProperties(item, checkBillVO);
@@ -455,7 +457,7 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
                             int increment = xh.getAndIncrement();
                             JSONObject json1 = new JSONObject();
                             json1.put("label", "项目名称");
-                            json1.put("value", item.getXmmc() != null ? item.getXmmc() : "");
+                            json1.put("value", mxxxDto.getXmmc() != null ? mxxxDto.getXmmc() : "");
                             JSONObject json2 = new JSONObject();
                             json2.put("label", "采购方案名称" + increment);
                             json2.put("value", mxxxDto.getCgfamc() != null ? mxxxDto.getCgfamc() : "");

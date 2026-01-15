@@ -59,7 +59,7 @@ public interface ConstructionMlEntityMapper extends BaseMapper<ConstructionMlEnt
      * @param proposer 审核人
      * @return BillSimpleCustom模型
      */
-    List<CheckSubscribeBillVO> queryCheckBill(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+    List<CheckConstructionMlBillVO> queryCheckBill(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
                                               @Param("p") QueryCheckParam param, @Param("rn") Long rn,
                                               @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
@@ -73,7 +73,7 @@ public interface ConstructionMlEntityMapper extends BaseMapper<ConstructionMlEnt
      * @param proposer 审核人
      * @return BillSimpleCustom模型
      */
-    List<CheckSubscribeBillVO> queryCheckedBill(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
+    List<CheckConstructionMlBillVO> queryCheckedBill(@Param("gsdm") String gsdm, @Param("kjnd") String kjnd,
                                                 @Param("p") QueryCheckParam param, @Param("rn") Long rn,
                                                 @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 

@@ -9,6 +9,7 @@ import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.mapper.AttachmentRelMapper;
 import com.gg.grp.base.model.pojo.GpmAttachmentRel;
@@ -472,6 +473,7 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
         xmbgsqdDTO.setSqrdm(LoginInfo.getCurrEmployeeCode());
         xmbgsqdDTO.setSqrmc(LoginInfo.getCurrEmployeeName());
         xmbgsqdDTO.setSqrq(LocalDateTime.now());
+        xmbgsqdDTO.setFlowCode(DocumentStatus.BGD.getFlowCode());
         xmbgsqdDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
         xmbgsqdDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
         xmbgsqdDTO.setShzt(1);

@@ -298,7 +298,7 @@
             AND a.shzt in (2,3)
             AND flow.ISAUDIT = 0
             AND a.GSDM = #{gsdm}
-            AND a.KJND = #{kjnd}
+<!--            AND a.KJND = #{kjnd}-->
             AND INSTR(flow.shr, #{proposer}) > 0
             AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
             <if test="p.billNo != null and p.billNo != ''">
@@ -362,7 +362,7 @@
                 left JOIN PUB_OBJ_FLOW flow ON a.kjnd = flow.KJND  AND a.GSDM = flow.GSDM AND a.XMBH = flow.DJH AND a.NEXT_SHJD = flow.AUDIT_FLAG
                 LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
             WHERE AUD.gsdm = #{gsdm}
-            AND  AUD.kjnd = #{kjnd}
+<!--            AND  AUD.kjnd = #{kjnd}-->
             AND  AUD.AUDITORID = #{proposer}
             AND  AUD.NODESEQ != '-9'
             AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
@@ -386,7 +386,9 @@
         count( xmxx.xmbh)
         from  PMS_XMYLX xmxx
         left join PUBAUDITLOG log ON xmxx.gsdm = log.gsdm and xmxx.kjnd = log.kjnd and xmxx.xmbh = log.billid
-        where xmxx.del = 0 and xmxx.gsdm = #{gsdm} and xmxx.kjnd = #{kjnd}
+        where xmxx.del = 0
+        and xmxx.gsdm = #{gsdm}
+<!--        and xmxx.kjnd = #{kjnd}-->
         <if test="p.billNo != null and p.billNo != ''">
             and xmxx.xmbh = #{p.billNo}
         </if>
@@ -405,7 +407,7 @@
     </select>
     <select id="findCheckBillTotal" resultType="java.lang.Long">
         select
-        count(distinct a.xmbh)
+        count(a.xmbh)
         from PMS_XMYLX a
         right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND
         and a.GSDM = flow.GSDM
@@ -415,7 +417,7 @@
         AND a.shzt in (2,3)
         AND flow.ISAUDIT = 0
         AND a.GSDM = #{gsdm}
-        AND a.KJND = #{kjnd}
+<!--        AND a.KJND = #{kjnd}-->
         AND INSTR(flow.shr, #{zydm}) > 0
         AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
         <if test="p.billNo != null and p.billNo != ''">
@@ -456,7 +458,7 @@
                 a.XMXZMC as xmxz
             from
                 PMS_XMYLX a
-                LEFT JOIN PUBWORKFLOW p ON  a.FLOW_CODE = p.FLOWCODE
+                LEFT JOIN PUBWORKFLOW p ON  a.FLOW_CODE = p.FLOWCODE and a.KJND = p.KJND
                 LEFT JOIN PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.XMBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
             WHERE
                 a.DEL = 0

@@ -125,6 +125,7 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
             sgglMlDTO.setTbrmc(LoginInfo.getCurrEmployeeName());
             sgglMlDTO.setTbbmdm(LoginInfo.getCurrDeptCode());
             sgglMlDTO.setTbbmmc(LoginInfo.getCurrDeptName());
+            sgglMlDTO.setFlowCode(DocumentStatus.SGB.getFlowCode());
             sgglMlDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
             sgglMlDTO.setDel(false);
             sgglMlDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);

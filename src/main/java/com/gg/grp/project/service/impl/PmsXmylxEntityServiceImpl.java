@@ -9,6 +9,7 @@ import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
@@ -75,6 +76,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
             dto.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
             dto.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
             dto.setXmlsh(xmlsh);
+            dto.setFlowCode(DocumentStatus.PMB.getFlowCode());
             dto.setXmbh(xmbh);
             dto.setShzt(1);
             dto.setSbzt("未申报");

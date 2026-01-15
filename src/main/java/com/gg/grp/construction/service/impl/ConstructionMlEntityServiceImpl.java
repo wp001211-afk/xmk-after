@@ -111,6 +111,7 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
             constructionMlDTO.setTbbmdm(LoginInfo.getCurrDeptCode());
             constructionMlDTO.setTbbmmc(LoginInfo.getCurrDeptName());
             constructionMlDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
+            constructionMlDTO.setFlowCode(DocumentStatus.CPD.getFlowCode());
             constructionMlDTO.setXmcgzjeJedx(AmountToChineseUtil.convert(constructionMlDTO.getXmcgzje()));
             constructionMlDTO.setXmzxysJedx(AmountToChineseUtil.convert(constructionMlDTO.getXmzxys()));
             constructionMlDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);

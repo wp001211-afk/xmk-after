@@ -132,6 +132,7 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
             dto.setTbrmc(LoginInfo.getCurrEmployeeName());
             dto.setTbbmdm(LoginInfo.getCurrDeptCode());
             dto.setTbbmmc(LoginInfo.getCurrDeptName());
+            dto.setFlowCode(DocumentStatus.CRB.getFlowCode());
             dto.setShzt(BillCheckStatusEnum.SAVE.getStatus());
             dto.setHtjeJedx(AmountToChineseUtil.convert(dto.getHtje()));
             dto.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);

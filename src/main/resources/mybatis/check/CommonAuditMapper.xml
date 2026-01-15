@@ -29,7 +29,8 @@
         count(ml.DJBH)
         from ${tableName}  ml
         left join PUBAUDITLOG log ON ml.gsdm = log.gsdm and ml.kjnd = log.kjnd and ml.DJBH = log.billid
-        where ml.del = 0 and ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd}
+        where ml.del = 0 and ml.gsdm = #{gsdm}
+<!--        and ml.kjnd = #{kjnd}-->
         <if test="p.billNo != null and p.billNo != ''">
             and ml.DJBH = #{p.billNo}
         </if>
@@ -58,7 +59,7 @@
             AND ml.shzt in (2,3)
             AND flow.ISAUDIT = 0
             AND ml.GSDM = #{gsdm}
-            AND ml.KJND = #{kjnd}
+<!--            AND ml.KJND = #{kjnd}-->
             AND INSTR(flow.shr, #{zydm}) > 0
             AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
         <if test="p.billNo != null and p.billNo != ''">
@@ -80,7 +81,7 @@
         where
         ml.DEL = 0
             AND ml.GSDM = #{gsdm}
-            AND ml.KJND = #{kjnd}
+<!--            AND ml.KJND = #{kjnd}-->
             AND ml.CREATE_PEOPLE_ID= #{zydm}
         <if test="p.billNo != null and p.billNo != ''">
             and ml.DJBH like '%'|| #{p.billNo} || '%'

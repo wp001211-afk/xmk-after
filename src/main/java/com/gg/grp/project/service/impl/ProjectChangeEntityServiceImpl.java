@@ -103,6 +103,7 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         projectChangeDTO.setTbrmc(LoginInfo.getCurrEmployeeName());
         projectChangeDTO.setTbbmdm(LoginInfo.getCurrDeptCode());
         projectChangeDTO.setTbbmmc(LoginInfo.getCurrDeptName());
+        projectChangeDTO.setFlowCode(DocumentStatus.PCB.getFlowCode());
         projectChangeDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
         projectChangeDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
         ProjectChangeEntity entity = projectChangeEDMapStruct.toEntity(projectChangeDTO);

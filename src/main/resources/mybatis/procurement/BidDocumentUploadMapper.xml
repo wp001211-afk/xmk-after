@@ -99,7 +99,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         AND a.shzt in (2,3)
         AND flow.ISAUDIT = 0
         AND a.GSDM = #{gsdm}
-        AND a.KJND = #{kjnd}
+<!--        AND a.KJND = #{kjnd}-->
         AND INSTR(flow.shr, #{proposer}) > 0
         AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
         <if test="p.billNo != null and p.billNo != ''">
@@ -158,7 +158,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         left JOIN PUB_OBJ_FLOW flow ON a.kjnd = flow.KJND  AND a.GSDM = flow.GSDM AND a.DJBH = flow.DJH AND a.NEXT_SHJD = flow.AUDIT_FLAG
         LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
         WHERE AUD.gsdm = #{gsdm}
-        AND  AUD.kjnd = #{kjnd}
+<!--        AND  AUD.kjnd = #{kjnd}-->
         AND  AUD.AUDITORID = #{proposer}
         AND  AUD.NODESEQ != '-9'
         AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
@@ -294,12 +294,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         a.kbsj,
         a.SHZT as status
         from BID_DOCUMENT_UPLOAD a
-        LEFT JOIN PUBWORKFLOW p ON  a.FLOW_CODE = p.FLOWCODE
+        LEFT JOIN PUBWORKFLOW p ON  a.FLOW_CODE = p.FLOWCODE and a.KJND = p.KJND
         LEFT JOIN PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
         WHERE
         a.DEL = 0
         AND a.GSDM = #{ gsdm }
-        AND a.KJND = #{ kjnd }
+<!--        AND a.KJND = #{ kjnd }-->
         AND a.CREATE_BY= #{proposer}
         <if test="p.billNo != null and p.billNo != ''">
             and a.DJBH = #{p.billNo}
@@ -325,7 +325,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         WHERE
         a.DEL = 0
         AND a.GSDM = #{ gsdm }
-        AND a.KJND = #{ kjnd }
+<!--        AND a.KJND = #{ kjnd }-->
         AND a.CREATE_BY= #{zydm}
         <if test="p.billNo != null and p.billNo != ''">
             and a.DJBH = #{p.billNo}

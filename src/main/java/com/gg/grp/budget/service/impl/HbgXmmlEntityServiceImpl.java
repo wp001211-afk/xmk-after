@@ -8,6 +8,7 @@ import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.budget.dto.*;
@@ -95,6 +96,7 @@ public class HbgXmmlEntityServiceImpl extends ServiceImpl<HbgXmmlEntityMapper, H
             hbgXmmlDTO.setYsbh(djbh);
             hbgXmmlDTO.setYssbbmdm(LoginInfo.getCurrDeptCode());
             hbgXmmlDTO.setYssbbmmc(LoginInfo.getCurrDeptName());
+            hbgXmmlDTO.setFlowCode(DocumentStatus.GBS.getFlowCode());
             hbgXmmlDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
             hbgXmmlDTO.setXmsbjeJedx(AmountToChineseUtil.convert(hbgXmmlDTO.getXmsbje()));
             hbgXmmlDTO.setCzbkjeJedx(AmountToChineseUtil.convert(hbgXmmlDTO.getCzbkje()));

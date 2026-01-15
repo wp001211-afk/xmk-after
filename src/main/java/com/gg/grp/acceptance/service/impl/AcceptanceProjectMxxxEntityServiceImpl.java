@@ -114,7 +114,7 @@ public class AcceptanceProjectMxxxEntityServiceImpl extends ServiceImpl<Acceptan
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
         ew.eq(AcceptanceProjectMxxxEntity::getGsdm, gsdm)
-                .eq(AcceptanceProjectMxxxEntity::getKjnd, kjnd)
+//                .eq(AcceptanceProjectMxxxEntity::getKjnd, kjnd)
                 .eq(AcceptanceProjectMxxxEntity::getDjbh, djbh)
                 .eq(AcceptanceProjectMxxxEntity::getDel,false);
         return mxxxEDMapStruct.toDTO(list(ew));

@@ -51,7 +51,7 @@ public class ContractProjectGlmxEntityServiceImpl extends ServiceImpl<ContractPr
     public List<ContractProjectGlmxDTO> findByDjbh(String djbh) {
         LambdaQueryWrapper<ContractProjectGlmxEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ContractProjectGlmxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ContractProjectGlmxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(ContractProjectGlmxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(ContractProjectGlmxEntity::getDjbh,djbh)
                 .eq(ContractProjectGlmxEntity::getDel, false);
         List<ContractProjectGlmxEntity> contractProjectGlmxEntityList = list(wrapper);

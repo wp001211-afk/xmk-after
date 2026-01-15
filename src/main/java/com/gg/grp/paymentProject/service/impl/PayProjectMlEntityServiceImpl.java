@@ -9,6 +9,7 @@ import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.base.model.vo.AttachmentVO;
@@ -93,6 +94,7 @@ public class PayProjectMlEntityServiceImpl extends ServiceImpl<PayProjectMlEntit
             payProjectMlDTO.setXfkzjeJedx(AmountToChineseUtil.convert(payProjectMlDTO.getXfkzje()));
             payProjectMlDTO.setBczfjeJedx(AmountToChineseUtil.convert(payProjectMlDTO.getBczfje()));
             payProjectMlDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
+            payProjectMlDTO.setFlowCode(DocumentStatus.PPB.getFlowCode());
             payProjectMlDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
             payProjectMlDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
             PayProjectMlEntity  entity = payProjectMlEDMapStruct.toEntity(payProjectMlDTO);

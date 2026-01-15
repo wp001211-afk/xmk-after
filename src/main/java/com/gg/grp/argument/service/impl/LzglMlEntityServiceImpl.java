@@ -104,6 +104,7 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
             lzglMlDTO.setTbrmc(LoginInfo.getCurrEmployeeName());
             lzglMlDTO.setTbbmdm(LoginInfo.getCurrDeptCode());
             lzglMlDTO.setTbbmmc(LoginInfo.getCurrDeptName());
+            lzglMlDTO.setFlowCode(DocumentStatus.LZD.getFlowCode());
             lzglMlDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
             lzglMlDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
             lzglMlDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
