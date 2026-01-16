@@ -50,8 +50,9 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
 
         // 构建查询条件
         LambdaQueryWrapper<PmsSpecialProjectType> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(dto.getKjnd() != null,
-                       PmsSpecialProjectType::getKjnd, dto.getKjnd())
+        queryWrapper
+//                .eq(dto.getKjnd() != null,
+//                       PmsSpecialProjectType::getKjnd, dto.getKjnd())
                    .eq(dto.getSpecialProjectId() != null,
                        PmsSpecialProjectType::getSpecialProjectId, dto.getSpecialProjectId())
                    .like(StringUtils.hasText(dto.getCode()),

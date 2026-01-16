@@ -52,8 +52,9 @@ public class PmsYearlySpecialProjectServiceImpl extends ServiceImpl<PmsYearlySpe
                     .like(PmsYearlySpecialProject::getSpecialProjectName, keyword));
         }
 
-        queryWrapper.eq(dto.getKjnd() != null,
-                       PmsYearlySpecialProject::getKjnd, dto.getKjnd())
+        queryWrapper
+//                .eq(dto.getKjnd() != null,
+//                       PmsYearlySpecialProject::getKjnd, dto.getKjnd())
                    .like(StringUtils.hasText(dto.getSpecialProjectName()), 
                          PmsYearlySpecialProject::getSpecialProjectName, dto.getSpecialProjectName())
                    .like(StringUtils.hasText(dto.getTypeName()), 

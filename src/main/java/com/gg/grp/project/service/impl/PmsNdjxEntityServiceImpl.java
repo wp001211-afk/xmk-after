@@ -66,8 +66,7 @@ public class PmsNdjxEntityServiceImpl extends ServiceImpl<PmsNdjxEntityMapper, P
         LambdaUpdateWrapper<PmsNdjxEntity> ew = new LambdaUpdateWrapper<>();
         ew.eq(PmsNdjxEntity::getXmbh, xmbh)
                 .eq(PmsNdjxEntity::getGsdm, gsdm)
-                .eq(PmsNdjxEntity::getDel, false)
-                .eq(PmsNdjxEntity::getKjnd, kjnd);
+                .eq(PmsNdjxEntity::getDel, false);
         boolean updated = update(entity, ew);
         if (updated) {
             return findByDjbh(xmbh);
@@ -81,8 +80,8 @@ public class PmsNdjxEntityServiceImpl extends ServiceImpl<PmsNdjxEntityMapper, P
         LambdaQueryWrapper<PmsNdjxEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(PmsNdjxEntity::getXmbh, xmbh)
                 .eq(PmsNdjxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsNdjxEntity::getDel, false)
-                .eq(PmsNdjxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(PmsNdjxEntity::getDel, false);
+//                .eq(PmsNdjxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         return mapStruct.toDTO(getOne(ew));
     }
 
@@ -92,7 +91,6 @@ public class PmsNdjxEntityServiceImpl extends ServiceImpl<PmsNdjxEntityMapper, P
         ew.eq(PmsNdjxEntity::getXmbh, xmbh)
                 .eq(PmsNdjxEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsNdjxEntity::getDel, false)
-                .eq(PmsNdjxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(PmsNdjxEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(PmsNdjxEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                 .set(PmsNdjxEntity::getUpdateTime, LocalDateTime.now())

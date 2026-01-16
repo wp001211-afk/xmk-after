@@ -113,7 +113,6 @@ public class ContractProjectGlmxEntityServiceImpl extends ServiceImpl<ContractPr
                 contractProjectGlmxEDMapStruct.toEntity(updateContractProjectGlmxDTOS).forEach(item -> {
                     LambdaUpdateWrapper<ContractProjectGlmxEntity> ew = new LambdaUpdateWrapper<>();
                     ew.eq(ContractProjectGlmxEntity::getId, item.getId())
-                            .eq(ContractProjectGlmxEntity::getKjnd, kjnd)
                             .eq(ContractProjectGlmxEntity::getGsdm, gsdm)
                             .eq(ContractProjectGlmxEntity::getDjbh, djbh)
                             .eq(ContractProjectGlmxEntity::getDel, false)
@@ -139,11 +138,9 @@ public class ContractProjectGlmxEntityServiceImpl extends ServiceImpl<ContractPr
         try {
             LambdaUpdateWrapper<ContractProjectGlmxEntity> ew = new LambdaUpdateWrapper<>();
             String gsdm = LoginInfo.getCurrCorpCode();
-            String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
             ew.eq(ContractProjectGlmxEntity::getGsdm, gsdm)
-                    .eq(ContractProjectGlmxEntity::getKjnd, kjnd)
                     .eq(ContractProjectGlmxEntity::getDjbh, djbh)
                     .eq(ContractProjectGlmxEntity::getDel, false)
                     .set(ContractProjectGlmxEntity::getUpdatePeopleId, zydm)

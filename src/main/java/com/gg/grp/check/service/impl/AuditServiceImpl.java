@@ -304,7 +304,7 @@ public class AuditServiceImpl implements AuditService {
 
         LambdaQueryWrapper<PubAuditLogEntity> ew = new LambdaQueryWrapper<>();
                 ew.eq(PubAuditLogEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubAuditLogEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubAuditLogEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubAuditLogEntity::getBillid, param.getBillNo())
                 .eq(PubAuditLogEntity::getFlowcode, flowCode)
                 .orderByAsc(PubAuditLogEntity::getLogid);

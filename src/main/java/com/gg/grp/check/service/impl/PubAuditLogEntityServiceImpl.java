@@ -106,7 +106,7 @@ public class PubAuditLogEntityServiceImpl extends ServiceImpl<PubAuditLogEntityM
     public PubAuditLogEntity findLastAudit( String flowCode,  String mlid, Integer node) {
         LambdaQueryWrapper<PubAuditLogEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PubAuditLogEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubAuditLogEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubAuditLogEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubAuditLogEntity::getBillid, mlid)
                 .eq(PubAuditLogEntity::getFlowcode, flowCode)
                 .eq(PubAuditLogEntity::getAtype, "已审核")

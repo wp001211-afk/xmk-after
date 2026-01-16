@@ -147,7 +147,6 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
     public SgglMlDTO findByDjbh(String djbh) {
         LambdaQueryWrapper<SgglMlEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SgglMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(SgglMlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(SgglMlEntity::getDel, false)
                 .eq(SgglMlEntity::getDjbh, djbh);
         SgglMlEntity entity = getOne(wrapper);
@@ -157,7 +156,7 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
     public SgglMlDTO findByXmbh(String xmbh) {
         LambdaQueryWrapper<SgglMlEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SgglMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(SgglMlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(SgglMlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(SgglMlEntity::getDel, false)
                 .eq(SgglMlEntity::getXmbh, xmbh)
                 .orderByDesc(SgglMlEntity::getCreateTime);
@@ -201,7 +200,6 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
         ew.eq(SgglMlEntity::getDjbh, djbh)
                 .eq(SgglMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(SgglMlEntity::getDel, 0)
-                .eq(SgglMlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(SgglMlEntity::getDel, 1)
                 .set(SgglMlEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(SgglMlEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())
@@ -489,7 +487,7 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
     @Override
     public List<CheckBillVO> queryMyApplications(QueryCheckParam param, Long rn, Long total) {
         AtomicInteger xh = new AtomicInteger(1);
-        return baseMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+        return baseMapper.queryMyApplications(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
                         rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
                 .map(item -> {
                     if (item != null) {

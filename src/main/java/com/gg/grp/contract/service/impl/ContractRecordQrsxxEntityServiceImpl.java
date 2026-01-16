@@ -92,8 +92,7 @@ public class ContractRecordQrsxxEntityServiceImpl extends ServiceImpl<ContractRe
         LambdaQueryWrapper<ContractRecordQrsxxEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(ContractRecordQrsxxEntity::getDjbh, djbh)
                 .eq(ContractRecordQrsxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ContractRecordQrsxxEntity::getDel, false)
-                .eq(ContractRecordQrsxxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(ContractRecordQrsxxEntity::getDel, false);
         return contractRecordQrsxxEDMapStruct.toDTO(getOne(ew));
     }
 
@@ -103,7 +102,6 @@ public class ContractRecordQrsxxEntityServiceImpl extends ServiceImpl<ContractRe
         ew.eq(ContractRecordQrsxxEntity::getDjbh, djbh)
                 .eq(ContractRecordQrsxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ContractRecordQrsxxEntity::getDel, false)
-                .eq(ContractRecordQrsxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(ContractRecordQrsxxEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(ContractRecordQrsxxEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                 .set(ContractRecordQrsxxEntity::getUpdateTime, LocalDateTime.now())

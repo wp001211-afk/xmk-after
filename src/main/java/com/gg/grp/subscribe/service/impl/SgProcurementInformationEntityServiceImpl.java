@@ -81,8 +81,8 @@ public class SgProcurementInformationEntityServiceImpl extends ServiceImpl<SgPro
         LambdaQueryWrapper<SgProcurementInformationEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(SgProcurementInformationEntity::getDjbh, djbh)
                 .eq(SgProcurementInformationEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(SgProcurementInformationEntity::getDel, 0)
-                .eq(SgProcurementInformationEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(SgProcurementInformationEntity::getDel, 0);
+//                .eq(SgProcurementInformationEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         List<SgProcurementInformationEntity> list = list(ew);
         List<SgProcurementInformationDTO> dto = sgProcurementInformationEDMapStruct.toDTO(list);
         dto.forEach(item -> {
@@ -118,7 +118,6 @@ public class SgProcurementInformationEntityServiceImpl extends ServiceImpl<SgPro
                                 .eq(SgProcurementInformationEntity::getDjbh, djbh)
                                 .eq(SgProcurementInformationEntity::getGsdm, gsdm)
                                 .eq(SgProcurementInformationEntity::getDel, 0)
-                                .eq(SgProcurementInformationEntity::getKjnd, kjnd)
                                 .set(SgProcurementInformationEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                                 .set(SgProcurementInformationEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName());
                         item.setJedx( AmountToChineseUtil.convert(item.getCgMoney()));
@@ -137,7 +136,6 @@ public class SgProcurementInformationEntityServiceImpl extends ServiceImpl<SgPro
         ew.eq(SgProcurementInformationEntity::getDjbh, djbh)
                 .eq(SgProcurementInformationEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(SgProcurementInformationEntity::getDel, 0)
-                .eq(SgProcurementInformationEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(SgProcurementInformationEntity::getDel, 1)
                 .set(SgProcurementInformationEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(SgProcurementInformationEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())

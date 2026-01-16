@@ -32,7 +32,7 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
     public boolean whetherHaveAuthorityToReview(String code, String employeeCode,String flowCode,String auditFlag) throws RuntimeException{
     LambdaQueryWrapper<PubObjFlowEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubObjFlowEntity::getFlowcode, flowCode)
                 .eq(PubObjFlowEntity::getDjh, code)
                 .eq(PubObjFlowEntity::getIsaudit, "0")
@@ -51,7 +51,7 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
     public List<PubObjFlowEntity> selectByBillno(String billno) {
         LambdaQueryWrapper<PubObjFlowEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubObjFlowEntity::getDjh, billno);
         return list(wrapper);
     }
@@ -65,7 +65,7 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
     public PubObjFlowEntity selectNowNodeByCon(String flowCode, String djlx, String djh, Integer node) {
         LambdaQueryWrapper<PubObjFlowEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubObjFlowEntity::getFlowcode, flowCode)
                 .eq(PubObjFlowEntity::getDjlx, djlx)
                 .eq(PubObjFlowEntity::getDjh, djh)
@@ -76,7 +76,7 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
     public PubObjFlowEntity selectNextNodeByCon(String flowCode, String djlx, String djh, Integer node) {
         LambdaQueryWrapper<PubObjFlowEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubObjFlowEntity::getFlowcode, flowCode)
                 .eq(PubObjFlowEntity::getDjlx, djlx)
                 .eq(PubObjFlowEntity::getDjh, djh)
@@ -88,7 +88,7 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
     public void updateByCon(PubObjFlowEntity model, String flowCode, String djlx, String djh, Integer node) {
         LambdaQueryWrapper<PubObjFlowEntity> updateWrapper = new LambdaQueryWrapper<>();
         updateWrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubObjFlowEntity::getFlowcode, flowCode)
                 .eq(PubObjFlowEntity::getDjlx, djlx)
                 .eq(PubObjFlowEntity::getDjh, djh)
@@ -99,7 +99,7 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
     public void updateNextNodeByCon(PubObjFlowEntity model, String flowCode, String djlx, String djh, Integer node) {
         LambdaQueryWrapper<PubObjFlowEntity> updateWrapper = new LambdaQueryWrapper<>();
         updateWrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubObjFlowEntity::getFlowcode, flowCode)
                 .eq(PubObjFlowEntity::getDjlx, djlx)
                 .eq(PubObjFlowEntity::getDjh, djh)
@@ -147,7 +147,7 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
     public Integer deleteByCon(String modCode, Integer billType, String mlid) {
         LambdaQueryWrapper<PubObjFlowEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubObjFlowEntity::getModcode, modCode)
                 .eq(PubObjFlowEntity::getDjlx, billType)
                 .eq(PubObjFlowEntity::getDjh, mlid);
@@ -157,7 +157,7 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
     public List<PubObjFlowEntity> selectByCon(String billType, String mlid) {
         LambdaQueryWrapper<PubObjFlowEntity> pofEw1 = new LambdaQueryWrapper<>();
         pofEw1.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubObjFlowEntity::getDjlx, billType)
                 .eq(PubObjFlowEntity::getDjh, mlid)
                 .orderByAsc(PubObjFlowEntity::getAuditFlag);
@@ -168,7 +168,7 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
                                                     String isAudit, String auditName) {
         LambdaUpdateWrapper<PubObjFlowEntity> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubObjFlowEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubObjFlowEntity::getFlowcode, flowCode)
                 .eq(PubObjFlowEntity::getDjlx, djlx)
                 .eq(PubObjFlowEntity::getDjh, djh)

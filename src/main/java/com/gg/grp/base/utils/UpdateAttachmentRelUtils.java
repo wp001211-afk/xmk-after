@@ -36,7 +36,7 @@ public class UpdateAttachmentRelUtils {
                 attachmentUpdateWrapper.eq(GpmAttachmentRel::getFjid, attachmentVO.getFjid())
                         .eq(GpmAttachmentRel::getDjlx, billnoType.getBillType())
                         .eq(GpmAttachmentRel::getGsdm, LoginInfo.getCurrCorpCode())
-                        .eq(GpmAttachmentRel::getKjnd, LoginInfo.getCurrAccountantYear())
+//                        .eq(GpmAttachmentRel::getKjnd, LoginInfo.getCurrAccountantYear())
                         .set(GpmAttachmentRel::getDjh, djh);
                 boolean update = attachmentRelService.update(attachmentUpdateWrapper);
                 if (!update) {

@@ -151,8 +151,7 @@ public class HbgXmmlEntityServiceImpl extends ServiceImpl<HbgXmmlEntityMapper, H
         LambdaQueryWrapper<HbgXmmlEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(HbgXmmlEntity::getYsbh, djbh)
                 .eq(HbgXmmlEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(HbgXmmlEntity::getDel, false)
-                .eq(HbgXmmlEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(HbgXmmlEntity::getDel, false);
         return mapStruct.toDTO(getOne(ew));
     }
 
@@ -162,7 +161,6 @@ public class HbgXmmlEntityServiceImpl extends ServiceImpl<HbgXmmlEntityMapper, H
         ew.eq(HbgXmmlEntity::getYsbh,djbh)
                 .eq(HbgXmmlEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(HbgXmmlEntity::getDel, false)
-                .eq(HbgXmmlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(HbgXmmlEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(HbgXmmlEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                 .set(HbgXmmlEntity::getUpdateTime, LocalDateTime.now())

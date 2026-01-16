@@ -117,7 +117,6 @@ public class HbgYsjxzbEntityServiceImpl extends ServiceImpl<HbgYsjxzbEntityMappe
             if (!currentIds.isEmpty()) {
                 LambdaUpdateWrapper<HbgYsjxzbEntity> deleteEw = new LambdaUpdateWrapper<>();
                 deleteEw.eq(HbgYsjxzbEntity::getGsdm, gsdm)
-                        .eq(HbgYsjxzbEntity::getKjnd, kjnd)
                         .eq(HbgYsjxzbEntity::getXmbh, xmbh)
                         .eq(HbgYsjxzbEntity::getDjbh, djbh)
                         .eq(HbgYsjxzbEntity::getDel, false)
@@ -145,7 +144,7 @@ public class HbgYsjxzbEntityServiceImpl extends ServiceImpl<HbgYsjxzbEntityMappe
         String kjnd = LoginInfo.getCurrAccountantYear();
         LambdaQueryWrapper<HbgYsjxzbEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(HbgYsjxzbEntity::getGsdm, gsdm)
-          .eq(HbgYsjxzbEntity::getKjnd, kjnd)
+//          .eq(HbgYsjxzbEntity::getKjnd, kjnd)
           .eq(HbgYsjxzbEntity::getXmbh, xmbh)
           .eq(HbgYsjxzbEntity::getDjbh, djbh)
           .eq(HbgYsjxzbEntity::getDel, false);
@@ -158,7 +157,7 @@ public class HbgYsjxzbEntityServiceImpl extends ServiceImpl<HbgYsjxzbEntityMappe
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
         ew.eq(HbgYsjxzbEntity::getGsdm, gsdm)
-                .eq(HbgYsjxzbEntity::getKjnd, kjnd)
+//                .eq(HbgYsjxzbEntity::getKjnd, kjnd)
                 .eq(HbgYsjxzbEntity::getDjbh, djbh)
                 .eq(HbgYsjxzbEntity::getDel,false);
         return mapStruct.toDTO(list(ew));
@@ -169,11 +168,9 @@ public class HbgYsjxzbEntityServiceImpl extends ServiceImpl<HbgYsjxzbEntityMappe
         try {
             LambdaUpdateWrapper<HbgYsjxzbEntity> ew = new LambdaUpdateWrapper<>();
             String gsdm = LoginInfo.getCurrCorpCode();
-            String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
             ew.eq(HbgYsjxzbEntity::getGsdm, gsdm)
-                    .eq(HbgYsjxzbEntity::getKjnd, kjnd)
                     .eq(HbgYsjxzbEntity::getDjbh, djbh)
                     .eq(HbgYsjxzbEntity::getDel, false)
                     .set(HbgYsjxzbEntity::getUpdatePeopleId, zydm)

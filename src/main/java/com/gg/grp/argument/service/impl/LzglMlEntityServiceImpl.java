@@ -145,8 +145,8 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
         ew.eq(LzglMlEntity::getMlid, mlid)
                 .eq(LzglMlEntity::getDjbh, djbh)
                 .eq(LzglMlEntity::getGsdm, gsdm)
-                .eq(LzglMlEntity::isDel, false)
-                .eq(LzglMlEntity::getKjnd, kjnd);
+                .eq(LzglMlEntity::isDel, false);
+//                .eq(LzglMlEntity::getKjnd, kjnd);
 
         boolean updated = update(entity, ew);
         if (updated) {
@@ -161,8 +161,7 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
         LambdaQueryWrapper<LzglMlEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(LzglMlEntity::getDjbh, djbh)
                 .eq(LzglMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(LzglMlEntity::isDel, false)
-                .eq(LzglMlEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(LzglMlEntity::isDel, false);
         LzglMlDTO dto = lzglMlEDMapStruct.toDTO(getOne(ew));
         if (dto.getShzt().equals(BillCheckStatusEnum.SAVE.getStatus()) || dto.getShzt().equals(BillCheckStatusEnum.REVIEWED.getStatus())){
             return dto;
@@ -181,7 +180,6 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
         ew.eq(LzglMlEntity::getDjbh, djbh)
                 .eq(LzglMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(LzglMlEntity::isDel, false)
-                .eq(LzglMlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(LzglMlEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(LzglMlEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                 .set(LzglMlEntity::getUpdateTime, LocalDateTime.now())

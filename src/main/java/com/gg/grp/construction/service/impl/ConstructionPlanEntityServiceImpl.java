@@ -36,7 +36,7 @@ public class ConstructionPlanEntityServiceImpl extends ServiceImpl<ConstructionP
     public List<ConstructionPlanDTO> findByDjbh(String djbh) {
         LambdaQueryWrapper<ConstructionPlanEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ConstructionPlanEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ConstructionPlanEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(ConstructionPlanEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(ConstructionPlanEntity::getDjbh,djbh)
                 .eq(ConstructionPlanEntity::getDel, false);
         List<ConstructionPlanEntity> constructionPlanEntityList = list(wrapper);
@@ -94,7 +94,6 @@ public class ConstructionPlanEntityServiceImpl extends ServiceImpl<ConstructionP
                 constructionPlanEDMapStruct.toEntity(updateConstructionPlanDTOS).forEach(item -> {
                     LambdaUpdateWrapper<ConstructionPlanEntity> ew = new LambdaUpdateWrapper<>();
                     ew.eq(ConstructionPlanEntity::getId, item.getId())
-                            .eq(ConstructionPlanEntity::getKjnd, kjnd)
                             .eq(ConstructionPlanEntity::getGsdm, gsdm)
                             .eq(ConstructionPlanEntity::getDjbh, djbh)
                             .eq(ConstructionPlanEntity::getDel, false)
@@ -117,11 +116,9 @@ public class ConstructionPlanEntityServiceImpl extends ServiceImpl<ConstructionP
         try {
             LambdaUpdateWrapper<ConstructionPlanEntity> ew = new LambdaUpdateWrapper<>();
             String gsdm = LoginInfo.getCurrCorpCode();
-            String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
             ew.eq(ConstructionPlanEntity::getGsdm, gsdm)
-                    .eq(ConstructionPlanEntity::getKjnd, kjnd)
                     .eq(ConstructionPlanEntity::getDjbh, djbh)
                     .eq(ConstructionPlanEntity::getDel, false)
                     .set(ConstructionPlanEntity::getUpdatePeopleId, zydm)

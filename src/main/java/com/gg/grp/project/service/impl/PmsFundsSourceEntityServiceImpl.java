@@ -72,8 +72,7 @@ public class PmsFundsSourceEntityServiceImpl extends ServiceImpl<PmsFundsSourceE
         LambdaQueryWrapper<PmsFundsSourceEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(PmsFundsSourceEntity::getXmbh, xmbh)
                 .eq(PmsFundsSourceEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsFundsSourceEntity::getDel, 0)
-                .eq(PmsFundsSourceEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(PmsFundsSourceEntity::getDel, 0);
         List<PmsFundsSourceEntity> list = list(ew);
         return pmsFundsSourceEDMapStruct.toDTO(list);
     }
@@ -106,7 +105,7 @@ public class PmsFundsSourceEntityServiceImpl extends ServiceImpl<PmsFundsSourceE
                         .eq(PmsFundsSourceEntity::getXmbh, xmbh)
                         .eq(PmsFundsSourceEntity::getGsdm, gsdm)
                         .eq(PmsFundsSourceEntity::getDel, 0)
-                        .eq(PmsFundsSourceEntity::getKjnd, kjnd)
+//                        .eq(PmsFundsSourceEntity::getKjnd, kjnd)
                         .set(PmsFundsSourceEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                         .set(PmsFundsSourceEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName());
                 update(entity, ew);
@@ -128,7 +127,7 @@ public class PmsFundsSourceEntityServiceImpl extends ServiceImpl<PmsFundsSourceE
                     .eq(PmsFundsSourceEntity::getXmbh, xmbh)
                     .eq(PmsFundsSourceEntity::getGsdm, gsdm)
                     .eq(PmsFundsSourceEntity::getDel, 0)
-                    .eq(PmsFundsSourceEntity::getKjnd, kjnd)
+//                    .eq(PmsFundsSourceEntity::getKjnd, kjnd)
                     .in(PmsFundsSourceEntity::getId, currentIds)
                     .set(PmsFundsSourceEntity::getDel, 1)
                     .set(PmsFundsSourceEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
@@ -151,8 +150,8 @@ public class PmsFundsSourceEntityServiceImpl extends ServiceImpl<PmsFundsSourceE
         ew.eq(PmsFundsSourceEntity::getXmlsh, xmlsh)
                 .eq(PmsFundsSourceEntity::getXmbh, xmbh)
                 .eq(PmsFundsSourceEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsFundsSourceEntity::getDel, 0)
-                .eq(PmsFundsSourceEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(PmsFundsSourceEntity::getDel, 0);
+//                .eq(PmsFundsSourceEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         return list(ew);
     }
 
@@ -164,7 +163,6 @@ public class PmsFundsSourceEntityServiceImpl extends ServiceImpl<PmsFundsSourceE
                 .eq(PmsFundsSourceEntity::getXmbh, xmbh)
                 .eq(PmsFundsSourceEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsFundsSourceEntity::getDel, 0)
-                .eq(PmsFundsSourceEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(PmsFundsSourceEntity::getDel, 1)
                 .set(PmsFundsSourceEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(PmsFundsSourceEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())
@@ -181,7 +179,6 @@ public class PmsFundsSourceEntityServiceImpl extends ServiceImpl<PmsFundsSourceE
         ew.eq(PmsFundsSourceEntity::getXmbh, xmbh)
                 .eq(PmsFundsSourceEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsFundsSourceEntity::getDel, 0)
-                .eq(PmsFundsSourceEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(PmsFundsSourceEntity::getDel, 1)
                 .set(PmsFundsSourceEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(PmsFundsSourceEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())

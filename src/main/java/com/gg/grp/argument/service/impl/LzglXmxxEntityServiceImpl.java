@@ -98,7 +98,6 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
                 lzglXmxxEDMapStruct.toEntity(updatePmsFundsSourceDTOS).forEach(item -> {
                     LambdaUpdateWrapper<LzglXmxxEntity> ew = new LambdaUpdateWrapper<>();
                     ew.eq(LzglXmxxEntity::getId, item.getId())
-                            .eq(LzglXmxxEntity::getKjnd, kjnd)
                             .eq(LzglXmxxEntity::getGsdm, gsdm)
                             .eq(LzglXmxxEntity::getMlid, mlid)
                             .eq(LzglXmxxEntity::getDjbh, djbh)
@@ -121,9 +120,7 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
     public List<LzglXmxxDTO> findByDjbh(String djbh) {
         LambdaQueryWrapper<LzglXmxxEntity> ew = new LambdaQueryWrapper<>();
         String gsdm = LoginInfo.getCurrCorpCode();
-        String kjnd = LoginInfo.getCurrAccountantYear();
         ew.eq(LzglXmxxEntity::getGsdm, gsdm)
-                .eq(LzglXmxxEntity::getKjnd, kjnd)
                 .eq(LzglXmxxEntity::getDjbh, djbh)
                 .eq(LzglXmxxEntity::isDel,false);
         List<LzglXmxxDTO> dto = lzglXmxxEDMapStruct.toDTO(list(ew));
@@ -143,11 +140,9 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
         try {
             LambdaUpdateWrapper<LzglXmxxEntity> ew = new LambdaUpdateWrapper<>();
             String gsdm = LoginInfo.getCurrCorpCode();
-            String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
             ew.eq(LzglXmxxEntity::getGsdm, gsdm)
-                    .eq(LzglXmxxEntity::getKjnd, kjnd)
                     .eq(LzglXmxxEntity::getDjbh, djbh)
                     .eq(LzglXmxxEntity::isDel, false)
                     .set(LzglXmxxEntity::getUpdatePeopleId, zydm)
@@ -168,7 +163,7 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
         ew.eq(LzglXmxxEntity::getGsdm, gsdm)
-                .eq(LzglXmxxEntity::getKjnd, kjnd)
+//                .eq(LzglXmxxEntity::getKjnd, kjnd)
                 .eq(LzglXmxxEntity::getXmbh, xmbh)
                 .eq(LzglXmxxEntity::isDel,false)
                 .orderByDesc(LzglXmxxEntity::getDjbh);

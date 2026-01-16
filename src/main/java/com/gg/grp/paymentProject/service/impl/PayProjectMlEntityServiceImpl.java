@@ -147,8 +147,7 @@ public class PayProjectMlEntityServiceImpl extends ServiceImpl<PayProjectMlEntit
         LambdaQueryWrapper<PayProjectMlEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(PayProjectMlEntity::getDjbh, djbh)
                 .eq(PayProjectMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PayProjectMlEntity::getDel, false)
-                .eq(PayProjectMlEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(PayProjectMlEntity::getDel, false);
         return payProjectMlEDMapStruct.toDTO(getOne(ew));
     }
 
@@ -190,7 +189,6 @@ public class PayProjectMlEntityServiceImpl extends ServiceImpl<PayProjectMlEntit
         ew.eq(PayProjectMlEntity::getDjbh, djbh)
                 .eq(PayProjectMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PayProjectMlEntity::getDel, false)
-                .eq(PayProjectMlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(PayProjectMlEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(PayProjectMlEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                 .set(PayProjectMlEntity::getUpdateTime, LocalDateTime.now())

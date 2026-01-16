@@ -120,8 +120,8 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
         LambdaUpdateWrapper<AcceptanceProjectEntity> ew = new LambdaUpdateWrapper<>();
         ew.eq(AcceptanceProjectEntity::getDjbh, djbh)
                 .eq(AcceptanceProjectEntity::getGsdm, gsdm)
-                .eq(AcceptanceProjectEntity::getDel, false)
-                .eq(AcceptanceProjectEntity::getKjnd, kjnd);
+                .eq(AcceptanceProjectEntity::getDel, false);
+//                .eq(AcceptanceProjectEntity::getKjnd, kjnd);
 
         boolean updated = update(entity, ew);
         UpdateAttachmentRelUtils.updateRel(BillnoType.PAB, djbh);
@@ -137,8 +137,7 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
         LambdaQueryWrapper<AcceptanceProjectEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(AcceptanceProjectEntity::getDjbh, djbh)
                 .eq(AcceptanceProjectEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(AcceptanceProjectEntity::getDel, false)
-                .eq(AcceptanceProjectEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(AcceptanceProjectEntity::getDel, false);
         return acceptanceProjectEDMapStruct.toDTO(getOne(ew));
     }
 
@@ -181,7 +180,6 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
         ew.eq(AcceptanceProjectEntity::getDjbh, djbh)
                 .eq(AcceptanceProjectEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(AcceptanceProjectEntity::getDel, false)
-                .eq(AcceptanceProjectEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(AcceptanceProjectEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(AcceptanceProjectEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                 .set(AcceptanceProjectEntity::getUpdateTime, LocalDateTime.now())

@@ -64,7 +64,6 @@ public class PmsXmbgxzEntityServiceImpl extends ServiceImpl<XmbgxzEntityMapper, 
     public List<PmsXmbgxzDTO> findByDjbh(String djbh) {
         LambdaQueryWrapper<PmsXmbgxzEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsXmbgxzEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmbgxzEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PmsXmbgxzEntity::getDel, 0)
                 .eq(PmsXmbgxzEntity::getDjbh, djbh)
                 .orderByAsc(PmsXmbgxzEntity::getXh);
@@ -78,7 +77,6 @@ public class PmsXmbgxzEntityServiceImpl extends ServiceImpl<XmbgxzEntityMapper, 
     public void deleteByDjbh(String djbh) {
         LambdaQueryWrapper<PmsXmbgxzEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsXmbgxzEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmbgxzEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PmsXmbgxzEntity::getDel, 0)
                 .eq(PmsXmbgxzEntity::getDjbh, djbh);
         remove(wrapper);

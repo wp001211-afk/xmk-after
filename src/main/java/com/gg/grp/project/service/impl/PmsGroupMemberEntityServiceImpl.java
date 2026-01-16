@@ -73,8 +73,7 @@ public class PmsGroupMemberEntityServiceImpl extends ServiceImpl<PmsGroupMemberE
         LambdaQueryWrapper<PmsGroupMemberEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(PmsGroupMemberEntity::getXmbh, xmbh)
                 .eq(PmsGroupMemberEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsGroupMemberEntity::getDel, "0")
-                .eq(PmsGroupMemberEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(PmsGroupMemberEntity::getDel, "0");
         List<PmsGroupMemberEntity> list = list(ew);
         return pmsGroupMemberEDMapStruct.toDTO(list);
     }
@@ -106,7 +105,7 @@ public class PmsGroupMemberEntityServiceImpl extends ServiceImpl<PmsGroupMemberE
                         .eq(PmsGroupMemberEntity::getXmbh, xmbh)
                         .eq(PmsGroupMemberEntity::getGsdm, gsdm)
                         .eq(PmsGroupMemberEntity::getDel, "0")
-                        .eq(PmsGroupMemberEntity::getKjnd, kjnd)
+//                        .eq(PmsGroupMemberEntity::getKjnd, kjnd)
                         .set(PmsGroupMemberEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                         .set(PmsGroupMemberEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                         .set(PmsGroupMemberEntity::getUpdateTime, LocalDateTime.now());
@@ -128,7 +127,7 @@ public class PmsGroupMemberEntityServiceImpl extends ServiceImpl<PmsGroupMemberE
             deleteEw.eq(PmsGroupMemberEntity::getXmbh, xmbh)
                     .eq(PmsGroupMemberEntity::getGsdm, gsdm)
                     .eq(PmsGroupMemberEntity::getDel, "0")
-                    .eq(PmsGroupMemberEntity::getKjnd, kjnd)
+//                    .eq(PmsGroupMemberEntity::getKjnd, kjnd)
                     .in(PmsGroupMemberEntity::getId, currentIds)
                     .set(PmsGroupMemberEntity::getDel, "1")
                     .set(PmsGroupMemberEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
@@ -150,8 +149,8 @@ public class PmsGroupMemberEntityServiceImpl extends ServiceImpl<PmsGroupMemberE
         LambdaQueryWrapper<PmsGroupMemberEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(PmsGroupMemberEntity::getXmbh, xmbh)
                 .eq(PmsGroupMemberEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsGroupMemberEntity::getDel, "0")
-                .eq(PmsGroupMemberEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(PmsGroupMemberEntity::getDel, "0");
+//                .eq(PmsGroupMemberEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         return list(ew);
     }
 
@@ -161,7 +160,6 @@ public class PmsGroupMemberEntityServiceImpl extends ServiceImpl<PmsGroupMemberE
         ew.eq(PmsGroupMemberEntity::getXmbh, xmbh)
                 .eq(PmsGroupMemberEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsGroupMemberEntity::getDel, "0")
-                .eq(PmsGroupMemberEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(PmsGroupMemberEntity::getDel, "1")
                 .set(PmsGroupMemberEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(PmsGroupMemberEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())

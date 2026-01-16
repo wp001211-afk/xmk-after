@@ -73,8 +73,8 @@ public class SgZjysmxEntityServiceImpl extends ServiceImpl<SgZjysmxEntityMapper,
         LambdaQueryWrapper<SgZjysmxEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(SgZjysmxEntity::getDjbh, djbh)
                 .eq(SgZjysmxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(SgZjysmxEntity::getDel, 0)
-                .eq(SgZjysmxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(SgZjysmxEntity::getDel, 0);
+//                .eq(SgZjysmxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         List<SgZjysmxEntity> list = list(ew);
         return sgZjysmxEDMapStrcut.toDTO(list);
     }
@@ -113,7 +113,6 @@ public class SgZjysmxEntityServiceImpl extends ServiceImpl<SgZjysmxEntityMapper,
         ew.eq(SgZjysmxEntity::getDjbh, djbh)
                 .eq(SgZjysmxEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(SgZjysmxEntity::getDel, 0)
-                .eq(SgZjysmxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(SgZjysmxEntity::getDel, 1)
                 .set(SgZjysmxEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(SgZjysmxEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())

@@ -72,7 +72,7 @@ public class ProjectFileChangeEntityServiceImpl extends ServiceImpl<ProjectFileC
             }
             LambdaQueryWrapper<ProjectFileChangeEntity> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ProjectFileChangeEntity::getGsdm, gsdm)
-                .eq(ProjectFileChangeEntity::getKjnd, kjnd)
+//                .eq(ProjectFileChangeEntity::getKjnd, kjnd)
                 .eq(ProjectFileChangeEntity::getDjlx, djlx)
                 .eq(ProjectFileChangeEntity::getDjh, djh)
                 .eq(ProjectFileChangeEntity::getLevelOneType, levelOneType)
@@ -92,8 +92,7 @@ public class ProjectFileChangeEntityServiceImpl extends ServiceImpl<ProjectFileC
     public void delBydjbh(String djbh) {
         LambdaQueryWrapper<ProjectFileChangeEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ProjectFileChangeEntity::getDjbh, djbh)
-                .eq(ProjectFileChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ProjectFileChangeEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(ProjectFileChangeEntity::getGsdm, LoginInfo.getCurrCorpCode());
         remove(wrapper);
     }
 }

@@ -237,7 +237,6 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
     public void deleteByDjbh(String djbh) {
         LambdaUpdateWrapper<PmsXmbgsqdEntity> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(PmsXmbgsqdEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmbgsqdEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PmsXmbgsqdEntity::getDel, false)
                 .eq(PmsXmbgsqdEntity::getDjbh, djbh)
                 .set(PmsXmbgsqdEntity::getDel, true)
@@ -251,7 +250,6 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
     public PmsXmbgsqdDTO selectByDjbh(String djbh) {
         PmsXmbgsqdEntity entity = getOne(new LambdaQueryWrapper<PmsXmbgsqdEntity>()
                 .eq(PmsXmbgsqdEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmbgsqdEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PmsXmbgsqdEntity::getDel, false)
                 .eq(PmsXmbgsqdEntity::getDjbh, djbh));
         return xmbgsqdEDMapStruct.toDTO(entity);

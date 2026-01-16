@@ -160,9 +160,7 @@ public class HbgJfbEntityServiceImpl extends ServiceImpl<HbgJfbEntityMapper, Hbg
     public List<HbgJfbDTO> findByDjbh(String djbh) {
         LambdaQueryWrapper<HbgJfbEntity> ew = new LambdaQueryWrapper<>();
         String gsdm = LoginInfo.getCurrCorpCode();
-        String kjnd = LoginInfo.getCurrAccountantYear();
         ew.eq(HbgJfbEntity::getGsdm, gsdm)
-                .eq(HbgJfbEntity::getKjnd, kjnd)
                 .eq(HbgJfbEntity::getDjbh, djbh)
                 .eq(HbgJfbEntity::getDel,false);
         return mapStruct.toDTO(list(ew));
@@ -173,11 +171,9 @@ public class HbgJfbEntityServiceImpl extends ServiceImpl<HbgJfbEntityMapper, Hbg
         try {
             LambdaUpdateWrapper<HbgJfbEntity> ew = new LambdaUpdateWrapper<>();
             String gsdm = LoginInfo.getCurrCorpCode();
-            String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
             ew.eq(HbgJfbEntity::getGsdm, gsdm)
-                    .eq(HbgJfbEntity::getKjnd, kjnd)
                     .eq(HbgJfbEntity::getDjbh, djbh)
                     .eq(HbgJfbEntity::getDel, false)
                     .set(HbgJfbEntity::getUpdatePeopleId, zydm)

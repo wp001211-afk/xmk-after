@@ -155,9 +155,7 @@ public class PmsCsyjmxEntityServiceImpl extends ServiceImpl<PmsCsyjmxEntityMappe
     public List<PmsCsyjDTO> findByDjbh(String xmbh) {
         LambdaQueryWrapper<PmsCsyjmxEntity> ew = new LambdaQueryWrapper<>();
         String gsdm = LoginInfo.getCurrCorpCode();
-        String kjnd = LoginInfo.getCurrAccountantYear();
         ew.eq(PmsCsyjmxEntity::getGsdm, gsdm)
-                .eq(PmsCsyjmxEntity::getKjnd, kjnd)
                 .eq(PmsCsyjmxEntity::getXmbh, xmbh)
                 .eq(PmsCsyjmxEntity::getDel,false);
         return mapStruct.toDTO(list(ew));
@@ -168,11 +166,9 @@ public class PmsCsyjmxEntityServiceImpl extends ServiceImpl<PmsCsyjmxEntityMappe
         try {
             LambdaUpdateWrapper<PmsCsyjmxEntity> ew = new LambdaUpdateWrapper<>();
             String gsdm = LoginInfo.getCurrCorpCode();
-            String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
             ew.eq(PmsCsyjmxEntity::getGsdm, gsdm)
-                    .eq(PmsCsyjmxEntity::getKjnd, kjnd)
                     .eq(PmsCsyjmxEntity::getDel, false)
                     .set(PmsCsyjmxEntity::getUpdatePeopleId, zydm)
                     .set(PmsCsyjmxEntity::getUpdatePeopleName, zymc)

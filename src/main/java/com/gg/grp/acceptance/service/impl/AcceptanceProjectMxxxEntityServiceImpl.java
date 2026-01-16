@@ -90,7 +90,7 @@ public class AcceptanceProjectMxxxEntityServiceImpl extends ServiceImpl<Acceptan
                 mxxxEDMapStruct.toEntity(updateMxxxDTOS).forEach(item -> {
                     LambdaUpdateWrapper<AcceptanceProjectMxxxEntity> ew = new LambdaUpdateWrapper<>();
                     ew.eq(AcceptanceProjectMxxxEntity::getId, item.getId())
-                            .eq(AcceptanceProjectMxxxEntity::getKjnd, kjnd)
+//                            .eq(AcceptanceProjectMxxxEntity::getKjnd, kjnd)
                             .eq(AcceptanceProjectMxxxEntity::getGsdm, gsdm)
                             .eq(AcceptanceProjectMxxxEntity::getDjbh, djbh)
                             .eq(AcceptanceProjectMxxxEntity::getDel, false)
@@ -125,11 +125,9 @@ public class AcceptanceProjectMxxxEntityServiceImpl extends ServiceImpl<Acceptan
         try {
             LambdaUpdateWrapper<AcceptanceProjectMxxxEntity> ew = new LambdaUpdateWrapper<>();
             String gsdm = LoginInfo.getCurrCorpCode();
-            String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
             ew.eq(AcceptanceProjectMxxxEntity::getGsdm, gsdm)
-                    .eq(AcceptanceProjectMxxxEntity::getKjnd, kjnd)
                     .eq(AcceptanceProjectMxxxEntity::getDjbh, djbh)
                     .eq(AcceptanceProjectMxxxEntity::getDel, false)
                     .set(AcceptanceProjectMxxxEntity::getUpdatePeopleId, zydm)

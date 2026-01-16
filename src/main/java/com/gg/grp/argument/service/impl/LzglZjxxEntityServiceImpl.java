@@ -38,10 +38,8 @@ public class LzglZjxxEntityServiceImpl extends ServiceImpl<LzglZjxxEntityMapper,
     @Override
     public List<LzglZjxxDTO> findByDjbh( String djbh) {
         String gsdm = LoginInfo.getCurrCorpCode();
-        String kjnd = LoginInfo.getCurrAccountantYear();
         LambdaQueryWrapper<LzglZjxxEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(LzglZjxxEntity::getGsdm, gsdm)
-                .eq(LzglZjxxEntity::getKjnd, kjnd)
                 .eq(LzglZjxxEntity::getDjbh, djbh)
                 .eq(LzglZjxxEntity::isDel, false);
         return lzglZjxxEDMapStruct.toDTO(list(ew));
@@ -93,7 +91,7 @@ public class LzglZjxxEntityServiceImpl extends ServiceImpl<LzglZjxxEntityMapper,
                 lzglZjxxEDMapStruct.toEntity(updatePmsFundsSourceDTOS).forEach(item -> {
                     LambdaUpdateWrapper<LzglZjxxEntity> ew = new LambdaUpdateWrapper<>();
                     ew.eq(LzglZjxxEntity::getId, item.getId())
-                            .eq(LzglZjxxEntity::getKjnd, kjnd)
+//                            .eq(LzglZjxxEntity::getKjnd, kjnd)
                             .eq(LzglZjxxEntity::getGsdm, gsdm)
                             .eq(LzglZjxxEntity::getMlid, mlid)
                             .eq(LzglZjxxEntity::getDjbh, djbh)
@@ -117,12 +115,10 @@ public class LzglZjxxEntityServiceImpl extends ServiceImpl<LzglZjxxEntityMapper,
 
         try {
             String gsdm = LoginInfo.getCurrCorpCode();
-            String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
             LambdaUpdateWrapper<LzglZjxxEntity> ew = new LambdaUpdateWrapper<>();
             ew.eq(LzglZjxxEntity::getGsdm, gsdm)
-                    .eq(LzglZjxxEntity::getKjnd, kjnd)
                     .eq(LzglZjxxEntity::getDjbh, xmbh)
                     .eq(LzglZjxxEntity::isDel, false)
                     .set(LzglZjxxEntity::getUpdatePeopleId, zydm)

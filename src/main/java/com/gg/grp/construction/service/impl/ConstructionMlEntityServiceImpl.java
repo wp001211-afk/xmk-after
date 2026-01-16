@@ -161,8 +161,7 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
         LambdaQueryWrapper<ConstructionMlEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(ConstructionMlEntity::getDjbh, djbh)
                 .eq(ConstructionMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ConstructionMlEntity::getDel, false)
-                .eq(ConstructionMlEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(ConstructionMlEntity::getDel, false);
         return constructionMlEDMapStruct.toDTO(getOne(ew));
     }
 
@@ -172,7 +171,6 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
         ew.eq(ConstructionMlEntity::getDjbh, djbh)
                 .eq(ConstructionMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ConstructionMlEntity::getDel, false)
-                .eq(ConstructionMlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(ConstructionMlEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(ConstructionMlEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                 .set(ConstructionMlEntity::getUpdateTime, LocalDateTime.now())

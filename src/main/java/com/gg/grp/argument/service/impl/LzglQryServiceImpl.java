@@ -66,7 +66,7 @@ public class LzglQryServiceImpl implements LzglQryService,CheckBillMet {
 
         LambdaQueryWrapper<LzglMlEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(LzglMlEntity::getGsdm, gsdm)
-               .eq(LzglMlEntity::getKjnd, kjnd)
+//               .eq(LzglMlEntity::getKjnd, kjnd)
                .eq(LzglMlEntity::isDel, false);
 
         if (needUserFilter) {

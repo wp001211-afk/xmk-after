@@ -134,7 +134,6 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
     public ProjectChangeDTO selectByDjbh(String djbh) {
         ProjectChangeEntity projectChangeEntity = getOne(new LambdaQueryWrapper<ProjectChangeEntity>()
                 .eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ProjectChangeEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(ProjectChangeEntity::getDel, false)
                 .eq(ProjectChangeEntity::getDjbh, djbh));
         return projectChangeEDMapStruct.toDTO(projectChangeEntity);
@@ -144,7 +143,6 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
     public void deleteByDjbh(String  djbh) {
         LambdaUpdateWrapper<ProjectChangeEntity> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ProjectChangeEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(ProjectChangeEntity::getDel, false)
                 .eq(ProjectChangeEntity::getDjbh, djbh)
                 .set(ProjectChangeEntity::getDel, true)

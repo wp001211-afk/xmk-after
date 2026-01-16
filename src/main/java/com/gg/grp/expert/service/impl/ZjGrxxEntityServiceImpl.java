@@ -63,7 +63,7 @@ public class ZjGrxxEntityServiceImpl extends ServiceImpl<ZjGrxxEntityMapper, ZjG
         LambdaUpdateWrapper<ZjGrxxEntity> ew = new LambdaUpdateWrapper<>();
         ew.eq(ZjGrxxEntity::getId, zjId)
                 .eq(ZjGrxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ZjGrxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(ZjGrxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(ZjGrxxEntity::getDel, "0")
                 .set(ZjGrxxEntity::getUpdatePersonal,zyxm)
                 .set(ZjGrxxEntity::getUpdateTime, LocalDateTime.now())
@@ -78,8 +78,8 @@ public class ZjGrxxEntityServiceImpl extends ServiceImpl<ZjGrxxEntityMapper, ZjG
         LambdaQueryWrapper<ZjGrxxEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(ZjGrxxEntity::getId, zjGrxxDTO.getId())
                 .eq(ZjGrxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ZjGrxxEntity::getDel, "0")
-                .eq(ZjGrxxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(ZjGrxxEntity::getDel, "0");
+//                .eq(ZjGrxxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         zjGrxxDTO.setUpdatePersonal(zyxm);
         ZjGrxxEntity zjGrxxEntity = zjGrxxEDMaoStruct.toEntity(zjGrxxDTO);
         return update(zjGrxxEntity,ew);
@@ -90,8 +90,8 @@ public class ZjGrxxEntityServiceImpl extends ServiceImpl<ZjGrxxEntityMapper, ZjG
         LambdaQueryWrapper<ZjGrxxEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(ZjGrxxEntity::getId, zjId)
                 .eq(ZjGrxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ZjGrxxEntity::getDel, "0")
-                .eq(ZjGrxxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(ZjGrxxEntity::getDel, "0");
+//                .eq(ZjGrxxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         return zjGrxxEDMaoStruct.toDTO(getOne(ew));
     }
 

@@ -37,7 +37,7 @@ public class ConstructionContentEntityServiceImpl extends ServiceImpl<Constructi
     public List<ConstructionContentDTO> findByDjbh(String djbh) {
         LambdaQueryWrapper<ConstructionContentEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ConstructionContentEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ConstructionContentEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(ConstructionContentEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(ConstructionContentEntity::getDjbh,djbh)
                 .eq(ConstructionContentEntity::getDel, false);
         List<ConstructionContentEntity> constructionContentEntityList = list(wrapper);
@@ -96,7 +96,6 @@ public class ConstructionContentEntityServiceImpl extends ServiceImpl<Constructi
                 constructionContentEDMapStruct.toEntity(updateConstructionContentDTOS).forEach(item -> {
                     LambdaUpdateWrapper<ConstructionContentEntity> ew = new LambdaUpdateWrapper<>();
                     ew.eq(ConstructionContentEntity::getId, item.getId())
-                            .eq(ConstructionContentEntity::getKjnd, kjnd)
                             .eq(ConstructionContentEntity::getGsdm, gsdm)
                             .eq(ConstructionContentEntity::getDjbh, djbh)
                             .eq(ConstructionContentEntity::getDel, false)
@@ -120,11 +119,9 @@ public class ConstructionContentEntityServiceImpl extends ServiceImpl<Constructi
         try {
             LambdaUpdateWrapper<ConstructionContentEntity> ew = new LambdaUpdateWrapper<>();
             String gsdm = LoginInfo.getCurrCorpCode();
-            String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
             ew.eq(ConstructionContentEntity::getGsdm, gsdm)
-                    .eq(ConstructionContentEntity::getKjnd, kjnd)
                     .eq(ConstructionContentEntity::getDjbh, djbh)
                     .eq(ConstructionContentEntity::getDel, false)
                     .set(ConstructionContentEntity::getUpdatePeopleId, zydm)

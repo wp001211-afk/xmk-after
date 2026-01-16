@@ -113,8 +113,8 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         LambdaQueryWrapper<PmsXmxxEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(PmsXmxxEntity::getXmbh, xmbh)
                 .eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmxxEntity::getDel, 0)
-                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(PmsXmxxEntity::getDel, 0);
+//                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         PmsXmxxEntity entity = getOne(ew);
         return entity != null ? pmsXmxxEDMapStruct.toDTO(entity) : null;
     }
@@ -138,8 +138,8 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         LambdaUpdateWrapper<PmsXmxxEntity> ew = new LambdaUpdateWrapper<>();
         ew.eq(PmsXmxxEntity::getXmbh, xmbh)
                 .eq(PmsXmxxEntity::getGsdm, gsdm)
-                .eq(PmsXmxxEntity::getDel, 0)
-                .eq(PmsXmxxEntity::getKjnd, kjnd);
+                .eq(PmsXmxxEntity::getDel, 0);
+//                .eq(PmsXmxxEntity::getKjnd, kjnd);
 
         boolean updated = update(entity, ew);
         if (updated) {
@@ -156,7 +156,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         ew.eq(PmsXmxxEntity::getXmbh, xmbh)
                 .eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsXmxxEntity::getDel, 0)
-                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(PmsXmxxEntity::getDel, 1)
                 .set(PmsXmxxEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(PmsXmxxEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())
@@ -212,7 +212,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         PubBmxx pubBmxx = bmxxService.getByDeptCode(deptCode);
         LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsXmxxEntity::getGsdm, gsdm)
-                .eq(PmsXmxxEntity::getKjnd, kjnd)
+//                .eq(PmsXmxxEntity::getKjnd, kjnd)
                 .eq(PmsXmxxEntity::getDel, 0)
                 .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
                 .eq(PmsXmxxEntity::getLczt, lczt);
@@ -296,7 +296,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
                 .eq(PmsXmxxEntity::getDel, 0)
                 .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
                 .eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PmsXmxxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(PmsXmxxEntity::getLczt, lczt);
         boolean updated = update(wrapper);
     }
@@ -304,7 +304,6 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     @Override
     public void updateByxmbh(PmsXmxxDTO pmsXmxxDTO, String xmbh) {
         String gsdm = LoginInfo.getCurrCorpCode();
-        String kjnd = LoginInfo.getCurrAccountantYear();
 
         // 设置更新相关信息
         pmsXmxxDTO.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
@@ -316,8 +315,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         LambdaUpdateWrapper<PmsXmxxEntity> ew = new LambdaUpdateWrapper<>();
         ew.eq(PmsXmxxEntity::getXmbh, xmbh)
                 .eq(PmsXmxxEntity::getGsdm, gsdm)
-                .eq(PmsXmxxEntity::getDel, 0)
-                .eq(PmsXmxxEntity::getKjnd, kjnd);
+                .eq(PmsXmxxEntity::getDel, 0);
 
         boolean updated = update(entity, ew);
         if (!updated) {

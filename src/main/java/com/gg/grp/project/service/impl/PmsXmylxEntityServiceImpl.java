@@ -99,8 +99,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         LambdaQueryWrapper<PmsXmylxEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(PmsXmylxEntity::getXmbh, xmbh)
                 .eq(PmsXmylxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmylxEntity::getDel, 0)
-                .eq(PmsXmylxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(PmsXmylxEntity::getDel, 0);
         PmsXmylxEntity entity = getOne(ew);
         return entity != null ? pmsXmylxEDMapStruct.toDTO(entity) : null;
     }
@@ -112,8 +111,8 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         ew.eq(PmsXmylxEntity::getXmlsh, xmlsh)
                 .eq(PmsXmylxEntity::getXmbh, xmbh)
                 .eq(PmsXmylxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmylxEntity::getDel, 0)
-                .eq(PmsXmylxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(PmsXmylxEntity::getDel, 0);
+//                .eq(PmsXmylxEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         PmsXmylxEntity entity = getOne(ew);
         return entity != null ? pmsXmylxEDMapStruct.toDTO(entity) : null;
     }
@@ -134,8 +133,8 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         ew.eq(PmsXmylxEntity::getXmlsh, xmlsh)
                 .eq(PmsXmylxEntity::getXmbh, xmbh)
                 .eq(PmsXmylxEntity::getGsdm, gsdm)
-                .eq(PmsXmylxEntity::getDel, 0)
-                .eq(PmsXmylxEntity::getKjnd, kjnd);
+                .eq(PmsXmylxEntity::getDel, 0);
+//                .eq(PmsXmylxEntity::getKjnd, kjnd);
 
         boolean updated = update(entity, ew);
         if (updated) {
@@ -153,7 +152,7 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         ew.eq(PmsXmylxEntity::getXmbh, xmbh)
                 .eq(PmsXmylxEntity::getGsdm, gsdm)
                 .eq(PmsXmylxEntity::getDel, 0)
-                .eq(PmsXmylxEntity::getKjnd, kjnd)
+//                .eq(PmsXmylxEntity::getKjnd, kjnd)
                 .set(PmsXmylxEntity::getSbzt, status);
         update(ew);
     }
@@ -165,7 +164,6 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         ew.eq(PmsXmylxEntity::getXmbh, xmbh)
                 .eq(PmsXmylxEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsXmylxEntity::getDel, 0)
-                .eq(PmsXmylxEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(PmsXmylxEntity::getDel, 1)
                 .set(PmsXmylxEntity::getDelPeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(PmsXmylxEntity::getDelPeopleName, LoginInfo.getCurrEmployeeName())

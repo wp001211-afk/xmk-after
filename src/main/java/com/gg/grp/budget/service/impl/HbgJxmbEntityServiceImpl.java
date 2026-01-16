@@ -70,8 +70,7 @@ public class HbgJxmbEntityServiceImpl extends ServiceImpl<HbgJxmbEntityMapper, H
         LambdaUpdateWrapper<HbgJxmbEntity> ew = new LambdaUpdateWrapper<>();
         ew.eq(HbgJxmbEntity::getDjbh, djbh)
                 .eq(HbgJxmbEntity::getGsdm, gsdm)
-                .eq(HbgJxmbEntity::getDel, false)
-                .eq(HbgJxmbEntity::getKjnd, kjnd);
+                .eq(HbgJxmbEntity::getDel, false);
         boolean updated = update(entity, ew);
         if (updated) {
             return findByDjbh(djbh);
@@ -85,8 +84,8 @@ public class HbgJxmbEntityServiceImpl extends ServiceImpl<HbgJxmbEntityMapper, H
         LambdaQueryWrapper<HbgJxmbEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(HbgJxmbEntity::getDjbh, djbh)
                 .eq(HbgJxmbEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(HbgJxmbEntity::getDel, false)
-                .eq(HbgJxmbEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(HbgJxmbEntity::getDel, false);
+//                .eq(HbgJxmbEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         return mapStruct.toDTO(getOne(ew));
     }
 
@@ -96,7 +95,6 @@ public class HbgJxmbEntityServiceImpl extends ServiceImpl<HbgJxmbEntityMapper, H
         ew.eq(HbgJxmbEntity::getDjbh, djbh)
                 .eq(HbgJxmbEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(HbgJxmbEntity::getDel, false)
-                .eq(HbgJxmbEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(HbgJxmbEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(HbgJxmbEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                 .set(HbgJxmbEntity::getUpdateTime, LocalDateTime.now())

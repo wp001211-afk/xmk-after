@@ -165,8 +165,7 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
         LambdaUpdateWrapper<ContractRecordMlEntity> ew = new LambdaUpdateWrapper<>();
         ew.eq(ContractRecordMlEntity::getDjbh, djbh)
                 .eq(ContractRecordMlEntity::getGsdm, gsdm)
-                .eq(ContractRecordMlEntity::getDel, false)
-                .eq(ContractRecordMlEntity::getKjnd, kjnd);
+                .eq(ContractRecordMlEntity::getDel, false);
 
         boolean updated = update(entity, ew);
         if (updated) {
@@ -181,8 +180,7 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
         LambdaQueryWrapper<ContractRecordMlEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(ContractRecordMlEntity::getDjbh, djbh)
                 .eq(ContractRecordMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ContractRecordMlEntity::getDel, false)
-                .eq(ContractRecordMlEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(ContractRecordMlEntity::getDel, false);
         return contractRecordEDMapStruct.toDTO(getOne(ew));
     }
 
@@ -208,7 +206,6 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
         ew.eq(ContractRecordMlEntity::getDjbh, djbh)
                 .eq(ContractRecordMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ContractRecordMlEntity::getDel, false)
-                .eq(ContractRecordMlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(ContractRecordMlEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(ContractRecordMlEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                 .set(ContractRecordMlEntity::getUpdateTime, LocalDateTime.now())

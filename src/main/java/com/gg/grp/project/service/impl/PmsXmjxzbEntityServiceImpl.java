@@ -90,7 +90,6 @@ public class PmsXmjxzbEntityServiceImpl extends ServiceImpl<PmsXmjxzbEntityMappe
                 for (PmsXmjxzbEntity entity : updateEntities) {
                     LambdaUpdateWrapper<PmsXmjxzbEntity> ew = new LambdaUpdateWrapper<>();
                     ew.eq(PmsXmjxzbEntity::getId, entity.getId())
-                            .eq(PmsXmjxzbEntity::getKjnd, kjnd)
                             .eq(PmsXmjxzbEntity::getGsdm, gsdm)
                             .eq(PmsXmjxzbEntity::getXmbh, xmbh)
                             .eq(PmsXmjxzbEntity::getDel, false)
@@ -112,7 +111,6 @@ public class PmsXmjxzbEntityServiceImpl extends ServiceImpl<PmsXmjxzbEntityMappe
             if (!currentIds.isEmpty()) {
                 LambdaUpdateWrapper<PmsXmjxzbEntity> deleteEw = new LambdaUpdateWrapper<>();
                 deleteEw.eq(PmsXmjxzbEntity::getGsdm, gsdm)
-                        .eq(PmsXmjxzbEntity::getKjnd, kjnd)
                         .eq(PmsXmjxzbEntity::getXmbh, xmbh)
                         .eq(PmsXmjxzbEntity::getDel, false)
                         .in(PmsXmjxzbEntity::getId, currentIds)
@@ -139,7 +137,6 @@ public class PmsXmjxzbEntityServiceImpl extends ServiceImpl<PmsXmjxzbEntityMappe
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
         ew.eq(PmsXmjxzbEntity::getGsdm, gsdm)
-                .eq(PmsXmjxzbEntity::getKjnd, kjnd)
                 .eq(PmsXmjxzbEntity::getXmbh, xmbh)
                 .eq(PmsXmjxzbEntity::getDel, false);
         return list(ew);
@@ -149,9 +146,7 @@ public class PmsXmjxzbEntityServiceImpl extends ServiceImpl<PmsXmjxzbEntityMappe
     public List<PmsXmjxzbDTO> findByDjbh(String xmbh) {
         LambdaQueryWrapper<PmsXmjxzbEntity> ew = new LambdaQueryWrapper<>();
         String gsdm = LoginInfo.getCurrCorpCode();
-        String kjnd = LoginInfo.getCurrAccountantYear();
         ew.eq(PmsXmjxzbEntity::getGsdm, gsdm)
-                .eq(PmsXmjxzbEntity::getKjnd, kjnd)
                 .eq(PmsXmjxzbEntity::getXmbh, xmbh)
                 .eq(PmsXmjxzbEntity::getDel,false);
         return mapStruct.toDTO(list(ew));
@@ -162,11 +157,9 @@ public class PmsXmjxzbEntityServiceImpl extends ServiceImpl<PmsXmjxzbEntityMappe
         try {
             LambdaUpdateWrapper<PmsXmjxzbEntity> ew = new LambdaUpdateWrapper<>();
             String gsdm = LoginInfo.getCurrCorpCode();
-            String kjnd = LoginInfo.getCurrAccountantYear();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
             ew.eq(PmsXmjxzbEntity::getGsdm, gsdm)
-                    .eq(PmsXmjxzbEntity::getKjnd, kjnd)
                     .eq(PmsXmjxzbEntity::getXmbh, xmbh)
                     .eq(PmsXmjxzbEntity::getDel, false)
                     .set(PmsXmjxzbEntity::getUpdatePeopleId, zydm)

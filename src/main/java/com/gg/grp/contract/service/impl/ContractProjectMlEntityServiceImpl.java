@@ -160,8 +160,8 @@ public class ContractProjectMlEntityServiceImpl extends ServiceImpl<ContractProj
         LambdaQueryWrapper<ContractProjectMlEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(ContractProjectMlEntity::getDjbh, djbh)
                 .eq(ContractProjectMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ContractProjectMlEntity::getDel, false)
-                .eq(ContractProjectMlEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+                .eq(ContractProjectMlEntity::getDel, false);
+//                .eq(ContractProjectMlEntity::getKjnd, LoginInfo.getCurrAccountantYear());
         return contractProjectMlEDMapStruct.toDTO(getOne(ew));
 //        if (dto.getShzt().equals(BillCheckStatusEnum.SAVE.getStatus()) || dto.getShzt().equals(BillCheckStatusEnum.REVIEWED.getStatus())){
 //            return dto;
@@ -180,7 +180,6 @@ public class ContractProjectMlEntityServiceImpl extends ServiceImpl<ContractProj
         ew.eq(ContractProjectMlEntity::getDjbh, djbh)
                 .eq(ContractProjectMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ContractProjectMlEntity::getDel, false)
-                .eq(ContractProjectMlEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .set(ContractProjectMlEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
                 .set(ContractProjectMlEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName())
                 .set(ContractProjectMlEntity::getUpdateTime, LocalDateTime.now())
