@@ -142,6 +142,14 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 MediaType.TEXT_XML
         ));
 
+        // 获取全局SerializeConfig
+        SerializeConfig serializeConfig = SerializeConfig.globalInstance;
+        // 将Long和long类型使用自定义序列化器
+        serializeConfig.put(Long.class, new LongToStringSerializer());
+        serializeConfig.put(long.class, new LongToStringSerializer());
+
+
+        fastJsonConfig.setSerializeConfig(serializeConfig);
         // 7. 应用配置
         fastConverter.setFastJsonConfig(fastJsonConfig);
 

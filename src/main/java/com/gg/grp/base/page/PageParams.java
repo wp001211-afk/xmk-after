@@ -13,7 +13,6 @@ import lombok.NoArgsConstructor;
  * @param <T> 参数要查询的主表的实体类，用于在service中生成对应的{@link Page<T> Page}对象
  */
 @Data
-@NoArgsConstructor
 @Schema(description = "通用分页参数")
 public class PageParams<T> {
 
@@ -27,7 +26,7 @@ public class PageParams<T> {
      * 页数
      */
     @Schema(description = "页数")
-    protected Integer pageNum;
+    private Long pageNum;
 
     /**
      * 页总行数（每页大小）
@@ -40,17 +39,21 @@ public class PageParams<T> {
      */
     private Page<T> page;
 
+    public PageParams() {
+    }
+
+
     public PageParams(Long current, Long size) {
         this.current = current;
         this.pageSize = size;
     }
 
-    public void setPages(Integer pages) {
+    public void setPages(Long pages) {
         this.pageNum = pages;
         setCurrent((pages).longValue());
     }
 
-    public void setPageNum(Integer pageNum) {
+    public void setPageNum(Long pageNum) {
         setPageSize(pageNum.longValue());
     }
 
