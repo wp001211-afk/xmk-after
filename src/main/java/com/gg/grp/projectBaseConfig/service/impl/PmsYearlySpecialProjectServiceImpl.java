@@ -64,7 +64,7 @@ public class PmsYearlySpecialProjectServiceImpl extends ServiceImpl<PmsYearlySpe
                    .like(StringUtils.hasText(dto.getProjectName()), 
                          PmsYearlySpecialProject::getProjectName, dto.getProjectName())
                    .eq(PmsYearlySpecialProject::getGsdm, gsdm)
-                   .orderByDesc(PmsYearlySpecialProject::getCreateTime);
+                   .orderByAsc(PmsYearlySpecialProject::getCreateTime);
         
         // 执行分页查询
         IPage<PmsYearlySpecialProject> entityPage = this.page(page, queryWrapper);
