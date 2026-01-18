@@ -1,0 +1,728 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.acceptance.mapper.AcceptanceAdvanceApplyMlEntityMapper">
+  <resultMap id="BaseResultMap" type="com.gg.grp.acceptance.model.AcceptanceAdvanceApplyMlEntity">
+    <!--@mbg.generated-->
+    <!--@Table JSXMK.ACCEPTANCE_ADVANCE_APPLY_ML-->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="GSDM" jdbcType="VARCHAR" property="gsdm" />
+    <result column="KJND" jdbcType="VARCHAR" property="kjnd" />
+    <result column="DJBH" jdbcType="VARCHAR" property="djbh" />
+    <result column="XMBH" jdbcType="VARCHAR" property="xmbh" />
+    <result column="XMMC" jdbcType="VARCHAR" property="xmmc" />
+    <result column="CGFABH" jdbcType="VARCHAR" property="cgfabh" />
+    <result column="CGFAMC" jdbcType="VARCHAR" property="cgfamc" />
+    <result column="HTJE" jdbcType="DECIMAL" property="htje" />
+    <result column="HTJE_JEDX" jdbcType="VARCHAR" property="htjeJedx" />
+    <result column="IS_ENCRYPTION_DOG" jdbcType="CHAR" property="isEncryptionDog" />
+    <result column="SHZT" jdbcType="DECIMAL" property="shzt" />
+    <result column="TBRDM" jdbcType="VARCHAR" property="tbrdm" />
+    <result column="TBRMC" jdbcType="VARCHAR" property="tbrmc" />
+    <result column="TBND" jdbcType="VARCHAR" property="tbnd" />
+    <result column="TBBMDM" jdbcType="VARCHAR" property="tbbmdm" />
+    <result column="TBBMMC" jdbcType="VARCHAR" property="tbbmmc" />
+    <result column="SSRID" jdbcType="VARCHAR" property="ssrid" />
+    <result column="SSRMC" jdbcType="VARCHAR" property="ssrmc" />
+    <result column="SSRQ" jdbcType="TIMESTAMP" property="ssrq" />
+    <result column="FLOW_CODE" jdbcType="VARCHAR" property="flowCode" />
+    <result column="CURRENT_SHJD" jdbcType="DECIMAL" property="currentShjd" />
+    <result column="NEXT_SHJD" jdbcType="DECIMAL" property="nextShjd" />
+    <result column="SHRID" jdbcType="VARCHAR" property="shrid" />
+    <result column="SHRMC" jdbcType="VARCHAR" property="shrmc" />
+    <result column="SHRQ" jdbcType="TIMESTAMP" property="shrq" />
+    <result column="CREATE_PEOPLE_ID" jdbcType="VARCHAR" property="createPeopleId" />
+    <result column="CREATE_PEOPLE_NAME" jdbcType="VARCHAR" property="createPeopleName" />
+    <result column="CREATE_TIME" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="UPDATE_PEOPLE_ID" jdbcType="VARCHAR" property="updatePeopleId" />
+    <result column="UPDATE_PEOPLE_NAME" jdbcType="VARCHAR" property="updatePeopleName" />
+    <result column="UPDATE_TIME" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="DEL" jdbcType="CHAR" property="del" />
+    <result column="DEL_PEOPLE_ID" jdbcType="VARCHAR" property="delPeopleId" />
+    <result column="DEL_PEOPLE_NAME" jdbcType="VARCHAR" property="delPeopleName" />
+    <result column="DEL_TIME" jdbcType="TIMESTAMP" property="delTime" />
+    <result column="REMARK" jdbcType="VARCHAR" property="remark" />
+    <result column="HTBH" jdbcType="VARCHAR" property="htbh" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    ID, GSDM, KJND, DJBH, XMBH, XMMC, CGFABH, CGFAMC, HTJE, HTJE_JEDX, IS_ENCRYPTION_DOG, 
+    SHZT, TBRDM, TBRMC, TBND, TBBMDM, TBBMMC, SSRID, SSRMC, SSRQ, FLOW_CODE, CURRENT_SHJD, 
+    NEXT_SHJD, SHRID, SHRMC, SHRQ, CREATE_PEOPLE_ID, CREATE_PEOPLE_NAME, CREATE_TIME, 
+    UPDATE_PEOPLE_ID, UPDATE_PEOPLE_NAME, UPDATE_TIME, DEL, DEL_PEOPLE_ID, DEL_PEOPLE_NAME, 
+    DEL_TIME, REMARK, HTBH
+  </sql>
+  <update id="updateBatch" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.ACCEPTANCE_ADVANCE_APPLY_ML
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="GSDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.gsdm,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="KJND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.kjnd,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="DJBH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.djbh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="XMBH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.xmbh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="XMMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.xmmc,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="CGFABH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.cgfabh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="CGFAMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.cgfamc,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="HTJE = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.htje,jdbcType=DECIMAL}
+        </foreach>
+      </trim>
+      <trim prefix="HTJE_JEDX = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.htjeJedx,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="IS_ENCRYPTION_DOG = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.isEncryptionDog,jdbcType=CHAR}
+        </foreach>
+      </trim>
+      <trim prefix="SHZT = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.shzt,jdbcType=DECIMAL}
+        </foreach>
+      </trim>
+      <trim prefix="TBRDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.tbrdm,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="TBRMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.tbrmc,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="TBND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.tbnd,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="TBBMDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.tbbmdm,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="TBBMMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.tbbmmc,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="SSRID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.ssrid,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="SSRMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.ssrmc,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="SSRQ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.ssrq,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="FLOW_CODE = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.flowCode,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="CURRENT_SHJD = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.currentShjd,jdbcType=DECIMAL}
+        </foreach>
+      </trim>
+      <trim prefix="NEXT_SHJD = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.nextShjd,jdbcType=DECIMAL}
+        </foreach>
+      </trim>
+      <trim prefix="SHRID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.shrid,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="SHRMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.shrmc,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="SHRQ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.shrq,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.createPeopleId,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.createPeopleName,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.createTime,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.updatePeopleId,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.updatePeopleName,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.updateTime,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="DEL = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.del,jdbcType=CHAR}
+        </foreach>
+      </trim>
+      <trim prefix="DEL_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.delPeopleId,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="DEL_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.delPeopleName,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="DEL_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.delTime,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="REMARK = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.remark,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="HTBH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.htbh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <update id="updateBatchSelective" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.ACCEPTANCE_ADVANCE_APPLY_ML
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="GSDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.gsdm != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.gsdm,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="KJND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.kjnd != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.kjnd,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DJBH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.djbh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.djbh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="XMBH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.xmbh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.xmbh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="XMMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.xmmc != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.xmmc,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CGFABH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.cgfabh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.cgfabh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CGFAMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.cgfamc != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.cgfamc,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="HTJE = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.htje != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.htje,jdbcType=DECIMAL}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="HTJE_JEDX = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.htjeJedx != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.htjeJedx,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="IS_ENCRYPTION_DOG = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.isEncryptionDog != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.isEncryptionDog,jdbcType=CHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="SHZT = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.shzt != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.shzt,jdbcType=DECIMAL}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="TBRDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.tbrdm != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.tbrdm,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="TBRMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.tbrmc != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.tbrmc,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="TBND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.tbnd != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.tbnd,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="TBBMDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.tbbmdm != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.tbbmdm,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="TBBMMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.tbbmmc != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.tbbmmc,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="SSRID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.ssrid != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.ssrid,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="SSRMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.ssrmc != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.ssrmc,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="SSRQ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.ssrq != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.ssrq,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="FLOW_CODE = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.flowCode != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.flowCode,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CURRENT_SHJD = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.currentShjd != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.currentShjd,jdbcType=DECIMAL}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="NEXT_SHJD = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.nextShjd != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.nextShjd,jdbcType=DECIMAL}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="SHRID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.shrid != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.shrid,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="SHRMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.shrmc != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.shrmc,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="SHRQ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.shrq != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.shrq,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.createPeopleId != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.createPeopleId,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.createPeopleName != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.createPeopleName,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.createTime != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.createTime,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.updatePeopleId != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.updatePeopleId,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.updatePeopleName != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.updatePeopleName,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.updateTime != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.updateTime,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DEL = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.del != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.del,jdbcType=CHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DEL_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.delPeopleId != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.delPeopleId,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DEL_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.delPeopleName != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.delPeopleName,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DEL_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.delTime != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.delTime,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="REMARK = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.remark != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.remark,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="HTBH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.htbh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.htbh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <insert id="batchInsert">
+    <!--@mbg.generated-->
+    insert all 
+    <foreach collection="list" item="item">
+      into JSXMK.ACCEPTANCE_ADVANCE_APPLY_ML
+      (ID, GSDM, KJND, DJBH, XMBH, XMMC, CGFABH, CGFAMC, HTJE, HTJE_JEDX, IS_ENCRYPTION_DOG, 
+        SHZT, TBRDM, TBRMC, TBND, TBBMDM, TBBMMC, SSRID, SSRMC, SSRQ, FLOW_CODE, CURRENT_SHJD, 
+        NEXT_SHJD, SHRID, SHRMC, SHRQ, CREATE_PEOPLE_ID, CREATE_PEOPLE_NAME, CREATE_TIME, 
+        UPDATE_PEOPLE_ID, UPDATE_PEOPLE_NAME, UPDATE_TIME, DEL, DEL_PEOPLE_ID, DEL_PEOPLE_NAME, 
+        DEL_TIME, REMARK, HTBH)
+      values
+      (#{item.id,jdbcType=DECIMAL}, #{item.gsdm,jdbcType=VARCHAR}, #{item.kjnd,jdbcType=VARCHAR}, 
+        #{item.djbh,jdbcType=VARCHAR}, #{item.xmbh,jdbcType=VARCHAR}, #{item.xmmc,jdbcType=VARCHAR}, 
+        #{item.cgfabh,jdbcType=VARCHAR}, #{item.cgfamc,jdbcType=VARCHAR}, #{item.htje,jdbcType=DECIMAL}, 
+        #{item.htjeJedx,jdbcType=VARCHAR}, #{item.isEncryptionDog,jdbcType=CHAR}, #{item.shzt,jdbcType=DECIMAL}, 
+        #{item.tbrdm,jdbcType=VARCHAR}, #{item.tbrmc,jdbcType=VARCHAR}, #{item.tbnd,jdbcType=VARCHAR}, 
+        #{item.tbbmdm,jdbcType=VARCHAR}, #{item.tbbmmc,jdbcType=VARCHAR}, #{item.ssrid,jdbcType=VARCHAR}, 
+        #{item.ssrmc,jdbcType=VARCHAR}, #{item.ssrq,jdbcType=TIMESTAMP}, #{item.flowCode,jdbcType=VARCHAR}, 
+        #{item.currentShjd,jdbcType=DECIMAL}, #{item.nextShjd,jdbcType=DECIMAL}, #{item.shrid,jdbcType=VARCHAR}, 
+        #{item.shrmc,jdbcType=VARCHAR}, #{item.shrq,jdbcType=TIMESTAMP}, #{item.createPeopleId,jdbcType=VARCHAR}, 
+        #{item.createPeopleName,jdbcType=VARCHAR}, #{item.createTime,jdbcType=TIMESTAMP}, 
+        #{item.updatePeopleId,jdbcType=VARCHAR}, #{item.updatePeopleName,jdbcType=VARCHAR}, 
+        #{item.updateTime,jdbcType=TIMESTAMP}, #{item.del,jdbcType=CHAR}, #{item.delPeopleId,jdbcType=VARCHAR}, 
+        #{item.delPeopleName,jdbcType=VARCHAR}, #{item.delTime,jdbcType=TIMESTAMP}, #{item.remark,jdbcType=VARCHAR}, 
+        #{item.htbh,jdbcType=VARCHAR})
+    </foreach>
+    select 1 from dual
+  </insert>
+
+  <select id="validAuditNode" resultType="java.lang.Boolean">
+    select case when count(distinct ml.DJBH) = 1 then 1 else 0 end
+    from JSXMK.ACCEPTANCE_APPLY_ML  ml
+    left join PUBBMXX  sbbm ON ml.gsdm = sbbm.gsdm and ml.kjnd = sbbm.kjnd and ml.TBBMDM = sbbm.bmdm
+    left join pubzyxx  sbzy ON sbbm.gsdm = sbzy.gsdm and sbbm.kjnd = sbzy.kjnd and sbbm.fzrdm = sbzy.zydm
+    where ml.gsdm = #{gsdm} and ml.kjnd = #{kjnd} and ml.DJBH = #{mlid}
+    <if test="con != null and con != ''">
+      and (${con})
+    </if>
+  </select>
+
+  <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
+    select top(1) shrdm, shrmc
+    from (
+    ${con}
+    ) a
+    where gsdm = #{gsdm}
+    and kjnd = #{kjnd}
+    and XMBH = #{mlid}
+  </select>
+
+  <select id="queryCheckBill" resultType="com.gg.grp.acceptance.vo.CheckAcceptanceBillVO">
+    select * from(
+    select
+    a.DJBH as billNo,
+    flow.NODE_NAME as nodeName,
+    a.REMARK as remark,
+    a.TBRDM as proposerId,
+    a.TBRMC as proposer,
+    a.CREATE_TIME as sbsj,
+    --         a.na as billName,
+    count(a.DJBH) over() AS total,
+    (#{rn} + row_number() over(order by a.DJBH)) AS rn,
+    a.XMBH as xmbh,
+    a.XMMC,
+    a.HTJE,
+    a.CGFABH,
+    a.CGFAMC,
+    a.HTJE as money,
+    a.SHZT as status,
+    (case when a.SHRQ is null then a.SSRQ else a.SHRQ end) AS fqsj,
+    (case when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
+    else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
+    wf.FLOWNAME as flowName,
+    (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
+    from ACCEPTANCE_ADVANCE_APPLY_ML a
+    right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+    left join PUBWORKFLOW wf on flow.GSDM = wf.GSDM and flow.KJND = wf.KJND and flow.FLOWCODE = wf.FLOWCODE
+    where a.DEL = 0
+    AND a.shzt in (2,3)
+    AND flow.ISAUDIT = 0
+    AND a.GSDM = #{gsdm}
+    <!--        AND a.KJND = #{kjnd}-->
+    AND INSTR(flow.shr, #{proposer}) > 0
+    AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
+    <if test="p.billNo != null and p.billNo != ''">
+      and a.DJBH = #{p.billNo}
+    </if>
+    <if test="p.status != null and p.status != ''">
+      and a.SHZT  = #{p.status}
+    </if>
+    <if test="p.startTime != null ">
+      and a.CREATE_TIME &gt;= #{p.startTime}
+    </if>
+    <if test="p.endTime != null ">
+      and a.CREATE_TIME &lt;= #{p.endTime}
+    </if>
+    order by a.DJBH desc
+    )
+    WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+    AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+  </select>
+
+  <select id="queryCheckedBill" resultType="com.gg.grp.acceptance.vo.CheckAcceptanceBillVO">
+    select * from
+    (  SELECT
+    a.DJBH as billNo,
+    aud.NODENAME as nodeName,
+    a.REMARK as remark,
+    a.TBRDM as proposerId,
+    a.TBRMC as proposer,
+    a.CREATE_TIME as sbsj,
+    aud.SERVDATETIME as fqsj,
+    --         a.DJMC as billName,
+    a.XMMC,
+    a.HTJE,
+    a.CGFABH,
+    a.CGFAMC,
+    a.HTJE as money,
+    a.SHZT as status,
+    a.XMBH as xmbh,
+    count(a.DJBH) over() AS total,
+    (#{rn} + row_number() over(order by a.DJBH)) AS rn,
+    (case
+    when flow.specificCheckPerson is null
+    OR flow.specificCheckPerson = '' then flow.SHRMC
+    else trim(both ','
+    FROM
+    replace(','|| flow.SHRMC || ',' ,
+    ',' || flow.specificCheckPerson ||',',
+    ',' ))
+    end) AS shrList,
+    wf.FLOWNAME as flowName,
+    (case
+    when flow.audit_aft_flag = '-1' then 1
+    else 0
+    end) AS whetherEnd
+    FROM
+    PUBAUDITLOG AUD
+    LEFT JOIN ACCEPTANCE_ADVANCE_APPLY_ML a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND  AND AUD.BILLID = a.DJBH
+    left JOIN PUB_OBJ_FLOW flow ON a.kjnd = flow.KJND  AND a.GSDM = flow.GSDM AND a.DJBH = flow.DJH AND a.NEXT_SHJD = flow.AUDIT_FLAG
+    LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
+    WHERE AUD.gsdm = #{gsdm}
+    <!--        AND  AUD.kjnd = #{kjnd}-->
+    AND  AUD.AUDITORID = #{proposer}
+    AND  AUD.NODESEQ != '-9'
+    AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
+    AND a.DEL = 0
+    <if test="p.startTime != null ">
+      and AUD.SERVDATETIME &gt;= #{p.startTime}
+    </if>
+    <if test="p.endTime != null ">
+      and AUD.SERVDATETIME &lt;= #{p.endTime}
+    </if>
+    <if test="p.billNo != null and p.billNo != ''">
+      and a.DJBH = #{p.billNo}
+    </if>
+    ORDER BY ADATETIME DESC
+    )
+    WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+    AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+  </select>
+  <select id="queryMyApplications" resultType="com.gg.grp.acceptance.vo.CheckAcceptanceBillVO">
+    SELECT * from(
+    SELECT
+    a.DJBH as billNo,
+    a.REMARK as remark,
+    a.TBRDM as proposerId,
+    a.TBRMC as proposer,
+    flow.NODE_NAME AS nodeName ,
+    p.FLOWNAME as flowName,
+    (case when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
+    else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
+    a.CREATE_TIME AS fqsj,
+    a.CREATE_TIME as sbsj,
+    count(a.DJBH) over() AS total,
+    (#{rn} + row_number() over(order by a.DJBH)) AS rn,
+    a.XMBH as xmbh,
+    a.XMMC,
+    a.HTJE,
+    a.CGFABH,
+    a.CGFAMC,
+    a.HTJE as money,
+    a.SHZT as status
+    FROM  ACCEPTANCE_ADVANCE_APPLY_ML a
+    LEFT JOIN PUBWORKFLOW p ON  a.FLOW_CODE = p.FLOWCODE and a.KJND = p.KJND
+    LEFT JOIN PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+    WHERE
+    a.DEL = 0
+    AND a.GSDM = #{ gsdm }
+    <!--        AND a.KJND = #{ kjnd }-->
+    AND a.CREATE_PEOPLE_ID= #{proposer}
+    <if test="p.billNo != null and p.billNo != ''">
+      and a.DJBH = #{p.billNo}
+    </if>
+    <if test="p.status != null and p.status != ''">
+      and a.SHZT  = #{p.status}
+    </if>
+    <if test="p.startTime != null ">
+      and a.CREATE_TIME &gt;= #{p.startTime}
+    </if>
+    <if test="p.endTime != null ">
+      and a.CREATE_TIME &lt;= #{p.endTime}
+    </if>
+    order by a.DJBH desc
+    )
+    WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+    AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+  </select>
+
+
+</mapper>

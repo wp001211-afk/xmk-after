@@ -20,7 +20,7 @@ import java.util.List;
 * @Entity com.gg.grp.acceptance.model.AcceptanceApplyDTO
 */
 public interface AcceptanceApplyEntityMapper extends BaseMapper<AcceptanceApplyEntity> {
-
+    List<AcceptanceApplyVO> queryDyysApplyList(@Param("param") SubscribeQryParam dto,@Param("gsdm") String currCorpCode);
     List<AcceptanceApplyVO> queryDysApplyList(@Param("param") SubscribeQryParam dto,@Param("gsdm") String currCorpCode);
 
     /**

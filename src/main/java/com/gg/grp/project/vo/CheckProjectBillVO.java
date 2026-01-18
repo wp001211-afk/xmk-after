@@ -25,6 +25,11 @@ public class CheckProjectBillVO {
     private String billNo;
 
     /**
+     * 项目编号
+     */
+    private String xmbh;
+
+    /**
      * 节点名称
      */
     private String nodeName;

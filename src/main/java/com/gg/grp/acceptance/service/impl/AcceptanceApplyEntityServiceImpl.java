@@ -68,6 +68,45 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
     private CommonAuditMapper commonAuditMapper;
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
+
+    @Override
+    public PageInfo<AcceptanceApplyVO> queryDyysApplyList(SubscribeQryParam dto) {
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List<AcceptanceApplyVO> list = baseMapper.queryDyysApplyList(dto, LoginInfo.getCurrCorpCode());
+        list.forEach(item -> {
+            if ("1".equals(item.getIsEncryptionDog())){
+                item.setIsEncryptionDog("是");
+            }
+            if ("0".equals(item.getIsEncryptionDog())){
+                item.setIsEncryptionDog("否");
+            }
+            if (StringUtils.isNotBlank(item.getDjbh()) && item.getShzt() != null) {
+                switch (item.getShzt()) {
+                    case 1:
+                        item.setApplyState("已申请，待提交");
+                        break;
+                    case 2:
+                        item.setApplyState("已申请，待审核");
+                        break;
+                    case 3:
+                        item.setApplyState("已申请，审核中");
+                        break;
+                    case 4:
+                        item.setApplyState("申请完成");
+                        break;
+                    case 5:
+                        item.setApplyState("已申请，审核退回");
+                        break;
+                    default:
+                        item.setApplyState("未申请");
+                        break;
+                }
+            } else {
+                item.setApplyState("未申请");
+            }
+        });
+        return new PageInfo<>(list);
+    }
     @Override
     public PageInfo<AcceptanceApplyVO> queryDysApplyList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
@@ -130,7 +169,7 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
             AcceptanceApplyEntity  entity = acceptanceApplyEDMapStruct.toEntity(acceptanceApplyDTO);
             entity.setId(null);
             boolean saved = save(entity);
-            UpdateAttachmentRelUtils.updateRel(BillnoType.AAB, djbh);
+//            UpdateAttachmentRelUtils.updateRel(BillnoType.AAB, djbh);
             if (saved) {
                 return findByDjbh( djbh);
             } else {

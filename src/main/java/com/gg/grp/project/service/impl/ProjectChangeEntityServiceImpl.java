@@ -117,16 +117,26 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
 
     @Override
     public ProjectChangeDTO update(ProjectChangeDTO projectChangeDTO) {
-        LambdaUpdateWrapper<ProjectChangeEntity> wrapper = new LambdaUpdateWrapper<>();
+        LambdaQueryWrapper<ProjectChangeEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ProjectChangeEntity::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(ProjectChangeEntity::getDel, false)
-                .eq(ProjectChangeEntity::getDjbh, projectChangeDTO.getDjbh())
-                .set(ProjectChangeEntity::getXdzt, 1)
-                .set(ProjectChangeEntity::getZjjhysAfter, projectChangeDTO.getZjjhysAfter())
-                .set(ProjectChangeEntity::getUpdatePeopleId, LoginInfo.getCurrEmployeeCode())
-                .set(ProjectChangeEntity::getUpdatePeopleName, LoginInfo.getCurrEmployeeName());
-        update(wrapper);
+                .eq(ProjectChangeEntity::getDjbh, projectChangeDTO.getDjbh());
+        ProjectChangeEntity changeEntity = getOne(wrapper);
+        if (changeEntity != null && changeEntity.getTbrdm() !=null){
+            changeEntity.setXdzt(1);
+            changeEntity.setZjjhysAfter( projectChangeDTO.getZjjhysAfter());
+            changeEntity.setUpdatePeopleId( LoginInfo.getCurrEmployeeCode());
+            changeEntity.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
+        }else if (changeEntity.getTbrdm() == null || changeEntity.getTbrdm().isEmpty()) {
+            changeEntity.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
+            changeEntity.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
+            changeEntity.setCreateTime(LocalDateTime.now());
+            changeEntity.setTbrdm(LoginInfo.getCurrEmployeeCode());
+            changeEntity.setTbrmc(LoginInfo.getCurrEmployeeName());
+            changeEntity.setTbbmdm(LoginInfo.getCurrDeptCode());
+            changeEntity.setTbbmmc(LoginInfo.getCurrDeptName());
+        }
+        update(changeEntity, wrapper);
         return selectByDjbh(projectChangeDTO.getDjbh());
     }
 
@@ -165,13 +175,13 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         projectChangeDTO.setZjjhysBefore(lzglXmxxDTO.getXmys());
         projectChangeDTO.setGsdm(LoginInfo.getCurrCorpCode());
         projectChangeDTO.setKjnd(LoginInfo.getCurrAccountantYear());
-        projectChangeDTO.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
-        projectChangeDTO.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
-        projectChangeDTO.setCreateTime(LocalDateTime.now());
-        projectChangeDTO.setTbrdm(LoginInfo.getCurrEmployeeCode());
-        projectChangeDTO.setTbrmc(LoginInfo.getCurrEmployeeName());
-        projectChangeDTO.setTbbmdm(LoginInfo.getCurrDeptCode());
-        projectChangeDTO.setTbbmmc(LoginInfo.getCurrDeptName());
+//        projectChangeDTO.setCreatePeopleId(LoginInfo.getCurrEmployeeCode());
+//        projectChangeDTO.setCreatePeopleName(LoginInfo.getCurrEmployeeName());
+//        projectChangeDTO.setCreateTime(LocalDateTime.now());
+//        projectChangeDTO.setTbrdm(LoginInfo.getCurrEmployeeCode());
+//        projectChangeDTO.setTbrmc(LoginInfo.getCurrEmployeeName());
+//        projectChangeDTO.setTbbmdm(LoginInfo.getCurrDeptCode());
+//        projectChangeDTO.setTbbmmc(LoginInfo.getCurrDeptName());
         projectChangeDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
         projectChangeDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
         save(projectChangeDTO);

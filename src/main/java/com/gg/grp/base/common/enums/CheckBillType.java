@@ -27,6 +27,7 @@ public enum CheckBillType {
     ZBD(402, "ZBD", "ZBD", "项目招标单"),
     KBD(403, "KBD", "KBD", "项目招标单"),
     CRB(502, "CRB", "CRB", "合同备案单"),
+    YYS(700, "YYS", "YYS", "项目预验收申请单"),
     AAB(701, "AAB", "AAB", "项目验收申请单"),
     PAB(702, "PAB", "PAB", "项目验收单"),
     //TODO 这里是为了查询我的申请和待发起添加的单据类型
@@ -58,13 +59,13 @@ public enum CheckBillType {
      * @param code 代码
      * @return BillnoType模型
      */
-    public static BillnoType findByCode(Integer code) {
-        return Stream.of(BillnoType.values())
+    public static CheckBillType findByCode(Integer code) {
+        return Stream.of(CheckBillType.values())
                 .filter(item -> code.equals(item.getCode())).findFirst()
                 .orElseThrow(() -> new RuntimeException("未找到代码:" + code + "请联系管理员"));
     }
-    public static BillnoType getByCode(String code){
-        return Arrays.stream(BillnoType.values()).filter(item -> code.equals(item.getCode().toString()))
+    public static CheckBillType getByCode(String code){
+        return Arrays.stream(CheckBillType.values()).filter(item -> code.equals(item.getCode().toString()))
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("未找到代码:" + code + "请联系管理员"));
     }
@@ -75,14 +76,14 @@ public enum CheckBillType {
      * @param code 代码
      * @return BillnoType模型
      */
-    public static BillnoType findByCode(String code) {
-        return Stream.of(BillnoType.values())
+    public static CheckBillType findByCode(String code) {
+        return Stream.of(CheckBillType.values())
                 .filter(item -> code.equals(String.valueOf(item.getCode()))).findFirst()
                 .orElseThrow(() -> new RuntimeException("未找到代码:" + code + "请联系管理员"));
     }
 
-    public static BillnoType findByBillType(String billType) {
-        return Stream.of(BillnoType.values())
+    public static CheckBillType findByBillType(String billType) {
+        return Stream.of(CheckBillType.values())
                 .filter(item -> billType.equals(item.getBillType())).findFirst()
                 .orElseThrow(() -> new RuntimeException("未找到单据:" + billType + "请联系管理员"));
     }

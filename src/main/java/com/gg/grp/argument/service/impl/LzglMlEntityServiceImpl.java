@@ -36,6 +36,7 @@ import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.service.PubObjFlowEntityService;
 import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.event.model.BillOneToManyEvent;
+import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.project.service.ProjectChangeEntityService;
 import com.gg.grp.project.service.ProjectFileChangeEntityService;
@@ -319,10 +320,11 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                     if (shzt == 4) {
                         List<LzglXmxxDTO> xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
                         xmxxDTOS.forEach(xmxx -> {
-                            if("建议实施".equals(xmxx.getLzjg())){
+                            PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmxx.getXmbh());
+                            if("建议实施".equals(xmxx.getLzjg()) && xmxxDTO.getSfjslz() && xmxxDTO.getSfkxxlz()){
                                 pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),4);
                             }
-                            if ("建议修订后实施".equals(xmxx.getLzjg())){
+                            if ("建议修订后实施".equals(xmxx.getLzjg()) && (xmxxDTO.getSfjslz() && xmxxDTO.getSfkxxlz())){
                                 pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),3);
                                 List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), xmxx.getXmbh(), null,null);
                                 projectFileChangeEntityService.insertList(attachmentVOS,null);

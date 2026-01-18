@@ -52,40 +52,109 @@
         CREATE_PEOPLE_ID,CRRETE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,UPDATE_PEOPLE_NAME,
         UPDATE_TIME,DEL,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME
     </sql>
-    <select id="queryDysApplyList" resultType="com.gg.grp.acceptance.vo.AcceptanceApplyVO">
+
+    <select id="queryDyysApplyList" resultType="com.gg.grp.acceptance.vo.AcceptanceApplyVO">
         SELECT
-            contract.CGFABH,
-            contract.CGFAMC,
-            contract.CGLXDM,
-            contract.CGLXMC,
-            contruction.XMBH,
-            contruction.XMMC,
-            cpg.HTJE,
-            cpg.HTBH,
-            cpg.HTSM,
-            aam.ID,
-            aam.DJBH,
-            aam.HTJE_JEDX,
-            aam.IS_ENCRYPTION_DOG,
-            aam.SHZT,
-            aam.SHZT AS state,
-            apm.DJBH AS xmysDjbh,
-            apm.id AS xmysId,
-            apm.SHZT AS  xmysShzt,
-            apm.SHZT AS  xmysState
+        contract.CGFABH,
+        contract.CGFAMC,
+        contract.CGLXDM,
+        contract.CGLXMC,
+        contruction.XMBH,
+        contruction.XMMC,
+        cpg.HTJE,
+        cpg.HTBH,
+        cpg.HTSM,
+        aam.ID,
+        aam.DJBH,
+        aam.HTJE_JEDX,
+        aam.IS_ENCRYPTION_DOG,
+        aam.SHZT,
+        aam.SHZT AS state
+<!--        apm.DJBH AS xmysDjbh,-->
+<!--        apm.id AS xmysId,-->
+<!--        apm.SHZT AS  xmysShzt,-->
+<!--        apm.SHZT AS  xmysState-->
         FROM
-            CONSTRUCTION_PROJECT_ML contruction
-            LEFT JOIN CONTRACT_PROJECT_ML contract ON contruction.xmbh = contract.XMBH
-            LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON contract.DJBH = cpg.DJBH
-            LEFT JOIN ACCEPTANCE_APPLY_ML aam ON aam.HTBH = cpg.HTBH
-            LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.HTBH = apm.HTBH
+        CONSTRUCTION_PROJECT_ML contruction
+        LEFT JOIN CONTRACT_PROJECT_ML contract ON contruction.xmbh = contract.XMBH
+        LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON contract.DJBH = cpg.DJBH
+        LEFT JOIN ACCEPTANCE_ADVANCE_APPLY_ML aam ON aam.HTBH = cpg.HTBH
+<!--        LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.HTBH = apm.HTBH-->
         WHERE
-            contruction.SHZT = 2 AND  contract.GSDM = #{gsdm}
+        contruction.SHZT = 2 AND  contract.GSDM = #{gsdm}
         <if test="param.condition != null and param.condition != ''">
             AND (contruction.XMBH like '%' || #{param.condition} || '%' or contruction.XMMC LIKE '%' || #{param.condition} || '%')
         </if>
         <if test="param.kjnd != null and param.kjnd != ''">
             AND contruction.KJND = #{param.kjnd}
+        </if>
+    </select>
+    <select id="queryDysApplyList" resultType="com.gg.grp.acceptance.vo.AcceptanceApplyVO">
+<!--        SELECT-->
+<!--            contract.CGFABH,-->
+<!--            contract.CGFAMC,-->
+<!--            contract.CGLXDM,-->
+<!--            contract.CGLXMC,-->
+<!--            contruction.XMBH,-->
+<!--            contruction.XMMC,-->
+<!--            cpg.HTJE,-->
+<!--            cpg.HTBH,-->
+<!--            cpg.HTSM,-->
+<!--            aam.ID,-->
+<!--            aam.DJBH,-->
+<!--            aam.HTJE_JEDX,-->
+<!--            aam.IS_ENCRYPTION_DOG,-->
+<!--            aam.SHZT,-->
+<!--            aam.SHZT AS state,-->
+<!--            apm.DJBH AS xmysDjbh,-->
+<!--            apm.id AS xmysId,-->
+<!--            apm.SHZT AS  xmysShzt,-->
+<!--            apm.SHZT AS  xmysState-->
+<!--        FROM-->
+<!--            CONSTRUCTION_PROJECT_ML contruction-->
+<!--            LEFT JOIN CONTRACT_PROJECT_ML contract ON contruction.xmbh = contract.XMBH-->
+<!--            LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON contract.DJBH = cpg.DJBH-->
+<!--            LEFT JOIN ACCEPTANCE_APPLY_ML aam ON aam.HTBH = cpg.HTBH-->
+<!--            LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.HTBH = apm.HTBH-->
+<!--        WHERE-->
+<!--            contruction.SHZT = 2 AND  contract.GSDM = #{gsdm}-->
+<!--        <if test="param.condition != null and param.condition != ''">-->
+<!--            AND (contruction.XMBH like '%' || #{param.condition} || '%' or contruction.XMMC LIKE '%' || #{param.condition} || '%')-->
+<!--        </if>-->
+<!--        <if test="param.kjnd != null and param.kjnd != ''">-->
+<!--            AND contruction.KJND = #{param.kjnd}-->
+<!--        </if>-->
+
+        SELECT
+        contract.CGLXDM,
+        contract.CGLXMC,
+        aaam.CGFABH,
+        aaam.CGFAMC,
+        aaam.HTJE,
+        aaam.htbh,
+        aaam.xmbh,
+        aaam.XMMC,
+        aaam.IS_ENCRYPTION_DOG,
+        aaam.HTJE_JEDX,
+        aam.ID,-->
+        aam.DJBH,
+        aam.SHZT,
+        aam.SHZT AS state
+        FROM
+        CONTRACT_PROJECT_ML contract
+        LEFT JOIN
+        ACCEPTANCE_ADVANCE_APPLY_ML  aaam
+        ON aaam.xmbh = contract.XMBH
+        LEFT JOIN
+        ACCEPTANCE_APPLY_ML aam
+        ON aam.XMBH = contract.XMBH
+        WHERE
+        aaam.SHZT = 4 AND aaam.GSDM = #{gsdm}
+        <if test="param.condition != null and param.condition != ''">
+            AND( aaam.XMBH like '%' || #{param.condition} || '%' or aaam.XMMC like '%' || #{param.condition} || '%')
+        </if>
+        <if test="param.kjnd != null and param.kjnd != ''">
+            AND aaam.KJND = #{param.kjnd}
         </if>
     </select>
 

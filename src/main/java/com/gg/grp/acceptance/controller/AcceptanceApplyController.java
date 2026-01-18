@@ -37,6 +37,13 @@ public class AcceptanceApplyController {
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
 
+    @Operation(summary = "分页查询待预验收申请项目列表")
+    @PostMapping("/queryDyysApplyList")
+    public Result<PageInfo<AcceptanceApplyVO>> queryDyysApplyList(@RequestBody SubscribeQryParam dto) {
+        PageInfo<AcceptanceApplyVO> page = acceptanceApplyEntityService.queryDyysApplyList(dto);
+        return Result.success(page);
+    }
+
     @Operation(summary = "分页查询待验收申请项目列表")
     @PostMapping("/queryDysApplyList")
     public Result<PageInfo<AcceptanceApplyVO>> queryDysApplyList(@RequestBody SubscribeQryParam dto) {

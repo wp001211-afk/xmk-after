@@ -24,7 +24,7 @@
             <result property="createTime" column="CREATE_TIME" />
             <result property="updatePeopleId" column="UPDATE_PEOPLE_ID" />
             <result property="updatePeopleName" column="UPDATE_PEOPLE_NAME" />
-            <result property="updatePeopleTime" column="UPDATE_PEOPLE_TIME" />
+            <result property="updateTime" column="UPDATE_PEOPLE_TIME" />
             <result property="del" column="DEL" />
             <result property="delPeopleId" column="DEL_PEOPLE_ID" />
             <result property="delPeopleName" column="DEL_PEOPLE_NAME" />

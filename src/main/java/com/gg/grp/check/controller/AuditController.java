@@ -163,7 +163,7 @@ public class AuditController {
         if (param.getBillType() != null) {
             CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
             List<CheckBillVO> customs = billMet.queryCheckBill(param);
-            total = !customs.isEmpty() ? customs.size() : 0;
+            total = !customs.isEmpty() ? customs.get(0).getTotal() : 0;
             PageInfo<CheckBillVO> pageInfo = new PageInfo<>(customs);
             pageInfo.setTotal(total);
             return Result.success(pageInfo);
@@ -204,7 +204,7 @@ public class AuditController {
         if (param.getBillType() != null) {
             CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
             List<CheckBillVO> customs = billMet.queryCheckedBill(param);
-            total = !customs.isEmpty() ? customs.size() : 0;
+            total = !customs.isEmpty() ? customs.get(0).getTotal()  : 0;
             PageInfo<CheckBillVO> pageInfo = new PageInfo<>(customs);
             pageInfo.setTotal(total);
             return Result.success(pageInfo);
@@ -248,7 +248,7 @@ public class AuditController {
         if (param.getBillType() != null) {
             CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
             List<CheckBillVO> customs = billMet.queryMyApplications(param);
-            total = !customs.isEmpty() ? customs.size() : 0;
+            total = !customs.isEmpty() ? customs.get(0).getTotal()  : 0;
             PageInfo<CheckBillVO> pageInfo = new PageInfo<>(customs);
             pageInfo.setTotal(total);
             return Result.success(pageInfo);
@@ -289,7 +289,7 @@ public class AuditController {
         if (param.getBillType() != null) {
             CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
             List<CheckBillVO> customs = billMet.queryMyPendingTasks(param);
-            total = !customs.isEmpty() ? customs.size() : 0;
+            total = !customs.isEmpty() ? customs.get(0).getTotal() : 0;
             PageInfo<CheckBillVO> pageInfo = new PageInfo<>(customs);
             pageInfo.setTotal(total);
             return Result.success(pageInfo);

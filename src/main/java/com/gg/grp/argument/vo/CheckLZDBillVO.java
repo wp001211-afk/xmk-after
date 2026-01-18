@@ -23,6 +23,8 @@ public class CheckLZDBillVO {
      * 单据编号
      */
     private String billNo;
+
+    private String xmbh;
     /**
      * 节点名称
      */

@@ -440,6 +440,7 @@
         select * from(
             select
             a.XMBH as billNo,
+            a.XMBH,
             flow.NODE_NAME as nodeName,
             a.REMARK as remark,
             a.TBRDM as proposerId,
@@ -494,6 +495,7 @@
         select * from
         (  SELECT
                 a.XMBH as billNo,
+                a.XMBH,
                 aud.NODENAME as nodeName,
                 a.REMARK as remark,
                 a.TBRDM as proposerId,
@@ -604,6 +606,7 @@
         select * from(
         SELECT
             a.XMBH AS billNo,
+            a.XMBH,
             a.REMARK AS remark,
             a.TBRDM AS proposerId,
             a.TBRMC AS proposer,

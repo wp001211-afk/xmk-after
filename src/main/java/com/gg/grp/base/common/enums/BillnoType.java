@@ -46,10 +46,11 @@ public enum BillnoType {
     /**
      * * 中标信息录入
      */
-    KBD(403, "KBD", "KBD", "项目招标单", "kbd-01"),
+    KBD(403, "KBD", "KBD", "项目开标单", "kbd-01"),
     CPB(501, "CPB", "CPB", "合同项目单", "cpb-01"),
     CRB(502, "CRB", "CRB", "合同备案单", "crb-01"),
     CPD(601, "CPD", "CPD", "建设项目单", "cpd-01"),
+    YYS(700, "YYS", "YYS", "项目预验收申请单", "yys-01"),
     AAB(701, "AAB", "AAB", "项目验收申请单", "aab-01"),
     PAB(702, "PAB", "PAB", "项目验收单", "pab-01"),
     PPB(801, "PPB", "PPB", "项目支付单", "ppb-01"),

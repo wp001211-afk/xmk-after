@@ -112,18 +112,20 @@ public  class ProjectTemplateServiceImpl extends ServiceImpl<ProjectTemplateMapp
             //构建vo
             projectTemplateVOS.forEach(projectTemplateVO->{
                 List<AttachmentVO> fileList = fileMap.get(String.valueOf(projectTemplateVO.getId()));
-                fileList.forEach(item-> {
-                    if (PROJECT_SBS_LEVELTWOTYPE.equals(item.getLevelTwoType())) {
-                        TemplateFileVO fileVO = BeanUtil.copyProperties(item, TemplateFileVO.class);
-                        projectTemplateVO.setApplicationTemplate(fileVO);
-                    } else if (PROJECT_CGFA_LEVELTWOTYPE.equals(item.getLevelTwoType())) {
-                        TemplateFileVO fileVO = BeanUtil.copyProperties(item, TemplateFileVO.class);
-                        projectTemplateVO.setPurchaseTemplate(fileVO);
-                    } else if (PROJECT_JSFA_LEVELTWOTYPE.equals(item.getLevelTwoType())) {
-                        TemplateFileVO fileVO = BeanUtil.copyProperties(item, TemplateFileVO.class);
-                        projectTemplateVO.setConstructionTemplate(fileVO);
-                    }
-                });
+                if (fileList != null && !fileList.isEmpty()) {
+                    fileList.forEach(item-> {
+                        if (PROJECT_SBS_LEVELTWOTYPE.equals(item.getLevelTwoType())) {
+                            TemplateFileVO fileVO = BeanUtil.copyProperties(item, TemplateFileVO.class);
+                            projectTemplateVO.setApplicationTemplate(fileVO);
+                        } else if (PROJECT_CGFA_LEVELTWOTYPE.equals(item.getLevelTwoType())) {
+                            TemplateFileVO fileVO = BeanUtil.copyProperties(item, TemplateFileVO.class);
+                            projectTemplateVO.setPurchaseTemplate(fileVO);
+                        } else if (PROJECT_JSFA_LEVELTWOTYPE.equals(item.getLevelTwoType())) {
+                            TemplateFileVO fileVO = BeanUtil.copyProperties(item, TemplateFileVO.class);
+                            projectTemplateVO.setConstructionTemplate(fileVO);
+                        }
+                    });
+                }
             });
         }
 

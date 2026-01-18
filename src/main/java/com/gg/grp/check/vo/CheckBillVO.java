@@ -32,6 +32,13 @@ public class CheckBillVO {
     private String billNo;
 
     /**
+     * 项目编号
+     */
+    @JSONField(name = "xmbh")
+    @Schema(description = "项目编号")
+    private String xmbh;
+
+    /**
      * 节点名称
      */
     @JSONField(name = "nodeName")

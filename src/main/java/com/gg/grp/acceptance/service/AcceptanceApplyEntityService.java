@@ -15,6 +15,7 @@ import com.github.pagehelper.PageInfo;
 */
 public interface AcceptanceApplyEntityService extends IService<AcceptanceApplyEntity> {
 
+    PageInfo<AcceptanceApplyVO> queryDyysApplyList(SubscribeQryParam dto);
     PageInfo<AcceptanceApplyVO> queryDysApplyList(SubscribeQryParam dto);
 
     AcceptanceApplyDTO saveOne(AcceptanceApplyDTO acceptanceApplyDTO, String djbh);
