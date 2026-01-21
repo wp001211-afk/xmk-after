@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -199,6 +200,24 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
     }
 
     /**
+     * 根据专项主表ID查询类型列表
+     *
+     * @param specialProjectIds 专项主表ID
+     * @return 类型列表
+     */
+    @Override
+    public List<PmsSpecialProjectTypeVO> selectBySpecialProjectIds(List<String> specialProjectIds) {
+        LambdaQueryWrapper<PmsSpecialProjectType> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.in(PmsSpecialProjectType::getSpecialProjectId, specialProjectIds)
+                .orderByDesc(PmsSpecialProjectType::getCreateTime);
+
+        List<PmsSpecialProjectType> entities = this.list(queryWrapper);
+        return entities.stream()
+                .map(this::convertToVO)
+                .collect(Collectors.toList());
+    }
+
+    /**
      * 根据专项主表ID删除类型配置
      *
      * @param specialProjectId 专项主表ID
@@ -280,6 +299,24 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
         }
         
         return vo;
+    }
+    /**
+     * Entity列表转VO列表
+     *
+     * @param entityList 实体对象列表
+     * @return VO对象列表
+     */
+    private List<PmsSpecialProjectTypeVO> convertToVOList(List<PmsSpecialProjectType> entityList) {
+        if (entityList == null || entityList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<PmsSpecialProjectTypeVO> voList = new ArrayList<>();
+        for (PmsSpecialProjectType entity : entityList) {
+            voList.add(convertToVO(entity));
+        }
+
+        return voList;
     }
 }
 

@@ -84,6 +84,14 @@ public interface IPmsSpecialProjectTypeService extends IService<PmsSpecialProjec
     List<PmsSpecialProjectTypeVO> selectBySpecialProjectId(String specialProjectId);
 
     /**
+     * 根据专项主表ID查询类型列表
+     *
+     * @param specialProjectIds 专项主表ID
+     * @return 类型列表
+     */
+    List<PmsSpecialProjectTypeVO> selectBySpecialProjectIds(List<String> specialProjectIds);
+
+    /**
      * 根据专项主表ID删除类型配置
      * 
      * @param specialProjectId 专项主表ID

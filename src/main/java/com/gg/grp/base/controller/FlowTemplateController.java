@@ -1,19 +1,28 @@
 package com.gg.grp.base.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.enums.CheckBillType;
+import com.gg.grp.base.model.vo.*;
 import com.gg.grp.check.model.PubObjFlowTempEntity;
-import com.gg.grp.base.model.vo.BillTypeVO;
-import com.gg.grp.base.model.vo.CheckFlowTemplateBillVO;
-import com.gg.grp.base.model.vo.FlowTemplateAuditorVO;
-import com.gg.grp.base.model.vo.FlowTemplateNodeVO;
 import com.gg.grp.check.service.PubObjFlowTempEntityService;
 import com.gg.grp.base.utils.BeanConvertUtils;
 import com.gg.grp.base.utils.ConvertUtils;
+import com.gg.grp.project.service.PmsFundsSourceEntityService;
+import com.gg.grp.projectBaseConfig.model.dto.PmsSpecialProjectTypeDTO;
+import com.gg.grp.projectBaseConfig.model.dto.PmsYearlySpecialProjectDTO;
+import com.gg.grp.projectBaseConfig.model.pojo.PmsSpecialProjectType;
+import com.gg.grp.projectBaseConfig.model.vo.PmsSpecialProjectTypeVO;
+import com.gg.grp.projectBaseConfig.model.vo.PmsYearlySpecialProjectVO;
+import com.gg.grp.projectBaseConfig.service.IPmsSpecialProjectMainService;
+import com.gg.grp.projectBaseConfig.service.IPmsSpecialProjectTypeService;
+import com.gg.grp.projectBaseConfig.service.IPmsYearlySpecialProjectService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -21,6 +30,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -31,13 +41,15 @@ import java.util.stream.Collectors;
 @Tag(name = "流程模板管理")
 @RestController
 @RequestMapping("/flow/template")
+@RequiredArgsConstructor
 public class FlowTemplateController {
 
     /**
      * 审核流程模板表的编辑专用服务
      */
-    @Autowired
-    private PubObjFlowTempEntityService pubObjFlowTempService;
+    private final PubObjFlowTempEntityService pubObjFlowTempService;
+    private final IPmsYearlySpecialProjectService pmsYearlySpecialProjectService;
+
 
     // 添加缺失的Mapper注入
 //    @Autowired
@@ -81,13 +93,38 @@ public class FlowTemplateController {
                 .convertListTo(typeList, BillTypeVO::new);
         return Result.success("查询所有单据类型成功!", billTypeVoS);
     }
+
+
+    /**
+     * 获取业务类型
+     */
+    @GetMapping(value = "getBusinessType")
+    public Result findBaseLib(@RequestParam("billTypeId") Integer billTypeId) {
+        List<BusinessVO> dataModels = new ArrayList<>() ;
+        if (billTypeId == 100 || billTypeId == 101) {
+            IPage<PmsYearlySpecialProjectVO> page = pmsYearlySpecialProjectService.selectPmsYearlySpecialProjectPage(new PmsYearlySpecialProjectDTO());
+            page.getRecords().forEach(item -> {
+                BusinessVO businessVO = new BusinessVO();
+                businessVO.setBusinessCode(item.getTypeCode());
+                businessVO.setBusinessName(item.getTypeName());
+                dataModels.add(businessVO);
+            });
+        }else {
+            BusinessVO businessVO = new BusinessVO();
+            businessVO.setBusinessCode("01");
+            businessVO.setBusinessName("");
+            dataModels.add(businessVO);
+        }
+
+        return Result.success(dataModels);
+    }
     /**
      * 获取单据类型的审核节点及其审核人
      * @param billTypeId 单据类型id
      * @return 审核节点列表及其审核人
      */
     @GetMapping("/getNodes")
-    public Result getNodes(@RequestParam("billTypeId") Integer billTypeId) {
+    public Result getNodes(@RequestParam("billTypeId") Integer billTypeId,@RequestParam(value = "businessType",required = false) String businessType ) {
         CheckFlowTemplateBillVO checkFlowTemplateBillVO = new CheckFlowTemplateBillVO();
         checkFlowTemplateBillVO.setBillTypeId(billTypeId);
         checkFlowTemplateBillVO.setBillTypeName(BillnoType.findByCode(billTypeId).getComment());
@@ -96,6 +133,9 @@ public class FlowTemplateController {
         pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getGsdm, LoginInfo.getCurrCorpCode());
         pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getDjlxid, billTypeId);
         pubObjFlowTempWrapper.orderByAsc(PubObjFlowTempEntity::getJddm);
+        if (StringUtils.isNotBlank(businessType)){
+            pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getXh, businessType);
+        }
         List<PubObjFlowTempEntity> pubObjFlowTempList = pubObjFlowTempService.list(pubObjFlowTempWrapper);
         List<FlowTemplateNodeVO> nodeVoList = new ArrayList<>();
 
@@ -123,6 +163,7 @@ public class FlowTemplateController {
             auditorVo.setShrxm(pubObjFlowTemp.getShrxm());
             auditorVo.setDynamicAcquisition(ConvertUtils.convertStringToBoolean(pubObjFlowTemp.getDynamicAcquisition()));
             auditorVo.setShtj(pubObjFlowTemp.getShtj());
+            auditorVo.setJdshtj(pubObjFlowTemp.getJdshtj());
 
             currentFlowTemplateNodeVO.getNodeAuditorList().add(auditorVo);
         }
@@ -141,17 +182,17 @@ public class FlowTemplateController {
         List<FlowTemplateNodeVO> nodeList = templateBillVo.getNodeList();
 //        templateTemporaryService.checkBeforeSave(nodeList);
 
-        int count = 1;
+//        int count = 1;
         List<PubObjFlowTempEntity> pubObjFlowTempList = new ArrayList<>();
         for (FlowTemplateNodeVO node : nodeList){
-            int finalCount = count;
+//            int finalCount = count;
             node.getNodeAuditorList().forEach(auditor -> {
                 PubObjFlowTempEntity pubObjFlowTemp = new PubObjFlowTempEntity();
                 pubObjFlowTemp.setJddm(node.getJddm());
                 pubObjFlowTemp.setJdmc(node.getJdmc());
                 pubObjFlowTemp.setJdshtj(node.getJdshtj());
                 pubObjFlowTemp.setDjlxid(templateBillVo.getBillTypeId());
-                pubObjFlowTemp.setXh(String.valueOf(finalCount));
+//                pubObjFlowTemp.setXh(String.valueOf(finalCount));
                 pubObjFlowTemp.setGsdm(LoginInfo.getCurrCorpCode());
                 pubObjFlowTemp.setShrdm(StringUtils.isNotBlank(auditor.getShrdm())?auditor.getShrdm():"");
                 pubObjFlowTemp.setShrxm(StringUtils.isNotBlank(auditor.getShrxm())?auditor.getShrxm():"");
@@ -159,13 +200,13 @@ public class FlowTemplateController {
                 pubObjFlowTemp.setDynamicAcquisition(ConvertUtils.convertBooleanToString(auditor.getDynamicAcquisition()));
                 pubObjFlowTempList.add(pubObjFlowTemp);
             });
-            count++;
+//            count++;
         }
         LambdaQueryWrapper<PubObjFlowTempEntity> pubObjFlowTempWrapper = new LambdaQueryWrapper<>();
         pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getDjlxid, templateBillVo.getBillTypeId());
         pubObjFlowTempService.remove(pubObjFlowTempWrapper);
         pubObjFlowTempService.saveBatch(pubObjFlowTempList);
-        return Result.success("保存成功!", getNodes(templateBillVo.getBillTypeId()));
+        return Result.success("保存成功!", getNodes(templateBillVo.getBillTypeId(),templateBillVo.getBusinessType()));
     }
 
     /**
@@ -179,7 +220,7 @@ public class FlowTemplateController {
         wrapper.eq(PubObjFlowTempEntity::getGsdm, LoginInfo.getCurrCorpCode());
         wrapper.eq(PubObjFlowTempEntity::getDjlxid, templateBillVo.getBillTypeId());
         pubObjFlowTempService.remove(wrapper);
-        return Result.success("删除成功!", getNodes(templateBillVo.getBillTypeId()));
+        return Result.success("删除成功!", getNodes(templateBillVo.getBillTypeId(), templateBillVo.getBusinessType()));
     }
 
 //    /**

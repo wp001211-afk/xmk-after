@@ -35,6 +35,11 @@ public class CheckFlowTemplateBillVO {
      * 单据类型名称
      */
     private String billTypeName;
+
+    /**
+     * 业务类型
+     */
+    private String businessType;
     /**
      * 节点列表
      */
