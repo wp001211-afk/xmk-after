@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 public enum ZdType {
     CGFS("001", "采购方式","CGFS"),
     BMXX("002", "部门信息","BMXX"),
-    CGLX("003", "采购类型","CGLX"),
+    CGLX("019", "采购类型","CGLX"),
     CGPM("004", "采购品目","CGPM"),
     CGZZFS("005", "采购组织方式","CGZZFS"),
     YSSJFS("006", "预算审计方式","YSSJFS"),

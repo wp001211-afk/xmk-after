@@ -29,9 +29,17 @@ public class PmsYearlySpecialProjectDTO extends PageParams<PmsYearlySpecialProje
     @Schema(description = "会计年度")
     private String kjnd;
 
+    @Schema(description = "专项代码")
+//    @NotBlank(message = "专项代码不能为空")
+    private String specialProjectCode;
+
     @Schema(description = "专项名称", required = true)
     @NotBlank(message = "专项名称不能为空")
     private String specialProjectName;
+
+    @Schema(description = "类型代码")
+//    @NotBlank(message = "类型代码不能为空")
+    private String typeCode;
 
     @Schema(description = "类型名称", required = true)
     @NotBlank(message = "类型名称不能为空")

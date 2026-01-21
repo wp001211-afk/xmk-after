@@ -25,7 +25,13 @@ public class PmsYearlySpecialProjectVO {
     private String kjnd;
 
     @Schema(description = "专项名称")
+    private String specialProjectCode;
+
+    @Schema(description = "专项名称")
     private String specialProjectName;
+
+    @Schema(description = "类型名称")
+    private String typeCode;
 
     @Schema(description = "类型名称")
     private String typeName;

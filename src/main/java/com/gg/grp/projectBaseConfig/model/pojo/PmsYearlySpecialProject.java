@@ -32,9 +32,17 @@ public class PmsYearlySpecialProject extends BaseEntity {
     @TableField("KJND")
     private String kjnd;
 
+    /** 专项代码 */
+    @TableField("SPECIAL_PROJECT_CODE")
+    private String specialProjectCode;
+
     /** 专项名称 */
     @TableField("SPECIAL_PROJECT_NAME")
     private String specialProjectName;
+
+    /** 类型名称 */
+    @TableField("TYPE_CODE")
+    private String typeCode;
 
     /** 类型名称 */
     @TableField("TYPE_NAME")

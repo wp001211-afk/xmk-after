@@ -2,6 +2,7 @@ package com.gg.grp.base.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.mapper.GpmDataMapper;
 import com.gg.grp.base.mapper.GpmUserdataMapper;
 import com.gg.grp.base.model.pojo.GpmData;
@@ -105,26 +106,22 @@ public class GpmUserdataServiceImpl extends ServiceImpl<GpmUserdataMapper, GpmUs
         // 首先检查专项类型数据是否存在
         int successCount = 0;
         int failCount = 0;
-        for (String datacode : dataCodeList) {
-            LambdaQueryWrapper<PmsYearlySpecialProject> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(PmsYearlySpecialProject::getYearlySpecialProjectId, datacode);
-            PmsYearlySpecialProject yearlySpecialProject = pmsYearlySpecialProjectMapper.selectOne(wrapper);
-            if (yearlySpecialProject == null) {
-                return new BatchAssignResult(0, zydmList.size());
-            }else {
-                // 批量处理每个职员的数据权限分配
-                for (String zydm : zydmList) {
-
-                    try {
-                        boolean result = assignDataPermission(zydm, datacode);
-                        if (result) {
-                            successCount++;
-                        } else {
-                            failCount++;
-                        }
-                    } catch (Exception e) {
+        for (String  zydm: zydmList) {
+            // 检查用户是否已有数据权限
+            LambdaQueryWrapper<GpmUserData> userWrapper = new LambdaQueryWrapper<>();
+            userWrapper.eq(GpmUserData::getZydm, zydm);
+            remove(userWrapper);
+            // 批量处理每个职员的数据权限分配
+            for (String datacode : dataCodeList) {
+                try {
+                    boolean result = assignDataPermission(zydm, datacode);
+                    if (result) {
+                        successCount++;
+                    } else {
                         failCount++;
                     }
+                } catch (Exception e) {
+                    failCount++;
                 }
             }
         }
