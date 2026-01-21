@@ -1,9 +1,7 @@
 package com.gg.grp.subscribe.param;
 
 import com.alibaba.fastjson.annotation.JSONField;
-import com.gg.grp.project.vo.PmsFundsSourceVO;
-import com.gg.grp.project.vo.PmsGroupMemberVO;
-import com.gg.grp.project.vo.PmsXmxxVO;
+import com.gg.grp.project.vo.*;
 import com.gg.grp.subscribe.vo.SgProcurementInformationVO;
 import com.gg.grp.subscribe.vo.SgZjysmxVO;
 import com.gg.grp.subscribe.vo.SgglMlVO;
@@ -55,4 +53,25 @@ public class SubscribeBillParam {
     @JSONField(name = "groupMemberList")
     @Schema(description = "项目小组成员")
     private List<PmsGroupMemberVO> groupMemberList;
+
+
+
+    /**
+     * 项目测算依据--》对应预算的明细数据
+     */
+    @JSONField(name = "mxsjList")
+    private List<PmsCsyjVO> csyjList;
+
+    /**
+     * 年度绩效--》对应预算的绩效目标
+     */
+    @JSONField(name = "jxmb")
+    private PmsNdjxVO ndjxVO;
+
+    /**
+     * 项目绩效指标--》对应预算的年度绩效指标
+     */
+    @JSONField(name = "ndjxzbList")
+    private List<PmsXmjxzbVO> xmjxzbList;
+
 }

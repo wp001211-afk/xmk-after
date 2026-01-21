@@ -178,7 +178,7 @@ public class ContractRecordController {
             //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
             BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CRB,
                     BillEventType.COMMONDELETE,Long.valueOf(item.getId())
-                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.CGZBJD.getModeCode());
             applicationEventPublisher.publishEvent(billCommonEvent);
         });
         contractRecordMlEntityService.del(djbh);

@@ -7,10 +7,7 @@ import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.event.model.BillCommonEvent;
-import com.gg.grp.project.dto.PmsFundsSourceDTO;
-import com.gg.grp.project.dto.PmsGroupMemberDTO;
-import com.gg.grp.project.dto.PmsXmxxDTO;
-import com.gg.grp.project.dto.ProjectChangeDTO;
+import com.gg.grp.project.dto.*;
 import com.gg.grp.project.mapStruct.*;
 import com.gg.grp.project.model.ProjectChangeEntity;
 import com.gg.grp.project.param.ProjectBillParam;
@@ -28,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -65,6 +63,19 @@ public class ProjectChangeController {
     private ProjectFileChangeEntityService projectFileChangeEntityService;
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
+
+    @Autowired
+    private  PmsCsyjmxEntityService pmsCsyjmxEntityService;
+    @Autowired
+    private  PmsCsyjDVMapStruct pmsCsyjDVMapStruct;
+    @Autowired
+    private  PmsNdjxEntityService pmsNdjxEntityService;
+    @Autowired
+    private  PmsNdJxDVMaPStruct pmsNdJxDVMaPStruct;
+    @Autowired
+    private  PmsXmjxzbEntityService pmsXmjxzbEntityService;
+    @Autowired
+    private  PmsXmjxzbDVMapStruct pmsXmjxzbDVMapStruct;
 
     /**
      * 查询待修订的项目列表
@@ -144,6 +155,23 @@ public class ProjectChangeController {
         param.setProjectChangeVO(projectChangeVO);
         param.setFundsSourceList(fundsSourceVOS);
         param.setGroupMemberList(groupMemberVOS);
+
+        //新添加测算依据等
+        String xmbh = projectChangeDTO.getXmbh();
+
+        List<PmsCsyjDTO> pmsCsyjDTOS = pmsCsyjmxEntityService.findByDjbh(xmbh);
+        List<PmsCsyjVO> csyjVOS = pmsCsyjDVMapStruct.toVO(pmsCsyjDTOS);
+
+        PmsNdJxDTO pmsNdjxDTO = pmsNdjxEntityService.findByDjbh(xmbh);
+        PmsNdjxVO pmsNdjxVO = pmsNdJxDVMaPStruct.toVO(pmsNdjxDTO);
+
+        List<PmsXmjxzbDTO> pmsXmjxzbDTOS = pmsXmjxzbEntityService.findByDjbh(xmbh);
+        List<PmsXmjxzbVO> xmjxzbVOS = pmsXmjxzbDVMapStruct.toVO(pmsXmjxzbDTOS);
+
+        param.setCsyjList(csyjVOS==null?new ArrayList<PmsCsyjVO>():csyjVOS);
+        param.setNdjxVO(pmsNdjxVO==null?new PmsNdjxVO():pmsNdjxVO);
+        param.setXmjxzbList(xmjxzbVOS==null?new ArrayList<PmsXmjxzbVO>():xmjxzbVOS);
+
         return Result.success(param);
     }
 

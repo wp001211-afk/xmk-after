@@ -197,9 +197,9 @@ public class PmsXmxxController {
         param.setPmsXmxxVO(pmsXmxxVO);
         param.setFundsSourceList(fundsSourceVOS);
         param.setGroupMemberList(groupMemberVOS);
-        param.setCsyjList(csyjVOS);
-        param.setNdjxVO(pmsNdjxVO);
-        param.setXmjxzbList(xmjxzbVOS);
+        param.setCsyjList(csyjVOS==null?new ArrayList<PmsCsyjVO>():csyjVOS);
+        param.setNdjxVO(pmsNdjxVO==null?new PmsNdjxVO():pmsNdjxVO);
+        param.setXmjxzbList(xmjxzbVOS==null?new ArrayList<PmsXmjxzbVO>():xmjxzbVOS);
         return Result.success(param);
 
     }

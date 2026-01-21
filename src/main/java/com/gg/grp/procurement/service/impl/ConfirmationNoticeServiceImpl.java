@@ -350,7 +350,7 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
                         //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
                         BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.XDD,
                                 BillEventType.COMMONCHECK,entity.getConfirmationId()
-                                , entity.getDjbh(),entity.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+                                , entity.getDjbh(),entity.getXmbh(), null,DocumentStatus.YSG.getModeCode());
                         applicationEventPublisher.publishEvent(billCommonEvent);
                     }
                     entity.setShrid(LoginInfo.getCurEmployeeCode());

@@ -270,12 +270,18 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
         entity.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
         entity.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
         entity.setUpdateTime(LocalDateTime.now());
+        BillCommonEvent billCommonEvent = null;
         if (StringUtils.isNotBlank(param.getCzmc())) {
             switch (param.getCzmc()) {
                 case "提交":
                     entity.setSsrid(LoginInfo.getCurrEmployeeCode());
                     entity.setSsrmc(LoginInfo.getCurrEmployeeName());
                     entity.setSsrq(LocalDateTime.now());
+                    //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+                     billCommonEvent = new BillCommonEvent(this, DocumentStatus.YTJCG,
+                            BillEventType.SGGLCOMMIT,Long.valueOf(entity.getId())
+                            , entity.getDjbh(),entity.getXmbh(), null,DocumentStatus.SGJD.getModeCode());
+                    applicationEventPublisher.publishEvent(billCommonEvent);
                     break;
                 case "审核":
                     if (shzt == 4) {
@@ -283,9 +289,8 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
                         PmsXmxxDTO xmxxDTO = pmsXmxxService.findByXmbh(entity.getXmbh());
                         xmxxDTO.setLczt(5);
                         pmsXmxxService.updateOne(xmxxDTO,entity.getXmbh());
-
                         //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
-                        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.SGB,
+                         billCommonEvent = new BillCommonEvent(this, DocumentStatus.SGB,
                                 BillEventType.SGBCHECK,Long.valueOf(entity.getId())
                                 , entity.getDjbh(),entity.getXmbh(), null,DocumentStatus.SGJD.getModeCode());
                         applicationEventPublisher.publishEvent(billCommonEvent);

@@ -15,29 +15,47 @@ import java.util.stream.Stream;
  */
 @Getter
 public enum DocumentStatus {
-    PMS("000101", "ProjectQryServiceImpl", "pmsXmxxEntityServiceImpl", "项目申报", "PMS", 1.0),
+    PMS("000101", "ProjectQryServiceImpl", "pmsXmxxEntityServiceImpl", "已申报", "PMS", 1.0),
     PMB("000100", "pmsXmylxEntityServiceImpl", "pmsXmylxEntityServiceImpl", "项目备选单", "PMB", 0.5),
-    LZJD("", "", "", "项目论证阶段", "LZJD", 2.0),
-    LZD("000201", "LzglQryServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.1),
-    XDJD("", "", "", "项目修订阶段", "XDJD", 3.0),
-    PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 3.1),
 
-    SGJD("", "", "", "项目申购阶段", "SGJD", 4.0),
+    LZJD("", "", "", "已论证", "LZJD", 2.0),
+    LZD("000201", "LzglQryServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.1),
+
+    XDJD("", "", "", "项目修订阶段", "XDJD", 22.0),
+    PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 22.1),
+
+    SDSHZ("", "", "", "审定审核中", "SDSHZ", 3.0),
+
+    SGJD("", "", "", "待申购", "SGJD", 4.0),
     SGB("000301", "sgglMlEntityServiceImpl", "sgglMlEntityServiceImpl", "项目申购单", "SGB", 4.1),
-    CGZBJG("", "", "", "项目采购招标阶段", "CGZBJG", 5.0),
-    XDD("000401", "confirmationNoticeServiceImpl", "confirmationNoticeServiceImpl", "项目下达单", "XDD", 5.1),
-    ZBD("000402", "bidDocumentUploadServiceImpl", "bidDocumentUploadServiceImpl", "项目招标单", "ZBD", 6.0),
-    KBD("000403", "bidWinInfoServiceImpl", "bidWinInfoServiceImpl", "项目开标单", "KBD", 7.0),
-    QDJD("", "", "", "合同项目单", "QDJD", 8.0),
-    CPB("000501", "contractProjectMlEntityServiceImpl", "contractProjectMlEntityServiceImpl", "合同项目单", "CPB", 8.1),
-    CRB("000502", "contractRecordMlEntityServiceImpl", "contractRecordMlEntityServiceImpl", "合同备案单", "CRB", 9.0),
-    JSJD("", "", "", "项目建设阶段", "JSJD", 10.0),
-    CPD("000601", "constructionMlEntityServiceImpl", "constructionMlEntityServiceImpl", "建设项目单", "CPD", 10.1),
-    YSJD("", "", "", "项目验收申请单", "YSJD", 11.0),
-    YYS("000700", "acceptanceAdvanceApplyMlEntityServiceImpl", "acceptanceAdvanceApplyMlEntityServiceImpl", "项目预验收申请单", "YYS", 11.1),
-    AAB("000701", "acceptanceApplyEntityServiceImpl", "acceptanceApplyEntityServiceImpl", "项目验收申请单", "AAB", 11.2),
-    PAB("000702", "acceptanceProjectEntityServiceImpl", "acceptanceProjectEntityServiceImpl", "项目验收单", "PAB", 12.0),
-    ZFJD("", "", "", "项目支付阶段", "ZFJD", 13.0),
+
+    YTJCG("", "", "", "已提交采购", "YTJCG", 5.0),
+
+    YSG("", "", "", "已申购", "YSG", 6.0),
+    XDD("000401", "confirmationNoticeServiceImpl", "confirmationNoticeServiceImpl", "项目下达单", "XDD", 6.1),
+
+    CGZBJD("", "", "", "已实施采购", "CGZBJD", 7.0),
+
+    ZBWJQR("", "", "", "招标文件确认", "ZBWJQR", 8.0),
+    ZBD("000402", "bidDocumentUploadServiceImpl", "bidDocumentUploadServiceImpl", "项目招标单", "ZBD", 7.1),
+
+    YZB("", "", "", "已中标", "YZB", 9.0),
+    KBD("000403", "bidWinInfoServiceImpl", "bidWinInfoServiceImpl", "项目开标单", "KBD", 8.1),
+
+
+    QDJD("", "", "", "合同签订", "QDJD", 10.0),
+    CPB("000501", "contractProjectMlEntityServiceImpl", "contractProjectMlEntityServiceImpl", "合同项目单", "CPB", 10.1),
+    CRB("000502", "contractRecordMlEntityServiceImpl", "contractRecordMlEntityServiceImpl", "合同备案单", "CRB", 10.2),
+
+    JSJD("", "", "", "建设中", "JSJD", 11.0),
+    CPD("000601", "constructionMlEntityServiceImpl", "constructionMlEntityServiceImpl", "建设项目单", "CPD", 11.1),
+
+    YSJD("", "", "", "已验收", "YSJD", 12.0),
+    YYS("000700", "acceptanceAdvanceApplyMlEntityServiceImpl", "acceptanceAdvanceApplyMlEntityServiceImpl", "项目预验收申请单", "YYS", 12.1),
+    AAB("000701", "acceptanceApplyEntityServiceImpl", "acceptanceApplyEntityServiceImpl", "项目验收申请单", "AAB", 12.2),
+    PAB("000702", "acceptanceProjectEntityServiceImpl", "acceptanceProjectEntityServiceImpl", "项目验收单", "PAB", 12.3),
+
+    ZFJD("", "", "", "已支付", "ZFJD", 13.0),
     PPB("000801", "payProjectMlEntityServiceImpl", "payProjectMlEntityServiceImpl", "项目支付单", "PPB", 13.1),
     BGD("000103", "xmbgsqdEntityServiceImpl", "xmbgsqdEntityServiceImpl", "项目变更申请单", "BGD", 20.0),
     GBS("000901", "hbgXmmlEntityServiceImpl", "hbgXmmlEntityServiceImpl", "预算申请单", "GBS", 21.0);

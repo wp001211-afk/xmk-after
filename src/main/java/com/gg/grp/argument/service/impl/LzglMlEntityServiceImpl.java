@@ -271,6 +271,9 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
         entity.setUpdatePeopleId(LoginInfo.getCurrEmployeeCode());
         entity.setUpdatePeopleName(LoginInfo.getCurrEmployeeName());
         if (StringUtils.isNotBlank(param.getCzmc())) {
+            List<LzglXmxxDTO> xmxxDTOS=null;
+            List<String> projectBhs =null;
+            BillOneToManyEvent billCommonEvent =null;
             switch (param.getCzmc()) {
                 case "提交":
                     entity.setSsrid(LoginInfo.getCurrEmployeeCode());
@@ -293,7 +296,15 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                     pubObjFlowEntity.setShr1(shrdm);
                     pubObjFlowEntity.setShrmc(shrmc);
                     pubObjFlowEntityService.updateNextNodeByCon(pubObjFlowEntity, flowCode,  String.valueOf(BillnoType.LZD.getCode()), param.getBillNo(), AuditStatusConstants.END_CHECK_NODE);
-//                    //TODO 方案二、查询最后一条审核流程 然后修改最后一条 在插入一个新的最后节点的审核流程
+                    xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
+                    projectBhs = xmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
+                    billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.SDSHZ,
+                            BillEventType.LZDCHECK, Long.valueOf(entity.getId())
+                            , entity.getDjbh(), projectBhs, null,DocumentStatus.LZJD.getModeCode());
+                    //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
+                    applicationEventPublisher.publishEvent(billCommonEvent);
+
+                    //                    //TODO 方案二、查询最后一条审核流程 然后修改最后一条 在插入一个新的最后节点的审核流程
 //                    PubObjFlowEntity pubObjFlowEntity = pubObjFlowEntityService.selectNextNodeByCon(flowCode, String.valueOf(BillnoType.LZD.getCode()), param.getBillNo(), AuditStatusConstants.END_CHECK_NODE);
 //                    String auditAftFlag = pubObjFlowEntity.getAuditFlag()+1;
 //                    pubObjFlowEntity.setAuditAftFlag(auditAftFlag);
@@ -318,7 +329,7 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                     break;
                 case "审核":
                     if (shzt == 4) {
-                        List<LzglXmxxDTO> xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
+                        xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
                         xmxxDTOS.forEach(xmxx -> {
                             PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmxx.getXmbh());
                             if("建议实施".equals(xmxx.getLzjg()) && xmxxDTO.getSfjslz() && xmxxDTO.getSfkxxlz()){
@@ -332,9 +343,9 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                                 projectChangeEntityService.insert(xmxx);
                             }
                         });
-                        List<String> projectBhs = xmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
-                        BillOneToManyEvent billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.LZD,
-                                BillEventType.COMONETOMANCHECK, Long.valueOf(entity.getId())
+                        projectBhs = xmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
+                        billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.LZD,
+                                BillEventType.LZDCHECKED, Long.valueOf(entity.getId())
                                 , entity.getDjbh(), projectBhs, null,DocumentStatus.LZJD.getModeCode());
                         //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
                         applicationEventPublisher.publishEvent(billCommonEvent);

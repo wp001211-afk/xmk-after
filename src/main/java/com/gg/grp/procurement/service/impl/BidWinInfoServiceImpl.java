@@ -317,7 +317,7 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
                         //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
                         BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.KBD,
                                 BillEventType.COMMONCHECK,entity.getWinId()
-                                , entity.getDjbh(),entity.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+                                , entity.getDjbh(),entity.getXmbh(), null,DocumentStatus.YZB.getModeCode());
                         applicationEventPublisher.publishEvent(billCommonEvent);
                     }
                     entity.setShrid(LoginInfo.getCurEmployeeCode());

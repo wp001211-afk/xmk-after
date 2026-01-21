@@ -97,7 +97,7 @@ public class BidDocumentUploadController {
         //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
         BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.ZBD,
                 BillEventType.COMMONSAVE,vo.getBidId()
-                , vo.getDjbh(),vo.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+                , vo.getDjbh(),vo.getXmbh(), null,DocumentStatus.CGZBJD.getModeCode());
         applicationEventPublisher.publishEvent(billCommonEvent);
         return vo != null ? Result.success(vo) : Result.error("新增成功，但查询返回为空");
     }
@@ -142,7 +142,7 @@ public class BidDocumentUploadController {
             //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
             BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.ZBD,
                     BillEventType.COMMONDELETE,item.getBidId()
-                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.CGZBJG.getModeCode());
+                    , item.getDjbh(),item.getXmbh(), null,DocumentStatus.CGZBJD.getModeCode());
             applicationEventPublisher.publishEvent(billCommonEvent);
         });
         boolean result = bidDocumentUploadService.deleteBidDocumentUploadByDjbh(djbh);

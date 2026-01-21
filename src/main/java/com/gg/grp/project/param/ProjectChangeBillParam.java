@@ -1,10 +1,7 @@
 package com.gg.grp.project.param;
 
 import com.alibaba.fastjson.annotation.JSONField;
-import com.gg.grp.project.vo.PmsFundsSourceVO;
-import com.gg.grp.project.vo.PmsGroupMemberVO;
-import com.gg.grp.project.vo.PmsXmxxVO;
-import com.gg.grp.project.vo.ProjectChangeVO;
+import com.gg.grp.project.vo.*;
 import lombok.Data;
 
 import java.util.List;
@@ -34,6 +31,24 @@ public class ProjectChangeBillParam {
      */
     @JSONField(name = "groupMemberList")
     private List<PmsGroupMemberVO> groupMemberList;
+
+    /**
+     * 项目测算依据--》对应预算的明细数据
+     */
+    @JSONField(name = "mxsjList")
+    private List<PmsCsyjVO> csyjList;
+
+    /**
+     * 年度绩效--》对应预算的绩效目标
+     */
+    @JSONField(name = "jxmb")
+    private PmsNdjxVO ndjxVO;
+
+    /**
+     * 项目绩效指标--》对应预算的年度绩效指标
+     */
+    @JSONField(name = "ndjxzbList")
+    private List<PmsXmjxzbVO> xmjxzbList;
 
     /**
      * 申报类型 区分计划内申报-1和计划外申报-2

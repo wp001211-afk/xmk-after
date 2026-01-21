@@ -12,19 +12,11 @@ import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
-import com.gg.grp.project.dto.PmsFundsSourceDTO;
-import com.gg.grp.project.dto.PmsGroupMemberDTO;
-import com.gg.grp.project.dto.PmsXmxxDTO;
-import com.gg.grp.project.mapStruct.PmsFundsSourceDVMapStruct;
-import com.gg.grp.project.mapStruct.PmsGroupMemberDVMapStruct;
-import com.gg.grp.project.mapStruct.PmsXmxxDVMapStruct;
+import com.gg.grp.project.dto.*;
+import com.gg.grp.project.mapStruct.*;
 import com.gg.grp.project.param.ProjectBillParam;
-import com.gg.grp.project.service.PmsFundsSourceEntityService;
-import com.gg.grp.project.service.PmsGroupMemberEntityService;
-import com.gg.grp.project.service.PmsXmxxEntityService;
-import com.gg.grp.project.vo.PmsFundsSourceVO;
-import com.gg.grp.project.vo.PmsGroupMemberVO;
-import com.gg.grp.project.vo.PmsXmxxVO;
+import com.gg.grp.project.service.*;
+import com.gg.grp.project.vo.*;
 import com.gg.grp.subscribe.dto.SgProcurementInformationDTO;
 import com.gg.grp.subscribe.dto.SgZjysmxDTO;
 import com.gg.grp.subscribe.dto.SgglMlDTO;
@@ -48,6 +40,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -91,6 +84,18 @@ public class SgglMlController {
     private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
+    @Autowired
+    private  PmsCsyjmxEntityService pmsCsyjmxEntityService;
+    @Autowired
+    private  PmsCsyjDVMapStruct pmsCsyjDVMapStruct;
+    @Autowired
+    private  PmsNdjxEntityService pmsNdjxEntityService;
+    @Autowired
+    private  PmsNdJxDVMaPStruct pmsNdJxDVMaPStruct;
+    @Autowired
+    private  PmsXmjxzbEntityService pmsXmjxzbEntityService;
+    @Autowired
+    private  PmsXmjxzbDVMapStruct pmsXmjxzbDVMapStruct;
 
 //    /**
 //     * 根据项目编号查询项目详情
@@ -243,6 +248,20 @@ public class SgglMlController {
         param.setFundsSourceList(returnFundsSourceVOS);
         param.setGroupMemberList(returnGroupMemberVOS);
 
+
+        //新添加测算依据，年度绩效，指标绩效
+        List<PmsCsyjDTO> pmsCsyjDTOS = pmsCsyjmxEntityService.findByDjbh(xmbh);
+        List<PmsCsyjVO> csyjVOS = pmsCsyjDVMapStruct.toVO(pmsCsyjDTOS);
+
+        PmsNdJxDTO pmsNdjxDTO = pmsNdjxEntityService.findByDjbh(xmbh);
+        PmsNdjxVO pmsNdjxVO = pmsNdJxDVMaPStruct.toVO(pmsNdjxDTO);
+
+        List<PmsXmjxzbDTO> pmsXmjxzbDTOS = pmsXmjxzbEntityService.findByDjbh(xmbh);
+        List<PmsXmjxzbVO> xmjxzbVOS = pmsXmjxzbDVMapStruct.toVO(pmsXmjxzbDTOS);
+
+        param.setCsyjList(csyjVOS==null?new ArrayList<PmsCsyjVO>():csyjVOS);
+        param.setNdjxVO(pmsNdjxVO==null?new PmsNdjxVO():pmsNdjxVO);
+        param.setXmjxzbList(xmjxzbVOS==null?new ArrayList<PmsXmjxzbVO>():xmjxzbVOS);
         return param;
     }
 
