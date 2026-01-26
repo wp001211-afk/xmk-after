@@ -1,6 +1,5 @@
 package com.gg.grp.project.controller;
 
-import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.model.pojo.PubBmxx;
 import com.gg.grp.base.service.BmxxService;
@@ -10,6 +9,8 @@ import com.gg.grp.project.param.ProjectQueryParams;
 import com.gg.grp.project.service.ProjectQryService;
 import com.gg.grp.project.vo.ProjectProgressVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
+import com.gg.grp.system.annotation.Log;
+import com.gg.grp.system.enums.BusinessType;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +41,7 @@ public class ProjectQryController {
      */
     @ResponseBody
     @RequestMapping(value = "queryProjectList",method = RequestMethod.POST)
+
     public Result<PageInfo<PmsXmxxVO>> queryProjectList(@RequestBody ProjectQueryParams params){
         String employeeCode = LoginInfo.getCurrEmployeeCode();
         String deptCode = LoginInfo.getCurrDeptCode();

@@ -71,7 +71,7 @@ public class PmsNdjxEntityServiceImpl extends ServiceImpl<PmsNdjxEntityMapper, P
         if (updated) {
             return findByDjbh(xmbh);
         } else {
-            throw new GlobalException("更新异常");
+            throw  new GlobalException("更新异常");
         }
     }
 
