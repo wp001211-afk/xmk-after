@@ -18,7 +18,9 @@ public enum BillCheckStatusEnum {
     AUDIT(3, "审核中"),
     REVIEWED(4, "已终审"),
     RETURN(5, "已退回"),
-    ACCOUNTED(6, "已收回");
+    ACCOUNTED(6, "已收回"),
+    TEST(7, "拒绝")
+    ;
 
     /**
      * 状态码

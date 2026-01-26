@@ -6,6 +6,8 @@ import com.gg.grp.project.param.ProjectQueryParams;
 import com.gg.grp.project.service.ProjectQryService;
 import com.gg.grp.project.vo.ProjectProgressVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
+import com.gg.grp.system.annotation.Log;
+import com.gg.grp.system.enums.BusinessType;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +33,7 @@ public class ProjectQryController {
      */
     @ResponseBody
     @RequestMapping(value = "queryProjectList",method = RequestMethod.POST)
-    @SuppressWarnings("unchecked")
+
     public Result<PageInfo<PmsXmxxVO>> queryProjectList(@RequestBody ProjectQueryParams params){
         PageInfo pageInfo = service.queryProjectList(params);
         pageInfo.setList(mapStruct.toVO(pageInfo.getList()));

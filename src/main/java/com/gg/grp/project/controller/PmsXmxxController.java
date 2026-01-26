@@ -16,6 +16,8 @@ import com.gg.grp.project.mapStruct.*;
 import com.gg.grp.project.param.ProjectBillParam;
 import com.gg.grp.project.service.*;
 import com.gg.grp.project.vo.*;
+import com.gg.grp.system.annotation.Log;
+import com.gg.grp.system.enums.BusinessType;
 import com.github.pagehelper.PageInfo;
 import com.sun.org.apache.bcel.internal.generic.NEW;
 import io.swagger.v3.oas.annotations.Operation;
@@ -65,6 +67,7 @@ public class PmsXmxxController {
      * @return 保存结果
      */
     @RequestMapping(value = "/save",method = {RequestMethod.POST})
+    @Log(title = "保存项目申报", businessType = BusinessType.INSERT)
     public Result<ProjectBillParam> saveOne(@RequestBody ProjectBillParam param){
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
@@ -107,7 +110,7 @@ public class PmsXmxxController {
 
         List<PmsCsyjVO> csyjList = param.getCsyjList();
         if (Objects.isNull(csyjList)||csyjList.isEmpty()){
-            return Result.error("请填写测算依据");
+            throw new RuntimeException("请填写测算依据");
         }
         List<PmsCsyjDTO> csyjDTOS = pmsCsyjDVMapStruct.toDTO(csyjList);
         List<PmsCsyjDTO> pmsCsyjDTOS = pmsCsyjmxEntityService.insertList(csyjDTOS, newXmbh);
@@ -120,7 +123,7 @@ public class PmsXmxxController {
 
         List<PmsXmjxzbVO> xmjxzbList = param.getXmjxzbList();
         if (Objects.isNull(xmjxzbList)||xmjxzbList.isEmpty()){
-            return Result.error("请填写项目绩效指标");
+            throw new RuntimeException("请填写项目绩效指标");
         }
         List<PmsXmjxzbDTO> xmjxzbDTOS = pmsXmjxzbDVMapStruct.toDTO(xmjxzbList);
         List<PmsXmjxzbDTO> pmsXmjxzbDTOS = pmsXmjxzbEntityService.insertList(xmjxzbDTOS, newXmbh);
@@ -210,6 +213,7 @@ public class PmsXmxxController {
      * @return 修改结果
      */
     @RequestMapping(value = "/update",method = {RequestMethod.POST})
+    @Log(title = "更新项目", businessType = BusinessType.UPDATE)
     public Result<ProjectBillParam> updateOne(@RequestBody ProjectBillParam param){
         PmsXmxxDTO dto = pmsXmxxDVMapStruct.toDTO(param.getPmsXmxxVO());
         List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), param.getPmsXmxxVO().getXmbh(), null,null);
@@ -266,6 +270,7 @@ public class PmsXmxxController {
      * @return 删除结果
      */
     @RequestMapping(value = "/delete",method = {RequestMethod.POST})
+    @Log(title = "删除项目", businessType = BusinessType.DELETE)
     public Result<ProjectBillParam> deleteOne(String xmbh){
         try {
             PmsXmxxDTO pmsXmxxDTO = pmsXmxxEntityService.findByXmbh(xmbh);
@@ -283,6 +288,7 @@ public class PmsXmxxController {
 
             return Result.success("删除成功");
         } catch (Exception e) {
+            e.printStackTrace();
             throw new GlobalException("系统异常，删除失败!");
         }
     }
