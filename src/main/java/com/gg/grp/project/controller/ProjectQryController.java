@@ -1,5 +1,6 @@
 package com.gg.grp.project.controller;
 
+import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.model.pojo.PubBmxx;
 import com.gg.grp.base.service.BmxxService;
@@ -41,7 +42,6 @@ public class ProjectQryController {
      */
     @ResponseBody
     @RequestMapping(value = "queryProjectList",method = RequestMethod.POST)
-
     public Result<PageInfo<PmsXmxxVO>> queryProjectList(@RequestBody ProjectQueryParams params){
         String employeeCode = LoginInfo.getCurrEmployeeCode();
         String deptCode = LoginInfo.getCurrDeptCode();
