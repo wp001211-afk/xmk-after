@@ -129,13 +129,13 @@ public class PmsXmxxVO {
      * 项目负责人代码
      */
     @JSONField(name = "xmfzrdm")
-    private String xmfzrdm;
+    private List<String> xmfzrdm;
 
     /**
      * 项目负责人名称
      */
     @JSONField(name = "xmfzrmc")
-    private String xmfzrmc;
+    private List<String> xmfzrmc;
 
     /**
      * 项目负责人联系电话
@@ -350,6 +350,11 @@ public class PmsXmxxVO {
 
     @JSONField(name = "files")
     List<AttachmentVO> files;
+
+    List<AttachmentVO> sbsfiles;
+
+
+    List<AttachmentVO> jsfafiles;
 
     /**
      * 是否上传申报项目

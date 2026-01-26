@@ -2,6 +2,7 @@ package com.gg.grp.check.param;
 
 import com.alibaba.fastjson.annotation.JSONField;
 import com.gg.grp.base.common.tool.FieldValidator;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -51,6 +52,13 @@ public class AuditParam {
      */
     @JSONField(deserialize = false, serialize = false)
     private String czmc;
+
+    /**
+     * 业务类型代码
+     */
+    @JSONField(name = "business")
+    @Schema(description = "业务类型代码")
+    private String business;
 
     /**
      * 参数校验方法

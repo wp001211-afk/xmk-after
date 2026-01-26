@@ -217,14 +217,13 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
                 .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
                 .eq(PmsXmxxEntity::getLczt, lczt);
 
-//        if (lczt == 2){
-//            wrapper.and(w -> w.eq(PmsXmxxEntity::getSfjslz, false)
-//                    .or()
-//                    .eq(PmsXmxxEntity::getSfkxxlz, false));
-////            wrapper.eq(PmsXmxxEntity::getSfjslz,false).or().eq(PmsXmxxEntity::getSfkxxlz,false);
-//        }else {
-//            wrapper.eq(PmsXmxxEntity::getLczt,lczt);
-//        }
+        if (lczt == 2){
+            wrapper.and(w -> w.eq(PmsXmxxEntity::getSfjslz, false)
+                    .or()
+                    .eq(PmsXmxxEntity::getSfkxxlz, false));
+        }else {
+            wrapper.eq(PmsXmxxEntity::getLczt,lczt);
+        }
         if ( pubBmxx.getFzrdm()!=null && pubBmxx.getFzrdm().equals(zydm)){
             wrapper.eq(PmsXmxxEntity::getSbbmdm,deptCode);
         }else {
@@ -240,11 +239,17 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
         PageHelper.startPage(param.getPageNum(), param.getPageSize());
         List<PmsXmxxEntity> list = list(wrapper);
-        PageInfo pageInfo = new PageInfo<>(list);
+        PageInfo<PmsXmxxEntity> pageInfo = new PageInfo<>(list);
+        PageInfo<PmsXmxxDTO> xmxxDTOPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(pageInfo, xmxxDTOPageInfo);
         List<PmsXmxxDTO> dto = pmsXmxxEDMapStruct.toDTO(list);
         dto.forEach(item -> {
             List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), null,null);
+            List<AttachmentVO> sbsattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","申报书");
+            List<AttachmentVO> jsfaattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","建设方案");
             item.setFiles(attachmentVOS);
+            item.setSbsfiles(sbsattachmentVOS);
+            item.setJsfafiles(jsfaattachmentVOS);
             if (item.getSfjslz() && item.getSfkxxlz()) {
                 item.setLzzt("技术论证、可行性论证已论证");
             } else if (item.getSfjslz()) {
@@ -285,8 +290,8 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 //            item.setSfscjsfa(sfscjsfa);
 //            item.setFiles(attachmentVOS);
 //        });
-        pageInfo.setList(dto);
-        return pageInfo;
+        xmxxDTOPageInfo.setList(dto);
+        return xmxxDTOPageInfo;
     }
 
     @Override
@@ -329,6 +334,10 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus());
+        //TODO 这里目前是不论两种论证状态如何都查出来 如果需要筛选至少有一种未论证的 就放开注释
+//        wrapper.and(w -> w.eq(PmsXmxxEntity::getSfjslz, false)
+//                    .or()
+//                    .eq(PmsXmxxEntity::getSfkxxlz, false));
         if (StringUtils.isNotBlank(dto.getKjnd())){
             wrapper.eq(PmsXmxxEntity::getSbnd, dto.getKjnd());
         }
@@ -343,8 +352,13 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         PageInfo<PmsXmxxDTO> dtoPageInfo = new PageInfo<>();
         List<PmsXmxxDTO> dtos = pmsXmxxEDMapStruct.toDTO(list);
         dtos.forEach(item -> {
-//            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), null,null);
-//            item.setFiles(attachmentVOS);
+
+            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), null,null);
+            List<AttachmentVO> sbsattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","申报书");
+            List<AttachmentVO> jsfaattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","建设方案");
+            item.setFiles(attachmentVOS);
+            item.setSbsfiles(sbsattachmentVOS);
+            item.setJsfafiles(jsfaattachmentVOS);
             if (item.getSfjslz() && item.getSfkxxlz()) {
                 item.setLzzt("技术论证、可行性论证已论证");
             } else if (item.getSfjslz()) {

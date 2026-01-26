@@ -6,12 +6,15 @@ import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.check.model.PubAuditLogEntity;
+import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.model.PubWorkFlowEntity;
 import com.gg.grp.check.service.PubAuditLogEntityService;
 import com.gg.grp.check.mapper.PubAuditLogEntityMapper;
 import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.check.service.PubObjFlowEntityService;
 import com.gg.grp.check.service.PubObjFlowTempEntityService;
 import com.gg.grp.check.service.PubwfNodeEntityService;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -30,13 +33,13 @@ import java.util.UUID;
  * @createDate 2025-11-14 17:57:48
  */
 @Service
+@RequiredArgsConstructor
 public class PubAuditLogEntityServiceImpl extends ServiceImpl<PubAuditLogEntityMapper, PubAuditLogEntity>
         implements PubAuditLogEntityService{
 
-    @Autowired
-    private PubObjFlowTempEntityService pubObjFlowTempService;
-    @Autowired
-    private PubwfNodeEntityService pubwfNodeEntityService;
+    private final PubObjFlowTempEntityService pubObjFlowTempService;
+    private final PubwfNodeEntityService pubwfNodeEntityService;
+    private final PubObjFlowEntityService pubObjFlowEntityService;
     @Override
     public Integer selectMaxLogId() {
         return baseMapper.selectMaxLogID();
@@ -69,8 +72,10 @@ public class PubAuditLogEntityServiceImpl extends ServiceImpl<PubAuditLogEntityM
         // 获取当前审核节点名称
         if (nodeName == null) {
 //            nodeName = pubwfNodeEntityService.getNodeNameByNodeCode(workflow.getFlowCode(), tempCurrentSHJD);
-            nodeName = pubObjFlowTempService.selectJdmcByJddmAndDjlxid(billType.getCode(),
-                    tempCurrentSHJD);
+//            nodeName = pubObjFlowTempService.selectJdmcByJddmAndDjlxid(billType.getCode(),
+//                    tempCurrentSHJD);
+            PubObjFlowEntity pubObjFlow = pubObjFlowEntityService.selectNowNodeByCon(workflow.getFlowCode(), String.valueOf(billType.getCode()), param.getBillNo(), tempCurrentSHJD);
+            nodeName = pubObjFlow.getNodeName();
         }
         pubauditLogModel.setNodename(nodeName);
         pubauditLogModel.setAuditorid(LoginInfo.getCurrEmployeeCode());

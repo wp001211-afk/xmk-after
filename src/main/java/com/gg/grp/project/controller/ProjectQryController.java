@@ -1,6 +1,10 @@
 package com.gg.grp.project.controller;
 
+import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.model.pojo.PubBmxx;
+import com.gg.grp.base.service.BmxxService;
+import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.mapStruct.PmsXmxxDVMapStruct;
 import com.gg.grp.project.param.ProjectQueryParams;
 import com.gg.grp.project.service.ProjectQryService;
@@ -8,8 +12,12 @@ import com.gg.grp.project.vo.ProjectProgressVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Objects;
 
 /**
  * @author: WangPeng
@@ -20,22 +28,32 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/project/qry")
 @Tag(name = "项目申报查询", description = "项目申报查询接口")
+@RequiredArgsConstructor
 public class ProjectQryController {
-    @Autowired
-    private  ProjectQryService service;
-    @Autowired
-    private PmsXmxxDVMapStruct mapStruct;
+    private  final ProjectQryService service;
+    private final PmsXmxxDVMapStruct mapStruct;
+    private final BmxxService bmxxService;
+
     /**
      * 1.查询项目列表
      * @return
      */
     @ResponseBody
     @RequestMapping(value = "queryProjectList",method = RequestMethod.POST)
-    @SuppressWarnings("unchecked")
     public Result<PageInfo<PmsXmxxVO>> queryProjectList(@RequestBody ProjectQueryParams params){
-        PageInfo pageInfo = service.queryProjectList(params);
-        pageInfo.setList(mapStruct.toVO(pageInfo.getList()));
-        return Result.success(pageInfo);
+        String employeeCode = LoginInfo.getCurrEmployeeCode();
+        String deptCode = LoginInfo.getCurrDeptCode();
+        PubBmxx pubBmxx = bmxxService.getByDeptCode(deptCode);
+        PageInfo<PmsXmxxDTO> xmxxDTOPageInfo;
+        if (pubBmxx != null && Objects.equals(employeeCode, pubBmxx.getFzrdm())){
+             xmxxDTOPageInfo = service.queryProjectDeptSummaryList(params);
+        }else {
+             xmxxDTOPageInfo = service.queryProjectList(params);
+        }
+        PageInfo<PmsXmxxVO> voPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(xmxxDTOPageInfo, voPageInfo);
+        voPageInfo.setList(mapStruct.toVO(xmxxDTOPageInfo.getList()));
+        return Result.success(voPageInfo);
     }
     /**
      * 2.查询项目申报汇总表--列表展示

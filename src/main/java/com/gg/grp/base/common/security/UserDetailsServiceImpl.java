@@ -43,9 +43,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         LambdaQueryWrapper<PubZyxx> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(PubZyxx::getEmployeeCode, userCode);
         queryWrapper.eq(PubZyxx::getGsdm, StaticValue.getGsdm());
-        if (businessDate != null && !businessDate.trim().isEmpty()) {
-            queryWrapper.eq(PubZyxx::getKjnd, businessDate.substring(0, 4));
-        }
+//        if (businessDate != null && !businessDate.trim().isEmpty()) {
+//            queryWrapper.eq(PubZyxx::getKjnd, businessDate.substring(0, 4));
+//        }
         
         List<PubZyxx> pubZyxxes = zyxxService.list(queryWrapper);
         

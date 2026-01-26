@@ -20,7 +20,7 @@
         INNER JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
         WHERE r.DEL = '0'
           AND r.GSDM = #{gsdm}
-          AND r.KJND = #{kjnd}
+<!--          AND r.KJND = #{kjnd}-->
           AND r.DJLX = #{djlx}
           AND r.DJH = #{djh}
         <if test="levelOneType != null and levelOneType != '' ">
@@ -39,7 +39,7 @@
         FROM GPM_ATTACHMENT_REL r
         WHERE r.DEL = '0'
           AND r.GSDM = #{gsdm}
-          AND r.KJND = #{kjnd}
+<!--          AND r.KJND = #{kjnd}-->
           AND r.DJLX = #{djlx}
           AND r.DJH = #{djh}
     </select>
@@ -59,7 +59,7 @@
         INNER JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
         WHERE r.DEL = '0'
           AND r.GSDM = #{gsdm}
-          AND r.KJND = #{kjnd}
+<!--          AND r.KJND = #{kjnd}-->
           AND r.DJLX = #{djlx}
           AND r.DJH = #{djh}
         ORDER BY a.LR_RQ DESC
@@ -87,7 +87,7 @@
         LEFT JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
         WHERE  r.DEL = '0'
           AND r.GSDM = #{gsdm}
-          AND r.KJND = #{kjnd}
+<!--          AND r.KJND = #{kjnd}-->
           AND r.DJLX = #{djlx}
           AND a.LRR_ID = #{zydm}
         <if test="levelOneType != null and levelOneType != '' ">
@@ -117,7 +117,7 @@
         LEFT JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
         WHERE r.DEL = '0'
         AND r.GSDM = #{gsdm}
-        AND r.KJND = #{kjnd}
+<!--        AND r.KJND = #{kjnd}-->
         AND r.DJLX = #{djlx}
         AND r.DJH IN
         <foreach collection="djhList" item="djh" open="(" separator="," close=")">

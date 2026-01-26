@@ -56,6 +56,15 @@ public interface AuditService {
     Object checkCallback(AuditParam param, DocumentStatus status, BillnoType types);
 
     /**
+     * 拒绝
+     * @param param 拒绝参数
+     * @param status 单据状态
+     * @param types 单据类型
+     * @return 拒绝结果
+     */
+    Object refused(AuditParam param, DocumentStatus status, BillnoType types);
+
+    /**
      * 审核
      * @param param 审核参数
      * @param types 单据类型

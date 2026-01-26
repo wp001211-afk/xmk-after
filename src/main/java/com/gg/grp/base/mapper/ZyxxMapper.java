@@ -18,7 +18,7 @@ public interface ZyxxMapper extends BaseMapper<PubZyxx> {
      * @param gsdm 公司代码
      * @return 最大职员代码
      */
-    @Select("SELECT MAX(ZYDM) FROM PUBZYXX WHERE KJND = #{kjnd} AND GSDM = #{gsdm} AND ZYDM LIKE CONCAT(#{kjnd}, '%')")
+    @Select("SELECT MAX(ZYDM) FROM PUBZYXX WHERE  GSDM = #{gsdm} AND ZYDM LIKE CONCAT(#{kjnd}, '%')")
     String getMaxZydmByYear(@Param("kjnd") String kjnd, @Param("gsdm") String gsdm);
     
     /**

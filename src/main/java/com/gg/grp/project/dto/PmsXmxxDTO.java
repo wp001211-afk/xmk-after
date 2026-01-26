@@ -328,6 +328,11 @@ public class PmsXmxxDTO {
 
     List<AttachmentVO> files;
 
+    List<AttachmentVO> sbsfiles;
+
+
+    List<AttachmentVO> jsfafiles;
+
     /**
      * 是否上传申报项目
      */

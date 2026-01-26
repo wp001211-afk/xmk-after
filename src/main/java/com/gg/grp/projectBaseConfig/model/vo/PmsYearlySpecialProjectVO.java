@@ -77,5 +77,8 @@ public class PmsYearlySpecialProjectVO {
 
     @Schema(description = "更新时间")
     private String updateTime;
+
+    @Schema(description = "项目已申报总金额")
+    private BigDecimal xmysbzje;
 }
 

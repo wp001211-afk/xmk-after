@@ -191,7 +191,7 @@ public class PmsSpecialProjectTypeServiceImpl extends ServiceImpl<PmsSpecialProj
     public List<PmsSpecialProjectTypeVO> selectBySpecialProjectId(String specialProjectId) {
         LambdaQueryWrapper<PmsSpecialProjectType> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(PmsSpecialProjectType::getSpecialProjectId, specialProjectId)
-                   .orderByDesc(PmsSpecialProjectType::getCreateTime);
+                   .orderByAsc(PmsSpecialProjectType::getCode);
         
         List<PmsSpecialProjectType> entities = this.list(queryWrapper);
         return entities.stream()

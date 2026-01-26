@@ -190,14 +190,15 @@ public class FlowTemplateController {
                 PubObjFlowTempEntity pubObjFlowTemp = new PubObjFlowTempEntity();
                 pubObjFlowTemp.setJddm(node.getJddm());
                 pubObjFlowTemp.setJdmc(node.getJdmc());
-                pubObjFlowTemp.setJdshtj(node.getJdshtj());
+                pubObjFlowTemp.setJdshtj(auditor.getJdshtj());
                 pubObjFlowTemp.setDjlxid(templateBillVo.getBillTypeId());
-//                pubObjFlowTemp.setXh(String.valueOf(finalCount));
+                pubObjFlowTemp.setXh(templateBillVo.getBusinessType());
                 pubObjFlowTemp.setGsdm(LoginInfo.getCurrCorpCode());
                 pubObjFlowTemp.setShrdm(StringUtils.isNotBlank(auditor.getShrdm())?auditor.getShrdm():"");
                 pubObjFlowTemp.setShrxm(StringUtils.isNotBlank(auditor.getShrxm())?auditor.getShrxm():"");
                 pubObjFlowTemp.setShtj(auditor.getShtj());
                 pubObjFlowTemp.setDynamicAcquisition(ConvertUtils.convertBooleanToString(auditor.getDynamicAcquisition()));
+                pubObjFlowTemp.setCountersignFlag(node.getCountersignFlag());
                 pubObjFlowTempList.add(pubObjFlowTemp);
             });
 //            count++;

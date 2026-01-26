@@ -89,7 +89,7 @@ public class ZdbController {
         
         LambdaQueryWrapper<GpmZdmxb> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(GpmZdmxb::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(GpmZdmxb::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(GpmZdmxb::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(GpmZdmxb::getSyzt, "1"); // 只查询有效状态的记录
         
         // 根据字典类型查询
@@ -152,7 +152,7 @@ public class ZdbController {
 
             LambdaQueryWrapper<PubBmxx> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode())
-                        .eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
+//                        .eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
                         .eq(PubBmxx::getBmdm, dm);
             PubBmxx bmxx = bmxxService.getOne(queryWrapper);
             if (bmxx != null) {
@@ -194,7 +194,7 @@ public class ZdbController {
         // 设置排序号（可以根据现有记录数量+1）
         LambdaQueryWrapper<GpmZdmxb> countWrapper = new LambdaQueryWrapper<>();
         countWrapper.eq(GpmZdmxb::getGsdm, LoginInfo.getCurrCorpCode())
-                   .eq(GpmZdmxb::getKjnd, LoginInfo.getCurrAccountantYear())
+//                   .eq(GpmZdmxb::getKjnd, LoginInfo.getCurrAccountantYear())
                    .eq(GpmZdmxb::getZdlx, zdlx);
         long count = gpmZdmxbService.count(countWrapper);
         gpmZdmxb.setPxh(new java.math.BigDecimal(count + 1));
@@ -323,7 +323,7 @@ public class ZdbController {
             // 查询所有存放地点数据
             LambdaQueryWrapper<GpmZdmxb> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(GpmZdmxb::getGsdm, LoginInfo.getCurrCorpCode())
-                   .eq(GpmZdmxb::getKjnd, LoginInfo.getCurrAccountantYear())
+//                   .eq(GpmZdmxb::getKjnd, LoginInfo.getCurrAccountantYear())
                    .eq(GpmZdmxb::getZdlx, ZdType.CFDD.getZdlx())
                    .eq(GpmZdmxb::getSyzt, "1")
                    .orderByAsc(GpmZdmxb::getZdmxdm);

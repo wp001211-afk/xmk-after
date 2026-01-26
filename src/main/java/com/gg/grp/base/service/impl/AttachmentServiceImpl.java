@@ -10,6 +10,10 @@ import com.gg.grp.base.model.pojo.GpmAttachmentRel;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOUtils;
+import org.jodconverter.core.DocumentConverter;
+import org.jodconverter.core.document.DefaultDocumentFormatRegistry;
+import org.mockito.internal.util.io.IOUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -17,11 +21,9 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.OutputStream;
+import java.io.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.*;
@@ -59,6 +61,9 @@ public class AttachmentServiceImpl implements AttachmentService {
     private String configuredBaseUrl;
 
     private String finalBaseUrl;
+
+    @Resource
+    private DocumentConverter documentConverter;
 
     
     /**
@@ -510,25 +515,56 @@ public class AttachmentServiceImpl implements AttachmentService {
             if (!Files.exists(path) || !Files.isRegularFile(path)) {
                 throw new GlobalException("附件文件不存在");
             }
-            
+            int index = attachment.getFjmc().lastIndexOf(".");
+            String fileExtension = attachment.getFjmc().substring(index + 1);
+//             设置响应头
+//            String contentType = attachment.getFjlx();
+//            if (!StringUtils.hasText(contentType)) {
+//                contentType = "application/octet-stream";
+//            }
+//            response.setContentType(contentType);
+//            response.setHeader("Content-Length", String.valueOf(Files.size(path)));
+
             // 设置响应头
-            String contentType = attachment.getFjlx();
-            if (!StringUtils.hasText(contentType)) {
-                contentType = "application/octet-stream";
+            response.setContentType("application/pdf");
+            // 获取原始文件名
+            String originalFileName = attachment.getFjmc();
+            String fileNameWithoutExt;
+            int lastDotIndex = originalFileName.lastIndexOf('.');
+            if (lastDotIndex > 0) {
+                fileNameWithoutExt = originalFileName.substring(0, lastDotIndex);
+            } else {
+                // 如果没有扩展名，就使用整个文件名
+                fileNameWithoutExt = originalFileName;
             }
-            response.setContentType(contentType);
-            response.setHeader("Content-Length", String.valueOf(Files.size(path)));
-            
-            // 输出文件
-            try (FileInputStream fis = new FileInputStream(filePath);
-                 OutputStream os = response.getOutputStream()) {
-                byte[] buffer = new byte[1024];
-                int len;
-                while ((len = fis.read(buffer)) != -1) {
-                    os.write(buffer, 0, len);
+            // 防止特殊字符造成HTTP头注入
+            fileNameWithoutExt = fileNameWithoutExt.replaceAll("[^\\w\\u4e00-\\u9fa5\\.\\-_]", "_");
+            response.setHeader("Content-Disposition", "inline; filename=\"" + fileNameWithoutExt + ".pdf\"");
+//            输出文件
+            try (InputStream inputStream = Files.newInputStream(path)) {
+                if ("pdf".equals(fileExtension)) {
+                    int copy = IOUtils.copy(inputStream, response.getOutputStream());
+                    return;
                 }
-                os.flush();
+                documentConverter.convert(inputStream)
+                        .as(Objects.requireNonNull(DefaultDocumentFormatRegistry.getFormatByExtension(fileExtension)))
+                        .to(response.getOutputStream())
+                        .as(DefaultDocumentFormatRegistry.PDF)
+                        .execute();
+            }catch (Exception e) {
+                log.error("文件转换异常: {}", e.getMessage(), e);
+                throw new GlobalException("文件预览失败，不支持的文件格式或文件损坏");
             }
+//             输出文件
+//            try (FileInputStream fis = new FileInputStream(filePath);
+//                 OutputStream os = response.getOutputStream()) {
+//                byte[] buffer = new byte[1024];
+//                int len;
+//                while ((len = fis.read(buffer)) != -1) {
+//                    os.write(buffer, 0, len);
+//                }
+//                os.flush();
+//            }
         } catch (Exception e) {
             log.error("预览附件异常", e);
             throw new GlobalException("预览附件失败");

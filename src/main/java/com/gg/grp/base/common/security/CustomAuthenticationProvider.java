@@ -60,7 +60,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         LambdaQueryWrapper<PubZyxx> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(StringUtils.isNoneEmpty(userCode), PubZyxx::getEmployeeCode, userCode.trim());
         queryWrapper.eq(StringUtils.isNoneEmpty(StaticValue.getGsdm()), PubZyxx::getGsdm, StaticValue.getGsdm());
-        queryWrapper.eq(StringUtils.isNoneEmpty(realBusinessDate), PubZyxx::getKjnd, realBusinessDate.substring(0, 4));
+//        queryWrapper.eq(StringUtils.isNoneEmpty(realBusinessDate), PubZyxx::getKjnd, realBusinessDate.substring(0, 4));
 
         List<PubZyxx> pubZyxxes = zyxxService.list(queryWrapper);
         if (pubZyxxes == null || pubZyxxes.isEmpty()) {

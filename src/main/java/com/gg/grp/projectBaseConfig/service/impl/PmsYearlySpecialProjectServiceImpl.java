@@ -1,22 +1,26 @@
 package com.gg.grp.projectBaseConfig.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.project.mapper.PmsXmxxEntityMapper;
 import com.gg.grp.projectBaseConfig.mapper.PmsYearlySpecialProjectMapper;
 import com.gg.grp.projectBaseConfig.model.dto.PmsYearlySpecialProjectDTO;
 import com.gg.grp.projectBaseConfig.model.pojo.PmsYearlySpecialProject;
 import com.gg.grp.projectBaseConfig.model.vo.PmsYearlySpecialProjectVO;
 import com.gg.grp.projectBaseConfig.service.IPmsYearlySpecialProjectService;
+import com.github.pagehelper.PageInfo;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import java.util.Arrays;
-import java.util.List;
+import java.math.BigDecimal;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -26,8 +30,11 @@ import java.util.stream.Collectors;
  * @date 2025-11-12
  */
 @Service
+@RequiredArgsConstructor
 public class PmsYearlySpecialProjectServiceImpl extends ServiceImpl<PmsYearlySpecialProjectMapper, PmsYearlySpecialProject> implements IPmsYearlySpecialProjectService {
 
+
+    private final PmsXmxxEntityMapper pmsXmxxEntityMapper;
     /**
      * 分页查询年度专项信息列表
      *
@@ -64,18 +71,52 @@ public class PmsYearlySpecialProjectServiceImpl extends ServiceImpl<PmsYearlySpe
                    .like(StringUtils.hasText(dto.getProjectName()), 
                          PmsYearlySpecialProject::getProjectName, dto.getProjectName())
                    .eq(PmsYearlySpecialProject::getGsdm, gsdm)
-                   .orderByAsc(PmsYearlySpecialProject::getCreateTime);
+                   .orderByAsc(PmsYearlySpecialProject::getTypeCode);
         
         // 执行分页查询
         IPage<PmsYearlySpecialProject> entityPage = this.page(page, queryWrapper);
-        
+
         // 转换为VO
-        Page<PmsYearlySpecialProjectVO> voPage = new Page<>(entityPage.getCurrent(), entityPage.getSize(), entityPage.getTotal());
         List<PmsYearlySpecialProjectVO> voList = entityPage.getRecords().stream()
                 .map(this::convertToVO)
                 .collect(Collectors.toList());
+
+        // 获取所有不同的专项类型代码
+        List<String> zxlxdms = voList.stream()
+                .map(PmsYearlySpecialProjectVO::getTypeCode)
+                .distinct()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        List<String> kjnds = voList.stream()
+                .map(PmsYearlySpecialProjectVO::getKjnd)
+                .distinct()
+                .filter(Objects::nonNull)
+                .collect(java.util.stream.Collectors.toList());
+        // 查询项目已申报总金额
+        Map<String, BigDecimal> xmysbzjeMap = new HashMap<>();
+        if (CollUtil.isNotEmpty(zxlxdms)) {
+            List<Map<String, Object>> amountList = pmsXmxxEntityMapper.selectSumZjjhysByZxlxdm(gsdm, zxlxdms,kjnds);
+            for (Map<String, Object> map : amountList) {
+                String zxlxdm = (String) map.get("ZXLXDM");
+                String kjnd = (String) map.get("KJND");
+                // 使用组合键作为map的key
+                String key = zxlxdm + "_" + kjnd;
+                BigDecimal amount = (BigDecimal) map.get("XMYSBZJE");
+                xmysbzjeMap.put(key, amount != null ? amount : BigDecimal.ZERO);
+            }
+        }
+
+        // 为VO设置项目已申报总金额
+        for (PmsYearlySpecialProjectVO vo : voList) {
+            String key = vo.getTypeCode() + "_" + vo.getKjnd();
+            BigDecimal amount = xmysbzjeMap.get(key);
+            vo.setXmysbzje(amount != null ? amount : BigDecimal.ZERO);
+        }
+
+        // 转换为VO
+        Page<PmsYearlySpecialProjectVO> voPage = new Page<>(entityPage.getCurrent(), entityPage.getSize(), entityPage.getTotal());
         voPage.setRecords(voList);
-        
+
         return voPage;
     }
 

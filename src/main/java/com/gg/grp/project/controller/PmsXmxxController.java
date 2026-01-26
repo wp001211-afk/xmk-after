@@ -107,7 +107,7 @@ public class PmsXmxxController {
 
         List<PmsCsyjVO> csyjList = param.getCsyjList();
         if (Objects.isNull(csyjList)||csyjList.isEmpty()){
-            return Result.error("请填写测算依据");
+            throw new RuntimeException("请填写测算依据");
         }
         List<PmsCsyjDTO> csyjDTOS = pmsCsyjDVMapStruct.toDTO(csyjList);
         List<PmsCsyjDTO> pmsCsyjDTOS = pmsCsyjmxEntityService.insertList(csyjDTOS, newXmbh);
@@ -120,7 +120,7 @@ public class PmsXmxxController {
 
         List<PmsXmjxzbVO> xmjxzbList = param.getXmjxzbList();
         if (Objects.isNull(xmjxzbList)||xmjxzbList.isEmpty()){
-            return Result.error("请填写项目绩效指标");
+            throw new RuntimeException("请填写项目绩效指标");
         }
         List<PmsXmjxzbDTO> xmjxzbDTOS = pmsXmjxzbDVMapStruct.toDTO(xmjxzbList);
         List<PmsXmjxzbDTO> pmsXmjxzbDTOS = pmsXmjxzbEntityService.insertList(xmjxzbDTOS, newXmbh);
@@ -296,9 +296,11 @@ public class PmsXmxxController {
     @RequestMapping(value = "queryXmxxByLczt/{lczt}",method = RequestMethod.POST)
     @SuppressWarnings("unchecked")
     public Result<PageInfo<PmsXmxxVO>> queryXmxxByLczt(@PathVariable Integer lczt, @RequestBody QueryCheckParam param){
-        PageInfo pageInfo = pmsXmxxEntityService.queryXmxxByLczt(lczt,param);
-        pageInfo.setList(pmsXmxxDVMapStruct.toVO(pageInfo.getList()));
-        return Result.success(pageInfo);
+        PageInfo<PmsXmxxDTO> dtoPageInfo = pmsXmxxEntityService.queryXmxxByLczt(lczt,param);
+        PageInfo<PmsXmxxVO> voPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(dtoPageInfo, voPageInfo);
+        voPageInfo.setList(pmsXmxxDVMapStruct.toVO(dtoPageInfo.getList()));
+        return Result.success(voPageInfo);
     }
 
 

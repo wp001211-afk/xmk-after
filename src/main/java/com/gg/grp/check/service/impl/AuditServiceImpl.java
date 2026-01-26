@@ -20,6 +20,8 @@ import com.gg.grp.check.service.PubWorkFlowEntityService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.service.AuditService;
+import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -51,6 +53,7 @@ public class AuditServiceImpl implements AuditService {
     private final PubObjFlowTempEntityService pubObjFlowTempEntityService;
     private final PubAuditLogEntityService pubAuditLogEntityService;
     private final PubObjFlowEntityService pubObjFlowEntityService;
+    private final PmsXmxxEntityService pmsXmxxEntityService;
 
     //代办的 来自金职大 有需要去搬
     private final Map<String, ProjectLifeService> projectLifeServiceMap;
@@ -68,7 +71,10 @@ public class AuditServiceImpl implements AuditService {
         // 查询单据目前情况--判断单据是否存在
         Object obj = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
                 .orElseThrow(() -> new GlobalException("单据不存在"));
-
+        Class<?> objClass = obj.getClass();
+        String xmbh = getObjProjectBh(objClass, obj);
+        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmbh);
+        param.setBusiness(xmxxDTO.getZxlxdm());
         // 检查单据状态，如果已经是已提交、审核中或已终审，则不允许重复提交
         Integer currentStatus = getShztFromObject(obj);
         if (currentStatus != null) {
@@ -113,7 +119,7 @@ public class AuditServiceImpl implements AuditService {
         String kjnd = LoginInfo.getCurrAccountantYear();
 
         // 记录日志
-        List<PubObjFlowTempEntity> pubObjFlowTempModels = pubObjFlowTempEntityService.selectListByDjlxid(billType.getCode())
+        List<PubObjFlowTempEntity> pubObjFlowTempModels = pubObjFlowTempEntityService.selectListByDjlxid(billType.getCode(),param.getBusiness())
                 .stream()
                 .filter(item -> {
                     boolean flag = true;
@@ -171,6 +177,36 @@ public class AuditServiceImpl implements AuditService {
         pubAuditLogEntityService.insertAuditLog(types, param, workflow,
                 getObjNextShjd(objClass, obj), param.getMoney(), "收回", "送审人");
 
+        return projectLifeService.getDetail(null, param.getBillId(), param.getBillNo());
+    }
+
+    @Override
+    public Object refused(AuditParam param, DocumentStatus status, BillnoType types) {
+        ProjectUpdateAudit objectService = Optional.ofNullable(projectUpdateAuditMap.get(status.getObjectServiceName()))
+                .orElseThrow(() -> new GlobalException("单据服务不存在，请联系管理员"));
+        //查询单据目前情况--判断单据是否存在
+        Object obj = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
+                .orElseThrow(() -> new GlobalException("单据不存在"));
+        Class<?> objClass = obj.getClass();
+        String shzt = getObjShzt(objClass, obj);
+        //销审的校验
+        if (shzt != null) {
+            //审核状态要对应 BillCheckStatusEnum 枚举的状态
+            switch (shzt) {
+                case "1":
+                    throw new GlobalException(400, "单据处于保存状态，无法拒绝");
+                case "5":
+                    throw new GlobalException(400, "单据处于退回状态，无法拒绝");
+                case "4":
+                    throw new GlobalException(400, "已终审，无法拒绝");
+            }
+        }
+        PubWorkFlowEntity workFlowEntity = pubWorkFlowEntityService.findByCon(types.getModCode(), types.getCode());
+        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
+        String flowCode = workFlowEntity.getFlowCode();
+        PubObjFlowEntity pubObjFlow = pubObjFlowEntityService.selectNowNodeByCon(flowCode, String.valueOf(types.getCode()), param.getBillNo(), getObjNextShjd(objClass, obj));
+        objectService.updateState(param, flowCode, BillCheckStatusEnum.REFUSED.getStatus(),AuditStatusConstants.CURRENT_CHECK_NODE, AuditStatusConstants.START_CHECK_NODE);
+        pubAuditLogEntityService.insertAuditLog(types, param, workFlowEntity,getObjNextShjd(objClass, obj), param.getMoney(), "拒绝",null);
         return projectLifeService.getDetail(null, param.getBillId(), param.getBillNo());
     }
 

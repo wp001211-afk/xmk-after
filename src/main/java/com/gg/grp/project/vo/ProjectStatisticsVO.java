@@ -14,13 +14,18 @@ public class ProjectStatisticsVO {
 
     @Schema(description = "项目名称")
     private String projectName;
-    
+    @Schema(description = "专项名称代码")
+    private String specialProjectCode;
+
     @Schema(description = "专项名称")
     private String specialProjectName;
     
     @Schema(description = "年度")
     private String kjnd;
-    
+
+    @Schema(description = "项目类型代码")
+    private String projectTypeCode;
+
     @Schema(description = "项目类型")
     private String projectType;
     

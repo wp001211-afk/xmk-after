@@ -106,7 +106,7 @@ public class ZYXXController {
             // 检查ZYDM是否已存在
             LambdaQueryWrapper<PubZyxx> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.eq(PubZyxx::getGsdm, currentGsdm);
-            queryWrapper.eq(PubZyxx::getKjnd, currentKjnd);
+//            queryWrapper.eq(PubZyxx::getKjnd, currentKjnd);
             queryWrapper.eq(PubZyxx::getEmployeeCode, pubZyxx.getEmployeeCode());
             long count = zyxxService.count(queryWrapper);
             if (count > 0) {
@@ -151,7 +151,7 @@ public class ZYXXController {
 
         LambdaUpdateWrapper<PubZyxx> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(PubZyxx::getGsdm, currentGsdm);
-        updateWrapper.eq(PubZyxx::getKjnd, currentKjnd);
+//        updateWrapper.eq(PubZyxx::getKjnd, currentKjnd);
         updateWrapper.eq(PubZyxx::getEmployeeCode, pubZyxx.getEmployeeCode());
         boolean update = zyxxService.update(pubZyxx, updateWrapper);
 
@@ -167,7 +167,7 @@ public class ZYXXController {
     public Result<String> deleteEmployee(@PathVariable String zydm) {
         LambdaUpdateWrapper<PubZyxx> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(PubZyxx::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubZyxx::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubZyxx::getKjnd, LoginInfo.getCurrAccountantYear())
                 .eq(PubZyxx::getEmployeeCode, zydm)
                 .set(PubZyxx::getSyzt, "0"); // 逻辑删除，设置使用状态为"0"（无效）
         boolean remove = zyxxService.update(updateWrapper);
@@ -183,7 +183,7 @@ public class ZYXXController {
     public Result<String> batchDeleteEmployee(@RequestBody List<String> zydmList) {
         LambdaUpdateWrapper<PubZyxx> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(PubZyxx::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubZyxx::getKjnd, LoginInfo.getCurrAccountantYear())
+//                .eq(PubZyxx::getKjnd, LoginInfo.getCurrAccountantYear())
                 .in(PubZyxx::getEmployeeCode, zydmList)
                 .set(PubZyxx::getSyzt, "0"); // 逻辑删除，设置使用状态为"0"（无效）
         boolean remove = zyxxService.remove(updateWrapper);

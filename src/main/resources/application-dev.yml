@@ -37,3 +37,18 @@ sso:
     telnet-port: 8088
     http-port: 8563
     app-name: jsxmk
+
+jodconverter:
+  local:
+    enabled: true
+    # libreOffice根目录
+#    officeHome: C:\Program Files\LibreOffice
+    officeHome: D:\softwork\LibreOffice
+    # 任务执行的超时时间
+    taskExecutionTimeout: 86400000
+    # 任务队列的超时时间
+    taskQueueTimeout: 86400000
+    # 端口（线程）
+    portNumbers: [ 2001,2002,2003 ]
+    # 一个进程的超时时间
+    processTimeout: 86400000

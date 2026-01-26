@@ -133,6 +133,14 @@ public interface PmsXmxxEntityMapper extends BaseMapper<PmsXmxxEntity> {
 
     List<ProjectProgressVO> queryProjectProgress(@Param("param") ProjectQueryParams param, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
 
+    /**
+     * 根据专项类型代码分组查询计划资金预算总金额
+     * @param gsdm 公司代码
+     * @param zxlxdms 专项类型代码列表
+     * @return 专项类型代码和对应计划资金预算总金额的映射
+     */
+    List<Map<String, Object>> selectSumZjjhysByZxlxdm(@Param("gsdm") String gsdm, @Param("zxlxdms") List<String> zxlxdms, @Param("kjnds") List<String> kjnds);
+
 }
 
 

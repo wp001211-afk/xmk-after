@@ -103,7 +103,7 @@ public class LoginController {
         String gsdm = StaticValue.getGsdm();
         String kjnd = loginDTO.getBusinessDate().substring(0, 4);
         queryWrapper.eq(PubZyxx::getGsdm, gsdm);
-        queryWrapper.eq(PubZyxx::getKjnd, kjnd);
+//        queryWrapper.eq(PubZyxx::getKjnd, kjnd);
         List<PubZyxx> pubZyxxes = zyxxService.list(queryWrapper);
         PubZyxx pubZyxx = pubZyxxes.get(0);
 
@@ -264,7 +264,7 @@ public class LoginController {
         LambdaQueryWrapper<PubZyxx> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(PubZyxx::getEmployeeCode, LoginInfo.getCurrEmployeeCode());
         queryWrapper.eq(PubZyxx::getGsdm, LoginInfo.getCurrCorpCode());
-        queryWrapper.eq(PubZyxx::getKjnd, newKjnd);
+//        queryWrapper.eq(PubZyxx::getKjnd, newKjnd);
         List<PubZyxx> pubZyxxes = zyxxService.list(queryWrapper);
         if (pubZyxxes.isEmpty()) {
             return Result.error("该用户在" + newKjnd + "年度不存在，请检查!");

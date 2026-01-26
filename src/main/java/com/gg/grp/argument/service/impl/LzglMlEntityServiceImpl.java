@@ -332,15 +332,19 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                         xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
                         xmxxDTOS.forEach(xmxx -> {
                             PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmxx.getXmbh());
-                            if("建议实施".equals(xmxx.getLzjg()) && xmxxDTO.getSfjslz() && xmxxDTO.getSfkxxlz()){
-                                pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),4);
-                            }
-                            if ("建议修订后实施".equals(xmxx.getLzjg()) && (xmxxDTO.getSfjslz() && xmxxDTO.getSfkxxlz())){
-                                pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),3);
-                                List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), xmxx.getXmbh(), null,null);
-                                projectFileChangeEntityService.insertList(attachmentVOS,null);
-                                attachmentService.deleteAttachment(attachmentVOS);
-                                projectChangeEntityService.insert(xmxx);
+                            if (xmxxDTO.getSfjslz() && xmxxDTO.getSfkxxlz()){
+                                if("建议实施".equals(xmxx.getLzjg())){
+                                    pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),4);
+                                }
+                                if ("建议修订后实施".equals(xmxx.getLzjg())){
+                                    pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),3);
+                                    List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), xmxx.getXmbh(), null,null);
+                                    projectFileChangeEntityService.insertList(attachmentVOS,null);
+                                    attachmentService.deleteAttachment(attachmentVOS);
+                                    projectChangeEntityService.insert(xmxx);
+                                }
+                            }else {
+                                pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),2);
                             }
                         });
                         projectBhs = xmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());

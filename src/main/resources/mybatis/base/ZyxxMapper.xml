@@ -16,8 +16,7 @@
         FROM PUBZYXX z
         LEFT JOIN PUBBMXX b ON z.BMDM = b.BMDM AND z.GSDM = b.GSDM AND z.KJND = b.KJND
         WHERE z.GSDM = #{gsdm}
-          AND z.KJND = #{kjnd}
-          AND z.syzt NOT IN ('2', '3')
+          AND z.syzt NOT IN ('0','2', '3')
           AND z.ZYXM != '停用'
         <if test="bmdm != null and bmdm != ''">
             AND z.BMDM = #{bmdm}
@@ -47,13 +46,10 @@
             PUBZYXX zyxx1
                 LEFT JOIN PUBBMXX bmxx1 ON zyxx1.BMDM = bmxx1.BMDM
                 AND zyxx1.GSDM = bmxx1.GSDM
-                AND zyxx1.KJND = bmxx1.KJND
                 LEFT JOIN PUBZYXX zyxx2 ON bmxx1.FZRDM = zyxx2.ZYDM
                 AND bmxx1.GSDM = zyxx2.GSDM
-                AND bmxx1.KJND = zyxx2.KJND
         WHERE
             zyxx1.GSDM = #{gsdm}
-          AND zyxx1.KJND = #{kjnd}
           AND zyxx1.ZYDM = #{zydm}
     </select>
 

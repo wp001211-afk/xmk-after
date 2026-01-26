@@ -29,14 +29,14 @@ public class BmxxServiceImpl extends ServiceImpl<BmxxMapper, PubBmxx> implements
     public PubBmxx getByDeptCode(String deptCode) {
         LambdaQueryWrapper<PubBmxx> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode());
-        queryWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear());
+//        queryWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear());
         queryWrapper.eq(PubBmxx::getBmdm, deptCode);
         return this.getOne(queryWrapper);
     }
     public PubBmxx getByDeptCode(String deptCode,String gsdm,String kjnd) {
         LambdaQueryWrapper<PubBmxx> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(PubBmxx::getGsdm,gsdm);
-        queryWrapper.eq(PubBmxx::getKjnd,kjnd);
+//        queryWrapper.eq(PubBmxx::getKjnd,kjnd);
         queryWrapper.eq(PubBmxx::getBmdm, deptCode);
         return this.getOne(queryWrapper);
     }
@@ -131,7 +131,7 @@ public class BmxxServiceImpl extends ServiceImpl<BmxxMapper, PubBmxx> implements
     public List<DeptTreeVO> getDeptTree(DeptTreeQueryDTO queryDTO) {
         // 构建查询条件
         LambdaQueryWrapper<PubBmxx> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear());
+//        queryWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear());
         queryWrapper.eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode());
         queryWrapper.ne(PubBmxx::getBmmc, "停用");
         queryWrapper.eq(PubBmxx::getSyzt , "1");

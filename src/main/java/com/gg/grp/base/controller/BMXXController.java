@@ -57,7 +57,7 @@ public class BMXXController {
 
             // 构建查询条件
             LambdaQueryWrapper<PubBmxx> queryWrapper = new LambdaQueryWrapper<>();
-            queryWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear());
+//            queryWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear());
             queryWrapper.eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode());
             queryWrapper.ne(PubBmxx::getBmmc, "停用");
 
@@ -125,7 +125,8 @@ public class BMXXController {
         try {
             // 检查部门代码是否已存在
             LambdaQueryWrapper<PubBmxx> checkWrapper = new LambdaQueryWrapper<>();
-            checkWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
+            checkWrapper
+//                    .eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
                        .eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode())
                        .eq(PubBmxx::getBmdm, bmxxSaveDTO.getBmdm());
 
@@ -176,7 +177,8 @@ public class BMXXController {
             for (BmxxSaveDTO bmxxSaveDTO : bmxxSaveDTOList) {
                 // 检查部门代码是否已存在
                 LambdaQueryWrapper<PubBmxx> checkWrapper = new LambdaQueryWrapper<>();
-                checkWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
+                checkWrapper
+//                        .eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
                            .eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode())
                            .eq(PubBmxx::getBmdm, bmxxSaveDTO.getBmdm());
 
@@ -221,7 +223,8 @@ public class BMXXController {
         try {
             // 构建删除条件
             LambdaQueryWrapper<PubBmxx> deleteWrapper = new LambdaQueryWrapper<>();
-            deleteWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
+            deleteWrapper
+//                    .eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
                         .eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode())
                         .eq(PubBmxx::getBmdm, bmdm);
 
@@ -259,7 +262,8 @@ public class BMXXController {
 
             // 构建删除条件
             LambdaQueryWrapper<PubBmxx> deleteWrapper = new LambdaQueryWrapper<>();
-            deleteWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
+            deleteWrapper
+//                    .eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
                         .eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode())
                         .in(PubBmxx::getBmdm, bmdmList);
 
@@ -294,7 +298,8 @@ public class BMXXController {
         try {
             // 检查部门是否存在
             LambdaQueryWrapper<PubBmxx> checkWrapper = new LambdaQueryWrapper<>();
-            checkWrapper.eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
+            checkWrapper
+//                    .eq(PubBmxx::getKjnd, LoginInfo.getCurrAccountantYear())
                        .eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode())
                        .eq(PubBmxx::getBmdm, bmxxSaveDTO.getBmdm());
 

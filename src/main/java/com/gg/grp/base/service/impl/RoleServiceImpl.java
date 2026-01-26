@@ -50,7 +50,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, GpmRole> implements
         LambdaQueryWrapper<PubBmxx> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.ne(PubBmxx::getSyzt, "2")
                 .eq(PubBmxx::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PubBmxx::getKjnd, LoginInfo.getCurrEmployeeName())
+//                .eq(PubBmxx::getKjnd, LoginInfo.getCurrEmployeeName())
                 .notIn(PubBmxx::getBmmc, "停用");
         List<PubBmxx> bmList = deptMapper.selectList(lambdaQueryWrapper);
 

@@ -6,6 +6,7 @@ import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.check.mapper.PubObjFlowTempEntityMapper;
 import com.gg.grp.check.model.PubObjFlowTempEntity;
 import com.gg.grp.check.service.PubObjFlowTempEntityService;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,10 +19,13 @@ import java.util.List;
 public class PubObjFlowTempEntityServiceImpl extends ServiceImpl<PubObjFlowTempEntityMapper, PubObjFlowTempEntity> implements PubObjFlowTempEntityService {
 
     @Override
-    public List<PubObjFlowTempEntity> selectListByDjlxid(Integer djlxid) {
+    public List<PubObjFlowTempEntity> selectListByDjlxid(Integer djlxid,String serial) {
         LambdaQueryWrapper<PubObjFlowTempEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(PubObjFlowTempEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PubObjFlowTempEntity::getDjlxid, djlxid);
+        if (StringUtils.isNotBlank( serial)){
+            ew.eq(PubObjFlowTempEntity::getXh, serial);
+        }
         return list(ew);
     }
 

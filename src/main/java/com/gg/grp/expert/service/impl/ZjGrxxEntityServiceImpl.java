@@ -100,7 +100,7 @@ public class ZjGrxxEntityServiceImpl extends ServiceImpl<ZjGrxxEntityMapper, ZjG
     public PageInfo<ZjGrxxDTO> selectAll(ZjParam zjParam) {
         LambdaQueryWrapper<ZjGrxxEntity> ew = new LambdaQueryWrapper<>();
         ew.eq(ZjGrxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(ZjGrxxEntity::getKjnd, zjParam.getKjnd())
+//                .eq(ZjGrxxEntity::getKjnd, zjParam.getKjnd())
                 .eq(ZjGrxxEntity::getDel, "0")
                 .like(ZjGrxxEntity::getZjName, zjParam.getZjxm());
         PageHelper.startPage(zjParam.getPageNum(), zjParam.getPageSize());

@@ -765,4 +765,24 @@
         </if>
         ORDER BY xmxx.CREATE_TIME desc
     </select>
+
+    <select id="selectSumZjjhysByZxlxdm" resultType="java.util.HashMap">
+        select ZXLXDM as zxlxdm, sum(ZJJHYS) as xmysbzje, KJND as kjnd
+        from PMS_XMXX
+        where GSDM = #{gsdm}
+        and DEL = 0
+        <if test="zxlxdms != null and zxlxdms.size() > 0">
+            and ZXLXDM in
+            <foreach collection="zxlxdms" item="zxlxdm" open="(" separator="," close=")">
+                #{zxlxdm}
+            </foreach>
+        </if>
+        <if test="kjnds != null and kjnds.size() > 0">
+            and KJND in
+            <foreach collection="kjnds" item="kjnd" open="(" separator="," close=")">
+                #{kjnd}
+            </foreach>
+        </if>
+        group by ZXLXDM, KJND
+    </select>
 </mapper>

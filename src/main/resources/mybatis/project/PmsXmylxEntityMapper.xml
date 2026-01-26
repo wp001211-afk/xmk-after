@@ -155,8 +155,10 @@
 
     <select id="queryProjectStatistics" resultType="com.gg.grp.project.vo.ProjectStatisticsVO">
         SELECT PYSP.KJND || '年度' || PYSP.SPECIAL_PROJECT_NAME || '(' || PYSP.TYPE_NAME || ')' AS projectName,
+               PYSP.SPECIAL_PROJECT_CODE                                                        AS specialProjectCode,
                PYSP.SPECIAL_PROJECT_NAME                                                        AS specialProjectName,
                PYSP.KJND                                                                        AS kjnd,
+               PYSP.TYPE_CODE                                                                   AS projectTypeCode,
                PYSP.TYPE_NAME                                                                   AS projectType,
                PYSP.START_DATE                                                                  AS applyStartDate,
                PYSP.END_DATE                                                                    AS applyEndDate,
@@ -185,7 +187,7 @@
           AND TRUNC(TO_DATE(PYSP.END_DATE, 'YYYY-MM-DD')) &gt; TRUNC(SYSDATE)
           AND userData.ZYDM = #{zydm}
         GROUP BY PYSP.KJND, PYSP.TYPE_NAME, PYSP.SPECIAL_PROJECT_NAME, PYSP.START_DATE, PYSP.END_DATE,
-                 PYSP.OPERATION, PYSP.PLAN_OUTSIDE_APPLY
+                 PYSP.OPERATION, PYSP.PLAN_OUTSIDE_APPLY, PYSP.SPECIAL_PROJECT_CODE, PYSP.TYPE_CODE
     </select>
 
     <!-- 验证审核节点 -->

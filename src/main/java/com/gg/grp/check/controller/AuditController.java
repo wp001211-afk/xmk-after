@@ -71,6 +71,20 @@ public class AuditController {
         return Result.success(object);
     }
     /**
+     * 拒绝
+     * @param djbs 单据标识
+     * @param param 参数
+     * @return 单据详细信息实体
+     */
+    @PostMapping("/{djbs}/refused")
+    public Result<Object> refused(@PathVariable("djbs") String djbs, @RequestBody AuditParam param) {
+        param.validateParam();
+        DocumentStatus status = DocumentStatus.findByModeCode(djbs);
+        BillnoType types = BillnoType.findByModeCode(djbs);
+        Object object = auditService.refused(param, status, types);
+        return Result.success(object);
+    }
+    /**
      * 退回制编人
      * @param djbs 单据标识
      * @param param 参数
@@ -130,6 +144,12 @@ public class AuditController {
         return Result.success(object);
     }
 
+    /**
+     * 销审
+     * @param djbs 单据标识
+     * @param param 免审核参数
+     * @return 单据详细信息实体
+     */
     @PostMapping("/{djbs}/noAudit")
     public Result<Object> noAudit(@PathVariable("djbs") String djbs,@RequestBody AuditParam param) {
         param.validateParam();
