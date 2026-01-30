@@ -310,7 +310,7 @@
             OR xm.XMBH LIKE CONCAT('%', #{p.keyword}, '%')
             OR xm.XMMC LIKE CONCAT('%', #{p.keyword}, '%'))
         </if>
-        ORDER BY xm.xmbh DESC
+        ORDER BY xm.CREATE_TIME DESC
     </select>
 
     <!-- 根据项目编号查询变更申请单集合 -->

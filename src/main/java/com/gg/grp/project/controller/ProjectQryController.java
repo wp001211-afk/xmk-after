@@ -1,7 +1,10 @@
 package com.gg.grp.project.controller;
 
+import com.alibaba.excel.EasyExcel;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
+import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.convert.LocalDateTimeConverter;
 import com.gg.grp.base.model.pojo.PubBmxx;
 import com.gg.grp.base.service.BmxxService;
 import com.gg.grp.project.dto.PmsXmxxDTO;
@@ -19,6 +22,11 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -141,4 +149,37 @@ public class ProjectQryController {
     }
 
 
+    /***
+     * 导出Excel
+     * @param params
+     * @param response
+     */
+    @PostMapping("/exportExcel")
+    @Log(title = "导出项目进度明细", businessType = BusinessType.EXPORT)
+    public void download(@RequestBody ProjectQueryParams params, HttpServletResponse response) throws IOException {
+        try {
+            PageInfo<ProjectProgressVO> pageInfo = service.queryProjectProgress(params);
+            List<ProjectProgressVO> list = pageInfo.getList();
+
+            // 设置响应头
+            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            response.setCharacterEncoding("utf-8");
+            
+            // 防止中文乱码
+            String fileName = URLEncoder.encode("项目进度明细", "UTF-8").replaceAll("\\+", "%20");
+            response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
+
+            // 使用EasyExcel导出数据
+            EasyExcel.write(response.getOutputStream(), ProjectProgressVO.class)
+                    .registerConverter(new LocalDateTimeConverter()) // 注册LocalDateTime转换器
+                    .sheet("项目进度明细")
+                    .doWrite(list);
+        } catch (Exception e) {
+            // 重置response
+            response.reset();
+            response.setContentType("application/json");
+            response.setCharacterEncoding("utf-8");
+            throw new GlobalException("导出失败!" + e.getMessage());
+        }
+    }
 }

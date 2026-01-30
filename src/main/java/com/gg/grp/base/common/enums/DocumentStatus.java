@@ -21,6 +21,8 @@ public enum DocumentStatus {
     LZJD("", "", "", "已论证", "LZJD", 2.0),
     LZD("000201", "LzglQryServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.1),
 
+    YSLZD("000202", "acceptanceQryServiceImpl", "acceptanceMlEntityServiceImpl", "项目验收论证单", "YSLZD", 2.2),
+
     XDJD("", "", "", "项目修订阶段", "XDJD", 22.0),
     PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 22.1),
 
@@ -59,6 +61,7 @@ public enum DocumentStatus {
     PPB("000801", "payProjectMlEntityServiceImpl", "payProjectMlEntityServiceImpl", "项目支付单", "PPB", 13.1),
     BGD("000103", "xmbgsqdEntityServiceImpl", "xmbgsqdEntityServiceImpl", "项目变更申请单", "BGD", 20.0),
     GBS("000901", "hbgXmmlEntityServiceImpl", "hbgXmmlEntityServiceImpl", "预算申请单", "GBS", 21.0);
+
     private final String flowCode;
     private final String serviceName;
     private final String objectServiceName;

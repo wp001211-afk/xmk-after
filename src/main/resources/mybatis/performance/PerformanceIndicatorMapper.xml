@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.performance.mapper.PerformanceIndicatorMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gg.grp.performance.model.pojo.PerformanceIndicator">
+        <id column="id" property="id"/>
+        <result column="first_category" property="firstCategory"/>
+        <result column="second_category" property="secondCategory"/>
+        <result column="first_indicator" property="firstIndicator"/>
+        <result column="second_indicator" property="secondIndicator"/>
+        <result column="third_indicator" property="thirdIndicator"/>
+        <result column="indicator_symbol" property="indicatorSymbol"/>
+        <result column="indicator_value" property="indicatorValue"/>
+        <result column="indicator_unit" property="indicatorUnit"/>
+        <result column="indicator_desc" property="indicatorDesc"/>
+        <result column="is_star" property="isStar"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <!-- 三级指标DTO映射 -->
+    <resultMap id="ThirdIndicatorDTOMap" type="com.gg.grp.performance.model.dto.ThirdIndicatorDTO">
+        <result column="third_indicator" property="thirdIndicator"/>
+        <result column="indicator_symbol" property="indicatorSymbol"/>
+        <result column="indicator_value" property="indicatorValue"/>
+        <result column="indicator_unit" property="indicatorUnit"/>
+        <result column="indicator_desc" property="indicatorDesc"/>
+        <result column="is_star" property="isStar"/>
+    </resultMap>
+
+    <!-- 根据二级指标名称查询所有三级指标 -->
+    <select id="findBySecondIndicator" resultMap="ThirdIndicatorDTOMap">
+        SELECT
+            third_indicator,
+            indicator_symbol,
+            indicator_value,
+            indicator_unit,
+            indicator_desc,
+            is_star
+        FROM performance_indicator
+        WHERE second_indicator = #{secondIndicator}
+    </select>
+
+    <!-- 根据二级指标名称查询（可筛选标星指标） -->
+    <select id="findBySecondIndicatorWithFilter" resultMap="ThirdIndicatorDTOMap">
+        SELECT
+        third_indicator,
+        indicator_symbol,
+        indicator_value,
+        indicator_unit,
+        indicator_desc,
+        is_star
+        FROM performance_indicator
+        WHERE second_indicator = #{secondIndicator}
+        <if test="onlyStar != null and onlyStar">
+            AND is_star = true
+        </if>
+    </select>
+
+    <!-- 获取所有二级指标名称（去重） -->
+    <select id="findAllSecondIndicators" resultType="java.lang.String">
+        SELECT DISTINCT second_indicator
+        FROM performance_indicator
+        ORDER BY second_indicator
+    </select>
+
+</mapper>

@@ -40,5 +40,7 @@ public interface PubObjFlowTempEntityMapper extends BaseMapper<PubObjFlowTempEnt
      */
     List<PubObjFlowTempEntity> selectByDjlxIdInJddm(@Param("gsdm") String gsdm,
                                                    @Param("djlxid") String djlxid,
-                                                   @Param("jddm") List<Integer> jddm);
+                                                   @Param("jddm") List<Integer> jddm,
+                                                   @Param("zxlxdm") String zxlxdm
+    );
 }

@@ -88,6 +88,7 @@
         <if test="param.kjnd != null and param.kjnd != ''">
             AND contruction.KJND = #{param.kjnd}
         </if>
+        order by contruction.CREATE_TIME DESC
     </select>
     <select id="queryDysApplyList" resultType="com.gg.grp.acceptance.vo.AcceptanceApplyVO">
 <!--        SELECT-->
@@ -141,13 +142,13 @@
         aam.SHZT,
         aam.SHZT AS state
         FROM
-        CONTRACT_PROJECT_ML contract
+        YSSL_ML contract
         LEFT JOIN
-        ACCEPTANCE_ADVANCE_APPLY_ML  aaam
+        YSSL_XMXX  aaam
         ON aaam.xmbh = contract.XMBH
         LEFT JOIN
         ACCEPTANCE_APPLY_ML aam
-        ON aam.XMBH = contract.XMBH
+        ON aaam.XMBH = contract.XMBH
         WHERE
         aaam.SHZT = 4 AND aaam.GSDM = #{gsdm}
         <if test="param.condition != null and param.condition != ''">
@@ -156,6 +157,7 @@
         <if test="param.kjnd != null and param.kjnd != ''">
             AND aaam.KJND = #{param.kjnd}
         </if>
+        order by contract.CREATE_TIME DESC
     </select>
 
     <select id="validAuditNode" resultType="java.lang.Boolean">

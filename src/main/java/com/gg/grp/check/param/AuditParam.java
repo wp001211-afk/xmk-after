@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * @author: WangPeng
@@ -17,26 +18,31 @@ import java.math.BigDecimal;
 public class AuditParam {
     /** 单据编号 */
     @JSONField(name = "billNo")
-    protected String billNo;
-
+    private String billNo;
+ 
     /** 单据id */
     @JSONField(name = "billId")
-    protected Long billId;
+    private Long billId;
 
     /** 审核人 */
     @JSONField(name = "auditor")
-    protected String auditor;
+    private String auditor;
+    /** 审核人代码 */
+    @JSONField(name = "auditorCode")
+    private String auditorCode;
 
+    @JSONField(name = "auditorDtos")
+    private List<AuditorDto> auditorDtos;
     /** 审核意见 */
     @JSONField(name = "opinion")
-    protected String opinion;
+    private String opinion;
 
     /** 是否终审 */
     @JSONField(name = "auditFlag")
-    protected Boolean auditFlag;
+    private Boolean auditFlag;
 
     /** 金额 */
-    protected BigDecimal money;
+    private BigDecimal money;
 
     /** 验收单类别（初级、终级） */
     private String ysdlb;
@@ -61,6 +67,12 @@ public class AuditParam {
     private String business;
 
     /**
+     * 签批标志
+     */
+    @JSONField(name = "countersignFlag")
+    private Integer countersignFlag;
+
+    /**
      * 参数校验方法
      */
     public void validateParam() {
@@ -69,4 +81,9 @@ public class AuditParam {
         FieldValidator.requireNonNull(this.getMoney(), "金额");
     }
 
+    @Data
+    public class AuditorDto{
+        private String auditor;
+        private String auditorCode;
+    }
 }

@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.argument.mapper.AcceptanceMlEntityMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.gg.grp.argument.model.AcceptanceMlEntity">
+        <id column="ID" jdbcType="BIGINT" property="id" />
+        <result column="GSDM" jdbcType="VARCHAR" property="gsdm" />
+        <result column="KJND" jdbcType="VARCHAR" property="kjnd" />
+        <result column="MLID" jdbcType="VARCHAR" property="mlid" />
+        <result column="DJBH" jdbcType="VARCHAR" property="djbh" />
+        <result column="DJMC" jdbcType="VARCHAR" property="djmc" />
+        <result column="HYBT" jdbcType="VARCHAR" property="hybt" />
+        <result column="HYSJ" jdbcType="TIMESTAMP" property="hysj" />
+        <result column="SHDXTZZJ" jdbcType="VARCHAR" property="shdxtzzj" />
+        <result column="HYDD" jdbcType="VARCHAR" property="hydd" />
+        <result column="TBRDM" jdbcType="VARCHAR" property="tbrdm" />
+        <result column="TBRMC" jdbcType="VARCHAR" property="tbrmc" />
+        <result column="TBND" jdbcType="VARCHAR" property="tbnd" />
+        <result column="TBBMDM" jdbcType="VARCHAR" property="tbbmdm" />
+        <result column="TBBMMC" jdbcType="VARCHAR" property="tbbmmc" />
+        <result column="REMARK" jdbcType="VARCHAR" property="remark" />
+        <result column="MONEY" jdbcType="DECIMAL" property="money" />
+        <result column="JEDX" jdbcType="VARCHAR" property="jedx" />
+        <result column="SSRID" jdbcType="VARCHAR" property="ssrid" />
+        <result column="SSRMC" jdbcType="VARCHAR" property="ssrmc" />
+        <result column="SSRQ" jdbcType="TIMESTAMP" property="ssrq" />
+        <result column="FLOW_CODE" jdbcType="VARCHAR" property="flowCode" />
+        <result column="CURRENT_SHJD" jdbcType="INTEGER" property="currentShjd" />
+        <result column="NEXT_SHJD" jdbcType="INTEGER" property="nextShjd" />
+        <result column="SHRID" jdbcType="VARCHAR" property="shrid" />
+        <result column="SHRMC" jdbcType="VARCHAR" property="shrmc" />
+        <result column="SHRQ" jdbcType="TIMESTAMP" property="shrq" />
+        <result column="SHZT" jdbcType="INTEGER" property="shzt" />
+        <result column="CREATE_PEOPLE_ID" jdbcType="VARCHAR" property="createPeopleId" />
+        <result column="CREATE_PEOPLE_NAME" jdbcType="VARCHAR" property="createPeopleName" />
+        <result column="CREATE_TIME" jdbcType="TIMESTAMP" property="createTime" />
+        <result column="UPDATE_PEOPLE_ID" jdbcType="VARCHAR" property="updatePeopleId" />
+        <result column="UPDATE_PEOPLE_NAME" jdbcType="VARCHAR" property="updatePeopleName" />
+        <result column="UPDATE_TIME" jdbcType="TIMESTAMP" property="updateTime" />
+        <result column="DEL" jdbcType="BOOLEAN" property="del" />
+        <result column="DEL_PEOPLE_ID" jdbcType="VARCHAR" property="delPeopleId" />
+        <result column="DEL_PEOPLE_NAME" jdbcType="VARCHAR" property="delPeopleName" />
+        <result column="DEL_TIME" jdbcType="TIMESTAMP" property="delTime" />
+    </resultMap>
+
+    <!-- Base_Column_List -->
+    <sql id="Base_Column_List">
+        ID, GSDM, KJND, MLID, DJBH, DJMC, HYBT, HYSJ, SHDXTZZJ, HYDD, TBRDM, TBRMC,
+        TBND, TBBMDM, TBBMMC, REMARK, MONEY, JEDX, SSRID, SSRMC, SSRQ, FLOW_CODE,
+        CURRENT_SHJD, NEXT_SHJD, SHRID, SHRMC, SHRQ, SHZT, CREATE_PEOPLE_ID,
+        CREATE_PEOPLE_NAME, CREATE_TIME, UPDATE_PEOPLE_ID, UPDATE_PEOPLE_NAME,
+        UPDATE_TIME, DEL, DEL_PEOPLE_ID, DEL_PEOPLE_NAME, DEL_TIME
+    </sql>
+
+    <!-- 获取最大目录ID -->
+    <select id="selectMaxMlid" resultType="java.lang.String">
+        SELECT MAX(MLID) FROM YSSL_ML WHERE GSDM = #{gsdm} AND KJND = #{kjnd}
+    </select>
+
+    <!-- 获取最大单据编号 -->
+    <select id="selectMaxDjbh" resultType="java.lang.String">
+        SELECT MAX(DJBH) FROM YSSL_ML WHERE GSDM = #{gsdm} AND KJND = #{kjnd}
+    </select>
+
+    <select id="acceptanceMlEntityMapper" resultType="com.gg.grp.project.vo.PmsXmxxVO">
+        select
+        distinct (xmxx.XMBH),
+        xmxx.ID,
+        xmxx.GSDM,
+        xmxx.KJND,
+        xmxx.XMLSH,
+        xmxx.XMMC,
+        xmxx.ZXDM,
+        xmxx.ZXMC,
+        xmxx.ZXLXDM,
+        xmxx.ZXLXMC,
+        xmxx.TBRDM,
+        xmxx.TBRMC,
+        xmxx.SBND,
+        xmxx.SBBMDM,
+        xmxx.SBBMMC,
+        xmxx.JSCYBMDM,
+        xmxx.JSCYBMMC,
+        xmxx.XMFZRDM,
+        xmxx.XMFZRMC,
+        xmxx.XMFZR_PHONE,
+        xmxx.XMXZDM,
+        xmxx.XMXZMC,
+        xmxx.ZJJHYS,
+        xmxx.SBSJ,
+        xmxx.SBJE,
+        xmxx.JEDX,
+        xmxx.PROJECT_BEGIN_TIME,
+        xmxx.PROJECT_END_TIME,
+        xmxx.XMZQ,
+        xmxx.SYLXDM,
+        xmxx.SYLXMC,
+        xmxx.SYBMDM,
+        xmxx.SYBMMC,
+        xmxx.NDXTGLYDM,
+        xmxx.NDXTGLYMC,
+        xmxx.IS_NEED_FWQ,
+        xmxx.GLFWQ,
+        xmxx.REMARK,
+        xmxx.SHZT,
+        xmxx.shzt AS state,
+        xmxx.LCZT,
+        --                      xmxx.lcState,
+        xmxx.SFSCSBS,
+        xmxx.SFSCJSFA
+        from
+        YSSL_ML lzml
+        left join LZGL_XMXX lzxm on  lzml.DJBH = lzxm.DJBH
+        left join  PMS_XMXX xmxx on lzxm.XMBH = xmxx.XMBH
+        where lzml.SHZT = 4 AND lzml.GSDM = #{gsdm}
+        <if test="param.kjnd != null and param.kjnd != ''">
+            and xmxx.KJND = #{param.kjnd}
+        </if>
+        <if test="param.condition != null and param.condition != ''">
+            and (xmxx.XMBH like '%'||#{param.condition}||'%'  or xmxx.XMMC like '%'||#{param.condition}||'%')
+        </if>
+    </select>
+    <select id="queryMyApplications" resultType="com.gg.grp.argument.vo.CheckLZDBillVO">
+        SELECT * from(
+        SELECT
+        a.DJBH as billNo,
+        a.REMARK as remark,
+        a.TBRDM as proposerId,
+        a.TBRMC as proposer,
+        flow.NODE_NAME AS nodeName ,
+        p.FLOWNAME as flowName,
+        (case when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
+        else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
+        a.CREATE_TIME AS fqsj,
+        a.CREATE_TIME as sbsj,
+        a.HYSJ as hysj,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
+        a.HYDD as hydd,
+        a.HYBT as hybt,
+        a.DJMC as billName,
+        a.MONEY as money,
+        a.SHZT as status
+        from yssl_ml a
+        LEFT JOIN PUBWORKFLOW p ON  a.FLOW_CODE = p.FLOWCODE and a.KJND = p.KJND
+        LEFT JOIN PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+        WHERE
+        a.DEL = 0
+        AND a.GSDM = #{ gsdm }
+        <!--        AND a.KJND = #{ kjnd }-->
+        AND a.CREATE_PEOPLE_ID= #{proposer}
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.DJBH = #{p.billNo}
+        </if>
+        <if test="p.status != null and p.status != ''">
+            and a.SHZT  = #{p.status}
+        </if>
+        <if test="p.startTime != null ">
+            and a.CREATE_TIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and a.CREATE_TIME &lt;= #{p.endTime}
+        </if>
+        order by a.DJBH desc
+        )
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+    </select>
+    <select id="queryCheckBill" resultType="com.gg.grp.argument.vo.CheckLZDBillVO">
+        select * from(
+        select
+        a.DJBH as billNo,
+        flow.NODE_NAME as nodeName,
+        a.REMARK as remark,
+        a.TBRDM as proposerId,
+        a.TBRMC as proposer,
+        a.CREATE_TIME as sbsj,
+        a.HYSJ as hysj,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
+        a.HYDD as hydd,
+        a.HYBT as hybt,
+        a.DJMC as billName,
+        a.MONEY as money,
+        a.SHZT as status,
+        (case when a.SHRQ is null then a.SSRQ else a.SHRQ end) AS fqsj,
+        (case when flow.specificCheckPerson is null or flow.specificCheckPerson  = '' then flow.SHRMC
+        else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
+        wf.FLOWNAME as flowName,
+        (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
+        from YSSL_ML a
+        right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
+        left join PUBWORKFLOW wf on flow.GSDM = wf.GSDM and flow.KJND = wf.KJND and flow.FLOWCODE = wf.FLOWCODE
+        where a.DEL = 0
+        AND a.shzt in (2,3)
+        AND flow.ISAUDIT = 0
+        AND a.GSDM = #{gsdm}
+        <!--        AND a.KJND = #{kjnd}-->
+        AND INSTR(flow.shr, #{proposer}) > 0
+        AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
+        <if test="p.billNo != null and p.billNo != ''">
+            and a.DJBH = #{p.billNo}
+        </if>
+        <if test="p.status != null and p.status != ''">
+            and a.SHZT  = #{p.status}
+        </if>
+        <if test="p.startTime != null ">
+            and a.CREATE_TIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and a.CREATE_TIME &lt;= #{p.endTime}
+        </if>
+        order by a.DJBH desc
+        )
+        WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
+        AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
+
+    </select>
+
+</mapper>

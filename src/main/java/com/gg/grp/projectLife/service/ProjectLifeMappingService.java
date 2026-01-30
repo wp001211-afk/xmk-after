@@ -2,6 +2,7 @@ package com.gg.grp.projectLife.service;
 
 import com.gg.grp.projectLife.model.vo.*;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -21,4 +22,11 @@ public interface ProjectLifeMappingService {
     List<ProjectConfitmationsVO> getConfirmations(String projectBh);
 
     List<ProjectFildVO> getProjectFiles(String projectBh);
+
+    /**
+     * 一键打包项目所有的文件
+     * @param projectBh
+     * @param response
+     */
+    void downloadProjectFilesAsZip(String projectBh, HttpServletResponse response);
 }

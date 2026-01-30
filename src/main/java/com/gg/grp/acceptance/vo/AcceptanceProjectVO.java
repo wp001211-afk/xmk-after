@@ -23,7 +23,7 @@ public class AcceptanceProjectVO {
      */
     @JSONField(name = "xmysId")
     @Schema(description = "主键ID")
-    private Integer id;
+    private Long id;
 
 //    /**
 //     * 公司代码
@@ -296,5 +296,15 @@ public class AcceptanceProjectVO {
 //     * 删除时间
 //     */
 //    private LocalDateTime delTime;
+    /**
+     * 专项类型代码
+     */
+    @JSONField(name = "zxlxdm")
+    private String zxlxdm;
 
+    /**
+     * 专项类型名称
+     */
+    @JSONField(name = "zxlxmc")
+    private String zxlxmc;
 }

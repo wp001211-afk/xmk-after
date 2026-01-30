@@ -55,6 +55,7 @@ public class SgZjysmxEntityServiceImpl extends ServiceImpl<SgZjysmxEntityMapper,
             List<SgZjysmxEntity> entityList = sgZjysmxEDMapStrcut.toEntity(dtos);
             boolean b = true;
             for (SgZjysmxEntity entity : entityList) {
+                entity.setId(null);
                 b = b && save(entity);
             }
             if (b) {

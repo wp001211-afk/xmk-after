@@ -1,8 +1,10 @@
 package com.gg.grp.expert.param;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import lombok.Data;
 
 import javax.xml.stream.events.ProcessingInstruction;
+import java.util.List;
 import java.util.PriorityQueue;
 
 /**
@@ -21,5 +23,10 @@ public class ZjParam {
     private Integer pageNum;
 
     private Integer pageSize;
+
+    @JSONField(name = "zjgs")
+    private List<String> zjgs;
+
+    private Integer requiredCount;
 
 }

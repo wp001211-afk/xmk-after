@@ -43,7 +43,8 @@ jodconverter:
     enabled: true
     # libreOffice根目录
 #    officeHome: C:\Program Files\LibreOffice
-    officeHome: D:\softwork\LibreOffice
+#    officeHome: D:\softwork\LibreOffice
+    officeHome: C:\Program Files\LibreOffice
     # 任务执行的超时时间
     taskExecutionTimeout: 86400000
     # 任务队列的超时时间

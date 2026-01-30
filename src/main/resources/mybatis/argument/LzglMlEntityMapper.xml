@@ -295,7 +295,7 @@
                      xmxx.SHZT,
                      xmxx.shzt AS state,
                      xmxx.LCZT,
-                     xmxx.lcState,
+--                      xmxx.lcState,
                      xmxx.SFSCSBS,
                      xmxx.SFSCJSFA
         from

@@ -29,6 +29,7 @@
         select distinct jddm, jdmc
         from PUB_OBJ_FLOW_TEMP
         where gsdm = #{gsdm} and djlxid =#{djlxid}
+        and xh = ${zxlxdm}
         and jddm in
         <foreach collection="jddm" item="item" open="(" separator="," close=")">
             #{item}

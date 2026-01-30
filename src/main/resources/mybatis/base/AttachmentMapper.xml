@@ -83,6 +83,7 @@
             r.DJH as djh,
             r.LEVEL_TWO_TYPE,
             r.LEVEL_ONE_TYPE
+
         FROM GPM_ATTACHMENT a
         LEFT JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
         WHERE  r.DEL = '0'
@@ -137,7 +138,8 @@
         r.DJLX as djlx,
         r.DJH as djh,
         r.LEVEL_TWO_TYPE,
-        r.LEVEL_ONE_TYPE
+        r.LEVEL_ONE_TYPE,
+        a.fjlj as fjlj
         FROM GPM_ATTACHMENT a
         LEFT JOIN GPM_ATTACHMENT_REL r ON a.FJID = r.FJID
         WHERE r.DEL = '0'

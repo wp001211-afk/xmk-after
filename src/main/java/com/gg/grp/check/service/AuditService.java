@@ -100,6 +100,8 @@ public interface AuditService {
      */
     Object noAudit(AuditParam param,BillnoType types,DocumentStatus status);
 
+    Object addSign(AuditParam param, BillnoType types, DocumentStatus status);
+
     /**
      * 查询用户审核日志
      * @param params 日志参数

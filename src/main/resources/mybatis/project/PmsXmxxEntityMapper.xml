@@ -140,7 +140,7 @@
         <if test="sbnd != null and sbnd != ''">
             and a.SBND = #{sbnd}
         </if>
-        order by a.XMBH desc
+        order by a.CREATE_TIME desc
     </select>
     <select id="queryProjectCheckList" resultType="com.gg.grp.project.model.PmsXmxxEntity">
         select
@@ -254,7 +254,7 @@
         <if test="sbnd != null and sbnd != ''">
             and a.SBND = #{sbnd}
         </if>
-        order by a.XMBH desc
+        order by a.CREATE_TIME desc
     </select>
     <select id="queryCheckLogList" resultType="com.gg.grp.project.model.PmsXmxxEntity">
         select
@@ -760,7 +760,7 @@
         <if test="param.zt != null and param.zt != ''">
             and xmxx.SHZT  = #{param.zt}
         </if>
-        <if test="param.kjnd != null != null and param.kjnd != ''">
+        <if test="param.kjnd != null  and param.kjnd != ''">
             and xmxx.KJND  = #{param.kjnd}
         </if>
         ORDER BY xmxx.CREATE_TIME desc

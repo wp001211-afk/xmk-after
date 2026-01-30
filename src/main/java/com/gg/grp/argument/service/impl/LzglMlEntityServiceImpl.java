@@ -169,7 +169,11 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
         }else {
             Integer nextShjd = dto.getNextShjd();
             PubObjFlowEntity pubObjFlow = pubObjFlowEntityService.selectNowNodeByCon(dto.getFlowCode(), String.valueOf(BillnoType.LZD.getCode()), dto.getDjbh(), nextShjd);
-            dto.setNodeName(pubObjFlow.getNodeName());
+            if (pubObjFlow==null){
+                dto.setNodeName("");
+            }else{
+                dto.setNodeName(pubObjFlow.getNodeName());
+            }
             return dto;
         }
 

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import java.util.List;
@@ -174,5 +175,17 @@ public class ProjectLifeMappingController {
         }
         List<ProjectFildVO> list = projectLifeService.getProjectFiles(projectBh);
         return Result.success(list);
+    }
+
+    @Operation(summary = "下载项目压缩文档")
+    @PostMapping("/downloadProjectFilesZip")
+    public void downloadProjectFilesZip(
+            @Parameter(description="项目编号", required = true)
+            @RequestParam(name = "projectBh",required = true)
+            @NotBlank(message = "项目编号不能为空")
+            String projectBh, HttpServletResponse response)
+    {
+
+         projectLifeService.downloadProjectFilesAsZip(projectBh,response);
     }
 }

@@ -79,4 +79,12 @@ public class ZjGrxxController {
             return Result.error("查询失败！");
         }
     }
+
+    @PostMapping(value = "randomSelectExperts")
+    public Result randomSelectExperts(@RequestBody ZjParam zjParam) {
+        List<ZjGrxxDTO> dtoList = zjGrxxEntityService.randomSelectExperts(zjParam);
+        List<ZjGrxxVO> zjGrxxVOList = zjGrxxDVMapStruct.toVO(dtoList);
+        return Result.success(zjGrxxVOList);
+    }
+
 }

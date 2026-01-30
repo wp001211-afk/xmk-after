@@ -109,12 +109,12 @@ public class PmsXmxxController {
         List<PmsGroupMemberVO> groupMemberVOS = pmsGroupMemberDVMapStruct.toVO(pmsGroupMemberDTOS);
 
         List<PmsCsyjVO> csyjList = param.getCsyjList();
-        if (Objects.isNull(csyjList)||csyjList.isEmpty()){
-            throw new RuntimeException("请填写测算依据");
+        List<PmsCsyjVO> csyjVOS = null;
+        if (!Objects.isNull(csyjList)||!csyjList.isEmpty()){
+            List<PmsCsyjDTO> csyjDTOS = pmsCsyjDVMapStruct.toDTO(csyjList);
+            List<PmsCsyjDTO> pmsCsyjDTOS = pmsCsyjmxEntityService.insertList(csyjDTOS, newXmbh);
+             csyjVOS = pmsCsyjDVMapStruct.toVO(pmsCsyjDTOS);
         }
-        List<PmsCsyjDTO> csyjDTOS = pmsCsyjDVMapStruct.toDTO(csyjList);
-        List<PmsCsyjDTO> pmsCsyjDTOS = pmsCsyjmxEntityService.insertList(csyjDTOS, newXmbh);
-        List<PmsCsyjVO> csyjVOS = pmsCsyjDVMapStruct.toVO(pmsCsyjDTOS);
 
         PmsNdjxVO ndjxVO = param.getNdjxVO();
         PmsNdJxDTO ndjxDTO = pmsNdJxDVMaPStruct.toDTO(ndjxVO);

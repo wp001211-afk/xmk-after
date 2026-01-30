@@ -97,5 +97,6 @@ public class AttachmentVO {
     @JsonProperty("sfmx")
     private String sfmx;
 
-
+    @JSONField(deserialize = false,serialize = false)
+    private String fjlj;
 } 

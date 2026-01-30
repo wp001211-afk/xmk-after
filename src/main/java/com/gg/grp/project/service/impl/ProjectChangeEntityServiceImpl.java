@@ -84,6 +84,8 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
     private CommonAuditMapper commonAuditMapper;
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
+    @Autowired
+    private PmsXmxxDVMapStruct pmsXmxxDVMapStruct;
     /**
      * 插入变更记录 PCB ProjectChangeBill
      * @param projectChangeDTO 参数
@@ -135,6 +137,8 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
             changeEntity.setTbrmc(LoginInfo.getCurrEmployeeName());
             changeEntity.setTbbmdm(LoginInfo.getCurrDeptCode());
             changeEntity.setTbbmmc(LoginInfo.getCurrDeptName());
+            changeEntity.setXdzt(1);
+            changeEntity.setZjjhysAfter( projectChangeDTO.getZjjhysAfter());
         }
         update(changeEntity, wrapper);
         return selectByDjbh(projectChangeDTO.getDjbh());
@@ -253,6 +257,7 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         if (StringUtils.isNotBlank(params.getKjnd())){
             wrapper.eq(ProjectChangeEntity::getKjnd, params.getKjnd());
         }
+        wrapper.orderByDesc(ProjectChangeEntity::getCreateTime);
         PageHelper.startPage(params.getPageNum(), params.getPageSize());
         List<ProjectChangeEntity> projectChangeEntities = list(wrapper);
         PageInfo<ProjectChangeEntity> projectChangeEntityPageInfo = new PageInfo<>(projectChangeEntities);
@@ -272,8 +277,11 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
             if (item.getXdzt() == 0) {
                 dxdProjectVO.setXdzt("未修订");
             }
-            if (item.getXdzt() == 1) {
+            else  if (item.getXdzt() == 1) {
                 dxdProjectVO.setXdzt("已修订");
+            }
+            else  if (item.getXdzt() == -1) {
+                dxdProjectVO.setXdzt("已退回");
             }
             dxdProjectVOList.add(dxdProjectVO);
         });
@@ -310,6 +318,7 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
                         pmsXmxxEntityService.updateOne(xmxxDTO,entity.getXmbh());
 
                         List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), xmxxDTO.getXmbh(), null, null);
+
                         attachmentRelService.updateBydjbh(attachmentVOS,xmxxDTO.getXmbh());
 
                         //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
@@ -321,6 +330,9 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
                     entity.setShrid(LoginInfo.getCurrEmployeeCode());
                     entity.setShrmc(LoginInfo.getCurrEmployeeName());
                     entity.setShrq(LocalDateTime.now());
+                    break;
+                case "退回制编人":
+                    entity.setXdzt(-1);
                     break;
                 default:
                     break;
@@ -357,8 +369,12 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         ProjectChangeDTO cahngedto = selectByDjbh(moduleNO);
         ProjectChangeVO projectChangeVO = new ProjectChangeVO();
         PmsXmxxDTO dto = pmsXmxxEntityService.findByXmbh(cahngedto.getXmbh());
-        BeanUtils.copyProperties(dto,projectChangeVO);
+
         projectChangeVO = projectChangeDVMapStruct.toVO(cahngedto);
+
+        PmsXmxxVO pmsXmxxVO = pmsXmxxDVMapStruct.toVO(dto);
+        BeanUtils.copyProperties(pmsXmxxVO,projectChangeVO);
+
         projectChangeVO.setState(String.valueOf(dto.getShzt()));
         projectChangeVO.setShzt(cahngedto.getShzt());
 

@@ -84,6 +84,9 @@ public class AuditController {
         Object object = auditService.refused(param, status, types);
         return Result.success(object);
     }
+
+
+
     /**
      * 退回制编人
      * @param djbs 单据标识
@@ -128,6 +131,18 @@ public class AuditController {
         Object object = auditService.checkCallbackSkipAudit(param, types, status);
         return Result.success(object);
     }
+    /**
+     *  加签
+     */
+    @PostMapping("/{djbs}/addSign")
+    public Result<Object> addSign(@PathVariable("djbs") String djbs, @RequestBody AuditParam param) {
+        param.validateParam();
+        DocumentStatus status = DocumentStatus.findByModeCode(djbs);
+        BillnoType types = BillnoType.findByModeCode(djbs);
+        Object object = auditService.addSign(param, types, status);
+        return Result.success(object);
+    }
+
 
     /**
      * 查询审核日志
@@ -300,6 +315,7 @@ public class AuditController {
         return Result.success(pageInfo);
     }
 
+
     /**
      * 查询我的代办列表
      */
@@ -340,6 +356,8 @@ public class AuditController {
         pageInfo.setTotal(total);
         return Result.success(pageInfo);
     }
+
+
     /**
      * 查询回收库列表
      */
@@ -387,4 +405,7 @@ public class AuditController {
 //        FieldValidator.requireNonNull(param.getBillId(), "单据ID");
 //        FieldValidator.requireNonBlank(param.getOpinion(), "审核意见");
     }
+
+
+
 }

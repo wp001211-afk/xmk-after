@@ -33,5 +33,5 @@ public interface PubObjFlowTempEntityService extends IService<PubObjFlowTempEnti
      * @param jddm 节点代码
      * @return 节点名称，节点代码
      */
-    List<PubObjFlowTempEntity> selectByDjlxidInJddm(Integer djlxid, List<Integer> jddm);
+    List<PubObjFlowTempEntity> selectByDjlxidInJddm(Integer djlxid, List<Integer> jddm,String zxlxdm);
 } 

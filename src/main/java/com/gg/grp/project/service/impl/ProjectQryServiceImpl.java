@@ -99,6 +99,7 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
         if (StringUtils.isNotEmpty(queryParams.getCondition())){
             params.put("condition",queryParams.getCondition());
         }
+
     }
     private PageInfo<PmsXmxxDTO> executePagedQuery(Map<String, Object> params, ProjectQueryParams queryParams) {
         PageHelper.startPage(queryParams.getPageNum(), queryParams.getPageSize());
@@ -187,7 +188,7 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
     @Override
     public PageInfo<ProjectProgressVO> queryProjectProgress(ProjectQueryParams params) {
         PageHelper.startPage(params.getPageNum(), params.getPageSize());
-        List<ProjectProgressVO> list =pmsXmxxMapper.queryProjectProgress( params, LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear());
+        List<ProjectProgressVO> list =pmsXmxxMapper.queryProjectProgress( params, LoginInfo.getCurrCorpCode(), params.getKjnd());
         return new PageInfo<>(list);
     }
 

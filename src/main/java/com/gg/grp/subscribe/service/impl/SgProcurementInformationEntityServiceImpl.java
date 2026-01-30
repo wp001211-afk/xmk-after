@@ -63,6 +63,7 @@ public class SgProcurementInformationEntityServiceImpl extends ServiceImpl<SgPro
             List<SgProcurementInformationEntity> entityList = sgProcurementInformationEDMapStruct.toEntity(dtos);
             boolean b = true;
             for (SgProcurementInformationEntity entity : entityList) {
+                entity.setId(null);
                 b = b && save(entity);
             }
             if (b) {

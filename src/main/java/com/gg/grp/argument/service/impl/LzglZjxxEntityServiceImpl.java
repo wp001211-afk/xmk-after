@@ -66,6 +66,7 @@ public class LzglZjxxEntityServiceImpl extends ServiceImpl<LzglZjxxEntityMapper,
 
             boolean saveResult = true;
             for(LzglZjxxEntity entity : entities) {
+                entity.setId(null);
                 saveResult = saveResult && save(entity);
             }
             if(saveResult) {
@@ -74,6 +75,7 @@ public class LzglZjxxEntityServiceImpl extends ServiceImpl<LzglZjxxEntityMapper,
                 throw new RuntimeException("保存异常");
             }
         } catch (Exception e) {
+            e.printStackTrace();
             throw new GlobalException("保存失败！！");
         }
     }

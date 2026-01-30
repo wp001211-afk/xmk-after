@@ -195,8 +195,9 @@ public class SgglMlController {
         // 查询项目项目信息补充表头信息
         PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(sgglMlDTO != null ? sgglMlDTO.getXmbh() : sgglMlVO.getXmbh());
         PmsXmxxVO xmxxVO = pmsXmxxDVMapStruct.toVO(xmxxDTO);
+//
 
-        SgglMlVO resultVO = sgglMlVO != null ? sgglMlVO : sgglMlDVMapStruct.toVO(sgglMlDTO);
+        SgglMlVO resultVO =  sgglMlVO != null ? sgglMlVO :sgglMlDVMapStruct.toVO(sgglMlDTO);
         BeanUtils.copyProperties(xmxxVO, resultVO);
 
         // 查询论证阶段补充的项目信息
@@ -292,6 +293,7 @@ public class SgglMlController {
         List<SgZjysmxDTO> sgZjysmxDTOList = sgZjysmxDVMapStrcut.toDTO(sgZjysmxVOList);
         List<SgZjysmxDTO> sgZjysmxDTOS = sgZjysmxEntityService.saveList(sgZjysmxDTOList, newDjbh, sgglMlVO.getXmbh());
 
+        sgglMlVO.setDjbh(newDjbh);
         return Result.success(assembleSubscribeBillParam(sgglMlDTO, sgglMlVO));
     }
 

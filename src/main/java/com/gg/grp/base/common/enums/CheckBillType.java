@@ -22,6 +22,7 @@ public enum CheckBillType {
     PCB(102, "PCB", "PCB", "项目修订单"),
     BGD(103, "BGD", "BGD", "项目变更申请单"),
     LZD(201, "LZD", "LZD", "项目论证单"),
+    YSLZD(202, "YSLZD", "YSLZD", "项目验收论证单"),
     SGB(301, "SGB", "SGB", "项目申购单"),
     XDD(401, "XDD", "XDD", "项目下达单"),
     ZBD(402, "ZBD", "ZBD", "项目招标单"),

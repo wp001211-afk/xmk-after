@@ -1,5 +1,6 @@
 package com.gg.grp.project.vo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.fastjson.annotation.JSONField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
@@ -27,12 +28,14 @@ public class ProjectProgressVO {
      * 项目编号
      */
     @JSONField(name = "xmbh")
+    @ExcelProperty("项目编号")
     private String xmbh;
 
     /**
      * 项目名称
      */
     @JSONField(name = "xmmc")
+    @ExcelProperty("项目名称")
     private String xmmc;
 
     /**
@@ -129,6 +132,7 @@ public class ProjectProgressVO {
      * 申报时间
      */
     @JSONField(name = "sbsj")
+    @ExcelProperty(value = "申报时间")
     private LocalDateTime sbsj;
 
 //    /**
@@ -149,6 +153,7 @@ public class ProjectProgressVO {
     @JSONField(name = "xmkssj")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @ExcelProperty(value = "项目开始时间")
     private LocalDateTime projectBeginTime;
 
     /**
@@ -157,6 +162,7 @@ public class ProjectProgressVO {
     @JSONField(name = "xmjssj")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @ExcelProperty(value = "项目结束时间")
     private LocalDateTime projectEndTime;
 
 //    /**

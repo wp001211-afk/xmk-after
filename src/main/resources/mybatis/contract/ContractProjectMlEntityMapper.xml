@@ -97,6 +97,7 @@
         <if test="param.kjnd != null and param.kjnd != '' ">
             AND xmxx.KJND = #{param.kjnd}
         </if>
+        order by spi.CREATE_TIME desc
     </select>
 
 

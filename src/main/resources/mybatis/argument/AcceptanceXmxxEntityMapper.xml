@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.argument.mapper.AcceptanceXmxxEntityMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.gg.grp.argument.model.AcceptanceXmxxEntity">
+        <id column="ID" jdbcType="BIGINT" property="id" />
+        <result column="GSDM" jdbcType="VARCHAR" property="gsdm" />
+        <result column="KJND" jdbcType="VARCHAR" property="kjnd" />
+        <result column="MLID" jdbcType="VARCHAR" property="mlid" />
+        <result column="DJBH" jdbcType="VARCHAR" property="djbh" />
+        <result column="XMBH" jdbcType="VARCHAR" property="xmbh" />
+        <result column="XMMC" jdbcType="VARCHAR" property="xmmc" />
+        <result column="XMJE" jdbcType="VARCHAR" property="xmje" />
+        <result column="CREATE_TIME" jdbcType="TIMESTAMP" property="createTime" />
+        <result column="CREATE_PEOPLE_ID" jdbcType="VARCHAR" property="createPeopleId" />
+        <result column="CREATE_PEOPLE_NAME" jdbcType="VARCHAR" property="createPeopleName" />
+        <result column="UPDATE_TIME" jdbcType="TIMESTAMP" property="updateTime" />
+        <result column="UPDATE_PEOPLE_ID" jdbcType="VARCHAR" property="updatePeopleId" />
+        <result column="UPDATE_PEOPLE_NAME" jdbcType="VARCHAR" property="updatePeopleName" />
+        <result column="DEL" jdbcType="BOOLEAN" property="del" />
+        <result column="DEL_TIME" jdbcType="TIMESTAMP" property="delTime" />
+        <result column="DEL_PEOPLE_ID" jdbcType="VARCHAR" property="delPeopleId" />
+        <result column="DEL_PEOPLE_NAME" jdbcType="VARCHAR" property="delPeopleName" />
+    </resultMap>
+
+    <!-- Base_Column_List -->
+    <sql id="Base_Column_List">
+        ID, GSDM, KJND, MLID, DJBH, XMBH, XMMC, XMJE, CREATE_TIME, CREATE_PEOPLE_ID,
+        CREATE_PEOPLE_NAME, UPDATE_TIME, UPDATE_PEOPLE_ID, UPDATE_PEOPLE_NAME,
+        DEL, DEL_TIME, DEL_PEOPLE_ID, DEL_PEOPLE_NAME,HTBH,CGFABH,CGFAMC,CGFS,HTJE,CGFSDM
+    </sql>
+
+    <!-- 根据单据编号查询列表 -->
+    <select id="selectByDjbh" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM YSSL_XMXX
+        WHERE DJBH = #{djbh}
+        AND (DEL IS NULL OR DEL = 0)
+    </select>
+
+    <!-- 根据单据编号删除记录 -->
+    <delete id="deleteByDjbh">
+        DELETE FROM YSSL_XMXX WHERE DJBH = #{djbh}
+    </delete>
+
+</mapper>

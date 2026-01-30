@@ -67,6 +67,9 @@ public class CheckBillFactoryImpl implements CheckBillFactory {
             case YYS:
                 checkBillMet = SpringUtils.getBean("acceptanceAdvanceApplyMlEntityServiceImpl");
                 break;
+            case YSLZD:
+                checkBillMet = SpringUtils.getBean("acceptanceQryServiceImpl");
+                break;
             default:
 //                checkBillMet = null;
 //                checkBillMet = SpringUtils.getBean("projectQryServiceImpl");

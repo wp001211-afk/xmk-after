@@ -158,6 +158,7 @@
                     )
                 )
         )
+        order by xmxx.CREATE_TIME DESC
     </select>
     <select id="findBaseInfoByXmbh" resultType="com.gg.grp.construction.vo.ConstructionMlVO">
         SELECT

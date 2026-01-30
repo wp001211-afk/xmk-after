@@ -29,4 +29,11 @@ public interface ZjGrxxEntityService extends IService<ZjGrxxEntity> {
 
 
     Page<ZjGrxxDTO> selectAll1(ZjParam zjParam);
+
+    /**
+     * 根据专家归属条件随机抽取指定数量的专家（无重复）
+     * @param zjParam 查询参数，包含专家归属列表和要抽取的数量
+     * @return 抽取的专家列表
+     */
+    List<ZjGrxxDTO> randomSelectExperts(ZjParam zjParam);
 }

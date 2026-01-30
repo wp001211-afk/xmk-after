@@ -6,8 +6,10 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.toolkit.BeanUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.gg.grp.base.common.consts.LoginInfo;
+import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.enums.DocumentStatus;
+import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.base.utils.BeanConvertUtils;
@@ -37,6 +39,7 @@ import com.gg.grp.subscribe.service.SgProcurementInformationEntityService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.alibaba.fastjson.JSON;
 import java.util.HashMap;
@@ -46,6 +49,20 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.gg.grp.projectLife.constant.FileConstant.*;
+
+import javax.servlet.http.HttpServletResponse;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.IOException;
+import java.io.FileInputStream;
+import java.io.File;
+import java.net.URLEncoder;
+import javax.servlet.ServletOutputStream;
+import javax.servlet.WriteListener;
 
 @Service
 @RequiredArgsConstructor
@@ -67,6 +84,9 @@ public class ProjectLifeMappingServiceImpl implements ProjectLifeMappingService 
     private final ContractProjectGlmxEntityService contractProjectGlmxEntityService;
     //确认书服务
     private final IConfirmationNoticeService confirmationNoticeService;
+    
+    @Value("${file.upload.path:${user.home}/upload}")
+    private String uploadPath;
     /**
      * 获取项目生命周期进度(树形结构)
      * @param projectBh 项目编号
@@ -287,4 +307,136 @@ public class ProjectLifeMappingServiceImpl implements ProjectLifeMappingService 
         return result;
     }
 
+    @Override
+    public void downloadProjectFilesAsZip(String projectBh, HttpServletResponse response) {
+        if (projectBh == null || projectBh.trim().isEmpty()) {
+            throw new GlobalException("项目编号不能为空");
+        }
+        try {
+            // 获取项目所有相关文件
+            List<ProjectFildVO> projectFiles = getProjectFiles(projectBh);
+            
+            if (projectFiles == null || projectFiles.isEmpty()) {
+                // 没有找到文件，返回空响应或提示
+                response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                response.getWriter().write("该项目没有相关文件可供下载");
+                return;
+            }
+
+            // 设置响应头
+            String fileName = "项目_" + projectBh + "_相关文件.zip";
+            fileName = URLEncoder.encode(fileName, "UTF-8").replace("+", "%20"); // 解决中文文件名问题
+            response.setContentType("application/zip");
+            response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
+
+            // 创建ZIP输出流
+            try (ZipOutputStream zipOut = new ZipOutputStream(response.getOutputStream())) {
+
+                // 用于避免重复文件名
+                Set<String> usedFileNames = new HashSet<>();
+
+                for (ProjectFildVO fileVO : projectFiles) {
+                    String filePath = fileVO.getFjlj(); // 文件路径
+                    String originalFileName = fileVO.getFjmc(); // 原始文件名
+
+                    if (StringUtils.isBlank(filePath) || StringUtils.isBlank(originalFileName)) {
+                        continue; // 跳过无效文件
+                    }
+
+                    // 为了防止ZIP中的文件名重复，我们需要确保唯一性
+                    String uniqueFileName = getUniqueFileName(originalFileName, usedFileNames);
+                    
+                    try {
+                        // 构建完整文件路径（拼接配置文件中upload.path前缀）
+                        String fullPath = getFullFilePath(filePath);
+                        File file = new File(fullPath);
+                        
+                        if (file.exists() && file.isFile()) {
+                            // 创建文件输入流并添加到ZIP
+                            try (FileInputStream fileInputStream = new FileInputStream(file)) {
+                                ZipEntry zipEntry = new ZipEntry(uniqueFileName);
+                                zipOut.putNextEntry(zipEntry);
+                                
+                                byte[] buffer = new byte[8192];
+                                int bytesRead;
+                                while ((bytesRead = fileInputStream.read(buffer)) != -1) {
+                                    zipOut.write(buffer, 0, bytesRead);
+                                }
+                                
+                                zipOut.closeEntry();
+                            }
+                        } else {
+                            log.warn("文件不存在或不是有效文件: {}", fullPath);
+                        }
+                    } catch (Exception e) {
+                        log.error("处理文件时出现错误，文件路径: {}, 文件名: {}", filePath, originalFileName, e);
+                        // 记录错误但继续处理下一个文件
+                    }
+                }
+
+                zipOut.finish();
+            }
+        } catch (Exception e) {
+            log.error("下载项目文件压缩包时发生异常，项目编号: {}", projectBh, e);
+            try {
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                response.getWriter().write("下载失败: " + e.getMessage());
+            } catch (Exception ex) {
+                log.error("发送错误响应时发生异常", ex);
+            }
+        }
+    }
+
+    /**
+     * 构建完整的文件路径（拼接配置文件中upload.path前缀）
+     * @param filePath 相对路径
+     * @return 完整的文件路径
+     */
+    private String getFullFilePath(String filePath) {
+        // 获取项目根目录路径
+        String projectRootPath = System.getProperty("user.dir");
+        // 如果数据库中的路径不包含"attachment"，需要添加该路径段
+        String fullFilePath;
+        if (!filePath.contains("attachment")) {
+            // 数据库路径是 /001/2026/xxx.pdf 的格式，需要在中间插入attachment
+            String normalizedFilePath = filePath.startsWith("/") ? filePath.substring(1) : filePath;
+            fullFilePath = projectRootPath + File.separator + "upload" + File.separator + "attachment" + File.separator + normalizedFilePath;
+        } else {
+            String normalizedFilePath = filePath.startsWith("/") ? filePath.substring(1) : filePath;
+            fullFilePath = projectRootPath + File.separator + "upload" + File.separator + normalizedFilePath;
+        }
+        return fullFilePath;
+    }
+
+    /**
+     * 获取唯一的文件名以避免重复
+     * @param originalFileName 原始文件名
+     * @param usedFileNames 已使用的文件名集合
+     * @return 唯一的文件名
+     */
+    private String getUniqueFileName(String originalFileName, Set<String> usedFileNames) {
+        String uniqueFileName = originalFileName;
+        int counter = 1;
+        String baseName = "";
+        String extension = "";
+
+        // 分离文件名和扩展名
+        int lastDotIndex = originalFileName.lastIndexOf('.');
+        if (lastDotIndex > 0) {
+            baseName = originalFileName.substring(0, lastDotIndex);
+            extension = originalFileName.substring(lastDotIndex);
+        } else {
+            baseName = originalFileName;
+            extension = "";
+        }
+
+        // 检查是否已存在相同文件名
+        while (usedFileNames.contains(uniqueFileName)) {
+            uniqueFileName = baseName + "_" + counter + extension;
+            counter++;
+        }
+
+        usedFileNames.add(uniqueFileName);
+        return uniqueFileName;
+    }
 }

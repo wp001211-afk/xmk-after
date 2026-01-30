@@ -76,4 +76,7 @@ public class ProjectFildVO {
     @JSONField(name = "levelTwoType")
     @Schema(description = "二级附件分类")
     private String levelTwoType;
+
+    @JSONField(deserialize = false,serialize = false)
+    private String fjlj;
 }
