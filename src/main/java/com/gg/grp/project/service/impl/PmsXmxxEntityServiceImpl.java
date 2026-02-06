@@ -7,10 +7,8 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
-import com.gg.grp.base.common.enums.BillCheckStatusEnum;
-import com.gg.grp.base.common.enums.BillEventType;
-import com.gg.grp.base.common.enums.BillnoType;
-import com.gg.grp.base.common.enums.DocumentStatus;
+import com.gg.grp.base.common.deserializer.BillLcztStatusJsonDeserializer;
+import com.gg.grp.base.common.enums.*;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.model.pojo.PubBmxx;
 import com.gg.grp.base.model.vo.AttachmentVO;
@@ -382,6 +380,104 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         String kjnd = LoginInfo.getCurrAccountantYear();
         List<PmsXmxxVO> list = baseMapper.queryDsqBudgetProject(param,gsdm,null);
         return new PageInfo<>(list);
+    }
+
+    @Override
+    public PageInfo<PmsXmxxDTO> queryReserveList(QueryCheckParam param) {
+        PageHelper.startPage(param.getPageNum(),param.getPageSize());
+        String gsdm = LoginInfo.getCurrCorpCode();
+        LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsXmxxEntity::getGsdm, gsdm);
+        if (StringUtils.isNotBlank(param.getKjnd())){
+            wrapper.eq(PmsXmxxEntity::getSbnd, param.getKjnd());
+        }
+        if (StringUtils.isNotBlank(param.getCondition())){
+            wrapper.and(w -> w.like(PmsXmxxEntity::getXmbh, param.getCondition())
+                    .or()
+                    .like(PmsXmxxEntity::getXmmc, param.getCondition())
+            );
+        }
+        wrapper.in(PmsXmxxEntity::getShzt,
+                BillCheckStatusEnum.SAVE.getStatus(),
+                BillCheckStatusEnum.COMMIT.getStatus(),
+                BillCheckStatusEnum.AUDIT.getStatus(),
+                BillCheckStatusEnum.RETURN.getStatus());
+        wrapper.orderByDesc(PmsXmxxEntity::getCreateTime);
+        List<PmsXmxxEntity> list = list(wrapper);
+
+        PageInfo<PmsXmxxEntity> pageInfo = new PageInfo<>(list);
+        PageInfo<PmsXmxxDTO> dtoPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(pageInfo, dtoPageInfo);
+        List<PmsXmxxDTO> dtos = pmsXmxxEDMapStruct.toDTO(list);
+        dtoPageInfo.setList(dtos);
+        return dtoPageInfo;
+    }
+
+    @Override
+    public PageInfo<PmsXmxxDTO> queryEstablishList(QueryCheckParam param) {
+        PageHelper.startPage(param.getPageNum(),param.getPageSize());
+        String gsdm = LoginInfo.getCurrCorpCode();
+        LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsXmxxEntity::getGsdm, gsdm);
+        if (StringUtils.isNotBlank(param.getKjnd())){
+            wrapper.eq(PmsXmxxEntity::getSbnd, param.getKjnd());
+        }
+        if (StringUtils.isNotBlank(param.getCondition())){
+            wrapper.and(w -> w.like(PmsXmxxEntity::getXmbh, param.getCondition())
+                    .or()
+                    .like(PmsXmxxEntity::getXmmc, param.getCondition())
+            );
+        }
+        wrapper.in(PmsXmxxEntity::getLczt, 2,3);
+        wrapper.orderByDesc(PmsXmxxEntity::getCreateTime);
+        List<PmsXmxxEntity> list = list(wrapper);
+
+        PageInfo<PmsXmxxEntity> pageInfo = new PageInfo<>(list);
+        PageInfo<PmsXmxxDTO> dtoPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(pageInfo, dtoPageInfo);
+        List<PmsXmxxDTO> dtos = pmsXmxxEDMapStruct.toDTO(list);
+        dtoPageInfo.setList(dtos);
+        return dtoPageInfo;
+    }
+
+    @Override
+    public PageInfo<PmsXmxxDTO> queryExecutionList(QueryCheckParam param) {
+        PageHelper.startPage(param.getPageNum(),param.getPageSize());
+        String gsdm = LoginInfo.getCurrCorpCode();
+        LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsXmxxEntity::getGsdm, gsdm);
+        if (StringUtils.isNotBlank(param.getKjnd())){
+            wrapper.eq(PmsXmxxEntity::getSbnd, param.getKjnd());
+        }
+        if (StringUtils.isNotBlank(param.getCondition())){
+            wrapper.and(w -> w.like(PmsXmxxEntity::getXmbh, param.getCondition())
+                    .or()
+                    .like(PmsXmxxEntity::getXmmc, param.getCondition())
+            );
+        }
+        wrapper.in(PmsXmxxEntity::getLczt, 4,5);
+        wrapper.orderByDesc(PmsXmxxEntity::getCreateTime);
+        List<PmsXmxxEntity> list = list(wrapper);
+
+        PageInfo<PmsXmxxEntity> pageInfo = new PageInfo<>(list);
+        PageInfo<PmsXmxxDTO> dtoPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(pageInfo, dtoPageInfo);
+        List<PmsXmxxDTO> dtos = pmsXmxxEDMapStruct.toDTO(list);
+        dtoPageInfo.setList(dtos);
+        return dtoPageInfo;
+    }
+
+    @Override
+    public PageInfo<PmsXmxxDTO> queryDoneList(QueryCheckParam param) {
+        PageHelper.startPage(param.getPageNum(),param.getPageSize());
+        String gsdm = LoginInfo.getCurrCorpCode();
+        List<PmsXmxxEntity> list = baseMapper.queryDoneList(param,gsdm);
+        PageInfo<PmsXmxxEntity> pageInfo = new PageInfo<>(list);
+        PageInfo<PmsXmxxDTO> dtoPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(pageInfo, dtoPageInfo);
+        List<PmsXmxxDTO> dtos = pmsXmxxEDMapStruct.toDTO(list);
+        dtoPageInfo.setList(dtos);
+        return dtoPageInfo;
     }
 
     @Override

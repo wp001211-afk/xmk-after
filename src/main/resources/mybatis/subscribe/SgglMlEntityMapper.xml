@@ -61,8 +61,8 @@
         xmxx.SBND AS SBND,
         xmxx.JSCYBMDM AS JSCYBMDM,
         xmxx.JSCYBMMC AS JSCYBMMC,
-        xmxx.XMFZRDM AS XMFZRDM,
-        xmxx.XMFZRMC AS XMFZRMC,
+        xmxx.XMFZRDM AS FZRDM,
+        xmxx.XMFZRMC AS FZRMC,
         xmxx.XMFZR_PHONE ,
         xmxx.XMXZDM ,
         xmxx.XMXZMC ,
@@ -100,27 +100,27 @@
         LEFT JOIN SGGL_ML sgml ON xmxx.KJND = sgml.KJND
         AND xmxx.GSDM = sgml.GSDM
         AND xmxx.XMBH = sgml.XMBH
-        WHERE xmxx.LCZT >=4 AND XMXX.SHZT = 4 AND xmxx.GSDM = #{gsdm}
+        WHERE xmxx.LCZT >=5 AND XMXX.SHZT = 4 AND xmxx.GSDM = #{gsdm}
         <if test="param.condition !=null and param.condition != '' ">
             AND (xmxx.XMBH like '%' || #{param.condition} || '%' or xmxx.XMMC like '%' || #{param.condition} || '%')
         </if>
         <if test="param.kjnd !=null and param.kjnd != '' ">
-            AND xmxx.KJND =  ${param.kjnd}
+            AND xmxx.KJND =  #{param.kjnd}
         </if>
         <if test="param.djbh != null and param.djbh != ''">
-            and DJBH like '%' || ${param.djbh} || '%'
+            and DJBH like '%' || #{param.djbh} || '%'
         </if>
         <if test="param.zt != null and param.zt != ''">
-            and sgml.SHZT =  ${param.zt}
+            and sgml.SHZT =  #{param.zt}
         </if>
         <if test="param.sbr != null and param.sbr != ''">
-            and xmxx.TBRDM like '%' || ${param.sbr} || '%'
+            and xmxx.TBRDM like '%' || #{param.sbr} || '%'
         </if>
         <if test="param.xmfzr != null and param.xmfzr != ''">
-            and xmxx.XMFZRDM like '%' || ${param.xmfzr} || '%'
+            and xmxx.XMFZRDM like '%' || #{param.xmfzr} || '%'
         </if>
         <if test="param.sbbm != null and param.sbbm != ''">
-            and TBBMDM like '%'  ||${param.sbbm} || '%'
+            and TBBMDM like '%'  || #{param.sbbm} || '%'
         </if>
         <if test="param.startTime != null">
             and sgml.CREATE_TIME >= #{param.startTime}

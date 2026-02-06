@@ -9,6 +9,9 @@ import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.budget.dto.YssqZjysmxDTO;
+import com.gg.grp.budget.mapStruct.YssqZjysmxDVMapStrcut;
+import com.gg.grp.budget.service.YssqZjysmxEntityService;
 import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.procurement.model.dto.ConfirmationNoticeDTO;
 import com.gg.grp.procurement.model.vo.ConfirmationNoticeVO;
@@ -23,6 +26,7 @@ import com.gg.grp.subscribe.dto.SgglMlDTO;
 import com.gg.grp.subscribe.mapStrust.SgProcurementInformationDVMapStruct;
 import com.gg.grp.subscribe.mapStrust.SgZjysmxDVMapStrcut;
 import com.gg.grp.subscribe.mapStrust.SgglMlDVMapStruct;
+import com.gg.grp.subscribe.mapStrust.YssqZjysmxDToSgZjysmxVMapStruct;
 import com.gg.grp.subscribe.param.SubscribeBillParam;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.gg.grp.subscribe.service.SgProcurementInformationEntityService;
@@ -35,6 +39,7 @@ import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -54,48 +59,32 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/subscribe")
 @Tag(name = "申购管理", description = "申购管理接口")
+@RequiredArgsConstructor
 public class SgglMlController {
 
-    @Autowired
-    private SgglMlEntityService sgglMlEntityService;
-    @Autowired
-    private SgProcurementInformationEntityService sgProcurementInformationEntityService;
-    @Autowired
-    private SgZjysmxEntityService sgZjysmxEntityService;
-    @Autowired
-    private SgglMlDVMapStruct sgglMlDVMapStruct;
-    @Autowired
-    private SgProcurementInformationDVMapStruct sgProcurementInformationDVMapStruct;
-    @Autowired
-    private SgZjysmxDVMapStrcut sgZjysmxDVMapStrcut;
-    @Autowired
-    private PmsXmxxEntityService pmsXmxxEntityService;
-    @Autowired
-    private PmsXmxxDVMapStruct pmsXmxxDVMapStruct;
-    @Autowired
-    private LzglXmxxEntityService lzglXmxxEntityService;
-    @Autowired
-    private PmsFundsSourceEntityService pmsFundsSourceEntityService;
-    @Autowired
-    private PmsGroupMemberEntityService pmsGroupMemberEntityService;
-    @Autowired
-    private PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
-    @Autowired
-    private PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
-    @Autowired
-    private  PmsCsyjmxEntityService pmsCsyjmxEntityService;
-    @Autowired
-    private  PmsCsyjDVMapStruct pmsCsyjDVMapStruct;
-    @Autowired
-    private  PmsNdjxEntityService pmsNdjxEntityService;
-    @Autowired
-    private  PmsNdJxDVMaPStruct pmsNdJxDVMaPStruct;
-    @Autowired
-    private  PmsXmjxzbEntityService pmsXmjxzbEntityService;
-    @Autowired
-    private  PmsXmjxzbDVMapStruct pmsXmjxzbDVMapStruct;
+    private final SgglMlEntityService sgglMlEntityService;
+    private final SgProcurementInformationEntityService sgProcurementInformationEntityService;
+    private final SgZjysmxEntityService sgZjysmxEntityService;
+    private final SgglMlDVMapStruct sgglMlDVMapStruct;
+    private final SgProcurementInformationDVMapStruct sgProcurementInformationDVMapStruct;
+    private final SgZjysmxDVMapStrcut sgZjysmxDVMapStrcut;
+    private final PmsXmxxEntityService pmsXmxxEntityService;
+    private final PmsXmxxDVMapStruct pmsXmxxDVMapStruct;
+    private final LzglXmxxEntityService lzglXmxxEntityService;
+    private final PmsFundsSourceEntityService pmsFundsSourceEntityService;
+    private final PmsGroupMemberEntityService pmsGroupMemberEntityService;
+    private final PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
+    private final PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
+    private final ApplicationEventPublisher applicationEventPublisher;
+    private final PmsCsyjmxEntityService pmsCsyjmxEntityService;
+    private final PmsCsyjDVMapStruct pmsCsyjDVMapStruct;
+    private final PmsNdjxEntityService pmsNdjxEntityService;
+    private final PmsNdJxDVMaPStruct pmsNdJxDVMaPStruct;
+    private final PmsXmjxzbEntityService pmsXmjxzbEntityService;
+    private final PmsXmjxzbDVMapStruct pmsXmjxzbDVMapStruct;
+    private final YssqZjysmxEntityService yssqZjysmxEntityService;
+    private final YssqZjysmxDToSgZjysmxVMapStruct yssqZjysmxDToSgZjysmxVMapStruct;
+
 
 //    /**
 //     * 根据项目编号查询项目详情
@@ -227,16 +216,21 @@ public class SgglMlController {
 
         List<SgProcurementInformationVO> returnSgProcurementInformationVOList = Collections.emptyList();
         List<SgZjysmxVO> returnSgZjysmxVOList = Collections.emptyList();
+        List<SgZjysmxDTO> sgZjysmxDTOS = Collections.emptyList();
+        String xmbh = sgglMlDTO != null ? sgglMlDTO.getXmbh() : sgglMlVO.getXmbh();
 
         if (sgglMlDTO != null && sgglMlDTO.getDjbh() != null) {
             List<SgProcurementInformationDTO> sgProcurementInformationDTOS = sgProcurementInformationEntityService.findByDjbh(sgglMlDTO.getDjbh());
             returnSgProcurementInformationVOList = sgProcurementInformationDVMapStruct.toVO(sgProcurementInformationDTOS);
 
-            List<SgZjysmxDTO> sgZjysmxDTOS = sgZjysmxEntityService.findByDjbh(sgglMlDTO.getDjbh());
+            sgZjysmxDTOS = sgZjysmxEntityService.findByDjbh(sgglMlDTO.getDjbh());
             returnSgZjysmxVOList = sgZjysmxDVMapStrcut.toVO(sgZjysmxDTOS);
+        }else {
+            List<YssqZjysmxDTO> zjysmxDTOS = yssqZjysmxEntityService.findByXmbh(xmbh);
+            returnSgZjysmxVOList = yssqZjysmxDToSgZjysmxVMapStruct.toVO(zjysmxDTOS);
         }
 
-        String xmbh = sgglMlDTO != null ? sgglMlDTO.getXmbh() : sgglMlVO.getXmbh();
+
         List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(xmbh);
         List<PmsFundsSourceVO> returnFundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
         List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(xmbh);

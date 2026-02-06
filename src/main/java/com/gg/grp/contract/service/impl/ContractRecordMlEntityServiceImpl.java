@@ -36,6 +36,7 @@ import com.gg.grp.contract.model.ContractProjectMlEntity;
 import com.gg.grp.contract.model.ContractRecordMlEntity;
 import com.gg.grp.contract.model.ContractRecordMlEntity;
 import com.gg.grp.contract.param.ContractRecordBillParam;
+import com.gg.grp.contract.service.ContractProjectGlmxEntityService;
 import com.gg.grp.contract.service.ContractRecordMlEntityService;
 import com.gg.grp.contract.mapper.ContractRecordMlEntityMapper;
 import com.gg.grp.contract.service.ContractRecordQrsxxEntityService;
@@ -84,6 +85,8 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
     private CommonAuditMapper commonAuditMapper;
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
+    @Autowired
+    private ContractProjectGlmxEntityService contractProjectGlmxEntityService;
 
     @Override
     public String selectMaxDjbh() {
@@ -141,6 +144,9 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
             entity.setId(null);
             boolean saved = save(entity);
             if (saved) {
+                ContractProjectGlmxDTO contractProjectGlmxDTO = contractProjectGlmxEntityService.findByHtbh(dto.getHtbh());
+                contractProjectGlmxDTO.setIsBeiAn(true);
+                contractProjectGlmxEntityService.updateByHtbh(dto.getHtbh(),contractProjectGlmxDTO);
                 return findByDjbh( djbh);
             } else {
                 throw new GlobalException("保存异常");
@@ -242,6 +248,9 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
                         break;
                     case 5:
                         item.setIsBeian("已备案，审核退回");
+                        break;
+                    case 7:
+                        item.setIsBeian("已备案，被拒绝");
                         break;
                     default:
                         item.setIsBeian("否");

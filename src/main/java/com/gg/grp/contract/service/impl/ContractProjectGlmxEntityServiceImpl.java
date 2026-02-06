@@ -160,6 +160,34 @@ public class ContractProjectGlmxEntityServiceImpl extends ServiceImpl<ContractPr
 
         return baseMapper.getBatchListByDjbh(djbhList);
     }
+
+    @Override
+    public ContractProjectGlmxDTO findByHtbh(String htbh) {
+        try {
+            LambdaQueryWrapper<ContractProjectGlmxEntity> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ContractProjectGlmxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                    .eq(ContractProjectGlmxEntity::getHtbh,htbh)
+                    .eq(ContractProjectGlmxEntity::getDel, false);
+            ContractProjectGlmxEntity entity = getOne(wrapper);
+            return contractProjectGlmxEDMapStruct.toDTO(entity);
+        } catch (Exception e) {
+            throw new GlobalException("系统异常，请联系管理员！");
+        }
+    }
+
+    @Override
+    public Boolean updateByHtbh(String htbh, ContractProjectGlmxDTO contractProjectGlmxDTO) {
+        try {
+            LambdaUpdateWrapper<ContractProjectGlmxEntity> wrapper = new LambdaUpdateWrapper<>();
+            wrapper.eq(ContractProjectGlmxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                    .eq(ContractProjectGlmxEntity::getHtbh,htbh)
+                    .eq(ContractProjectGlmxEntity::getDel, false);
+            ContractProjectGlmxEntity entity = contractProjectGlmxEDMapStruct.toEntity(contractProjectGlmxDTO);
+            return update(entity, wrapper);
+        } catch (Exception e) {
+            throw new GlobalException("系统异常，请联系管理员！");
+        }
+    }
 }
 
 

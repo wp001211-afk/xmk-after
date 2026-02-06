@@ -6,6 +6,7 @@ import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.utils.SpringUtils;
 import com.gg.grp.check.service.CheckBillFactory;
 import com.gg.grp.check.service.CheckBillMet;
+import com.sun.xml.internal.bind.v2.TODO;
 import org.springframework.stereotype.Component;
 
 /**
@@ -69,6 +70,9 @@ public class CheckBillFactoryImpl implements CheckBillFactory {
                 break;
             case YSLZD:
                 checkBillMet = SpringUtils.getBean("acceptanceQryServiceImpl");
+                break;
+            case BAB :
+                checkBillMet = SpringUtils.getBean("yssqMlEntityServiceImpl");
                 break;
             default:
 //                checkBillMet = null;

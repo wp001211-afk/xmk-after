@@ -1,6 +1,8 @@
 package com.gg.grp.project.controller;
 
 import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.write.metadata.WriteSheet;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.exception.GlobalException;
@@ -155,6 +157,7 @@ public class ProjectQryController {
      * @param response
      */
     @PostMapping("/exportExcel")
+    @ResponseBody
     @Log(title = "导出项目进度明细", businessType = BusinessType.EXPORT)
     public void download(@RequestBody ProjectQueryParams params, HttpServletResponse response) throws IOException {
         try {
@@ -167,9 +170,10 @@ public class ProjectQryController {
             
             // 防止中文乱码
             String fileName = URLEncoder.encode("项目进度明细", "UTF-8").replaceAll("\\+", "%20");
-            response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
+            response.addHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
 
-            // 使用EasyExcel导出数据
+
+
             EasyExcel.write(response.getOutputStream(), ProjectProgressVO.class)
                     .registerConverter(new LocalDateTimeConverter()) // 注册LocalDateTime转换器
                     .sheet("项目进度明细")

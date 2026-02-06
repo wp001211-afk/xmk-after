@@ -28,4 +28,7 @@ public class Zdb {
      */
     @TableField(value = "ZDLX")
     private String zdlx;
+
+    @TableField(value = "SYZT")
+    private String syzt;
 }

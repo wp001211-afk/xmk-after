@@ -141,6 +141,7 @@ public interface PmsXmxxEntityMapper extends BaseMapper<PmsXmxxEntity> {
      */
     List<Map<String, Object>> selectSumZjjhysByZxlxdm(@Param("gsdm") String gsdm, @Param("zxlxdms") List<String> zxlxdms, @Param("kjnds") List<String> kjnds);
 
+    List<PmsXmxxEntity> queryDoneList(@Param("param") QueryCheckParam param, @Param("gsdm") String gsdm);
 }
 
 

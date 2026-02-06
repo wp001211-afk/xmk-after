@@ -23,4 +23,8 @@ public interface ContractProjectGlmxEntityService extends IService<ContractProje
     void del(String djbh);
 
     List<ContractProjectGlmxEntity> getBatchListByDjbh(List<String> djbhList);
+
+    ContractProjectGlmxDTO findByHtbh(String htbh);
+
+    Boolean updateByHtbh(String htbh, ContractProjectGlmxDTO contractProjectGlmxDTO);
 }

@@ -103,4 +103,9 @@ public class SubscribeQryParam {
      */
     private String condition;
 
+    /**
+     * 待验收论证标识 有值标识只查询待验收 无值表示查询所有
+     */
+    private String dyslz;
+
 }

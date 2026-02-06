@@ -28,6 +28,9 @@ public enum DocumentStatus {
 
     SDSHZ("", "", "", "审定审核中", "SDSHZ", 3.0),
 
+    YSSQJD("", "", "", "预算申请阶段", "YSSQJD", 3.1),
+    BAB("000203", "yssqMlEntityServiceImpl", "yssqMlEntityServiceImpl", "项目预算申请单", "BAB", 3.2),
+
     SGJD("", "", "", "待申购", "SGJD", 4.0),
     SGB("000301", "sgglMlEntityServiceImpl", "sgglMlEntityServiceImpl", "项目申购单", "SGB", 4.1),
 

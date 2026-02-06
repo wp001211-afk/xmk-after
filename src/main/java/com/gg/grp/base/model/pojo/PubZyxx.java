@@ -233,4 +233,21 @@ public class PubZyxx {
      */
     @TableField(exist = false)
     private String bmmc;
+
+    /**
+     * 职员工号
+     */
+    @TableField(value = "ZYGH")
+    private String zygh;
+
+    /**
+     * 职员在岗状态码
+     */
+    @TableField(value = "ZGZTM")
+    private String zgztm;
+
+    /**
+     * 职员信息
+     */
+    private String zyxx;
 }

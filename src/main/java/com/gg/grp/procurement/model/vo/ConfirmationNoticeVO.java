@@ -49,8 +49,12 @@ public class ConfirmationNoticeVO {
     @Schema(description = "采购方案编号")
     private String cgfabh;
 
-    @Schema(description = "采购内容名称")
+    @Schema(description = "采购方案名称")
     @JSONField(name = "cgfamc")
+    private String cgfamc;
+
+    @Schema(description = "采购内容名称")
+    @JSONField(name = "cgnrmc")
     private String cgnrmc;
 
     @Schema(description = "采购方案金额(元)")

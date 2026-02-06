@@ -73,4 +73,33 @@ public interface PmsXmxxEntityService extends IService<PmsXmxxEntity> {
     PageInfo<PmsXmxxDTO> queryDlzList(QueryCheckParam dto);
 
     PageInfo<PmsXmxxVO> queryDsqBudgetProject(QueryCheckParam param);
+
+    /**
+     * 查询储备库的项目列表
+     * @param dto
+     * @return
+     */
+    PageInfo<PmsXmxxDTO> queryReserveList(QueryCheckParam dto);
+
+    /**
+     * 查询立项库的项目列表
+     * @param dto
+     * @return
+     */
+    PageInfo<PmsXmxxDTO> queryEstablishList(QueryCheckParam dto);
+
+    /**
+     * 查询执行库的项目列表
+     * @param dto
+     * @return
+     */
+    PageInfo<PmsXmxxDTO> queryExecutionList(QueryCheckParam dto);
+
+
+    /**
+     * 查询完结库的项目列表
+     * @param dto
+     * @return
+     */
+    PageInfo<PmsXmxxDTO> queryDoneList(QueryCheckParam dto);
 }

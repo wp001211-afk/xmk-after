@@ -13,6 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,13 +29,14 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 @Slf4j
 @Tag(name = "SSO单点登录")
 @Controller
-@RequestMapping("/sso")
+@RequestMapping("/api/sso")
 public class SsoController {
 
     @Autowired
@@ -95,9 +98,25 @@ public class SsoController {
                 .queryParam("code", code)
                 .toUriString();
         //redis存入缓存
-        RestTemplate restTemplate = new RestTemplate();
         Map<String, Object> tokenResponse = null;
         log.info("请求token URL: {}", tokenUrl);
+        // 创建RestTemplate并配置消息转换器
+        RestTemplate restTemplate = new RestTemplate();
+
+// 获取现有的MappingJackson2HttpMessageConverter
+        MappingJackson2HttpMessageConverter converter = new MappingJackson2HttpMessageConverter();
+
+// 添加对text/json的支持
+        converter.setSupportedMediaTypes(Arrays.asList(
+                MediaType.APPLICATION_JSON,
+                MediaType.valueOf("text/json;charset=UTF-8")  // 添加text/json支持
+        ));
+
+// 移除默认的转换器，添加自定义的转换器
+        restTemplate.setMessageConverters(Arrays.asList(converter));
+
+// 现在可以正常调用
+
         try {
             tokenResponse = restTemplate.getForObject(tokenUrl, Map.class);
         }catch (HttpClientErrorException | HttpServerErrorException e){

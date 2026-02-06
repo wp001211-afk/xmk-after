@@ -40,7 +40,7 @@ public class AuditController {
     private CheckBillFactory checkBillFactory;
 
     /**
-     * 审核
+     * 提交
      * @param djbs 单据标识
      * @param param 参数
      * @return 返回单据详细信息实体

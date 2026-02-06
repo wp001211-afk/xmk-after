@@ -20,7 +20,7 @@ public class SgZjysmxVO {
      */
     @JSONField(name = "uid")
     @Schema(description = "主键id")
-    private Integer id;
+    private Long id;
 
     /**
      * 单据编号

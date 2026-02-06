@@ -23,6 +23,8 @@ public class Result<T> {
      */
     private T data;
 
+    private Integer total;
+
     /**
      * 请求是否成功
      */
@@ -101,4 +103,4 @@ public class Result<T> {
     public static <T> Result<T> validateError(String message) {
         return new Result<>(400, message, null, false);
     }
-} 
+}

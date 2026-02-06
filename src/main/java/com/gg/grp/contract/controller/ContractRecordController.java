@@ -5,12 +5,14 @@ import com.gg.grp.acceptance.vo.AcceptanceApplyVO;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.DocumentStatus;
+import com.gg.grp.contract.dto.ContractProjectGlmxDTO;
 import com.gg.grp.contract.dto.ContractRecordMlDTO;
 import com.gg.grp.contract.dto.ContractRecordQrsxxDTO;
 import com.gg.grp.contract.mapStruct.ContractRecordDVMapStruct;
 import com.gg.grp.contract.mapStruct.ContractRecordQrsxxDVMapStruct;
 import com.gg.grp.contract.model.ContractRecordQrsxxEntity;
 import com.gg.grp.contract.param.ContractRecordBillParam;
+import com.gg.grp.contract.service.ContractProjectGlmxEntityService;
 import com.gg.grp.contract.service.ContractRecordMlEntityService;
 import com.gg.grp.contract.service.ContractRecordQrsxxEntityService;
 import com.gg.grp.contract.vo.ContractRecordMlVO;
@@ -52,6 +54,8 @@ public class ContractRecordController {
     private IConfirmationNoticeService confirmationNoticeService;
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
+    @Autowired
+    private ContractProjectGlmxEntityService contractProjectGlmxEntityService;
 
     /**
      * 查询待备案合同列表
@@ -174,7 +178,11 @@ public class ContractRecordController {
      */
     @RequestMapping(value = "delete",method = {RequestMethod.POST})
     public Result<ContractRecordBillParam> delete( String djbh ){
-        Optional.ofNullable(contractRecordMlEntityService.findByDjbh(djbh)).ifPresent(item->{
+        Optional<ContractRecordMlDTO> recordMlDTO = Optional.ofNullable(contractRecordMlEntityService.findByDjbh(djbh));
+        ContractProjectGlmxDTO contractProjectGlmxDTO = contractProjectGlmxEntityService.findByHtbh(recordMlDTO.get().getHtbh());
+        contractProjectGlmxDTO.setIsBeiAn(false);
+        contractProjectGlmxEntityService.updateByHtbh(recordMlDTO.get().getHtbh(), contractProjectGlmxDTO);
+        recordMlDTO.ifPresent(item->{
             //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
             BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.CRB,
                     BillEventType.COMMONDELETE,Long.valueOf(item.getId())

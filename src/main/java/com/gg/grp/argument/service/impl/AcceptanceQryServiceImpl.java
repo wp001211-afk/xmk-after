@@ -20,6 +20,7 @@ import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.model.pojo.PubBmxx;
 import com.gg.grp.base.service.BmxxService;
+import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
@@ -52,6 +53,7 @@ public class AcceptanceQryServiceImpl implements AcceptanceQryService, CheckBill
     private final BmxxService bmxxService;
     //pubObjFlowEntityService
     private final PubObjFlowEntityService pubObjFlowEntityService;
+    private final CommonAuditMapper commonAuditMapper;
 
     @Override
     public PageInfo queryAcceptanceList(AcceptanceQueryParams params) {
@@ -167,7 +169,8 @@ public class AcceptanceQryServiceImpl implements AcceptanceQryService, CheckBill
 
     @Override
     public Long findCheckBillTotal(QueryCheckParam param) {
-        return 0L;
+        return  commonAuditMapper.findCheckBillTotal("JSXMK.YSSL_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
     }
 
     @Override
@@ -197,8 +200,8 @@ public class AcceptanceQryServiceImpl implements AcceptanceQryService, CheckBill
                         jsonArray.add(json2);
                         jsonArray.add(json3);
                         checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.LZD.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.LZD.getBillType());
+                        checkBillVO.setBillType(BillnoType.YSLZD.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.YSLZD.getBillType());
                         return checkBillVO;
                     }
                     return null;
@@ -207,27 +210,54 @@ public class AcceptanceQryServiceImpl implements AcceptanceQryService, CheckBill
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
-        return 0L;
+        return commonAuditMapper.findLogTotal("JSXMK.YSSL_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                LoginInfo.getCurrEmployeeCode());
     }
 
     @Override
     public List<CheckBillVO> queryCheckedBill(QueryCheckParam param) {
-        return Collections.emptyList();
+        return queryCheckedBill(param, 0L, 0L);
     }
 
     @Override
     public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
-        return Collections.emptyList();
+        return acceptanceMlEntityMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "会议时间");
+                        json1.put("value", item.getHysj() != null ? item.getHysj() : "");
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "会议地点");
+                        json2.put("value", item.getHydd() != null ? item.getHydd() : "");
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label", "会议标题");
+                        json3.put("value", item.getHybt() != null ? item.getHybt() : "");
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.YSLZD.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.YSLZD.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
     }
 
     @Override
     public Long findMyApplicationsTotal(QueryCheckParam param) {
-        return 0L;
+        return commonAuditMapper.findMyApplicationsTotal("JSXMK.YSSL_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
     }
 
     @Override
     public List<CheckBillVO> queryMyApplications(QueryCheckParam param) {
-        return Collections.emptyList();
+        return queryMyApplications(param, 0L, 0L);
     }
 
     @Override
@@ -252,8 +282,8 @@ public class AcceptanceQryServiceImpl implements AcceptanceQryService, CheckBill
                         jsonArray.add(json2);
                         jsonArray.add(json3);
                         checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.LZD.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.LZD.getBillType());
+                        checkBillVO.setBillType(BillnoType.YSLZD.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.YSLZD.getBillType());
                         return checkBillVO;
                     }
                     return null;
@@ -262,7 +292,8 @@ public class AcceptanceQryServiceImpl implements AcceptanceQryService, CheckBill
 
     @Override
     public Long findMyPendingTasksTotal(QueryCheckParam param) {
-        return 0L;
+        param.setStatus(BillCheckStatusEnum.SAVE.getStatus());
+        return findMyApplicationsTotal( param);
     }
 
     @Override

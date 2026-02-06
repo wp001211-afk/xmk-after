@@ -132,7 +132,7 @@ public class ContractRecordMlVO {
     /**
      * 是否备案
      */
-    @JSONField(name = "isBeian")
+    @JSONField(name = "sfBeian")
     @Schema(description = "是否备案")
     private String isBeian;
 

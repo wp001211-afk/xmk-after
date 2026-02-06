@@ -23,6 +23,7 @@ public enum ModeInfo {
     BGD("BGD", "103"),
     LZD("LZD", "201"),
     YSLZD("YSLZD", "202"),
+    BAB("BAB", "203"),
     SGB("SGB", "301"),
     XDD("XDD", "401"),
     ZBD("ZBD", "402"),

@@ -220,6 +220,9 @@
         <if test="param.kjnd != null and param.kjnd != ''">
             AND contruction.KJND = #{param.kjnd}
         </if>
+        <if test="param.dyslz != null and param.dyslz != ''">
+            AND apm.SHZT is null
+        </if>
     </select>
     <select id="queryMyApplications" resultType="com.gg.grp.acceptance.vo.CheckAcceptanceBillVO">
         SELECT * from(

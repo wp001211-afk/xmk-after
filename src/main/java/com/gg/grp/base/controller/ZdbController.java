@@ -52,7 +52,9 @@ public class ZdbController {
 
     @GetMapping("/list")
     public Result<List<Zdb>> getZdList(){
-        return Result.success("查询成功", zdbService.list());
+        LambdaQueryWrapper<Zdb> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Zdb::getSyzt, "0");
+        return Result.success("查询成功", zdbService.list(wrapper));
     }
 
     @PostMapping("/getByZddm")

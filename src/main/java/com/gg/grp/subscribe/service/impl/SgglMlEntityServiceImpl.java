@@ -61,9 +61,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -251,6 +249,8 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
         PageHelper.startPage(param.getPageNum(), param.getPageSize());
         List<SgglMlVO> list =baseMapper.findSgList(param,gsdm);
         list.forEach(item -> {
+            item.setXmfzrdm(stringToList(item.getFzrdm()));
+            item.setXmfzrmc(stringToList(item.getFzrmc()));
             if (StringTool.isNotEmpty(item.getDjbh())){
                 item.setSgzt("已申购");
             }else {
@@ -259,7 +259,21 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
         });
         return new PageInfo<>(list);
     }
-
+    private List<String> stringToList(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return new ArrayList<>();
+        }
+        // 如果是JSON数组格式，去除方括号并按逗号分割
+        String cleanedValue = value.trim();
+        if (cleanedValue.startsWith("[") && cleanedValue.endsWith("]")) {
+            String content = cleanedValue.substring(1, cleanedValue.length() - 1);
+            return Arrays.stream(content.split(","))
+                    .map(String::trim)
+                    .collect(Collectors.toList());
+        }
+        // 如果不是JSON数组格式，按原逻辑处理
+        return Collections.singletonList(value);
+    }
     @Override
     public void updateState(AuditParam param, String flowCode, Integer shzt, Integer currSHJD, Integer nextSHJD) {
         SgglMlDTO entity = Optional.ofNullable(findByDjbh(param.getBillNo())).orElseThrow(() -> new GlobalException("项目申报单不存在！"));
@@ -286,9 +300,7 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
                 case "审核":
                     if (shzt == 4) {
                         //TODO 终审后修改金额 和附件
-                        PmsXmxxDTO xmxxDTO = pmsXmxxService.findByXmbh(entity.getXmbh());
-                        xmxxDTO.setLczt(5);
-                        pmsXmxxService.updateOne(xmxxDTO,entity.getXmbh());
+                        pmsXmxxService.updateLcztByXmbhList(entity.getXmbh(), 6);
                         //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
                          billCommonEvent = new BillCommonEvent(this, DocumentStatus.SGB,
                                 BillEventType.SGBCHECK,Long.valueOf(entity.getId())

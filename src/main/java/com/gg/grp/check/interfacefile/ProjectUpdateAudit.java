@@ -29,10 +29,10 @@ public interface ProjectUpdateAudit {
     /**
      * 根据ID或编号获取对象
      * @param id 主键ID
-     * @param bh 编号
+     * @param djbh 编号
      * @return 业务对象
      */
-    Object getByIdOrBh(Long id, String bh);
+    Object getByIdOrBh(Long id, String djbh);
 
     /**
      * 验证审核节点

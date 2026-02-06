@@ -42,6 +42,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.text.SimpleDateFormat;
+import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
@@ -153,6 +155,7 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
     @Override
     public boolean insertConfirmationNotice(ConfirmationNotice confirmationNotice) {
         confirmationNotice.setGsdm(LoginInfo.getCurrCorpCode());
+        confirmationNotice.setXdsj(new Timestamp(System.currentTimeMillis()));
         confirmationNotice.setKjnd(LoginInfo.getCurrAccountantYear());
         confirmationNotice.setCreateBy(LoginInfo.getCurEmployeeCode());
         confirmationNotice.setTbrdm(LoginInfo.getCurEmployeeCode());

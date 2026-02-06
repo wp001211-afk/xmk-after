@@ -144,6 +144,25 @@ app:
   # JWT过期时间（毫秒）24小时
   jwtExpirationInMs: 864000000
 
+#数据开放平台秘钥与token请求地址
+openDataRest:
+  appKey: 49050139B0D611DBE063F4010A0AA70E
+  appSecret: MIIBUwIBADANBgkqhkiG9w0BAQEFAASCAT0wggE5AgEAAkEAomrVBvXoGMxVQyBXxBR5reQpCl71sOJTRKtEa+Z0F3DZro7IXwDWtueomScCjwB7LLIYZSb/ahdGQaR7Fr8gFwIDAQABAkAmS+RxILiaaEvOaSjorh9G1l6q+FscWzFhJrUacBt9jxjZXgAyVgT71li3ByBc+b37OffW7ZHX3w6Q1XzUvYqJAiEA4IdpTjjM+6M8Z/AdBNs13CnjuuYlz/w54pgfcdSVsMUCIQC5Lrg+6z1Cmjcpta6JySkM1HRK9cdW3cnu40Cn4KmjKwIgBBAvRa0deIhRtYfQ3p+g7+UKK/2yPXtRCNq75vFz7AkCIB9Y70uHWslpfakL3k3oxZAsbrs5u9LSnJpZ0doZR94dAiB+xKyfPnfUqBJwQiHpOlacb9aRKAbX+0/efrGuM4RBxw==
+  tokenUri: https://data.zjjs.edu.cn/zfdc/oauth2/accessToken
+  #获取人事信息请求地址
+  userInfoUri: https://data.zjjs.edu.cn/zfdc/api/metadata/V1.0/object_303521CF997E3F36E063F4010A0A5BC2/getList
+
+#查询财务系统指标数据接口秘钥
+open-api:
+  #API密钥（调用时财务系统查询指标需在请求头X-API-Key中携带此密钥）
+  api-key: GRP_SK_2026_a3f8b7c1d9e4526f0182
+  #API请求地址(财务系统请求地址公共路径)
+  base-url: http://10.71.109.99:8065/grp
+  personalIndicator-url: /api/salaryQry/personal/getImplementList
+  personalIndicatorDetail-url: /api/salaryQry/personal/getRemainList
+  deptIndicator-url: /api/salaryQry/dept/getImplementList
+  deptIndicatorDetail-url: /api/salaryQry/dept/getRemainList
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

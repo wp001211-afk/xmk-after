@@ -223,6 +223,18 @@ public class SgglMlVO {
      */
     @JSONField(name = "xmfzrmc")
     private List<String> xmfzrmc;
+
+    /**
+     * 项目负责人代码
+     */
+    @JSONField(name = "fzrdm")
+    private String fzrdm;
+
+    /**
+     * 项目负责人名称
+     */
+    @JSONField(name = "fzrmc")
+    private String fzrmc;
     /**
      * 项目负责人联系电话
      */

@@ -78,6 +78,12 @@ public class ProjectQueryParams {
     private String xmfzr;
 
     /**
+     * 责任部门
+     */
+    @JSONField(name = "zrbm")
+    private String zrbm;
+
+    /**
      * 申报部门
      */
     @JSONField(name = "sbbm")
@@ -117,6 +123,8 @@ public class ProjectQueryParams {
      * 模糊查询条件
      */
     private String condition;
+
+    private String exportBs;
 
 
 

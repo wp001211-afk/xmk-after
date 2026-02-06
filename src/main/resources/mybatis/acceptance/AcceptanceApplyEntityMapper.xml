@@ -142,13 +142,13 @@
         aam.SHZT,
         aam.SHZT AS state
         FROM
-        YSSL_ML contract
+        CONTRACT_PROJECT_ML contract
         LEFT JOIN
-        YSSL_XMXX  aaam
+        ACCEPTANCE_ADVANCE_APPLY_ML  aaam
         ON aaam.xmbh = contract.XMBH
         LEFT JOIN
         ACCEPTANCE_APPLY_ML aam
-        ON aaam.XMBH = contract.XMBH
+        ON aam.XMBH = contract.XMBH
         WHERE
         aaam.SHZT = 4 AND aaam.GSDM = #{gsdm}
         <if test="param.condition != null and param.condition != ''">

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.contract.mapper.ContractBasicEntityMapper">
+
+    <!-- Base_Column_List：数据库表所有列名，与SQL表结构完全一致 -->
+    <sql id="Base_Column_List">
+        ID_,REF_ID_,F_JBR,F_JBRSJ,F_SQRQ,F_SZBMEJXY,F_HTBH,F_HTMC,F_HTQDFJF,
+        F_HTQDFYF,F_HTQDFBF,F_SFHX,F_SZLX,F_SFNDYS,F_SFDJHT,F_HTLX,F_HTFS,F_JHWCSJ,F_SFYLYBZJ,
+        F_ZBBM,F_XBBM,F_HTDZG,F_BZSM,F_ZBBMYJ,F_ZBBMQM,F_HTGLZXWBGSHDYJ,F_HTGLZXWBGSHDQM,
+        F_HTGLZXWBGSQRYJ,F_HTGLZXWBGSQRHQM,F_FGXLDYJ,F_FGXLDQM,F_FORM_DATA_REV_,F_ZBBMID,
+        F_XBBMID,F_HTJEY,F_LYBZJY,F_LYBZJJHSQSJ,F_LYBZJJHQTSJ,F_JBRID,F_GKBM,F_GKBMID,F_YWFGXLD,
+        F_SFXZYXLDSH,F_YYYHTSMJ,F_ZFSY,F_ZFXGFJ,F_SFTJZZHT
+    </sql>
+
+    <!-- BaseResultMap：字段映射，适配数据类型转换（CLOB→String、DATE→LocalDateTime） -->
+    <resultMap id="BaseResultMap" type="com.gg.grp.contract.model.ContractBasicEntity">
+        <!-- 主键映射 -->
+        <id column="ID_" property="id" jdbcType="VARCHAR"/>
+        <!-- 普通字符串字段 -->
+        <result column="REF_ID_" property="refId" jdbcType="VARCHAR"/>
+        <result column="F_JBR" property="handler" jdbcType="VARCHAR"/>
+        <result column="F_JBRSJ" property="handlerPhone" jdbcType="VARCHAR"/>
+        <result column="F_SZBMEJXY" property="departmentCollege" jdbcType="VARCHAR"/>
+        <result column="F_HTBH" property="contractNo" jdbcType="VARCHAR"/>
+        <result column="F_HTMC" property="contractName" jdbcType="VARCHAR"/>
+        <result column="F_HTQDFJF" property="firstParty" jdbcType="VARCHAR"/>
+        <result column="F_HTQDFYF" property="secondParty" jdbcType="VARCHAR"/>
+        <result column="F_HTQDFBF" property="thirdParty" jdbcType="VARCHAR"/>
+        <result column="F_SFHX" property="isHorizontal" jdbcType="VARCHAR"/>
+        <result column="F_SZLX" property="incomeExpenseType" jdbcType="VARCHAR"/>
+        <result column="F_SFNDYS" property="isAnnualBudget" jdbcType="VARCHAR"/>
+        <result column="F_SFDJHT" property="isUnitPriceContract" jdbcType="VARCHAR"/>
+        <result column="F_HTLX" property="contractType" jdbcType="VARCHAR"/>
+        <result column="F_HTFS" property="contractCopies" jdbcType="VARCHAR"/>
+        <result column="F_SFYLYBZJ" property="hasPerformanceBond" jdbcType="VARCHAR"/>
+        <result column="F_ZBBM" property="primaryDept" jdbcType="VARCHAR"/>
+        <result column="F_XBBM" property="secondaryDept" jdbcType="VARCHAR"/>
+        <result column="F_ZBBMID" property="primaryDeptId" jdbcType="VARCHAR"/>
+        <result column="F_XBBMID" property="secondaryDeptId" jdbcType="VARCHAR"/>
+        <result column="F_JBRID" property="handlerId" jdbcType="VARCHAR"/>
+        <result column="F_GKBM" property="responsibleDept" jdbcType="VARCHAR"/>
+        <result column="F_GKBMID" property="responsibleDeptId" jdbcType="VARCHAR"/>
+        <result column="F_YWFGXLD" property="businessVicePresident" jdbcType="VARCHAR"/>
+        <result column="F_SFXZYXLDSH" property="needsMajorLeaderReview" jdbcType="VARCHAR"/>
+        <result column="F_SFTJZZHT" property="submitPaperContract" jdbcType="VARCHAR"/>
+        <!-- CLOB大字段（映射为String），需指定ClobTypeHandler -->
+        <result column="F_HTDZG" property="contractDigitalVersion" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_BZSM" property="remark" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_ZBBMYJ" property="primaryDeptOpinion" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_ZBBMQM" property="primaryDeptSignature" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_HTGLZXWBGSHDYJ" property="contractCenterFormatCheckOpinion" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_HTGLZXWBGSHDQM" property="contractCenterFormatCheckSignature" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_HTGLZXWBGSQRYJ" property="contractCenterFormatConfirmOpinion" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_HTGLZXWBGSQRHQM" property="contractCenterFormatConfirmSignature" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_FGXLDYJ" property="vicePresidentOpinion" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_FGXLDQM" property="vicePresidentSignature" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_YYYHTSMJ" property="stampedContractScan" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_ZFSY" property="cancellationReason" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result column="F_ZFXGFJ" property="cancellationAttachments" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <!-- 日期类型（DATE→LocalDateTime），需指定LocalDateTimeTypeHandler（适配Java8时间API） -->
+        <result column="F_SQRQ" property="applyDate" jdbcType="DATE" typeHandler="org.apache.ibatis.type.LocalDateTimeTypeHandler"/>
+        <result column="F_JHWCSJ" property="plannedCompletionDate" jdbcType="DATE" typeHandler="org.apache.ibatis.type.LocalDateTimeTypeHandler"/>
+        <result column="F_LYBZJJHSQSJ" property="bondPlannedCollectionDate" jdbcType="DATE" typeHandler="org.apache.ibatis.type.LocalDateTimeTypeHandler"/>
+        <result column="F_LYBZJJHQTSJ" property="bondPlannedRefundDate" jdbcType="DATE" typeHandler="org.apache.ibatis.type.LocalDateTimeTypeHandler"/>
+        <!-- 数字类型 -->
+        <result column="F_FORM_DATA_REV_" property="formDataRevision" jdbcType="NUMERIC"/>
+        <result column="F_HTJEY" property="contractAmount" jdbcType="DECIMAL"/>
+        <result column="F_LYBZJY" property="performanceBondAmount" jdbcType="DECIMAL"/>
+    </resultMap>
+
+
+</mapper>

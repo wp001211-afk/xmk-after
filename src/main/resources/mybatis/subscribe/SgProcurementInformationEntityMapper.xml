@@ -94,11 +94,13 @@
             notice.XMBH,
             notice.XMMC,
             notice.CGFABH,
+            notice.CGNRMC,
             notice.QRSBH,
             notice.QRSJE,
             notice.XDSJ,
             spi.CGLXDM,
-            spi.CGLXMC
+            spi.CGLXMC,
+            spi.CGFAMC
         FROM
             CONFIRMATION_NOTICE notice
                 LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON notice.CGFABH = spi.CGFABH

@@ -187,7 +187,10 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
 
     @Override
     public PageInfo<ProjectProgressVO> queryProjectProgress(ProjectQueryParams params) {
-        PageHelper.startPage(params.getPageNum(), params.getPageSize());
+        // 当exportBs为空或等于"当前页"时都需要分页
+        if (StringUtils.isEmpty(params.getExportBs()) || "当前页".equals(params.getExportBs())) {
+            PageHelper.startPage(params.getPageNum(), params.getPageSize());
+        }
         List<ProjectProgressVO> list =pmsXmxxMapper.queryProjectProgress( params, LoginInfo.getCurrCorpCode(), params.getKjnd());
         return new PageInfo<>(list);
     }

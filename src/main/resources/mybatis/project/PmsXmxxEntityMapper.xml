@@ -729,10 +729,10 @@
                         FROM
                             CONTRACT_PROJECT_GLMX cpg
                         WHERE
-                            cpg.GSDM = '001' AND cpg.DEL = '0'
+                            cpg.GSDM = #{gsdm} AND cpg.DEL = '0'
                         GROUP BY
                             cpg.DJBH,cpg.FKZT  ) cpg1 ON cpg1.DJBH = cpm.DJBH
-                WHERE cpm.GSDM = '001' AND cpm.SHZT = 2 AND cpm.DEL = '0'
+                WHERE cpm.GSDM = #{gsdm} AND cpm.SHZT = 2 AND cpm.DEL = '0'
                 GROUP BY
                     cpm.xmbh,cpg1.FKZT) cpm1 ON cpm1.xmbh = xmxx.xmbh
                 LEFT JOIN (
@@ -741,13 +741,13 @@
                     SUM(ppm.BCZFJE) AS yfkhte
                 FROM
                     PAY_PROJECT_ML ppm
-                WHERE ppm.GSDM = '001' AND ppm.DEL ='0'
+                WHERE ppm.GSDM = #{gsdm} AND ppm.DEL ='0'
                 GROUP BY
                     ppm.XMBH ) ppm1 ON
                 ppm1.xmbh = xmxx.xmbh
                 LEFT JOIN HBG_XMML ysxm ON ysxm.XMBH = xmxx.XMBH
                 AND ysxm.SHZT = 4
-        WHERE xmxx.GSDM ='001'
+        WHERE xmxx.GSDM = #{gsdm}
         <if test="param.condition != null and param.condition != '' ">
             AND (xmxx.XMBH like '%'|| #{param.condition} || '%' or xmxx.XMMC like '%'|| #{param.condition} || '%')
         </if>
@@ -762,6 +762,12 @@
         </if>
         <if test="param.kjnd != null  and param.kjnd != ''">
             and xmxx.KJND  = #{param.kjnd}
+        </if>
+        <if test="param.xmfzr != null  and param.xmfzr != ''">
+            and xmxx.XMFZRMC  like  '%' || #{param.xmfzr} || '%'
+        </if>
+        <if test="param.zrbm != null and param.zrbm != '' ">
+            and xmxx.SBBMMC  = #{param.zrbm}
         </if>
         ORDER BY xmxx.CREATE_TIME desc
     </select>
@@ -784,5 +790,34 @@
             </foreach>
         </if>
         group by ZXLXDM, KJND
+    </select>
+
+    <select id="queryDoneList" resultType="com.gg.grp.project.model.PmsXmxxEntity">
+        SELECT xmxx.ID,xmxx.GSDM,xmxx.KJND,xmxx.XMLSH,xmxx.XMBH,xmxx.XMMC,xmxx.ZXDM,xmxx.ZXMC,xmxx.ZXLXDM,xmxx.ZXLXMC,xmxx.TBRDM,
+               xmxx.TBRMC,xmxx.SBND,xmxx.SBBMDM,xmxx.SBBMMC,xmxx.JSCYBMDM,xmxx.JSCYBMMC,xmxx.XMFZRDM,xmxx.XMFZRMC,xmxx.XMFZR_PHONE,
+               xmxx.XMXZDM,xmxx.XMXZMC,xmxx.ZJJHYS,xmxx.SBSJ,xmxx.SBJE,xmxx.JEDX,xmxx.PROJECT_BEGIN_TIME,xmxx.PROJECT_END_TIME,
+               xmxx.XMZQ,xmxx.SYLXDM,xmxx.SYLXMC,xmxx.SYBMDM,xmxx.SYBMMC,xmxx.NDXTGLYDM,xmxx.NDXTGLYMC,xmxx.IS_NEED_FWQ,xmxx.GLFWQ,
+               xmxx.REMARK,xmxx.LRRID,xmxx.LRRMC,xmxx.LRRQ,xmxx.SSRID,xmxx.SSRMC,xmxx.SSRQ,xmxx.FLOW_CODE,xmxx.CURRENT_SHJD,xmxx.NEXT_SHJD,
+               xmxx.SHRID,xmxx.SHRMC,xmxx.SHRQ,xmxx.SHZT,xmxx.LCZT,xmxx.CREATE_PEOPLE_ID,xmxx.CREATE_PEOPLE_NAME,xmxx.CREATE_TIME,
+               xmxx.UPDATE_PEOPLE_ID,xmxx.UPDATE_PEOPLE_NAME,xmxx.UPDATE_TIME,xmxx.DEL_PEOPLE_ID,xmxx.DEL_PEOPLE_NAME,xmxx.DEL_TIME,
+               xmxx.DEL,xmxx.SFSCSBS,xmxx.SFSCJSFA,xmxx.FJSHZT,xmxx.SFJSLZ,xmxx.SFKXXLZ
+            FROM  PMS_XMXX xmxx  WHERE xmxx.XMBH IN (
+            SELECT yx.XMBH  FROM YSSL_ML ym
+                 LEFT JOIN YSSL_XMXX yx  ON ym.DJBH = yx.DJBH WHERE  ym.SHZT = 4
+        )
+        and  xmxx.GSDM = #{gsdm}
+        <if test="param.condition != null and param.condition != '' ">
+            AND (xmxx.XMBH like '%'|| #{param.condition} || '%' or xmxx.XMMC like '%'|| #{param.condition} || '%')
+        </if>
+        <if test="param.startTime != null ">
+            and xmxx.SBSJ &gt;= #{param.startTime}
+        </if>
+        <if test="param.endTime != null ">
+            and xmxx.SBSJ &lt;= #{param.endTime}
+        </if>
+        <if test="param.kjnd != null  and param.kjnd != ''">
+            and xmxx.KJND  = #{param.kjnd}
+        </if>
+
     </select>
 </mapper>

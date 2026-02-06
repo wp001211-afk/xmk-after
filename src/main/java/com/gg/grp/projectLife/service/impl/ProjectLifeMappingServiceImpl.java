@@ -47,6 +47,7 @@ import java.util.Map;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.Comparator;
 
 import static com.gg.grp.projectLife.constant.FileConstant.*;
 
@@ -173,7 +174,9 @@ public class ProjectLifeMappingServiceImpl implements ProjectLifeMappingService 
                 vo.setZhaiYaoList( checkBillVOS.get(0).getZhaiYaoList());
             }
             return vo;
-        }).collect(Collectors.toList());
+        })
+        .sorted(Comparator.comparing(ProjectProcessVO::getStartTime, Comparator.nullsLast(Comparator.reverseOrder())))
+        .collect(Collectors.toList());
         return voList;
     }
 

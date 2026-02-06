@@ -18,8 +18,8 @@ public enum ProjectLcztEnums {
     // 主要流程阶段
     DECLARATION(1, "申报", false),
     ARGUMENTATION(2, "论证", false),
-    PROCUREMENT_APPLICATION(3, "申购", false),
-    CONTRACT_SIGNING(4, "签订", false),
+    PROCUREMENT_APPLICATION(3, "项目修订", false),
+    CONTRACT_SIGNING(4, "项目申购", false),
     CONSTRUCTION(5, "建设", false),
     ACCEPTANCE(6, "验收", false),
     PAYMENT(7, "支付", false),

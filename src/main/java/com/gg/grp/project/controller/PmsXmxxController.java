@@ -74,9 +74,9 @@ public class PmsXmxxController {
         String newXmbh = "";
         Integer newXmlsh =0;
         List<PmsFundsSourceVO> fundsSourceList = param.getFundsSourceList();
-        if (fundsSourceList.isEmpty()){
-            throw new RuntimeException("请填写资金来源");
-        }
+//        if (fundsSourceList.isEmpty()){
+//            throw new RuntimeException("请填写资金来源");
+//        }
         List<PmsFundsSourceDTO> fundsSourceDTOS = pmsFundsSourceDVMapStruct.toDTO(fundsSourceList);
         List<PmsFundsSourceDTO> pmsFundsSourceDTOS = new ArrayList<>();
         if (param.getSblx()==1){
@@ -325,5 +325,64 @@ public class PmsXmxxController {
         return Result.success(VOPageInfo);
     }
 
+    /**
+     * 查询储备库的项目列表
+     * @param dto 查询参数
+     * @return 项目列表
+     */
+    @Operation(summary = "分页查询储备库的项目列表")
+    @PostMapping("/queryReserveList")
+    public Result<PageInfo<PmsXmxxVO>> queryReserveList(@RequestBody QueryCheckParam dto) {
+        PageInfo<PmsXmxxDTO> page = pmsXmxxEntityService.queryReserveList(dto);
+        PageInfo<PmsXmxxVO> VOPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(page, VOPageInfo);
+        VOPageInfo.setList(pmsXmxxDVMapStruct.toVO(page.getList()));
+        return Result.success(VOPageInfo);
+    }
+
+    /**
+     * 查询立项库的项目列表
+     * @param dto 查询参数 Establish a project library
+     * @return 项目列表
+     */
+    @Operation(summary = "分页查询立项库项目列表")
+    @PostMapping("/queryEstablishList")
+    public Result<PageInfo<PmsXmxxVO>> queryEstablishList(@RequestBody QueryCheckParam dto) {
+        PageInfo<PmsXmxxDTO> page = pmsXmxxEntityService.queryEstablishList(dto);
+        PageInfo<PmsXmxxVO> VOPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(page, VOPageInfo);
+        VOPageInfo.setList(pmsXmxxDVMapStruct.toVO(page.getList()));
+        return Result.success(VOPageInfo);
+    }
+
+    /**
+     * 查询执行库的项目列表
+     * @param dto 查询参数 Establish a project library
+     * @return 项目列表
+     */
+    @Operation(summary = "分页查询执行库的项目列表")
+    @PostMapping("/queryExecutionList")
+    public Result<PageInfo<PmsXmxxVO>> queryExecutionList(@RequestBody QueryCheckParam dto) {
+        PageInfo<PmsXmxxDTO> page = pmsXmxxEntityService.queryExecutionList(dto);
+        PageInfo<PmsXmxxVO> VOPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(page, VOPageInfo);
+        VOPageInfo.setList(pmsXmxxDVMapStruct.toVO(page.getList()));
+        return Result.success(VOPageInfo);
+    }
+
+    /**
+     * 查询完结库的项目列表
+     * @param dto 查询参数
+     * @return 项目列表
+     */
+    @Operation(summary = "分页查询完结库的项目列表")
+    @PostMapping("/queryDoneList")
+    public Result<PageInfo<PmsXmxxVO>> queryDoneList(@RequestBody QueryCheckParam dto) {
+        PageInfo<PmsXmxxDTO> page = pmsXmxxEntityService.queryDoneList(dto);
+        PageInfo<PmsXmxxVO> VOPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(page, VOPageInfo);
+        VOPageInfo.setList(pmsXmxxDVMapStruct.toVO(page.getList()));
+        return Result.success(VOPageInfo);
+    }
 
 }
