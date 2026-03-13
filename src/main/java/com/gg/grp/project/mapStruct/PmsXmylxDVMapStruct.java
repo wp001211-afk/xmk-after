@@ -36,6 +36,8 @@ public interface PmsXmylxDVMapStruct extends DtoMapper<PmsXmylxDTO, PmsXmylxVO> 
     @Mapping(target = "del", ignore = true)
     @Mapping(target = "xmxzdm", source = "xmxzdm", qualifiedByName = "listToString")
     @Mapping(target = "xmxzmc", source = "xmxzmc", qualifiedByName = "listToString")
+    @Mapping(target = "xmfzrdm", source = "xmfzrdm", qualifiedByName = "listToString")
+    @Mapping(target = "xmfzrmc", source = "xmfzrmc", qualifiedByName = "listToString")
     PmsXmylxDTO toDTO(PmsXmylxVO vo);
 
     @Override
@@ -44,6 +46,8 @@ public interface PmsXmylxDVMapStruct extends DtoMapper<PmsXmylxDTO, PmsXmylxVO> 
     @Override
     @Mapping(target = "xmxzdm", source = "xmxzdm", qualifiedByName = "stringToList")
     @Mapping(target = "xmxzmc", source = "xmxzmc", qualifiedByName = "stringToList")
+    @Mapping(target = "xmfzrdm", source = "xmfzrdm", qualifiedByName = "stringToList")
+    @Mapping(target = "xmfzrmc", source = "xmfzrmc", qualifiedByName = "stringToList")
     @Mapping(target = "state",source = "shzt")
     PmsXmylxVO toVO(PmsXmylxDTO dto);
 

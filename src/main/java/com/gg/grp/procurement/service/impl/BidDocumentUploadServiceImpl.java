@@ -94,13 +94,6 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
 
         queryWrapper.eq(StringUtils.hasText(dto.getGsdm()), BidDocumentUpload::getGsdm, dto.getGsdm())
                 .like(StringUtils.hasText(dto.getKjnd()), BidDocumentUpload::getKjnd, dto.getKjnd())
-                .eq(StringUtils.hasText(dto.getSsrid()), BidDocumentUpload::getSsrid, dto.getSsrid())
-                .like(StringUtils.hasText(dto.getSsrmc()), BidDocumentUpload::getSsrmc, dto.getSsrmc())
-                .like(StringUtils.hasText(dto.getFlowCode()), BidDocumentUpload::getFlowCode, dto.getFlowCode())
-                .eq(dto.getCurrentShjd() != null, BidDocumentUpload::getCurrentShjd, dto.getCurrentShjd())
-                .eq(dto.getNextShjd() != null, BidDocumentUpload::getNextShjd, dto.getNextShjd())
-                .eq(StringUtils.hasText(dto.getShrid()), BidDocumentUpload::getShrid, dto.getShrid())
-                .like(StringUtils.hasText(dto.getShrmc()), BidDocumentUpload::getShrmc, dto.getShrmc())
                 .eq(dto.getShzt() != null, BidDocumentUpload::getShzt, dto.getShzt())
                 .like(StringUtils.hasText(dto.getXmbh()), BidDocumentUpload::getXmbh, dto.getXmbh())
                 .like(StringUtils.hasText(dto.getXmmc()), BidDocumentUpload::getXmmc, dto.getXmmc())
@@ -161,6 +154,8 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
         entity.setCreateBy(LoginInfo.getCurEmployeeCode());
         entity.setTbrdm(LoginInfo.getCurEmployeeCode());
         entity.setTbrmc(LoginInfo.getCurrEmployeeName());
+        entity.setTbbmdm(LoginInfo.getCurrDeptCode());
+        entity.setTbbmmc(LoginInfo.getCurrDeptName());
         entity.setFlowCode(DocumentStatus.ZBD.getFlowCode());
         entity.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
         entity.setNextShjd(AuditStatusConstants.START_CHECK_NODE);

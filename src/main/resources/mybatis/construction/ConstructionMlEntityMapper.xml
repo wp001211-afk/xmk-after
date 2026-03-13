@@ -191,13 +191,14 @@
     </select>
 
     <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
-        select top(1) shrdm, shrmc
+        select  shrdm, shrmc
         from (
                  ${con}
                  ) a
         where gsdm = #{gsdm}
-          and kjnd = #{kjnd}
-          and XMBH = #{mlid}
+        <!--          and kjnd = #{kjnd}-->
+          and DJBH = #{mlid}
+        AND ROWNUM = 1
     </select>
 
     <select id="queryCheckBill" resultType="com.gg.grp.construction.vo.CheckConstructionMlBillVO">
@@ -220,7 +221,7 @@
         else trim(both ',' from replace(','|| flow.SHRMC || ',' , ',' || flow.specificCheckPerson ||',',',' )) end) AS shrList,
         wf.FLOWNAME as flowName,
         (case when flow.audit_aft_flag = '-1' then 1 else 0 end) AS whetherEnd
-        from SGGL_ML a
+        from CONSTRUCTION_PROJECT_ML a
         right join PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
         left join PUBWORKFLOW wf on flow.GSDM = wf.GSDM and flow.KJND = wf.KJND and flow.FLOWCODE = wf.FLOWCODE
         where a.DEL = 0
@@ -280,7 +281,7 @@
         end) AS whetherEnd
         FROM
         PUBAUDITLOG AUD
-        LEFT JOIN SGGL_ML a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND  AND AUD.BILLID = a.DJBH
+        LEFT JOIN CONSTRUCTION_PROJECT_ML a ON AUD.GSDM = a.GSDM AND AUD.KJND = a.KJND  AND AUD.BILLID = a.DJBH
         left JOIN PUB_OBJ_FLOW flow ON a.kjnd = flow.KJND  AND a.GSDM = flow.GSDM AND a.DJBH = flow.DJH AND a.NEXT_SHJD = flow.AUDIT_FLAG
         LEFT JOIN PUBWORKFLOW wf ON a.GSDM = wf.GSDM AND a.KJND = wf.KJND AND a.FLOW_CODE = wf.FLOWCODE
         WHERE AUD.gsdm = #{gsdm}

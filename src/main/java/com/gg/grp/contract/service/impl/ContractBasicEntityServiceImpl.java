@@ -2,6 +2,7 @@ package com.gg.grp.contract.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.contract.dto.ContractBasicDTO;
 import com.gg.grp.contract.mapStruct.ContractBasicEDMapStruct;
@@ -49,11 +50,11 @@ public class ContractBasicEntityServiceImpl extends ServiceImpl<ContractBasicEnt
             if (queryParams.getHtmc() != null && !queryParams.getHtmc().trim().isEmpty()) {
                 qw.like(ContractBasicEntity::getContractName, queryParams.getHtmc());
             }
-
-            // 合同经办人模糊查询
-            if (queryParams.getHtjbr() != null && !queryParams.getHtjbr().trim().isEmpty()) {
-                qw.like(ContractBasicEntity::getHandler, queryParams.getHtjbr());
-            }
+            qw.like(ContractBasicEntity::getHandler, LoginInfo.getCurrEmployeeName());
+//            // 合同经办人模糊查询
+//            if (queryParams.getHtjbr() != null && !queryParams.getHtjbr().trim().isEmpty()) {
+//                qw.like(ContractBasicEntity::getHandler, queryParams.getHtjbr());
+//            }
 
             // 合同所在部门模糊查询
             if (queryParams.getHtszbm() != null && !queryParams.getHtszbm().trim().isEmpty()) {

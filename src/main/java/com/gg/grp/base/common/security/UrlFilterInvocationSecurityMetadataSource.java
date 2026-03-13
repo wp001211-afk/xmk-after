@@ -79,7 +79,7 @@ public class UrlFilterInvocationSecurityMetadataSource implements FilterInvocati
             "/static/**", "/assets/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
                 "/static/index.html", "/WEB-INF/**", "/upload/**", "/doc.html", "/v3/api-docs/**", "/swagger-ui.html",
                 "/api/v3/api-docs/**", "/api/attachment/download/**", "/api/attachment/preview/**","/api/sso/login"
-                ,"/api/sso/callback",
+                ,"/api/sso/callback","/api/open/audit/**"
         };
         
         for (String pattern : publicPatterns) {

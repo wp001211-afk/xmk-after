@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.check.mapper.CirculationRecipientsEntityMapper">
+  <resultMap id="BaseResultMap" type="com.gg.grp.check.model.CirculationRecipientsEntity">
+    <!--@mbg.generated-->
+    <!--@Table JSXMK.CIRCULATION_RECIPIENTS-->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="GSDM" jdbcType="VARCHAR" property="gsdm" />
+    <result column="KJND" jdbcType="VARCHAR" property="kjnd" />
+    <result column="CIRCULATION_ID" jdbcType="VARCHAR" property="circulationId" />
+    <result column="CYJSRID" jdbcType="VARCHAR" property="cyjsrid" />
+    <result column="READ_TIME" jdbcType="TIMESTAMP" property="readTime" />
+    <result column="CYYJ" jdbcType="VARCHAR" property="cyyj" />
+    <result column="IS_READ" jdbcType="VARCHAR" property="isRead" />
+    <result column="IS_FOLLOW" jdbcType="VARCHAR" property="isFollow" />
+    <result column="CREATE_TIME" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    ID, GSDM, KJND, CIRCULATION_ID, CYJSRID, READ_TIME, CYYJ, IS_READ, IS_FOLLOW, CREATE_TIME
+  </sql>
+  <update id="updateBatch" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.CIRCULATION_RECIPIENTS
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="GSDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.gsdm,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="KJND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.kjnd,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="CIRCULATION_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.circulationId,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="CYJSRID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.cyjsrid,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="READ_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.readTime,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="CYYJ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.cyyj,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="IS_READ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.isRead,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="IS_FOLLOW = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.isFollow,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.createTime,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <update id="updateBatchSelective" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.CIRCULATION_RECIPIENTS
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="GSDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.gsdm != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.gsdm,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="KJND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.kjnd != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.kjnd,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CIRCULATION_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.circulationId != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.circulationId,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CYJSRID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.cyjsrid != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.cyjsrid,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="READ_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.readTime != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.readTime,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CYYJ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.cyyj != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.cyyj,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="IS_READ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.isRead != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.isRead,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="IS_FOLLOW = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.isFollow != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.isFollow,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.createTime != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.createTime,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <insert id="batchInsert">
+    <!--@mbg.generated-->
+    insert all 
+    <foreach collection="list" item="item">
+      into JSXMK.CIRCULATION_RECIPIENTS
+      (ID, GSDM, KJND, CIRCULATION_ID, CYJSRID, READ_TIME, CYYJ, IS_READ, IS_FOLLOW, CREATE_TIME
+        )
+      values
+      (#{item.id,jdbcType=DECIMAL}, #{item.gsdm,jdbcType=VARCHAR}, #{item.kjnd,jdbcType=VARCHAR}, 
+        #{item.circulationId,jdbcType=VARCHAR}, #{item.cyjsrid,jdbcType=VARCHAR}, #{item.readTime,jdbcType=TIMESTAMP}, 
+        #{item.cyyj,jdbcType=VARCHAR}, #{item.isRead,jdbcType=VARCHAR}, #{item.isFollow,jdbcType=VARCHAR}, 
+        #{item.createTime,jdbcType=TIMESTAMP})
+    </foreach>
+    select 1 from dual
+  </insert>
+
+  <select id="queryUnreadCirculatedMsg" resultType="java.lang.Integer">
+      SELECT COUNT
+      ( * )
+      FROM
+      circulation_recipients rec
+      WHERE
+      rec.cyjsrid = #{cyjsrid}
+      AND rec.is_read = '0'
+  </select>
+</mapper>

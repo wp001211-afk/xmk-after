@@ -164,6 +164,28 @@ public PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams par
     }
 
     @Override
+    public PageInfo<LzglMlDTO> queryNeedSchoolOrPartyMeeting(LzglQueryParams param) {
+        LambdaQueryWrapper<LzglMlEntity> wrapper = buildCommonQueryWrapper(param, true);
+        wrapper.eq(LzglMlEntity::getShzt, BillCheckStatusEnum.AUDIT.getStatus())
+                //TODO 先写死节点 目前的审核流程配置是5节点补充上会资料
+                // 因为补充会议纪要的同时会审核一步 所以当前节点是5就是已补充会议纪要的论证单
+                .ge(LzglMlEntity::getNextShjd, 5);
+        PageInfo<LzglMlDTO> pageInfo = executeQueryWithPagination(param, wrapper);
+        pageInfo.getList().forEach(item -> {
+            Integer nextShjd = item.getNextShjd();
+            PubObjFlowEntity pubObjFlow = pubObjFlowEntityService.selectNowNodeByCon(item.getFlowCode(), String.valueOf(BillnoType.LZD.getCode()), item.getDjbh(), nextShjd);
+            item.setNodeName(pubObjFlow.getNodeName());
+            if (item.getNextShjd() == 5) {
+                item.setBchyjyzt("未上传");
+            }
+            if (item.getNextShjd() > 5) {
+                item.setBchyjyzt("已上传");
+            }
+        });
+        return pageInfo;
+    }
+
+    @Override
     public PageInfo<PmsXmxxVO> queryGuiKouProjectList(LzglQueryParams param) {
         PageHelper.startPage(param.getPageNum(), param.getPageSize());
         List<PmsXmxxVO> xmxxVOList = baseMapper.queryGuiKouProjectList(LoginInfo.getCurrCorpCode(),param);

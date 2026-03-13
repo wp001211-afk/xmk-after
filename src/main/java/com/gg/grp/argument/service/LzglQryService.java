@@ -58,5 +58,11 @@ public interface LzglQryService {
      */
     PageInfo<PmsXmxxVO> queryGuiKouProjectList(LzglQueryParams params);
 
+    /**
+     * 查询需要补充上会（校办公会/党委会）资料的论证单
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    PageInfo<LzglMlDTO> queryNeedSchoolOrPartyMeeting(LzglQueryParams params);
 }
 

@@ -59,33 +59,33 @@ public class SgglMlVO {
     @Schema(description = "单据名称")
     private String djmc;
 
-    /**
-     * 填报人代码
-     */
-    @JSONField(name = "tbrdm")
-    @Schema(description = "填报人代码")
-    private String tbrdm;
-
-    /**
-     * 填报人名称
-     */
-    @JSONField(name = "tbrmc")
-    @Schema(description = "填报人名称")
-    private String tbrmc;
-
-    /**
-     * 填报部门代码
-     */
-    @JSONField(name = "tbbmdm")
-    @Schema(description = "填报部门代码")
-    private String tbbmdm;
-
-    /**
-     * 填报部门名称
-     */
-    @JSONField(name = "tbbmmc")
-    @Schema(description = "填报部门名称")
-    private String tbbmmc;
+//    /**
+//     * 填报人代码
+//     */
+//    @JSONField(name = "tbrdm")
+//    @Schema(description = "填报人代码")
+//    private String tbrdm;
+//
+//    /**
+//     * 填报人名称
+//     */
+//    @JSONField(name = "tbrmc")
+//    @Schema(description = "填报人名称")
+//    private String tbrmc;
+//
+//    /**
+//     * 填报部门代码
+//     */
+//    @JSONField(name = "tbbmdm")
+//    @Schema(description = "填报部门代码")
+//    private String tbbmdm;
+//
+//    /**
+//     * 填报部门名称
+//     */
+//    @JSONField(name = "tbbmmc")
+//    @Schema(description = "填报部门名称")
+//    private String tbbmmc;
     /**
      * 备注
      */

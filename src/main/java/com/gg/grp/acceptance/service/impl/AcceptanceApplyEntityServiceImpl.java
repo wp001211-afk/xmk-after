@@ -29,15 +29,20 @@ import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
+import com.gg.grp.check.service.PubObjFlowEntityService;
 import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.contract.dto.ContractProjectGlmxDTO;
 import com.gg.grp.contract.dto.ContractProjectMlDTO;
 import com.gg.grp.contract.model.ContractProjectMlEntity;
 import com.gg.grp.event.model.BillCommonEvent;
+import com.gg.grp.project.dto.PmsGroupMemberDTO;
+import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +53,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -57,17 +63,17 @@ import java.util.stream.Collectors;
 * @createDate 2025-12-16 17:23:24
 */
 @Service("acceptanceApplyEntityServiceImpl")
+@RequiredArgsConstructor
 public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceApplyEntityMapper, AcceptanceApplyEntity>
     implements AcceptanceApplyEntityService, ProjectLifeService, ProjectUpdateAudit, CheckBillMet {
 
-    @Autowired
-    private AcceptanceApplyEDMapStruct acceptanceApplyEDMapStruct;
-    @Autowired
-    private AcceptanceApplyDVMapStruct acceptanceApplyDVMapStruct;
-    @Autowired
-    private CommonAuditMapper commonAuditMapper;
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final AcceptanceApplyEDMapStruct acceptanceApplyEDMapStruct;
+    private final AcceptanceApplyDVMapStruct acceptanceApplyDVMapStruct;
+    private final CommonAuditMapper commonAuditMapper;
+    private final ApplicationEventPublisher applicationEventPublisher;
+    private final PmsXmxxEntityService pmsXmxxEntityService;
+    private final PubObjFlowEntityService pubObjFlowEntityService;
+
 
     @Override
     public PageInfo<AcceptanceApplyVO> queryDyysApplyList(SubscribeQryParam dto) {
@@ -283,6 +289,43 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
                     dto.setSsrid(LoginInfo.getCurrEmployeeCode());
                     dto.setSsrmc(LoginInfo.getCurrEmployeeName());
                     dto.setSsrq(LocalDateTime.now());
+                    //获取项目申报的项目小组成员的信息列表
+                    AcceptanceApplyDTO applyDTO = findByDjbh(param.getBillNo());
+                    String xmbh = applyDTO.getXmbh();
+                    PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmbh);
+                    if (xmxxDTO != null ) {
+                        // 提取项目负责人代码字段并拼接成以逗号开头和结尾的 shrdm 字符串
+                        String shrdm = com.gg.grp.base.utils.StringUtils.formatXmfzrdm(xmxxDTO.getXmfzrdm());
+                        // 提取项目负责人名称字段并拼接成中间用逗号分隔的 shrmc 字符串
+                        String shrmc = com.gg.grp.base.utils.StringUtils.formatXmfzrdm(xmxxDTO.getXmfzrmc());
+                        //TODO 方案一、配置一条专家审核的节点 审核人初始为空 提交时修改 查询最后一条审核流程
+                        PubObjFlowEntity pubObjFlowEntity = pubObjFlowEntityService.selectNowNodeByCon(
+                                flowCode, String.valueOf(BillnoType.PMS.getCode()), param.getBillNo(), 1);
+                        pubObjFlowEntity.setShr1(shrdm);
+                        pubObjFlowEntity.setShrmc(shrmc);
+                        PubObjFlowEntity flowEntity = new PubObjFlowEntity();
+                        //4.储存PUB_OBJ_FLOW
+                        flowEntity.setPofId(UUID.randomUUID().toString().toUpperCase());
+                        flowEntity.setGsdm(LoginInfo.getCurrCorpCode());
+                        flowEntity.setKjnd(LoginInfo.getCurrAccountantYear());
+                        flowEntity.setModcode(BillnoType.PMS.getModCode());
+                        flowEntity.setDjlx(String.valueOf(BillnoType.PMS.getCode()));
+                        flowEntity.setDjh(param.getBillNo());
+                        flowEntity.setFlowcode(flowCode);
+                        flowEntity.setShr1(shrdm);
+                        flowEntity.setShrmc(shrmc);
+                        //TODO 当前节点 先写死100
+                        flowEntity.setAuditFlag("100");
+                        //获取下一个节点
+                        flowEntity.setAuditAftFlag(pubObjFlowEntity.getAuditFlag());
+                        flowEntity.setIsaudit("0");
+                        flowEntity.setSpecificCheckPerson("");
+                        flowEntity.setNodeName("项目小组建设成员审核");
+                        //设置会签标识
+                        flowEntity.setCountersignFlag(true);
+                        pubObjFlowEntityService.insert(flowEntity);
+                        dto.setNextShjd(100);
+                    }
                     break;
                 case "审核":
                     if (shzt == 4) {

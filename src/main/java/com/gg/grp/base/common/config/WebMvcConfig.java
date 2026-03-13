@@ -5,7 +5,9 @@ import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.alibaba.fastjson.support.config.FastJsonConfig;
 import com.alibaba.fastjson.support.spring.FastJsonHttpMessageConverter;
 import com.gg.grp.base.common.serializer.LocalDateTimeSerializer;
+import com.gg.grp.base.interceptor.ApiKeyInterceptor;
 import com.gg.grp.base.interceptor.LoginInfoClearInterceptor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
@@ -26,6 +28,11 @@ import java.util.List;
  */
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
+
+
+
+    @Autowired
+    private ApiKeyInterceptor apiKeyInterceptor;
     /**
      * 配置路径匹配规则
      * 为所有RestController添加/api前缀
@@ -44,6 +51,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
         // 注册ThreadLocal清理拦截器，应用到所有路径
         registry.addInterceptor(new LoginInfoClearInterceptor())
                 .addPathPatterns("/**");
+        // API密钥拦截器，拦截 /open/audit/** 路径
+        registry.addInterceptor(apiKeyInterceptor)
+                .addPathPatterns("/api/open/audit/**");
     }
     
     @Value("${attachment.upload.path:upload/attachment}")

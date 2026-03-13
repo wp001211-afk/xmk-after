@@ -41,7 +41,7 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
         PubObjFlowEntity flowModel = getOne(wrapper);
 
         if (flowModel != null) {
-            if (flowModel.getShr1().contains(employeeCode)) {
+            if (flowModel.getShr1().contains(employeeCode) || flowModel.getNodeName().equals("知会")) {
                 return true;
             }
         }
@@ -85,6 +85,17 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
     }
 
     @Override
+    public PubObjFlowEntity selectByNodeName(String flowCode, String djlx, String djh, String nodeName) {
+        LambdaQueryWrapper<PubObjFlowEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PubObjFlowEntity::getFlowcode, flowCode)
+                .eq(PubObjFlowEntity::getDjlx, djlx)
+                .eq(PubObjFlowEntity::getDjh, djh)
+                .eq(PubObjFlowEntity::getNodeName, nodeName);
+        return getOne(wrapper);
+    }
+
+    @Override
     public void updateByCon(PubObjFlowEntity model, String flowCode, String djlx, String djh, Integer node) {
         LambdaQueryWrapper<PubObjFlowEntity> updateWrapper = new LambdaQueryWrapper<>();
         updateWrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
@@ -106,6 +117,18 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
                 .eq(PubObjFlowEntity::getAuditAftFlag, node);
         update(model, updateWrapper);
     }
+
+    @Override
+    public void updateByNodeName(PubObjFlowEntity model, String flowCode, String djlx, String djh, String nodeName) {
+        LambdaQueryWrapper<PubObjFlowEntity> updateWrapper = new LambdaQueryWrapper<>();
+        updateWrapper.eq(PubObjFlowEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PubObjFlowEntity::getFlowcode, flowCode)
+                .eq(PubObjFlowEntity::getDjlx, djlx)
+                .eq(PubObjFlowEntity::getDjh, djh)
+                .eq(PubObjFlowEntity::getNodeName, nodeName);
+        update(model, updateWrapper);
+    }
+
     @Override
     public void countersignCorrect(PubObjFlowEntity flowNode) {
 

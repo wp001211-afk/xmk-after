@@ -140,14 +140,14 @@ public class PmsXmylxVO {
      */
     @Schema(description = "项目负责人代码")
     @JSONField(name = "xmfzrdm")
-    private String xmfzrdm;
+    private List<String> xmfzrdm;
 
     /**
      * 项目负责人名称
      */
     @Schema(description = "项目负责人名称")
     @JSONField(name = "xmfzrmc")
-    private String xmfzrmc;
+    private List<String> xmfzrmc;
 
     /**
      * 项目负责人联系电话

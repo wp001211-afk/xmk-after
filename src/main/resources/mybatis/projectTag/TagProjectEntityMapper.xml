@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.projectTag.mapper.TagProjectEntityMapper">
+  <resultMap id="BaseResultMap" type="com.gg.grp.projectTag.model.TagProjectEntity">
+    <!--@mbg.generated-->
+    <!--@Table JSXMK.T_TAG_PROJECT-->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="TAG_ID" jdbcType="DECIMAL" property="tagId" />
+    <result column="PROJECT_ID" jdbcType="VARCHAR" property="projectId" />
+    <result column="PROJECT_NAME" jdbcType="VARCHAR" property="projectName" />
+    <result column="SORT_ORDER" jdbcType="DECIMAL" property="sortOrder" />
+    <result column="CREATE_TIME" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="UPDATE_TIME" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="REMARK" jdbcType="VARCHAR" property="remark" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    ID, TAG_ID, PROJECT_ID, PROJECT_NAME, SORT_ORDER, CREATE_TIME, UPDATE_TIME, REMARK
+  </sql>
+  <update id="updateBatch" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.T_TAG_PROJECT
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="TAG_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.tagId,jdbcType=DECIMAL}
+        </foreach>
+      </trim>
+      <trim prefix="PROJECT_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.projectId,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="PROJECT_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.projectName,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="SORT_ORDER = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.sortOrder,jdbcType=DECIMAL}
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.createTime,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.updateTime,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="REMARK = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.remark,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <update id="updateBatchSelective" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.T_TAG_PROJECT
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="TAG_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.tagId != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.tagId,jdbcType=DECIMAL}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="PROJECT_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.projectId != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.projectId,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="PROJECT_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.projectName != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.projectName,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="SORT_ORDER = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.sortOrder != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.sortOrder,jdbcType=DECIMAL}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.createTime != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.createTime,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.updateTime != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.updateTime,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="REMARK = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.remark != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.remark,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <insert id="batchInsert">
+    <!--@mbg.generated-->
+    insert all 
+    <foreach collection="list" item="item">
+      into JSXMK.T_TAG_PROJECT
+      (ID, TAG_ID, PROJECT_ID, PROJECT_NAME, SORT_ORDER, CREATE_TIME, UPDATE_TIME, REMARK
+        )
+      values
+      (#{item.id,jdbcType=DECIMAL}, #{item.tagId,jdbcType=DECIMAL}, #{item.projectId,jdbcType=VARCHAR}, 
+        #{item.projectName,jdbcType=VARCHAR}, #{item.sortOrder,jdbcType=DECIMAL}, #{item.createTime,jdbcType=TIMESTAMP}, 
+        #{item.updateTime,jdbcType=TIMESTAMP}, #{item.remark,jdbcType=VARCHAR})
+    </foreach>
+    select 1 from dual
+  </insert>
+</mapper>

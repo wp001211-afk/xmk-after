@@ -20,17 +20,18 @@ import com.gg.grp.check.model.PubAuditLogEntity;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.model.PubObjFlowTempEntity;
 import com.gg.grp.check.model.PubWorkFlowEntity;
-import com.gg.grp.check.service.PubAuditLogEntityService;
-import com.gg.grp.check.service.PubObjFlowEntityService;
-import com.gg.grp.check.service.PubObjFlowTempEntityService;
-import com.gg.grp.check.service.PubWorkFlowEntityService;
+import com.gg.grp.check.param.CirculationParams;
+import com.gg.grp.check.service.*;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
-import com.gg.grp.check.service.AuditService;
 import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.project.dto.PmsXmylxDTO;
 import com.gg.grp.project.service.PmsXmxxEntityService;
+import com.gg.grp.project.service.PmsXmylxEntityService;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
+import com.itextpdf.text.pdf.AcroFields;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.compress.harmony.unpack200.bytecode.forms.IincForm;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -38,6 +39,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.xml.soap.Node;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.*;
@@ -64,8 +66,11 @@ public class AuditServiceImpl implements AuditService {
     private final PmsXmxxEntityService pmsXmxxEntityService;
     private final LzglXmxxEntityService lzglXmxxEntityService;
     private final AcceptanceXmxxEntityService acceptanceXmxxEntityService;
+    private final PmsXmylxEntityService pmsXmylxEntityService;
     //代办的 来自金职大 有需要去搬
     private final Map<String, ProjectLifeService> projectLifeServiceMap;
+
+    private final CirculationEntityService circulationEntityService;
 
     //代办的 来自金职大 有需要去搬
 //    private final WorkflowTaskEntityService workflowTaskEntityService;
@@ -92,8 +97,13 @@ public class AuditServiceImpl implements AuditService {
             xmbh = getObjProjectBh(objClass, obj);
         }
 
-        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmbh);
-        param.setBusiness(xmxxDTO.getZxlxdm());
+        if (types.equals(BillnoType.PMB)){
+            PmsXmylxDTO xmylxDTO = pmsXmylxEntityService.findByXmbh(param.getBillNo());
+            param.setBusiness(xmylxDTO.getZxlxdm());
+        }else {
+            PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmbh);
+            param.setBusiness(xmxxDTO.getZxlxdm());
+        }
         // 检查单据状态，如果已经是已提交、审核中或已终审，则不允许重复提交
         Integer currentStatus = getShztFromObject(obj);
         if (currentStatus != null) {
@@ -128,6 +138,20 @@ public class AuditServiceImpl implements AuditService {
         param.setCzmc("提交");
         objectService.updateState(param, flowCode, BillCheckStatusEnum.COMMIT.getStatus(), AuditStatusConstants.START_CHECK_NODE, beginSHJD);
 
+
+        /* 获取下一审核节点 如果一下节点是知会节点 则进行知会 注意知会是配置在审核流程节点里的，但是并不进行实际审核操作
+         *  调用checkNotice方法后会自动审核往下一个节点，使其单据流转到下一个正常需要审核的节点
+         */
+        Optional.ofNullable(
+                pubObjFlowEntityService.selectNowNodeByCon(flowCode, Integer.toString(types.getCode()), param.getBillNo(), beginSHJD)
+        ).ifPresent(item -> {
+            if ("知会".equals(item.getNodeName())){
+                String shr1 = item.getShr1();
+                List<String> zhrList = StringTool.shrToList(shr1);
+                param.setZhjsrList(zhrList);
+                checkNotice(param, types, status);
+            }
+        });
         // 获取项目生命周期服务并返回详情
         ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
         return projectLifeService.getDetail(null, param.getBillId(), param.getBillNo());
@@ -153,7 +177,7 @@ public class AuditServiceImpl implements AuditService {
                     if (StringUtils.isBlank(item.getShrdm())) {
                         JSONObject auditorInfo = objectService.findAuditorInfo(mlid, item.getShtj(), kjnd, gsdm);
                         item.setShrdm(auditorInfo.getString("SHRDM"));
-                        item.setShrxm(auditorInfo.getString("SHRWC"));
+                        item.setShrxm(auditorInfo.getString("SHRMC"));
                     }
                 })
                 .collect(Collectors.toList());
@@ -307,6 +331,21 @@ public class AuditServiceImpl implements AuditService {
 
         param.setCzmc("审核");
         objectService.updateState(param, flowcode, billState, curShjd, tempNextSHJD);
+
+        /* 获取下一审核节点 如果一下节点是知会节点 则进行知会 注意知会是配置在审核流程节点里的，但是并不进行实际审核操作
+        *  调用checkNotice方法后会自动审核往下一个节点，使其单据流转到下一个正常需要审核的节点
+        */
+         Optional.ofNullable(
+                pubObjFlowEntityService.selectNowNodeByCon(flowcode, Integer.toString(types.getCode()), param.getBillNo(), tempNextSHJD)
+        ).ifPresent(item -> {
+            if ("知会".equals(item.getNodeName())){
+                String shr1 = item.getShr1();
+                List<String> zhrList = StringTool.shrToList(shr1);
+                param.setZhjsrList(zhrList);
+                checkNotice(param, types, status);
+            }
+         });
+
         //如果是会审节点了 并且没有审核完日志的节点往后退一个节点
         if (pubObjFlowEntity.getCountersignFlag() && "0".equals(pubObjFlowEntity.getIsaudit())){
             tempCurrentSHJD = tempNextSHJD;
@@ -352,9 +391,14 @@ public class AuditServiceImpl implements AuditService {
             xmbh = getObjProjectBh(objClass, object);
         }
 
-        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmbh);
+        String zxlxdm ;
+        if (BillnoType.PMB.equals(types)){
+            zxlxdm = pmsXmylxEntityService.findByXmbh(xmbh).getZxlxdm();
+        }else {
+            zxlxdm = pmsXmxxEntityService.findByXmbh(xmbh).getZxlxdm();
+        }
 
-        List<PubObjFlowTempEntity> pubObjFlowTempModels = pubObjFlowTempEntityService.selectByDjlxidInJddm(types.getCode(), auditFlagList,xmxxDTO.getZxlxdm());
+        List<PubObjFlowTempEntity> pubObjFlowTempModels = pubObjFlowTempEntityService.selectByDjlxidInJddm(types.getCode(), auditFlagList,zxlxdm);
 
         List<JSONObject> logTitleList = new LinkedList<>();
         pubObjFlowTempModels.forEach(model -> {
@@ -579,6 +623,129 @@ public class AuditServiceImpl implements AuditService {
 
         //返回单据详情
         ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
+
+        return  projectLifeService.getDetail(null,param.getBillId(),param.getBillNo());
+    }
+
+    @Override
+    public Object notice(AuditParam param, BillnoType types, DocumentStatus status) {
+        ProjectUpdateAudit objectService = Optional.ofNullable(projectUpdateAuditMap.get(status.getObjectServiceName()))
+                .orElseThrow(() -> new GlobalException("单据服务不存在，请联系管理员"));
+
+        // 查询单据目前情况--判断单据是否存在
+        Object obj = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
+                .orElseThrow(() -> new GlobalException("单据不存在"));
+
+        PubWorkFlowEntity workflow = pubWorkFlowEntityService.findByCon(types.getModCode(), types.getCode());
+        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
+        String flowcode = workflow.getFlowCode();
+        Class<?> objClass = obj.getClass();
+        Integer objAxisjid = getObjNextShjd(objClass, obj);
+        String tbrdm = getObjtbrdm(objClass, obj);
+        String tbrmc = getObjtbrmc(objClass, obj);
+        // 注：这里审核状态使审核节点一步
+        int tempCurrentSHJD = getObjCurrShjd(objClass, obj);
+        int tempNextSHJD = getObjNextShjd(objClass, obj);
+        // 获取当前审核节点
+        PubObjFlowEntity pubObjFlowEntity = Optional.ofNullable(
+                pubObjFlowEntityService.selectNowNodeByCon(flowcode,
+                        Integer.toString(types.getCode()), param.getBillNo(), objAxisjid)
+        ).orElseThrow(() -> new GlobalException("审核任务不存在"));
+        String nodeName = pubObjFlowEntity.getNodeName();
+        //如果是会审节点了 并且没有审核完日志的节点往后退一个节点
+        if (pubObjFlowEntity.getCountersignFlag() && "0".equals(pubObjFlowEntity.getIsaudit())){
+            tempCurrentSHJD = tempNextSHJD;
+        }
+        // 插入审核日志
+        pubAuditLogEntityService.insertAuditLog(types, param, workflow,
+                tempCurrentSHJD, param.getMoney(), "已知会", "知会");
+        CirculationParams circulationParams = new CirculationParams();
+        circulationParams.setDjlx(Integer.toString(types.getCode()));
+        circulationParams.setDjbh(param.getBillNo());
+        circulationParams.setIsRead("0");
+        circulationParams.setNodeName(nodeName);
+        circulationParams.setCyjsrList(param.getZhjsrList());
+        circulationParams.setTbrdm(tbrdm);
+        circulationParams.setTbrmc(tbrmc);
+        circulationEntityService.saveCirculation(circulationParams);
+        param.setCzmc("知会");
+
+        return  projectLifeService.getDetail(null,param.getBillId(),param.getBillNo());
+    }
+
+    @Override
+    public Object checkNotice(AuditParam param, BillnoType types, DocumentStatus status) {
+        ProjectUpdateAudit objectService = Optional.ofNullable(projectUpdateAuditMap.get(status.getObjectServiceName()))
+                .orElseThrow(() -> new GlobalException("单据服务不存在，请联系管理员"));
+
+        // 查询单据目前情况--判断单据是否存在
+        Object obj = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
+                .orElseThrow(() -> new GlobalException("单据不存在"));
+
+        PubWorkFlowEntity workflow = pubWorkFlowEntityService.findByCon(types.getModCode(), types.getCode());
+        ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
+        String flowcode = workflow.getFlowCode();
+        Class<?> objClass = obj.getClass();
+        Integer objAxisjid = getObjNextShjd(objClass, obj);
+
+        // 获取当前审核节点
+        PubObjFlowEntity pubObjFlowEntity = Optional.ofNullable(
+                pubObjFlowEntityService.selectNowNodeByCon(flowcode,
+                        Integer.toString(types.getCode()), param.getBillNo(), objAxisjid)
+        ).orElseThrow(() -> new GlobalException("审核任务不存在"));
+
+        String auditFlag = pubObjFlowEntity.getAuditFlag();
+        String tbrdm = getObjtbrdm(objClass, obj);
+        String tbrmc = getObjtbrmc(objClass, obj);
+
+        // 审核前加一个校验
+        boolean whetherHaveAuthorityToReview = pubObjFlowEntityService.whetherHaveAuthorityToReview(param.getBillNo(), LoginInfo.getCurrEmployeeCode(), flowcode, auditFlag);
+        if (!whetherHaveAuthorityToReview) {
+            throw new GlobalException("当前节点已经审核完成，请不要重复审核");
+        }
+
+        // 注：这里审核状态使审核节点一步
+        int tempCurrentSHJD = getObjCurrShjd(objClass, obj);
+        int tempNextSHJD = getObjNextShjd(objClass, obj);
+        //会审校验
+        pubObjFlowEntityService.countersignCorrect(pubObjFlowEntity);
+        pubObjFlowEntityService.updateByCon(pubObjFlowEntity, flowcode, Integer.toString(types.getCode()), param.getBillNo(), tempNextSHJD);
+        if ("1".equals(pubObjFlowEntity.getIsaudit())){
+            //更新临时审核节点
+            tempCurrentSHJD = Integer.parseInt(pubObjFlowEntity.getAuditFlag());
+            tempNextSHJD = Integer.parseInt(pubObjFlowEntity.getAuditAftFlag());
+        }
+        int curShjd = tempNextSHJD == AuditStatusConstants.END_CHECK_NODE ? AuditStatusConstants.FINAL_CHECK_NODE_FLAG : tempCurrentSHJD;
+        Integer billState = tempNextSHJD == AuditStatusConstants.END_CHECK_NODE ? BillCheckStatusEnum.REVIEWED.getStatus() : BillCheckStatusEnum.AUDIT.getStatus();
+
+
+        param.setCzmc("审核");
+        objectService.updateState(param, flowcode, billState, curShjd, tempNextSHJD);
+
+        //如果是会审节点了 并且没有审核完日志的节点往后退一个节点
+        if (pubObjFlowEntity.getCountersignFlag() && "0".equals(pubObjFlowEntity.getIsaudit())){
+            tempCurrentSHJD = tempNextSHJD;
+        }
+       // 插入审核日志
+        pubAuditLogEntityService.insertAuditLog(types, param, workflow,
+                tempCurrentSHJD, param.getMoney(), "已知会", "知会");
+
+        // 获取下一审核节点名称
+        String  nodeName = Optional.ofNullable(
+                        pubObjFlowEntityService.selectNowNodeByCon(flowcode,
+                                Integer.toString(types.getCode()), param.getBillNo(), tempNextSHJD)
+                ).map(item -> item.getNodeName())
+                .orElse(null);
+
+        CirculationParams circulationParams = new CirculationParams();
+        circulationParams.setDjlx(Integer.toString(types.getCode()));
+        circulationParams.setDjbh(param.getBillNo());
+        circulationParams.setIsRead("0");
+        circulationParams.setNodeName(nodeName);
+        circulationParams.setCyjsrList(param.getZhjsrList());
+        circulationParams.setTbrdm(tbrdm);
+        circulationParams.setTbrmc(tbrmc);
+        circulationEntityService.saveCirculation(circulationParams);
 
         return  projectLifeService.getDetail(null,param.getBillId(),param.getBillNo());
     }

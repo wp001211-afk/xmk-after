@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.argument.dto.LzglZjxxDTO;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.deserializer.BillLcztStatusJsonDeserializer;
@@ -15,8 +16,11 @@ import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.base.service.BmxxService;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
+import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.check.service.PubObjFlowEntityService;
+import com.gg.grp.check.service.PubObjFlowTempEntityService;
 import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.project.dto.*;
 import com.gg.grp.project.mapStruct.*;
@@ -28,6 +32,7 @@ import com.gg.grp.project.vo.*;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.sun.org.apache.bcel.internal.generic.LNEG;
 import com.sun.org.apache.bcel.internal.generic.NEW;
 import fr.opensagres.xdocreport.template.ITemplateEngine;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
 * @author 123
@@ -67,6 +73,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     private final PmsNdJxDVMaPStruct pmsNdJxDVMaPStruct;
     private final PmsXmjxzbEntityService pmsXmjxzbEntityService;
     private final PmsXmjxzbDVMapStruct pmsXmjxzbDVMapStruct;
+    private final PubObjFlowEntityService pubObjFlowEntityService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -455,7 +462,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
                     .like(PmsXmxxEntity::getXmmc, param.getCondition())
             );
         }
-        wrapper.in(PmsXmxxEntity::getLczt, 4,5);
+        wrapper.in(PmsXmxxEntity::getLczt, 4,5,6,7,8,9,10,11,12,13,14);
         wrapper.orderByDesc(PmsXmxxEntity::getCreateTime);
         List<PmsXmxxEntity> list = list(wrapper);
 
@@ -509,6 +516,47 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
                     entity.setSsrid(LoginInfo.getCurrEmployeeCode());
                     entity.setSsrmc(LoginInfo.getCurrEmployeeName());
                     entity.setSsrq(LocalDateTime.now());
+                    //获取项目申报的项目小组成员的信息列表
+                    List<PmsGroupMemberDTO> pmsGroupMemberDTOS = pmsGroupMemberEntityService.findByBid(param.getBillNo());
+                    if (pmsGroupMemberDTOS != null && !pmsGroupMemberDTOS.isEmpty()) {
+                        // 提取 GroupMemberId 字段并拼接成以逗号开头和结尾的 shrdm 字符串
+                        String shrdm = "," + pmsGroupMemberDTOS.stream()
+                                .map(PmsGroupMemberDTO::getGroupMemberId)
+                                .filter(StringUtils::isNotBlank)
+                                .collect(Collectors.joining(",")) + ",";
+                        // 提取 GroupMemberName 字段并拼接成中间用逗号分隔的 shrmc 字符串
+                        String shrmc = pmsGroupMemberDTOS.stream()
+                                .map(PmsGroupMemberDTO::getGroupMemberName)
+                                .filter(StringUtils::isNotBlank)
+                                .collect(Collectors.joining(","));
+                        //TODO 方案一、配置一条专家审核的节点 审核人初始为空 提交时修改 查询最后一条审核流程
+                        PubObjFlowEntity pubObjFlowEntity = pubObjFlowEntityService.selectNowNodeByCon(
+                                flowCode,  String.valueOf(BillnoType.PMS.getCode()), param.getBillNo(), 1);
+                        pubObjFlowEntity.setShr1(shrdm);
+                        pubObjFlowEntity.setShrmc(shrmc);
+                        PubObjFlowEntity flowEntity = new PubObjFlowEntity();
+                        //4.储存PUB_OBJ_FLOW
+                        flowEntity.setPofId(UUID.randomUUID().toString().toUpperCase());
+                        flowEntity.setGsdm(LoginInfo.getCurrCorpCode());
+                        flowEntity.setKjnd(LoginInfo.getCurrAccountantYear());
+                        flowEntity.setModcode(BillnoType.PMS.getModCode());
+                        flowEntity.setDjlx(String.valueOf(BillnoType.PMS.getCode()));
+                        flowEntity.setDjh(param.getBillNo());
+                        flowEntity.setFlowcode(flowCode);
+                        flowEntity.setShr1(shrdm);
+                        flowEntity.setShrmc(shrmc);
+                        //当前节点 先写死100
+                        flowEntity.setAuditFlag("100");
+                        //获取下一个节点
+                        flowEntity.setAuditAftFlag(pubObjFlowEntity.getAuditFlag());
+                        flowEntity.setIsaudit("0");
+                        flowEntity.setSpecificCheckPerson("");
+                        flowEntity.setNodeName("项目小组建设成员审核");
+                        //设置会签标识
+                        flowEntity.setCountersignFlag(true);
+                        pubObjFlowEntityService.insert(flowEntity);
+                        entity.setNextShjd(100);
+                    }
                     break;
                 case "审核":
                     if (shzt == 4) {

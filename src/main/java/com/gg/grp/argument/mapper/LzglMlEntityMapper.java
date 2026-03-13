@@ -97,7 +97,7 @@ public interface LzglMlEntityMapper extends BaseMapper<LzglMlEntity> {
                                              @Param("p") QueryCheckParam param, @Param("rn") Long rn,
                                              @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
-    List<PmsXmxxVO> queryGuiKouProjectList(@Param("gsdm") String gsdm, LzglQueryParams param);
+    List<PmsXmxxVO> queryGuiKouProjectList(@Param("gsdm") String gsdm, @Param("param")LzglQueryParams param);
 }
 
 

@@ -34,11 +34,11 @@ public class ConfirmationNoticeVO {
     @Schema(description = "公司/机构代码")
     private String gsdm;
 
-    @Schema(description = "填报部门代码")
-    private String tbbmdm;
-
-    @Schema(description = "填报部门名称")
-    private String tbbmmc;
+//    @Schema(description = "填报部门代码")
+//    private String tbbmdm;
+//
+//    @Schema(description = "填报部门名称")
+//    private String tbbmmc;
 
     @Schema(description = "项目编号")
     private String xmbh;

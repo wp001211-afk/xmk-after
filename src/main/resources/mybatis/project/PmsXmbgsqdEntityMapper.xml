@@ -122,13 +122,14 @@
 
     <!-- 查找审核人信息 -->
     <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
-        select top(1) shrdm, shrmc
+        select  shrdm, shrmc
         from (
                  ${con}
                  ) a
         where gsdm = #{gsdm}
-          and kjnd = #{kjnd}
-          and XMBH = #{mlid}
+        <!--          and kjnd = #{kjnd}-->
+          and DJBH = #{mlid}
+        AND ROWNUM = 1
     </select>
 
     <!-- 查询待审核单据 -->

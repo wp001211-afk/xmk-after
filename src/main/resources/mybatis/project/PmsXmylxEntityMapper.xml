@@ -204,13 +204,14 @@
 
     <!-- 查找审核人信息 -->
     <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
-        select top(1) shrdm, shrmc
+        select  shrdm, shrmc
         from (
-                 ${shtj}
-                 ) a
+        ${shtj}
+        ) a
         where gsdm = #{gsdm}
-          and kjnd = #{kjnd}
-          and XMBH = #{mlid}
+<!--          and kjnd = #{kjnd}-->
+        and XMBH = #{mlid}
+        AND ROWNUM = 1
     </select>
 
     <!-- 查询项目备选单列表 -->
@@ -228,6 +229,9 @@
         )
         <if test="kjnd != null and kjnd != ''">
             AND KJND = #{kjnd}
+        </if>
+        <if test="condition != null and condition != ''">
+            AND(XMMC LIKE '%' || #{condition} || '%' OR XMBH LIKE '%' || #{condition} || '%' )
         </if>
         <if test="xmbh != null and xmbh != ''">
             AND XMBH LIKE '%' || #{xmbh} || '%'

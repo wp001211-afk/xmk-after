@@ -93,13 +93,6 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
 
         queryWrapper.eq(StringUtils.hasText(dto.getGsdm()), BidWinInfo::getGsdm, dto.getGsdm())
                 .like(StringUtils.hasText(dto.getKjnd()), BidWinInfo::getKjnd, dto.getKjnd())
-                .eq(StringUtils.hasText(dto.getSsrid()), BidWinInfo::getSsrid, dto.getSsrid())
-                .like(StringUtils.hasText(dto.getSsrmc()), BidWinInfo::getSsrmc, dto.getSsrmc())
-                .like(StringUtils.hasText(dto.getFlowCode()), BidWinInfo::getFlowCode, dto.getFlowCode())
-                .eq(dto.getCurrentShjd() != null, BidWinInfo::getCurrentShjd, dto.getCurrentShjd())
-                .eq(dto.getNextShjd() != null, BidWinInfo::getNextShjd, dto.getNextShjd())
-                .eq(StringUtils.hasText(dto.getShrid()), BidWinInfo::getShrid, dto.getShrid())
-                .like(StringUtils.hasText(dto.getShrmc()), BidWinInfo::getShrmc, dto.getShrmc())
                 .eq(dto.getShzt() != null, BidWinInfo::getShzt, dto.getShzt())
                 .like(StringUtils.hasText(dto.getDjbh()), BidWinInfo::getDjbh, dto.getDjbh())
                 .like(StringUtils.hasText(dto.getXmbh()), BidWinInfo::getXmbh, dto.getXmbh())
@@ -144,6 +137,8 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
         entity.setCreateBy(LoginInfo.getCurEmployeeCode());
         entity.setTbrdm(LoginInfo.getCurEmployeeCode());
         entity.setTbrmc(LoginInfo.getCurrEmployeeName());
+        entity.setTbbmdm(LoginInfo.getCurrDeptCode());
+        entity.setTbbmmc(LoginInfo.getCurrDeptName());
         entity.setFlowCode(DocumentStatus.KBD.getFlowCode());
         entity.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
         entity.setNextShjd(AuditStatusConstants.START_CHECK_NODE);

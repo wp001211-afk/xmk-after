@@ -143,6 +143,18 @@ public class AuditController {
         return Result.success(object);
     }
 
+    /**
+     *  知会
+     */
+    @PostMapping("/{djbs}/notice")
+    public Result<Object> notice(@PathVariable("djbs") String djbs, @RequestBody AuditParam param) {
+        param.validateParam();
+        DocumentStatus status = DocumentStatus.findByModeCode(djbs);
+        BillnoType types = BillnoType.findByModeCode(djbs);
+        Object object = auditService.notice(param, types, status);
+        return Result.success(object);
+    }
+
 
     /**
      * 查询审核日志

@@ -35,6 +35,8 @@ import com.gg.grp.construction.service.ConstructionPlanEntityService;
 import com.gg.grp.construction.vo.ConstructionContentVO;
 import com.gg.grp.construction.vo.ConstructionMlVO;
 import com.gg.grp.construction.vo.ConstructionPlanVO;
+import com.gg.grp.contract.dto.ContractProjectGlmxDTO;
+import com.gg.grp.contract.service.ContractProjectGlmxEntityService;
 import com.gg.grp.event.model.BillCommonEvent;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
@@ -53,6 +55,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
@@ -80,6 +83,8 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
     private ConstructionPlanDVMapStruct constructionPlanDVMapStruct;
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
+    @Autowired
+    private ContractProjectGlmxEntityService contractProjectGlmxEntityService;
 
     @Override
     public PageInfo<ConstructionMlVO> queryDjsList(SubscribeQryParam dto) {
@@ -320,36 +325,100 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
 
     @Override
     public Long findCheckBillTotal(QueryCheckParam param) {
-//        return commonAuditMapper.findCheckBillTotal("JSXMK.CONSTRUCTION_PROJECT_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
-//                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
-        return 0L;
+        return commonAuditMapper.findCheckBillTotal("JSXMK.CONSTRUCTION_PROJECT_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+                param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
+//        return 0L;
     }
 
     @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param) {
-        return Collections.emptyList();
+        return queryCheckBill(param, 0L, 0L);
     }
 
     @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
-        return Collections.emptyList();
+        //TODO 合同暂时不需要审核 需要的时候直接打开注释即可
+        return baseMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        AtomicInteger xh = new AtomicInteger(1);
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        List<ContractProjectGlmxDTO> contractProjectGlmxDTOS = contractProjectGlmxEntityService.findByDjbh(item.getBillNo());
+                        contractProjectGlmxDTOS.forEach(glmxDTO -> {
+                            int increment = xh.getAndIncrement();
+                            JSONObject json1 = new JSONObject();
+                            json1.put("label", "项目编号");
+                            json1.put("value",item.getXmbh());
+                            JSONObject json2 = new JSONObject();
+                            json2.put("label", "合同编号"+increment);
+                            json2.put("value",glmxDTO.getHtbh());
+                            JSONObject json3 = new JSONObject();
+                            json3.put("label","合同金额"+increment);
+                            json3.put("value",glmxDTO.getHtje());
+                            jsonArray.add(json1);
+                            jsonArray.add(json2);
+                            jsonArray.add(json3);
+                        });
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.CPB.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.CPB.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
+//        return Collections.emptyList();
     }
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
-//        return commonAuditMapper.findLogTotal("JSXMK.CONSTRUCTION_PROJECT_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
-//                LoginInfo.getCurrEmployeeCode());
-        return 0L;
+        return commonAuditMapper.findLogTotal("JSXMK.CONSTRUCTION_PROJECT_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                LoginInfo.getCurrEmployeeCode());
+//        return 0L;
     }
 
     @Override
     public List<CheckBillVO> queryCheckedBill(QueryCheckParam param) {
-        return Collections.emptyList();
+        return queryCheckedBill(param, 0L, 0L);
     }
 
     @Override
     public List<CheckBillVO> queryCheckedBill(QueryCheckParam param, Long rn, Long total) {
-        return Collections.emptyList();
+        //TODO 合同暂时不需要审核 需要的时候直接打开注释即可
+        return baseMapper.queryCheckedBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+                        rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
+                .map(item -> {
+                    if (item != null) {
+                        AtomicInteger xh = new AtomicInteger(1);
+                        JSONArray jsonArray = new JSONArray();
+                        CheckBillVO checkBillVO = new CheckBillVO();
+                        BeanUtils.copyProperties(item, checkBillVO);
+                        List<ContractProjectGlmxDTO> contractProjectGlmxDTOS = contractProjectGlmxEntityService.findByDjbh(item.getBillNo());
+                        contractProjectGlmxDTOS.forEach(glmxDTO -> {
+                            int increment = xh.getAndIncrement();
+                            JSONObject json1 = new JSONObject();
+                            json1.put("label", "项目编号");
+                            json1.put("value",item.getXmbh());
+                            JSONObject json2 = new JSONObject();
+                            json2.put("label", "合同编号"+increment);
+                            json2.put("value",glmxDTO.getHtbh());
+                            JSONObject json3 = new JSONObject();
+                            json3.put("label","合同金额"+increment);
+                            json3.put("value",glmxDTO.getHtje());
+                            jsonArray.add(json1);
+                            jsonArray.add(json2);
+                            jsonArray.add(json3);
+                        });
+                        checkBillVO.setZhaiYaoList(jsonArray);
+                        checkBillVO.setBillType(BillnoType.CPB.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.CPB.getBillType());
+                        return checkBillVO;
+                    }
+                    return null;
+                }).collect(Collectors.toList());
+//        return Collections.emptyList();
     }
 
 

@@ -13,6 +13,7 @@ import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -74,6 +75,20 @@ public class LzglQryController {
         List<LzglMlVO> vo = lzglMlDVMapStruct.toVO(pageInfo.getList());
         pageInfo.setList(vo);
         return Result.success(pageInfo);
+    }
+    /**
+     * 查询需要补充上会（校办公会/党委会）资料的论证单
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    @RequestMapping(value = "/queryNeedSchoolOrPartyMeeting",method = {RequestMethod.POST})
+    public Result<PageInfo<LzglMlVO>> queryNeedSchoolOrPartyMeeting(@RequestBody LzglQueryParams params){
+        PageInfo<LzglMlDTO> pageInfo = lzglQryService.queryNeedSchoolOrPartyMeeting(params);
+        List<LzglMlVO> vo = lzglMlDVMapStruct.toVO(pageInfo.getList());
+        PageInfo<LzglMlVO> voPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(pageInfo, voPageInfo);
+        voPageInfo.setList(vo);
+        return Result.success(voPageInfo);
     }
     /**
      * 查询未补充会议纪要的论证单

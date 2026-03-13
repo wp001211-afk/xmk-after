@@ -519,6 +519,19 @@ public class StringTool {
         return Collections.singletonList(value);
     }
 
+    public static List<String> shrToList(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return new ArrayList<>();
+        }
+        // 如果是JSON数组格式，去除方括号并按逗号分割
+        String cleanedValue = value.trim();
+            String content = cleanedValue.substring(1, cleanedValue.length() );
+            return Arrays.stream(content.split(","))
+                    .map(String::trim)
+                    .collect(Collectors.toList());
+
+    }
+
 
     public static String listToString(List<String> list) {
         if (list == null || list.isEmpty()) {

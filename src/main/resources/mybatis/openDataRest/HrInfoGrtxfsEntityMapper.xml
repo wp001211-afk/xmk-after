@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.openDataRest.mapper.HrInfoGrtxfsEntityMapper">
+  <resultMap id="BaseResultMap" type="com.gg.grp.openDataRest.model.HrInfoGrtxfsEntity">
+    <!--@mbg.generated-->
+    <!--@Table JSXMK.HR_INFO_GRTXFS-->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="GSDM" jdbcType="VARCHAR" property="gsdm" />
+    <result column="KJND" jdbcType="VARCHAR" property="kjnd" />
+    <result column="GH" jdbcType="VARCHAR" property="gh" />
+    <result column="YZBM" jdbcType="VARCHAR" property="yzbm" />
+    <result column="HZXQBGDZ" jdbcType="VARCHAR" property="hzxqbgdz" />
+    <result column="HZXQBGDH" jdbcType="VARCHAR" property="hzxqbgdh" />
+    <result column="XSXQBGDZ" jdbcType="VARCHAR" property="xsxqbgdz" />
+    <result column="XSXQBGDH" jdbcType="VARCHAR" property="xsxqbgdh" />
+    <result column="SYXQBGDZ" jdbcType="VARCHAR" property="syxqbgdz" />
+    <result column="SYXQBGDH" jdbcType="VARCHAR" property="syxqbgdh" />
+    <result column="YDDH" jdbcType="VARCHAR" property="yddh" />
+    <result column="CZDH" jdbcType="VARCHAR" property="czdh" />
+    <result column="DZXX" jdbcType="VARCHAR" property="dzxx" />
+    <result column="WLDZ" jdbcType="VARCHAR" property="wldz" />
+    <result column="JSTXH" jdbcType="VARCHAR" property="jstxh" />
+    <result column="BGDH" jdbcType="VARCHAR" property="bgdh" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    ID, GSDM, KJND, GH, YZBM, HZXQBGDZ, HZXQBGDH, XSXQBGDZ, XSXQBGDH, SYXQBGDZ, SYXQBGDH, 
+    YDDH, CZDH, DZXX, WLDZ, JSTXH, BGDH
+  </sql>
+  <update id="updateBatch" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.HR_INFO_GRTXFS
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="GSDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.gsdm,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="KJND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.kjnd,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="GH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.gh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="YZBM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.yzbm,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="HZXQBGDZ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.hzxqbgdz,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="HZXQBGDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.hzxqbgdh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="XSXQBGDZ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.xsxqbgdz,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="XSXQBGDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.xsxqbgdh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="SYXQBGDZ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.syxqbgdz,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="SYXQBGDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.syxqbgdh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="YDDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.yddh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="CZDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.czdh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="DZXX = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.dzxx,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="WLDZ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.wldz,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="JSTXH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.jstxh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="BGDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.bgdh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <update id="updateBatchSelective" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.HR_INFO_GRTXFS
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="GSDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.gsdm != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.gsdm,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="KJND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.kjnd != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.kjnd,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="GH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.gh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.gh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="YZBM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.yzbm != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.yzbm,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="HZXQBGDZ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.hzxqbgdz != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.hzxqbgdz,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="HZXQBGDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.hzxqbgdh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.hzxqbgdh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="XSXQBGDZ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.xsxqbgdz != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.xsxqbgdz,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="XSXQBGDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.xsxqbgdh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.xsxqbgdh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="SYXQBGDZ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.syxqbgdz != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.syxqbgdz,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="SYXQBGDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.syxqbgdh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.syxqbgdh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="YDDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.yddh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.yddh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CZDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.czdh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.czdh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DZXX = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.dzxx != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.dzxx,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="WLDZ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.wldz != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.wldz,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="JSTXH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.jstxh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.jstxh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="BGDH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.bgdh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.bgdh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <insert id="batchInsert">
+    <!--@mbg.generated-->
+    insert all 
+    <foreach collection="list" item="item">
+      into JSXMK.HR_INFO_GRTXFS
+      (ID, GSDM, KJND, GH, YZBM, HZXQBGDZ, HZXQBGDH, XSXQBGDZ, XSXQBGDH, SYXQBGDZ, SYXQBGDH, 
+        YDDH, CZDH, DZXX, WLDZ, JSTXH, BGDH)
+      values
+      (#{item.id,jdbcType=DECIMAL}, #{item.gsdm,jdbcType=VARCHAR}, #{item.kjnd,jdbcType=VARCHAR}, 
+        #{item.gh,jdbcType=VARCHAR}, #{item.yzbm,jdbcType=VARCHAR}, #{item.hzxqbgdz,jdbcType=VARCHAR}, 
+        #{item.hzxqbgdh,jdbcType=VARCHAR}, #{item.xsxqbgdz,jdbcType=VARCHAR}, #{item.xsxqbgdh,jdbcType=VARCHAR}, 
+        #{item.syxqbgdz,jdbcType=VARCHAR}, #{item.syxqbgdh,jdbcType=VARCHAR}, #{item.yddh,jdbcType=VARCHAR}, 
+        #{item.czdh,jdbcType=VARCHAR}, #{item.dzxx,jdbcType=VARCHAR}, #{item.wldz,jdbcType=VARCHAR}, 
+        #{item.jstxh,jdbcType=VARCHAR}, #{item.bgdh,jdbcType=VARCHAR})
+    </foreach>
+    select 1 from dual
+  </insert>
+</mapper>

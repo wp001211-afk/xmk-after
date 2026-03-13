@@ -133,7 +133,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 "/swagger-ui/**", "/swagger-resources/**", "/v2/api-docs", "/webjars/**",
                 "/static/**", "/assets/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
                 "/static/index.html", "/WEB-INF/**", "/doc.html", "/v3/api-docs/**", "/swagger-ui.html","/api/sso/login"
-                ,"/api/sso/callback","/login"
+                ,"/api/sso/callback","/login","/api/open/audit/**"
         };
 
         for (String pattern : publicPaths) {

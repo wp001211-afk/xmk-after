@@ -27,7 +27,9 @@ server:
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
-    jdbc-type-for-null: 'NULL'
+    jdbc-type-for-null: 'NULL'  global-config:
+    db-config:
+      update-strategy: not_null
   mapper-locations: classpath*:mybatis/**/*.xml
   type-aliases-package: com.gg.grp.*.model.*,com.gg.grp.projectBaseConfig.model.pojo
 
@@ -151,9 +153,15 @@ openDataRest:
   tokenUri: https://data.zjjs.edu.cn/zfdc/oauth2/accessToken
   #获取人事信息请求地址
   userInfoUri: https://data.zjjs.edu.cn/zfdc/api/metadata/V1.0/object_303521CF997E3F36E063F4010A0A5BC2/getList
+  #获取部门信息请求地址
+  deptInfoUri: https://data.zjjs.edu.cn/zfdc/api/metadata/V1.0/object_30352AA511FD7F08E063F4010A0A003D/getList
+  #获取人事联系方式请求接口地址
+  userContactUri: https://data.zjjs.edu.cn/zfdc/api/metadata/V1.0/object_303521CF99BB3F36E063F4010A0A5BC2/getList
 
 #查询财务系统指标数据接口秘钥
 open-api:
+  # 应用密钥 正方办事大厅系统调用接口的app-key
+  projectApp-key: ZJJS_XMK_2026_828ed193-c220-4d24-a079-141015b1be8a
   #API密钥（调用时财务系统查询指标需在请求头X-API-Key中携带此密钥）
   api-key: GRP_SK_2026_a3f8b7c1d9e4526f0182
   #API请求地址(财务系统请求地址公共路径)

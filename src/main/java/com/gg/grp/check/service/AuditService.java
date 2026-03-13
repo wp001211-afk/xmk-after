@@ -103,6 +103,24 @@ public interface AuditService {
     Object addSign(AuditParam param, BillnoType types, DocumentStatus status);
 
     /**
+     * 知会
+     * @param param 审核参数
+     * @param types 单据类型
+     * @param status 单据状态
+     * @return 检查结果
+     */
+    Object notice(AuditParam param, BillnoType types, DocumentStatus status);
+
+    /**
+     * 审核知会
+     * @param param 审核参数
+     * @param types 单据类型
+     * @param status 单据状态
+     * @return 检查结果
+     */
+    Object checkNotice(AuditParam param, BillnoType types, DocumentStatus status);
+
+    /**
      * 查询用户审核日志
      * @param params 日志参数
      * @param types 单据类型

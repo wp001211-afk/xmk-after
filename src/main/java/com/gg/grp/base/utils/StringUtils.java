@@ -322,4 +322,42 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
             .collect(Collectors.toList());
     }
 
+    /**
+     * 格式化项目负责人代码字段
+     * 支持以下格式输入：
+     * "[钱刚, 成卫定]" -> ",钱刚, 成卫定,"
+     * "[曹秋挺]" -> ",曹秋挺,"
+     * "曹秋挺" -> ",曹秋挺,"
+     * @param xmfzrdm 原始项目负责人代码
+     * @return 格式化后的字符串
+     */
+    public static String formatXmfzrdm(String xmfzrdm) {
+        if (xmfzrdm == null || xmfzrdm.trim().isEmpty()) {
+            return ",";
+        }
+
+        String trimmed = xmfzrdm.trim();
+
+        // 处理带方括号的格式 [姓名1, 姓名2]
+        if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+            String content = trimmed.substring(1, trimmed.length() - 1).trim();
+            if (content.isEmpty()) {
+                return ",";
+            }
+            // 按逗号分割并去除每个姓名的空格
+            String[] names = content.split(",");
+            StringBuilder result = new StringBuilder(",");
+            for (String name : names) {
+                String cleanName = name.trim();
+                if (!cleanName.isEmpty()) {
+                    result.append(cleanName).append(",");
+                }
+            }
+            return result.toString();
+        }
+
+        // 处理不带方括号的单个姓名
+        return "," + trimmed + ",";
+    }
+
 }

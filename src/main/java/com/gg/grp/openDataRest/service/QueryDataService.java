@@ -14,5 +14,19 @@ public interface QueryDataService {
 
 
     Object queryZyxxData(Map<String, String> params);
+
+    /**
+     * 获取用户个人通信方式
+     * @param params
+     * @return
+     */
+    Object queryZyGrtxfsData(Map<String, String> params);
+
+    /**
+     * 获取部门信息数据
+     * @param params
+     * @return
+     */
+    Object queryDeptData(Map<String, String> params);
 }
 

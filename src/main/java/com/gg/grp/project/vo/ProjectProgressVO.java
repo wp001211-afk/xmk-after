@@ -327,11 +327,20 @@ public class ProjectProgressVO {
     private BigDecimal dqysjy;
 
     /**
+     * 预算执行率
+     */
+    @JSONField(name = "yszxl")
+    @Schema(name = "预算执行率")
+    @ExcelProperty(value = "预算执行率",index = 8)
+    @ColumnWidth(20)
+    private String yszxl;
+
+    /**
      * 已签订合同额
      */
     @JSONField(name = "yqdhte")
     @Schema(name = "已签订合同额")
-    @ExcelProperty(value = "已签订合同额",index = 8)
+    @ExcelProperty(value = "已签订合同额",index = 9)
     @ColumnWidth(20)
     private BigDecimal yqdhte;
 
@@ -340,7 +349,7 @@ public class ProjectProgressVO {
      */
     @JSONField(name = "yfkhte")
     @Schema(name = "已付款合同额")
-    @ExcelProperty(value = "已付款合同额",index = 9)
+    @ExcelProperty(value = "已付款合同额",index = 10)
     @ColumnWidth(20)
     private BigDecimal yfkhte;
 
@@ -349,7 +358,7 @@ public class ProjectProgressVO {
      */
     @JSONField(name = "fkzt")
     @Schema(name = "付款状态")
-    @ExcelProperty(value = "付款状态",index = 10)
+    @ExcelProperty(value = "付款状态",index = 11)
     @ColumnWidth(20)
     private String fkzt;
 

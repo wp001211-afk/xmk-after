@@ -224,7 +224,11 @@ public class AcceptanceMlEntityServiceImpl extends ServiceImpl<AcceptanceMlEntit
                     break;
                 case "审核":
                     if (shzt == 4) {
-                        // 处理审核通过的逻辑
+                        // 处理审核通过的逻辑 修改项目信息的流程状态
+                        List<AcceptanceXmxxDTO> acceptanceXmxxDTOS = acceptanceXmxxEntityService.findByDjbh(param.getBillNo());
+                        for (AcceptanceXmxxDTO acceptanceXmxxDTO : acceptanceXmxxDTOS) {
+                            pmsXmxxEntityService.updateLcztByXmbhList(acceptanceXmxxDTO.getXmbh(),15);
+                        }
                     }
                     entity.setShrid(LoginInfo.getCurrEmployeeCode());
                     entity.setShrmc(LoginInfo.getCurrEmployeeName());

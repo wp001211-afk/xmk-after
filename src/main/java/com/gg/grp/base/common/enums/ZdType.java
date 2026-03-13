@@ -25,7 +25,9 @@ public enum ZdType {
     SYFX("013", "使用方向","SYFX"),
     ZJFF("014", "折旧方法","ZJFF"),
     CFDD("015", "存放地点","CFDD"),
-    KPFL("016", "卡片分类", "KPFL");
+    KPFL("016", "卡片分类", "KPFL"),
+    JSLZLZJG("020", "技术论证论证结果","JSLZLZJG"),
+    KXXLZLZJG("021", "可行性论证论证结果","KXXLZLZJG");
     private String zddm;
     private String zdmc;
     private String zdlx;

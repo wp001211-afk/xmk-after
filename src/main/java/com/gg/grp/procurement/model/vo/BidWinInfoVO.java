@@ -30,38 +30,38 @@ public class BidWinInfoVO {
     @Schema(description = "公司/机构代码")
     private String gsdm;
 
-    @Schema(description = "填报部门代码")
-    private String tbbmdm;
-
-    @Schema(description = "填报部门名称")
-    private String tbbmmc;
-
-    @Schema(description = "送审人ID")
-    private String ssrid;
-
-    @Schema(description = "送审人名称")
-    private String ssrmc;
-
-    @Schema(description = "送审日期")
-    private String ssrq;
-
-    @Schema(description = "审核流程代码")
-    private String flowCode;
-
-    @Schema(description = "当前审核节点")
-    private Integer currentShjd;
-
-    @Schema(description = "下一审核节点")
-    private Integer nextShjd;
-
-    @Schema(description = "审核人ID")
-    private String shrid;
-
-    @Schema(description = "审核人名称")
-    private String shrmc;
-
-    @Schema(description = "审核日期")
-    private String shrq;
+//    @Schema(description = "填报部门代码")
+//    private String tbbmdm;
+//
+//    @Schema(description = "填报部门名称")
+//    private String tbbmmc;
+//
+//    @Schema(description = "送审人ID")
+//    private String ssrid;
+//
+//    @Schema(description = "送审人名称")
+//    private String ssrmc;
+//
+//    @Schema(description = "送审日期")
+//    private String ssrq;
+//
+//    @Schema(description = "审核流程代码")
+//    private String flowCode;
+//
+//    @Schema(description = "当前审核节点")
+//    private Integer currentShjd;
+//
+//    @Schema(description = "下一审核节点")
+//    private Integer nextShjd;
+//
+//    @Schema(description = "审核人ID")
+//    private String shrid;
+//
+//    @Schema(description = "审核人名称")
+//    private String shrmc;
+//
+//    @Schema(description = "审核日期")
+//    private String shrq;
 
     @Schema(description = "审核状态（默认值1）")
     private Integer shzt;

@@ -67,6 +67,7 @@ public class ProjectQryController {
         voPageInfo.setList(mapStruct.toVO(xmxxDTOPageInfo.getList()));
         return Result.success(voPageInfo);
     }
+
     /**
      * 2.查询项目申报汇总表--列表展示
      * @return
@@ -79,6 +80,7 @@ public class ProjectQryController {
         pageInfo.setList(mapStruct.toVO(pageInfo.getList()));
         return Result.success(pageInfo);
     }
+
     /**
      * 3.查询项目申报汇总表--图表展示
      * @return
@@ -91,6 +93,7 @@ public class ProjectQryController {
         pageInfo.setList(mapStruct.toVO(pageInfo.getList()));
         return Result.success(pageInfo);
     }
+
     /**
      * 4.查询部门项目申报
      * @return
@@ -103,6 +106,7 @@ public class ProjectQryController {
         pageInfo.setList(mapStruct.toVO(pageInfo.getList()));
         return Result.success(pageInfo);
     }
+
     /**
      * 5.查询待审核项目列表
      * @return
@@ -115,6 +119,7 @@ public class ProjectQryController {
         pageInfo.setList(mapStruct.toVO(pageInfo.getList()));
         return Result.success(pageInfo);
     }
+
     /**
      * 6.查询已审核项目列表
      * @return
@@ -127,6 +132,7 @@ public class ProjectQryController {
         pageInfo.setList(mapStruct.toVO(pageInfo.getList()));
         return Result.success(pageInfo);
     }
+
     /**
      * 7.查询项目审核日志列表
      * @return
@@ -139,6 +145,7 @@ public class ProjectQryController {
         pageInfo.setList(mapStruct.toVO(pageInfo.getList()));
         return Result.success(pageInfo);
     }
+
     /**
      * 查询项目进度明细列表
      * @return
@@ -149,7 +156,6 @@ public class ProjectQryController {
         PageInfo<ProjectProgressVO> pageInfo = service.queryProjectProgress(params);
         return Result.success(pageInfo);
     }
-
 
     /***
      * 导出Excel
@@ -171,8 +177,6 @@ public class ProjectQryController {
             // 防止中文乱码
             String fileName = URLEncoder.encode("项目进度明细", "UTF-8").replaceAll("\\+", "%20");
             response.addHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
-
-
 
             EasyExcel.write(response.getOutputStream(), ProjectProgressVO.class)
                     .registerConverter(new LocalDateTimeConverter()) // 注册LocalDateTime转换器

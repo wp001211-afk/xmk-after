@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.check.mapper.CirculationEntityMapper">
+  <resultMap id="BaseResultMap" type="com.gg.grp.check.model.CirculationEntity">
+    <!--@mbg.generated-->
+    <!--@Table JSXMK.CIRCULATION-->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="GSDM" jdbcType="VARCHAR" property="gsdm" />
+    <result column="KJND" jdbcType="VARCHAR" property="kjnd" />
+    <result column="DJBH" jdbcType="VARCHAR" property="djbh" />
+    <result column="DJLX" jdbcType="VARCHAR" property="djlx" />
+    <result column="FQRID" jdbcType="VARCHAR" property="fqrid" />
+    <result column="FQSJ" jdbcType="TIMESTAMP" property="fqsj" />
+    <result column="FQFY" jdbcType="VARCHAR" property="fqfy" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    ID, GSDM, KJND, DJBH, DJLX, FQRID, FQSJ, FQFY
+  </sql>
+  <update id="updateBatch" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.CIRCULATION
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="GSDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.gsdm,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="KJND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.kjnd,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="DJBH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.djbh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="DJLX = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.djlx,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="FQRID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.fqrid,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="FQSJ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.fqsj,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="FQFY = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.fqfy,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <update id="updateBatchSelective" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.CIRCULATION
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="GSDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.gsdm != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.gsdm,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="KJND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.kjnd != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.kjnd,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DJBH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.djbh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.djbh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DJLX = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.djlx != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.djlx,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="FQRID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.fqrid != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.fqrid,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="FQSJ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.fqsj != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.fqsj,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="FQFY = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.fqfy != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.fqfy,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <insert id="batchInsert">
+    <!--@mbg.generated-->
+    insert all 
+    <foreach collection="list" item="item">
+      into JSXMK.CIRCULATION
+      (ID, GSDM, KJND, DJBH, DJLX, FQRID, FQSJ, FQFY)
+      values
+      (#{item.id,jdbcType=DECIMAL}, #{item.gsdm,jdbcType=VARCHAR}, #{item.kjnd,jdbcType=VARCHAR}, 
+        #{item.djbh,jdbcType=VARCHAR}, #{item.djlx,jdbcType=VARCHAR}, #{item.fqrid,jdbcType=VARCHAR}, 
+        #{item.fqsj,jdbcType=TIMESTAMP}, #{item.fqfy,jdbcType=VARCHAR})
+    </foreach>
+    select 1 from dual
+  </insert>
+
+  <select id="queryCirculatedMsg" resultType="com.alibaba.fastjson.JSONObject">
+
+    SELECT
+    rec.id,
+    cir.id as circulationId,
+    cir.gsdm,
+    cir.kjnd,
+    cir.djbh,
+    cir.djlx,
+    cir.fqrid,
+    zyxx1.zyxm as cyfqrxm,
+    cir.fqsj,
+    cir.fqfy,
+    rec.cyjsrid,
+    zyxx2.zyxm AS cyjsrxm,
+    rec.read_time as readTime,
+    rec.cyyj,
+    rec.is_read as isRead,
+    rec.is_follow as isFollow
+    FROM
+    circulation cir
+    LEFT JOIN circulation_recipients rec ON cir.id = rec.circulation_id
+    LEFT JOIN pubzyxx zyxx1 ON zyxx1.zydm = cir.fqrid AND zyxx1.kjnd = cir.kjnd AND zyxx1.gsdm = cir.gsdm
+    LEFT JOIN pubzyxx zyxx2 ON zyxx2.zydm = rec.cyjsrid AND zyxx2.kjnd = cir.kjnd AND zyxx2.gsdm = cir.gsdm
+    WHERE
+    rec.cyjsrid = #{params.cyjsrid}
+    <if test="params.djbh != null and params.djbh != ''">
+      AND cir.djbh LIKE '%'+ #{params.djbh} + '%'
+    </if>
+    <if test="params.djlx != null and params.djlx != ''">
+      AND cir.djlx = #{params.djlx}
+    </if>
+    <if test="params.isRead != null and params.isRead != ''">
+      AND rec.is_read = #{params.isRead}
+    </if>
+    <if test="params.beginDate != null and params.beginDate != ''">
+      and cir.fqsj &gt;= #{params.beginDate}
+    </if>
+    <if test="params.endDate != null and params.endDate != ''">
+      and cir.fqsj &lt;= #{params.endDate}
+    </if>
+
+
+    </select>
+</mapper>

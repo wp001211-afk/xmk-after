@@ -80,7 +80,7 @@
         SSRID,SSRMC,SSRQ,FLOW_CODE,CURRENT_SHJD,
         NEXT_SHJD,SHRID,SHRMC,SHRQ,SHZT,
         LCZT,CREATE_PEOPLE_ID,CREATE_PEOPLE_NAME,CREATE_TIME,UPDATE_PEOPLE_ID,
-        UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME,SFSCSBS,SFSCJSFA<!--@sql from PMS_XMXX a -->
+        UPDATE_PEOPLE_NAME,UPDATE_TIME,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME,SFSCSBS,SFSCJSFA,SFJSLZ,SFKXXLZ<!--@sql from PMS_XMXX a -->
     </sql>
     <select id="getNewXmlsh" resultType="java.lang.Integer">
         select max(XMLSH) + 1 as newXmlsh
@@ -428,13 +428,14 @@
     </select>
 
     <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
-        select top(1) shrdm, shrmc
+        select  shrdm, shrmc
         from (
                  ${con}
                  ) a
         where gsdm = #{gsdm}
-          and kjnd = #{kjnd}
+        <!--          and kjnd = #{kjnd}-->
           and XMBH = #{mlid}
+        AND ROWNUM = 1
     </select>
     <select id="queryCheckBill" resultType="com.gg.grp.project.vo.CheckProjectBillVO">
         select * from(
@@ -707,10 +708,16 @@
             xmxx.SHRID,xmxx.SHRMC,xmxx.SHRQ,xmxx.SHZT,xmxx.LCZT,xmxx.CREATE_PEOPLE_ID,xmxx.CREATE_PEOPLE_NAME,xmxx.CREATE_TIME,
             xmxx.UPDATE_PEOPLE_ID,xmxx.UPDATE_PEOPLE_NAME,xmxx.UPDATE_TIME,xmxx.DEL_PEOPLE_ID,xmxx.DEL_PEOPLE_NAME,xmxx.DEL_TIME,
             xmxx.DEL,xmxx.SFSCSBS,xmxx.SFSCJSFA,xmxx.FJSHZT,xmxx.SFJSLZ,xmxx.SFKXXLZ,
-            cpm1.htzje as yqdhte,
+            COALESCE(cpm1.htzje, 0) as yqdhte,
             cpm1.FKZT,
-            ppm1.yfkhte as yfkhte,
-            ysxm.xmpfje as xmzxys
+            COALESCE(ppm1.yfkhte, 0)  as yfkhte,
+            COALESCE(ysxm.YSSQJE, 0)  as xmzxys,
+            COALESCE(ysxm.YSSQJE, 0) - COALESCE(ppm1.yfkhte, 0) AS dqysjy,
+            -- 预算执行比例（已付款金额/预算总金额）
+            CASE
+            WHEN COALESCE(ysxm.YSSQJE, 0) = 0 THEN '0%'
+            ELSE ROUND(COALESCE(ppm1.yfkhte, 0) * 100.0 / COALESCE(ysxm.YSSQJE, 2)) || '%'
+            END AS yszxl
         FROM
             PMS_XMXX xmxx
                 LEFT JOIN (
@@ -745,7 +752,7 @@
                 GROUP BY
                     ppm.XMBH ) ppm1 ON
                 ppm1.xmbh = xmxx.xmbh
-                LEFT JOIN HBG_XMML ysxm ON ysxm.XMBH = xmxx.XMBH
+                LEFT JOIN YSSQ_ML ysxm ON ysxm.XMBH = xmxx.XMBH
                 AND ysxm.SHZT = 4
         WHERE xmxx.GSDM = #{gsdm}
         <if test="param.condition != null and param.condition != '' ">

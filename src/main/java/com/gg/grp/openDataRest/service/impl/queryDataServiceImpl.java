@@ -42,6 +42,12 @@ public class queryDataServiceImpl implements QueryDataService {
     @Value("${openDataRest.userInfoUri}")
     private  String DATA_URL ;
 
+    @Value("${openDataRest.userContactUri}")
+    private String userContactUri;
+
+    @Value("${openDataRest.deptInfoUri}")
+    private String deptInfoUri;
+
     @Override
     public Object queryZyxxData(Map<String, String> params) {
 
@@ -58,6 +64,51 @@ public class queryDataServiceImpl implements QueryDataService {
             // 2. 需确保调用服务对应的IP是否授权，应用信息是否正确，否则接口调用可能会出现异常。
             // 数据接口
             Object parse = JSONObject.parse(HttpUtils.sendPost(DATA_URL, params, headers));
+            log.info("请求数据接口响应信息：{}", parse);
+            return  parse;
+        } catch (HttpException e) {
+            throw new RuntimeException(e);
+        }
+    }
+    @Override
+    public Object queryZyGrtxfsData(Map<String, String> params) {
+
+        try {
+            // 获取认证Token信息
+            String accessToken = null;
+            accessToken = accessTokenService.getAccessToken(tokenUrl, appKey, appSecret);
+            // 请求头添加认证Token信息
+            List<Header> headers = new ArrayList<>();
+            headers.add(new BasicHeader("Authorization", "Bearer " + accessToken));
+            headers.add(new BasicHeader("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8"));
+
+            // 注：1. 请先使用postman功能调试接口是否可以正常调用成功；
+            // 2. 需确保调用服务对应的IP是否授权，应用信息是否正确，否则接口调用可能会出现异常。
+            // 数据接口
+            Object parse = JSONObject.parse(HttpUtils.sendPost(userContactUri, params, headers));
+            log.info("请求数据接口响应信息：{}", parse);
+            return  parse;
+        } catch (HttpException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Object queryDeptData(Map<String, String> params) {
+
+        try {
+            // 获取认证Token信息
+            String accessToken = null;
+            accessToken = accessTokenService.getAccessToken(tokenUrl, appKey, appSecret);
+            // 请求头添加认证Token信息
+            List<Header> headers = new ArrayList<>();
+            headers.add(new BasicHeader("Authorization", "Bearer " + accessToken));
+            headers.add(new BasicHeader("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8"));
+
+            // 注：1. 请先使用postman功能调试接口是否可以正常调用成功；
+            // 2. 需确保调用服务对应的IP是否授权，应用信息是否正确，否则接口调用可能会出现异常。
+            // 数据接口
+            Object parse = JSONObject.parse(HttpUtils.sendPost(deptInfoUri, params, headers));
             log.info("请求数据接口响应信息：{}", parse);
             return  parse;
         } catch (HttpException e) {

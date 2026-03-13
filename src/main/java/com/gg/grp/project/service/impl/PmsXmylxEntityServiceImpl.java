@@ -321,6 +321,9 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
         if (queryParams.getEndTime() != null) {
             params.put("endTime", queryParams.getEndTime());
         }
+        if (StringUtils.isNotBlank(queryParams.getCondition())){
+            params.put("condition", queryParams.getCondition());
+        }
 
         // 执行分页查询
         PageHelper.startPage(queryParams.getPageNum(), queryParams.getPageSize());

@@ -68,12 +68,12 @@ public class PmsXmylxController {
 
         // 保存项目资金来源
         List<PmsFundsSourceVO> fundsSourceList = param.getFundsSourceList();
-        if (fundsSourceList == null || fundsSourceList.isEmpty()) {
-            throw new RuntimeException("请填写资金来源");
+        List<PmsFundsSourceVO> fundsSourceVOS = null;
+        if (fundsSourceList != null && !fundsSourceList.isEmpty()) {
+            List<PmsFundsSourceDTO> fundsSourceDTOS = pmsFundsSourceDVMapStruct.toDTO(fundsSourceList);
+            List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.saveList(fundsSourceDTOS, newXmlsh, newXmbh);
+             fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
         }
-        List<PmsFundsSourceDTO> fundsSourceDTOS = pmsFundsSourceDVMapStruct.toDTO(fundsSourceList);
-        List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.saveList(fundsSourceDTOS, newXmlsh, newXmbh);
-        List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
 
         param.setBaseInfo(baseInfoVO);
         param.setFundsSourceList(fundsSourceVOS);
@@ -138,7 +138,7 @@ public class PmsXmylxController {
     public Result<String> deleteOne(String xmbh) {
         try {
             pmsXmylxEntityService.del(xmbh);
-            pmsFundsSourceEntityService.del(xmbh);
+//            pmsFundsSourceEntityService.del(xmbh);
             return Result.success("删除成功");
         } catch (Exception e) {
             throw new GlobalException("系统异常，删除失败!");

@@ -66,13 +66,14 @@
     </select>
 
     <select id="findAuditorInfo" resultType="com.alibaba.fastjson.JSONObject">
-        select top(1) shrdm, shrmc
+        select  shrdm, shrmc
         from (
                  ${con}
                  ) a
         where gsdm = #{gsdm}
-          and kjnd = #{kjnd}
-          and XMBH = #{mlid}
+        <!--          and kjnd = #{kjnd}-->
+          and DJBH = #{mlid}
+        AND ROWNUM = 1
     </select>
 
     <select id="queryCheckBill" resultType="com.gg.grp.acceptance.vo.CheckAcceptanceBillVO">
@@ -197,10 +198,9 @@
             aam.xmbh,
             aam.XMMC,
             aam.IS_ENCRYPTION_DOG,
-            apm.ID,
-            apm.DJBH,
-
-            apm.SHZT,
+            ym.ID,
+            ym.DJBH,
+            ym.SHZT,
             xmxx.ZXLXDM ,
             xmxx.ZXLXMC
         FROM
@@ -211,7 +211,7 @@
         <!--暂时不确定是用采购方案编号 还是合同编号-->
 --                 LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.HTBH = apm.HTBH
                     LEFT JOIN YSSL_XMXX apmx   ON aam.CGFABH = apmx.CGFABH
-                    LEFT JOIN YSSL_ML apm  ON apmx.DJBH  = apm.djbh
+                    LEFT JOIN YSSL_ML  ym ON apmx.DJBH  = ym.djbh  and apmx.HTBH =aam.HTBH
         WHERE
             aam.SHZT = 4 AND aam.GSDM = #{gsdm}
         <if test="param.condition != null and param.condition != ''">
@@ -221,7 +221,7 @@
             AND contruction.KJND = #{param.kjnd}
         </if>
         <if test="param.dyslz != null and param.dyslz != ''">
-            AND apm.SHZT is null
+            AND ym.SHZT is null
         </if>
     </select>
     <select id="queryMyApplications" resultType="com.gg.grp.acceptance.vo.CheckAcceptanceBillVO">

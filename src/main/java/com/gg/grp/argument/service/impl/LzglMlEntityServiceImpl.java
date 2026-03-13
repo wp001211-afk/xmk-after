@@ -296,10 +296,12 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                             .filter(StringUtils::isNotBlank)
                             .collect(Collectors.joining(","));
                     //TODO 方案一、配置一条专家审核的节点 审核人初始为空 提交时修改 查询最后一条审核流程
-                    PubObjFlowEntity pubObjFlowEntity = pubObjFlowEntityService.selectNextNodeByCon(flowCode,  String.valueOf(BillnoType.LZD.getCode()), param.getBillNo(), AuditStatusConstants.END_CHECK_NODE);
-                    pubObjFlowEntity.setShr1(shrdm);
-                    pubObjFlowEntity.setShrmc(shrmc);
-                    pubObjFlowEntityService.updateNextNodeByCon(pubObjFlowEntity, flowCode,  String.valueOf(BillnoType.LZD.getCode()), param.getBillNo(), AuditStatusConstants.END_CHECK_NODE);
+                    //TODO 专家审核去掉 需要在放开专家审核
+//                    PubObjFlowEntity pubObjFlowEntity = pubObjFlowEntityService.selectByNodeName(
+//                            flowCode,  String.valueOf(BillnoType.LZD.getCode()), param.getBillNo(), "专家审核");
+//                    pubObjFlowEntity.setShr1(shrdm);
+//                    pubObjFlowEntity.setShrmc(shrmc);
+//                    pubObjFlowEntityService.updateByNodeName(pubObjFlowEntity, flowCode,  String.valueOf(BillnoType.LZD.getCode()), param.getBillNo(), "专家审核");
                     xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
                     projectBhs = xmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
                     billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.SDSHZ,
@@ -383,13 +385,12 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
 
     @Override
     public boolean validAuditNode(String mlid, String jdshtj, String kjnd, String gsdm) {
-        return commonAuditMapper.validAuditNodeCommon("LZGL_ML",
-                mlid, jdshtj, kjnd, gsdm);
+        return baseMapper.validAuditNode(mlid, jdshtj, kjnd, gsdm);
     }
 
     @Override
     public JSONObject findAuditorInfo(String mlid, String shtj, String kjnd, String gsdm) {
-        return commonAuditMapper.findAuditorInfoCommon(mlid, shtj, kjnd, gsdm);
+        return baseMapper.findAuditorInfo(mlid, shtj, kjnd, gsdm);
     }
 
     @Override

@@ -73,6 +73,12 @@ public class AuditParam {
     private Integer countersignFlag;
 
     /**
+     * 知会接收人
+     */
+    @JSONField(name = "zhjsrList")
+    private List<String> zhjsrList;
+
+    /**
      * 参数校验方法
      */
     public void validateParam() {

@@ -8,7 +8,7 @@
         from ${tableName} ml
         left join PUBBMXX sbbm ON ml.gsdm = sbbm.gsdm and ml.TBBMDM = sbbm.bmdm
         left join pubzyxx sbzy ON sbbm.gsdm = sbzy.gsdm and sbbm.fzrdm = sbzy.zydm
-        where ml.gsdm = #{gsdm} and 
+        where ml.gsdm = #{gsdm}
 <!--        ml.kjnd = #{kjnd} -->
         and ml.DJBH = #{mlid}
         <if test="con != null and con != ''">
@@ -18,13 +18,14 @@
 
     <!-- 查找审核人信息 -->
     <select id="findAuditorInfoCommon" resultType="com.alibaba.fastjson.JSONObject">
-        select top(1) shrdm, shrmc
+        select  shrdm, shrmc
         from (
                  ${con}
                  ) a
         where gsdm = #{gsdm}
 <!--          and kjnd = #{kjnd}-->
           and DJBH = #{mlid}
+        AND ROWNUM = 1
     </select>
     <select id="findLogTotal" resultType="java.lang.Long">
         select

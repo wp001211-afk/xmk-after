@@ -159,8 +159,7 @@ public class PmsFundsSourceEntityServiceImpl extends ServiceImpl<PmsFundsSourceE
     @Transactional(rollbackFor = Exception.class)
     public void del(Integer xmlsh, String xmbh) {
         LambdaUpdateWrapper<PmsFundsSourceEntity> ew = new LambdaUpdateWrapper<>();
-        ew.eq(PmsFundsSourceEntity::getXmlsh, xmlsh)
-                .eq(PmsFundsSourceEntity::getXmbh, xmbh)
+        ew.eq(PmsFundsSourceEntity::getXmbh, xmbh)
                 .eq(PmsFundsSourceEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsFundsSourceEntity::getDel, 0)
                 .set(PmsFundsSourceEntity::getDel, 1)
