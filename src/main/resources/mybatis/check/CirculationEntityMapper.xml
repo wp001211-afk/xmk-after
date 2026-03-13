@@ -135,7 +135,7 @@
     select 1 from dual
   </insert>
 
-  <select id="queryCirculatedMsg" resultType="com.alibaba.fastjson.JSONObject">
+  <select id="queryCirculatedMsg" resultType="com.gg.grp.check.vo.CirculationMsgVO">
 
     SELECT
     rec.id,
@@ -143,7 +143,9 @@
     cir.gsdm,
     cir.kjnd,
     cir.djbh,
+    cir.djbh as billNO,
     cir.djlx,
+    wf.FLOWNAME as flowName,
     cir.fqrid,
     zyxx1.zyxm as cyfqrxm,
     cir.fqsj,
@@ -159,13 +161,11 @@
     LEFT JOIN circulation_recipients rec ON cir.id = rec.circulation_id
     LEFT JOIN pubzyxx zyxx1 ON zyxx1.zydm = cir.fqrid AND zyxx1.kjnd = cir.kjnd AND zyxx1.gsdm = cir.gsdm
     LEFT JOIN pubzyxx zyxx2 ON zyxx2.zydm = rec.cyjsrid AND zyxx2.kjnd = cir.kjnd AND zyxx2.gsdm = cir.gsdm
+    LEFT JOIN PUBWORKFLOW wf ON cir.DJLX = wf.BIZCODE and cir.KJND = wf.KJND
     WHERE
     rec.cyjsrid = #{params.cyjsrid}
     <if test="params.djbh != null and params.djbh != ''">
-      AND cir.djbh LIKE '%'+ #{params.djbh} + '%'
-    </if>
-    <if test="params.djlx != null and params.djlx != ''">
-      AND cir.djlx = #{params.djlx}
+      AND cir.djbh LIKE '%' ||  #{params.djbh} || '%'
     </if>
     <if test="params.isRead != null and params.isRead != ''">
       AND rec.is_read = #{params.isRead}

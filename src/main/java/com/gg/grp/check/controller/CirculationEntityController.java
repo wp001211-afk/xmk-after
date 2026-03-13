@@ -5,6 +5,8 @@ import com.gg.grp.check.model.CirculationEntity;
 import com.gg.grp.check.param.CirculationParams;
 import com.gg.grp.check.service.CirculationEntityService;
 import com.gg.grp.check.service.impl.CirculationEntityServiceImpl;
+import com.gg.grp.check.vo.CirculationMsgVO;
+import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.formula.functions.T;
 import org.springframework.web.bind.annotation.*;
@@ -52,10 +54,9 @@ public class CirculationEntityController {
      * 查询传阅消息列表
      */
     @RequestMapping(value = "queryCirculatedMsg", method = RequestMethod.POST)
-    public Result<List<JSONObject>> queryCirculatedMsg(@RequestBody CirculationParams params){
-        List<JSONObject> jsonObjects = circulationEntityService.queryCirculatedMsg(params);
-//        Integer total = !jsonObjects.isEmpty() ? jsonObjects.get(0).getInteger("TOTAL"): 0;
-        return Result.success(jsonObjects);
+    public Result<PageInfo<CirculationMsgVO>> queryCirculatedMsg(@RequestBody CirculationParams params){
+        PageInfo<CirculationMsgVO> pageInfo = circulationEntityService.queryCirculatedMsg(params);
+        return Result.success(pageInfo);
     }
 
     /**

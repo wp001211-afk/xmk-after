@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.gg.grp.check.vo.CirculationMsgVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -25,5 +26,5 @@ public interface CirculationEntityMapper extends BaseMapper<CirculationEntity> {
 
     int batchInsert(@Param("list") List<CirculationEntity> list);
 
-    List<JSONObject> queryCirculatedMsg(@Param("params") Map<String,Object> params);
+    List<CirculationMsgVO> queryCirculatedMsg(@Param("params") Map<String,Object> params);
 }

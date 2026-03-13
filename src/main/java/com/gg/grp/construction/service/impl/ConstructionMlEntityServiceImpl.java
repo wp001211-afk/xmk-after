@@ -337,7 +337,7 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
 
     @Override
     public List<CheckBillVO> queryCheckBill(QueryCheckParam param, Long rn, Long total) {
-        //TODO 合同暂时不需要审核 需要的时候直接打开注释即可
+//        //TODO 合同暂时不需要审核 需要的时候直接打开注释即可
         return baseMapper.queryCheckBill(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
                         rn, total, LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName()).stream()
                 .map(item -> {
@@ -346,25 +346,29 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
                         JSONArray jsonArray = new JSONArray();
                         CheckBillVO checkBillVO = new CheckBillVO();
                         BeanUtils.copyProperties(item, checkBillVO);
-                        List<ContractProjectGlmxDTO> contractProjectGlmxDTOS = contractProjectGlmxEntityService.findByDjbh(item.getBillNo());
-                        contractProjectGlmxDTOS.forEach(glmxDTO -> {
+//                        List<ContractProjectGlmxDTO> contractProjectGlmxDTOS = contractProjectGlmxEntityService.findByDjbh(item.getBillNo());
+//                        contractProjectGlmxDTOS.forEach(glmxDTO -> {
                             int increment = xh.getAndIncrement();
                             JSONObject json1 = new JSONObject();
                             json1.put("label", "项目编号");
                             json1.put("value",item.getXmbh());
                             JSONObject json2 = new JSONObject();
-                            json2.put("label", "合同编号"+increment);
-                            json2.put("value",glmxDTO.getHtbh());
+                            json2.put("label", "项目名称");
+                            json2.put("value",item.getXmmc());
                             JSONObject json3 = new JSONObject();
-                            json3.put("label","合同金额"+increment);
-                            json3.put("value",glmxDTO.getHtje());
+                            json3.put("label","项目执行预算");
+                            json3.put("value",item.getXmzxys());
+                        JSONObject json4 = new JSONObject();
+                        json4.put("label","项目采购总金额");
+                        json4.put("value",item.getXmcgzje());
                             jsonArray.add(json1);
                             jsonArray.add(json2);
                             jsonArray.add(json3);
-                        });
+                            jsonArray.add(json4);
+//                        });
                         checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.CPB.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.CPB.getBillType());
+                        checkBillVO.setBillType(BillnoType.CPD.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.CPD.getBillType());
                         return checkBillVO;
                     }
                     return null;
@@ -396,24 +400,28 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
                         CheckBillVO checkBillVO = new CheckBillVO();
                         BeanUtils.copyProperties(item, checkBillVO);
                         List<ContractProjectGlmxDTO> contractProjectGlmxDTOS = contractProjectGlmxEntityService.findByDjbh(item.getBillNo());
-                        contractProjectGlmxDTOS.forEach(glmxDTO -> {
-                            int increment = xh.getAndIncrement();
-                            JSONObject json1 = new JSONObject();
-                            json1.put("label", "项目编号");
-                            json1.put("value",item.getXmbh());
-                            JSONObject json2 = new JSONObject();
-                            json2.put("label", "合同编号"+increment);
-                            json2.put("value",glmxDTO.getHtbh());
-                            JSONObject json3 = new JSONObject();
-                            json3.put("label","合同金额"+increment);
-                            json3.put("value",glmxDTO.getHtje());
-                            jsonArray.add(json1);
-                            jsonArray.add(json2);
-                            jsonArray.add(json3);
-                        });
+//                        contractProjectGlmxDTOS.forEach(glmxDTO -> {
+                        int increment = xh.getAndIncrement();
+                        JSONObject json1 = new JSONObject();
+                        json1.put("label", "项目编号");
+                        json1.put("value",item.getXmbh());
+                        JSONObject json2 = new JSONObject();
+                        json2.put("label", "项目名称");
+                        json2.put("value",item.getXmmc());
+                        JSONObject json3 = new JSONObject();
+                        json3.put("label","项目执行预算");
+                        json3.put("value",item.getXmzxys());
+                        JSONObject json4 = new JSONObject();
+                        json4.put("label","项目采购总金额");
+                        json4.put("value",item.getXmcgzje());
+                        jsonArray.add(json1);
+                        jsonArray.add(json2);
+                        jsonArray.add(json3);
+                        jsonArray.add(json4);
+//                        });
                         checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.CPB.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.CPB.getBillType());
+                        checkBillVO.setBillType(BillnoType.CPD.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.CPD.getBillType());
                         return checkBillVO;
                     }
                     return null;

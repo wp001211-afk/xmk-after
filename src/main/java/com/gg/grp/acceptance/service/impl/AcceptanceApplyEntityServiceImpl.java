@@ -300,7 +300,7 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
                         String shrmc = com.gg.grp.base.utils.StringUtils.formatXmfzrdm(xmxxDTO.getXmfzrmc());
                         //TODO 方案一、配置一条专家审核的节点 审核人初始为空 提交时修改 查询最后一条审核流程
                         PubObjFlowEntity pubObjFlowEntity = pubObjFlowEntityService.selectNowNodeByCon(
-                                flowCode, String.valueOf(BillnoType.PMS.getCode()), param.getBillNo(), 1);
+                                flowCode, String.valueOf(BillnoType.AAB.getCode()), param.getBillNo(), 1);
                         pubObjFlowEntity.setShr1(shrdm);
                         pubObjFlowEntity.setShrmc(shrmc);
                         PubObjFlowEntity flowEntity = new PubObjFlowEntity();
@@ -308,8 +308,8 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
                         flowEntity.setPofId(UUID.randomUUID().toString().toUpperCase());
                         flowEntity.setGsdm(LoginInfo.getCurrCorpCode());
                         flowEntity.setKjnd(LoginInfo.getCurrAccountantYear());
-                        flowEntity.setModcode(BillnoType.PMS.getModCode());
-                        flowEntity.setDjlx(String.valueOf(BillnoType.PMS.getCode()));
+                        flowEntity.setModcode(BillnoType.AAB.getModCode());
+                        flowEntity.setDjlx(String.valueOf(BillnoType.AAB.getCode()));
                         flowEntity.setDjh(param.getBillNo());
                         flowEntity.setFlowcode(flowCode);
                         flowEntity.setShr1(shrdm);
@@ -320,7 +320,7 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
                         flowEntity.setAuditAftFlag(pubObjFlowEntity.getAuditFlag());
                         flowEntity.setIsaudit("0");
                         flowEntity.setSpecificCheckPerson("");
-                        flowEntity.setNodeName("项目小组建设成员审核");
+                        flowEntity.setNodeName("项目负责人审核");
                         //设置会签标识
                         flowEntity.setCountersignFlag(true);
                         pubObjFlowEntityService.insert(flowEntity);

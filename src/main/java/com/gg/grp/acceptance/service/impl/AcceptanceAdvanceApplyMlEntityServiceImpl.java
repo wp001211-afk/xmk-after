@@ -240,10 +240,10 @@ public class AcceptanceAdvanceApplyMlEntityServiceImpl extends ServiceImpl<Accep
                     }
 
                     //TODO 方案一、配置一条专家审核的节点 审核人初始为空 提交时修改 查询最后一条审核流程
-                    PubObjFlowEntity pubObjFlowEntity = pubObjFlowEntityService.selectNextNodeByCon(flowCode,  String.valueOf(BillnoType.YYS.getCode()), param.getBillNo(), AuditStatusConstants.END_CHECK_NODE);
+                    PubObjFlowEntity pubObjFlowEntity = pubObjFlowEntityService.selectNowNodeByCon(flowCode,  String.valueOf(BillnoType.YYS.getCode()), param.getBillNo(), 1);
                     pubObjFlowEntity.setShr1(shrdm);
                     pubObjFlowEntity.setShrmc(shrmc);
-                    pubObjFlowEntityService.updateNextNodeByCon(pubObjFlowEntity, flowCode,  String.valueOf(BillnoType.YYS.getCode()), param.getBillNo(), AuditStatusConstants.END_CHECK_NODE);
+                    pubObjFlowEntityService.updateByCon(pubObjFlowEntity, flowCode,  String.valueOf(BillnoType.YYS.getCode()), param.getBillNo(),1);
                     break;
                 case "审核":
                     if (shzt == 4) {

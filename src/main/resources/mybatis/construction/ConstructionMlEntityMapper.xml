@@ -211,7 +211,10 @@
         a.TBRMC as proposer,
         a.CREATE_TIME as sbsj,
         --         a.na as billName,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         a.XMBH as xmbh,
+        a.XMMC as xmmc,
         a.XMZXYS,
         a.XMCGZJE,
         a.XMCGZJE as money,
@@ -265,6 +268,9 @@
         a.XMCGZJE as money,
         a.SHZT as status,
         a.XMBH as xmbh,
+        a.XMMC as xmmc,
+        count(a.DJBH) over() AS total,
+        (#{rn} + row_number() over(order by a.DJBH)) AS rn,
         (case
         when flow.specificCheckPerson is null
         OR flow.specificCheckPerson = '' then flow.SHRMC

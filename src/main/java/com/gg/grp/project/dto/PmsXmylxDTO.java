@@ -198,7 +198,7 @@ public class PmsXmylxDTO {
     /**
      * 备选项目（0否 1是）
      */
-    private Boolean bxxm;
+    private boolean bxxm;
 
     /**
      * 送审人ID

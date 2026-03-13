@@ -2,7 +2,7 @@ spring:
   jmx:
     enabled: false
   profiles:
-    active: dev
+    active: prod
   application:
     name: jsxmk-after
   redis:
@@ -27,7 +27,8 @@ server:
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
-    jdbc-type-for-null: 'NULL'  global-config:
+    jdbc-type-for-null: 'NULL'
+  global-config:
     db-config:
       update-strategy: not_null
   mapper-locations: classpath*:mybatis/**/*.xml

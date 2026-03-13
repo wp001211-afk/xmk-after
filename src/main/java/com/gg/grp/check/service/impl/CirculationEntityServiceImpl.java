@@ -8,6 +8,9 @@ import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.check.mapper.CirculationRecipientsEntityMapper;
 import com.gg.grp.check.model.CirculationRecipientsEntity;
 import com.gg.grp.check.param.CirculationParams;
+import com.gg.grp.check.vo.CirculationMsgVO;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,8 +97,9 @@ public class CirculationEntityServiceImpl extends ServiceImpl<CirculationEntityM
     }
 
     @Override
-    public List<JSONObject> queryCirculatedMsg(CirculationParams params) {
+    public PageInfo<CirculationMsgVO> queryCirculatedMsg(CirculationParams params) {
 
+        PageHelper.startPage(params.getPageNum(), params.getPageSize());
         HashMap<String, Object> map = new HashMap<>();
         map.put("cyjsrid",LoginInfo.getCurrEmployeeCode());
         map.put("pageSize",params.getPageSize());
@@ -113,15 +117,17 @@ public class CirculationEntityServiceImpl extends ServiceImpl<CirculationEntityM
             map.put("beginDate",params.getBeginDate().substring(0,10).concat(" 00:00:00"));
             map.put("endDate",params.getEndDate().substring(0,10).concat(" 23:59:59"));
         }
-        List<JSONObject> jsonObjects = baseMapper.queryCirculatedMsg(map);
+        List<CirculationMsgVO> jsonObjects = baseMapper.queryCirculatedMsg(map);
 
         jsonObjects.forEach(jsonObject -> {
-            Integer djlx = jsonObject.getInteger("DJLX");
+            String djlx = jsonObject.getDjlx();
             BillnoType billnoType = BillnoType.findByCode(djlx);
             String comment = billnoType.getComment();
-            jsonObject.put("DJLX",comment);
+            jsonObject.setDjlx(comment);
         });
-        return jsonObjects;
+        PageInfo<CirculationMsgVO> pageInfo = new PageInfo<>(jsonObjects);
+
+        return pageInfo;
     }
 
     @Override

@@ -6,6 +6,8 @@ import com.alibaba.fastjson.JSONObject;
 import com.gg.grp.check.model.CirculationEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.gg.grp.check.param.CirculationParams;
+import com.gg.grp.check.vo.CirculationMsgVO;
+import com.github.pagehelper.PageInfo;
 
 /**
  * @author: WangPeng
@@ -27,7 +29,7 @@ public interface CirculationEntityService extends IService<CirculationEntity>{
 
     Integer queryUnreadCirculatedMsg( );
 
-    List<JSONObject> queryCirculatedMsg(CirculationParams params);
+    PageInfo<CirculationMsgVO> queryCirculatedMsg(CirculationParams params);
 
     Boolean updateCirculatedMsg(String circulationId);
 }
