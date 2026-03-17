@@ -6,6 +6,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.argument.dto.LzglZjxxDTO;
+import com.gg.grp.argument.mapper.LzglXmxxEntityMapper;
+import com.gg.grp.argument.model.LzglXmxxEntity;
+import com.gg.grp.argument.service.LzglXmxxEntityService;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.deserializer.BillLcztStatusJsonDeserializer;
@@ -40,6 +43,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -74,6 +78,8 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
     private final PmsXmjxzbEntityService pmsXmjxzbEntityService;
     private final PmsXmjxzbDVMapStruct pmsXmjxzbDVMapStruct;
     private final PubObjFlowEntityService pubObjFlowEntityService;
+//    @Lazy  // 延迟注入，避免启动时立即解析循环
+//    private final LzglXmxxEntityService lzglXmxxEntityService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -357,7 +363,15 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         PageInfo<PmsXmxxDTO> dtoPageInfo = new PageInfo<>();
         List<PmsXmxxDTO> dtos = pmsXmxxEDMapStruct.toDTO(list);
         dtos.forEach(item -> {
-
+//            LambdaQueryWrapper<LzglXmxxEntity> lzglXmxxWrapper = new LambdaQueryWrapper<>();
+//            lzglXmxxWrapper.eq(LzglXmxxEntity::getXmbh, item.getXmbh())
+//                    .eq(LzglXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+//                    .eq(LzglXmxxEntity::isDel,false)
+//                    .orderByDesc(LzglXmxxEntity::getCreateTime);
+//            LzglXmxxEntity lzglXmxx = lzglXmxxEntityService.getOne(lzglXmxxWrapper, false);
+//            if (lzglXmxx != null){
+//                item.setDjbh(lzglXmxx.getDjbh());
+//            }
             List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), null,null);
             List<AttachmentVO> sbsattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","申报书");
             List<AttachmentVO> jsfaattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","建设方案");

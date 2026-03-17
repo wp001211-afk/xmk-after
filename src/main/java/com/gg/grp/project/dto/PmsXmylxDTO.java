@@ -171,6 +171,11 @@ public class PmsXmylxDTO {
     private String ndxtglymc;
 
     /**
+     * 是否需要服务器
+     */
+    private String isNeedFwq;
+
+    /**
      * 项目申报书文件ID
      */
     private String xmsbsFileId;

@@ -34,9 +34,9 @@ public enum CheckBillType {
     PAB(702, "PAB", "PAB", "项目验收单"),
     //TODO 这里是为了查询我的申请和待发起添加的单据类型
     CPB(501, "CPB", "CPB", "合同项目单"),
-    CPD(601, "CPD", "CPD", "建设项目单"),;
+    CPD(601, "CPD", "CPD", "建设项目单"),
 //    GBS(901, "GBS", "GBS", "预算申请事前单");
-//    PPB(801, "PPB", "PPB", "项目支付单");
+    PPB(801, "PPB", "PPB", "项目支付单");
 
     private Integer code;
 

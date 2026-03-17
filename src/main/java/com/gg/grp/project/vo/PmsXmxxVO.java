@@ -54,6 +54,11 @@ public class PmsXmxxVO {
     private String xmbh;
 
     /**
+     * 单据编号
+     */
+    private String djbh;
+
+    /**
      * 项目名称
      */
     @JSONField(name = "xmmc")

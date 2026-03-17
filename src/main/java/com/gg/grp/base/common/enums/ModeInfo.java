@@ -34,6 +34,7 @@ public enum ModeInfo {
     YYS("YYS", "700"),
     AAB("AAB", "701"),
     PAB("PAB", "702"),
+    PPB("PPB", "801"),
     GBS("GBS", "901"),;
     /**
      * 模型名称

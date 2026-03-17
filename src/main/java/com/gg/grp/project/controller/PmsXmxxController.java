@@ -84,10 +84,10 @@ public class PmsXmxxController {
             newXmlsh = param.getPmsXmxxVO().getXmlsh();
             pmsFundsSourceDTOS = pmsFundsSourceEntityService.updateList(fundsSourceDTOS, newXmlsh, newXmbh);
         }
-       if (param.getSblx()==2){
+        if (param.getSblx()==2){
            newXmbh = pmsXmxxEntityService.getNewXmbh(gsdm, kjnd);
            pmsFundsSourceDTOS = pmsFundsSourceEntityService.saveList(fundsSourceDTOS, newXmlsh, newXmbh);
-       }
+        }
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);
         PmsXmxxDTO dto = pmsXmxxDVMapStruct.toDTO(param.getPmsXmxxVO());
         dto = pmsXmxxEntityService.saveOne(dto, newXmlsh, newXmbh);

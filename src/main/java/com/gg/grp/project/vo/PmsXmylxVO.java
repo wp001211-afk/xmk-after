@@ -227,6 +227,12 @@ public class PmsXmylxVO {
     private String ndxtglymc;
 
     /**
+     * 是否需要服务器
+     */
+    @JSONField(name = "isNeedFwq")
+    private String isNeedFwq;
+
+    /**
      * 项目申报书文件ID
      */
     @Schema(description = "项目申报书文件ID")

@@ -209,6 +209,13 @@ public class PmsXmylxEntity {
     @TableField(value = "NDXTGLYMC")
     private String ndxtglymc;
 
+
+    /**
+     * 是否需要服务器
+     */
+    @TableField(value = "IS_NEED_FWQ")
+    private String isNeedFwq;
+
     /**
      * 项目申报书文件ID
      */

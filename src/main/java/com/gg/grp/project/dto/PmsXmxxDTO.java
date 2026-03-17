@@ -42,6 +42,11 @@ public class PmsXmxxDTO {
     private String xmbh;
 
     /**
+     * 单据编号
+     */
+    private String djbh;
+
+    /**
      * 项目名称
      */
     private String xmmc;
