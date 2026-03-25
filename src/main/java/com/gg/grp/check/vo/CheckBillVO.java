@@ -188,4 +188,9 @@ public class CheckBillVO {
      * 记录序号
      */
     private Long rn;
+
+    /**
+     * 单据链接地址
+     */
+    private String url;
 }

@@ -236,9 +236,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             AND (xmxx.XMMC LIKE '%' || #{param.condition} || '%' or xmxx.XMBH LIKE '%' || #{param.condition} || '%')
         </if>
         AND (
+
         <!-- 情况1: 不需要下达确认书，只看主表状态 -->
-        (spi.IS_NEED_XDQRS = 0 or (spi.IS_NEED_XDQRS = 1 AND spi.CGLXMC != '学院集中采购'))
-        OR
+<!--        (spi.IS_NEED_XDQRS = 0 and (spi.IS_NEED_XDQRS = 1 AND spi.CGLXMC != '学院集中采购'))-->
+<!--        OR-->
         <!-- 情况2: 需要下达确认书，且下达确认书审核状态为4-->
         (spi.IS_NEED_XDQRS = 1 AND spi.CGLXMC= '学院集中采购' AND notice.SHZT = 4)
         )

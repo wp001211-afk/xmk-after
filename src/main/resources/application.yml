@@ -165,12 +165,21 @@ open-api:
   projectApp-key: ZJJS_XMK_2026_828ed193-c220-4d24-a079-141015b1be8a
   #API密钥（调用时财务系统查询指标需在请求头X-API-Key中携带此密钥）
   api-key: GRP_SK_2026_a3f8b7c1d9e4526f0182
-  #API请求地址(财务系统请求地址公共路径)
-  base-url: http://10.71.109.99:8065/grp
+#  #API请求地址(财务系统请求地址公共路径)
+#  base-url: http://10.71.109.99:8065/grp
   personalIndicator-url: /api/salaryQry/personal/getImplementList
   personalIndicatorDetail-url: /api/salaryQry/personal/getRemainList
   deptIndicator-url: /api/salaryQry/dept/getImplementList
   deptIndicatorDetail-url: /api/salaryQry/dept/getRemainList
+  #待审核跳转地址
+  DSH_URL: /remind?billNO=
+  #已审核跳转地址
+  YSH_URL: /yiban?billNO=
+  #我的申请跳转地址
+  MA_URL: /shenqing?billNO=
+  #我的代办（待提交）跳转地址
+  DB_URL: /faqi?billNO=
+
 
 springdoc:
   swagger-ui:

@@ -182,6 +182,29 @@ public class SgProcurementInformationEntityServiceImpl extends ServiceImpl<SgPro
         });
         return constructionContentVOList;
     }
+
+    @Override
+    public List<ConstructionContentVO> findByCgfaList(List<String> cgfaList) {
+        LambdaQueryWrapper<SgProcurementInformationEntity> ew = new LambdaQueryWrapper<>();
+        ew.in(SgProcurementInformationEntity::getCgfabh, cgfaList)
+                .eq(SgProcurementInformationEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(SgProcurementInformationEntity::getDel, 0)
+                .eq(SgProcurementInformationEntity::getKjnd, LoginInfo.getCurrAccountantYear());
+        List<SgProcurementInformationEntity> list = list(ew);
+        List<ConstructionContentVO> constructionContentVOList = new ArrayList<>();
+        list.forEach(item -> {
+            ConstructionContentVO constructionContentVO = new ConstructionContentVO();
+            constructionContentVO.setXh(item.getXh());
+            constructionContentVO.setCgfadm(item.getCgfabh());
+            constructionContentVO.setCgfamc(item.getCgfamc());
+            constructionContentVO.setCgMoney(item.getCgMoney());
+            constructionContentVO.setCgMoneyJedx(item.getJedx());
+            constructionContentVO.setCglxdm(item.getCglxdm());
+            constructionContentVO.setCglxmc(item.getCglxmc());
+            constructionContentVOList.add(constructionContentVO);
+        });
+        return constructionContentVOList;
+    }
 }
 
 

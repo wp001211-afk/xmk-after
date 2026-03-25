@@ -177,7 +177,7 @@
         WHERE rn > ((#{p.pageNum}-1) * #{p.pageSize})
         AND  ROWNUM &lt;= CASE WHEN #{p.pageSize} > #{total} THEN #{p.pageSize} - #{total} ELSE 0 END
     </select>
-    <select id="queryDscList" resultType="com.gg.grp.procurement.model.vo.BidWinInfoVO">
+    <select   id="queryDscList" resultType="com.gg.grp.procurement.model.vo.BidWinInfoVO">
         SELECT
             xmxx.XMBH,
             xmxx.XMMC,

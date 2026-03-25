@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.acceptance.vo.AcceptanceAdvanceApplyMlVO;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
@@ -20,19 +21,19 @@ import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.vo.CheckBillVO;
 import com.gg.grp.construction.dto.ConstructionContentDTO;
+import com.gg.grp.construction.dto.ConstructionHtmxDTO;
 import com.gg.grp.construction.dto.ConstructionMlDTO;
 import com.gg.grp.construction.dto.ConstructionPlanDTO;
-import com.gg.grp.construction.mapStruct.ConstructionContentDVMapStruct;
-import com.gg.grp.construction.mapStruct.ConstructionMlDVMapStruct;
-import com.gg.grp.construction.mapStruct.ConstructionMlEDMapStruct;
-import com.gg.grp.construction.mapStruct.ConstructionPlanDVMapStruct;
+import com.gg.grp.construction.mapStruct.*;
 import com.gg.grp.construction.model.ConstructionMlEntity;
 import com.gg.grp.construction.param.ConstructionBillParam;
 import com.gg.grp.construction.service.ConstructionContentEntityService;
+import com.gg.grp.construction.service.ConstructionHtmxEntityService;
 import com.gg.grp.construction.service.ConstructionMlEntityService;
 import com.gg.grp.construction.mapper.ConstructionMlEntityMapper;
 import com.gg.grp.construction.service.ConstructionPlanEntityService;
 import com.gg.grp.construction.vo.ConstructionContentVO;
+import com.gg.grp.construction.vo.ConstructionHtmxVO;
 import com.gg.grp.construction.vo.ConstructionMlVO;
 import com.gg.grp.construction.vo.ConstructionPlanVO;
 import com.gg.grp.contract.dto.ContractProjectGlmxDTO;
@@ -49,6 +50,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.annotation.Id;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -85,6 +87,10 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
     private ApplicationEventPublisher applicationEventPublisher;
     @Autowired
     private ContractProjectGlmxEntityService contractProjectGlmxEntityService;
+    @Autowired
+    private ConstructionHtmxEntityService constructionHtmxEntityService;
+    @Autowired
+    private ConstructionHtmxDVMapStruct constructionHtmxDVMapStruct;
 
     @Override
     public PageInfo<ConstructionMlVO> queryDjsList(SubscribeQryParam dto) {
@@ -98,6 +104,25 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
             }
         });
         return new PageInfo<>(page);
+    }
+
+    @Override
+    public PageInfo<AcceptanceAdvanceApplyMlVO> queryDjsHtList(SubscribeQryParam dto) {
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List<AcceptanceAdvanceApplyMlVO> page = baseMapper.queryDjsHtList(dto, LoginInfo.getCurrCorpCode());
+        page.forEach(item -> {
+            if ("1".equals(item.getJszt())){
+                item.setJszt("已建设");
+            }else if ("0".equals(item.getJszt())){
+                item.setJszt("未建设");
+            }
+        });
+        return new PageInfo<>(page);
+    }
+
+    @Override
+    public List<String> findCgfabhByXmbh(String xmbh) {
+        return baseMapper.findCgfabhByXmbh(xmbh, LoginInfo.getCurrCorpCode());
     }
 
     @Override
@@ -316,10 +341,14 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
         List<ConstructionPlanDTO> planDTOS1 = constructionPlanEntityService.findByDjbh(moduleNO);
         List<ConstructionPlanVO> returnPlanVOList = constructionPlanDVMapStruct.toVO(planDTOS1);
 
+        List<ConstructionHtmxDTO> htmxDTOS = constructionHtmxEntityService.findByDjbh(moduleNO);
+        List<ConstructionHtmxVO> returnHtmxVOList = constructionHtmxDVMapStruct.toVO(htmxDTOS);
+
         ConstructionBillParam param = new ConstructionBillParam();
         param.setConstructionMlVO(rfeturnConstructionMlVO);
         param.setConstructionContentVOList(returnContentVOList);
         param.setConstructionPlanVOList(returnPlanVOList);
+        param.setConstructionHtmxVOList(returnHtmxVOList);
         return param;
     }
 

@@ -1,5 +1,6 @@
 package com.gg.grp.construction.service;
 
+import com.gg.grp.acceptance.vo.AcceptanceAdvanceApplyMlVO;
 import com.gg.grp.construction.dto.ConstructionMlDTO;
 import com.gg.grp.construction.model.ConstructionMlEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -9,6 +10,8 @@ import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageInfo;
+
+import java.util.List;
 
 /**
 * @author 123
@@ -32,4 +35,8 @@ public interface ConstructionMlEntityService extends IService<ConstructionMlEnti
     ConstructionMlDTO findByXmbh(String xmbh);
 
     ConstructionMlVO findBaseInfoByXmbh(String xmbh);
+
+    PageInfo<AcceptanceAdvanceApplyMlVO> queryDjsHtList(SubscribeQryParam dto);
+
+    List<String> findCgfabhByXmbh(String xmbh);
 }

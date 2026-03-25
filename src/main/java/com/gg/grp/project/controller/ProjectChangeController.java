@@ -145,6 +145,7 @@ public class ProjectChangeController {
         BeanUtils.copyProperties(pmsXmxxVO,projectChangeVO);
         projectChangeVO.setShzt(projectChangeDTO.getShzt());
         projectChangeVO.setState(String.valueOf(projectChangeDTO.getShzt()));
+        projectChangeVO.setDjbh(projectChangeDTO.getDjbh());
 
         List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(projectChangeDTO.getXmbh());
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);

@@ -188,6 +188,21 @@ public class ContractProjectGlmxEntityServiceImpl extends ServiceImpl<ContractPr
             throw new GlobalException("系统异常，请联系管理员！");
         }
     }
+
+    @Override
+    public Boolean updateJsztByHtbh(String htbh, Boolean jszt) {
+        try {
+            LambdaUpdateWrapper<ContractProjectGlmxEntity> wrapper = new LambdaUpdateWrapper<>();
+            wrapper.eq(ContractProjectGlmxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                    .eq(ContractProjectGlmxEntity::getHtbh,htbh)
+                    .eq(ContractProjectGlmxEntity::getDel, false)
+                    .set(ContractProjectGlmxEntity::getJszt, jszt);
+            return update(wrapper);
+        } catch (Exception e) {
+            throw new GlobalException("系统异常，请联系管理员！");
+        }
+    }
+
 }
 
 

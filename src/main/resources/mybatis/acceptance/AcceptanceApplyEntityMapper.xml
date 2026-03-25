@@ -81,7 +81,7 @@
         LEFT JOIN ACCEPTANCE_ADVANCE_APPLY_ML aam ON aam.XMBH  = contract.XMBH AND aam.HTBH  = cpg.HTBH
         <!--        LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.HTBH = apm.HTBH-->
         WHERE
-        contruction.SHZT = 2 AND  contract.GSDM = #{gsdm}
+        contruction.SHZT = 4 AND  contract.GSDM = #{gsdm}
         <if test="param.condition != null and param.condition != ''">
             AND (contruction.XMBH like '%' || #{param.condition} || '%' or contruction.XMMC LIKE '%' || #{param.condition} || '%')
         </if>

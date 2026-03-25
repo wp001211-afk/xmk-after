@@ -179,6 +179,11 @@ public class ContractProjectGlmxVO {
     private String zbjeDx;
 
     /**
+     * 建设状态
+     */
+    private Boolean jszt;
+
+    /**
      * 附件列表
      */
     private List<AttachmentVO> fileList;

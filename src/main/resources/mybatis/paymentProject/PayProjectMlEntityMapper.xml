@@ -93,12 +93,20 @@
         apmx.HTJE - cpg.HTYFK - COALESCE(ppm_total.YFKZJE, 0) as XFKZJE,
         -- 合同付款比例（已付款总额/合同总金额）
         ROUND((cpg.HTYFK + COALESCE(ppm_total.YFKZJE, 0)) * 100.0 / NULLIF(apmx.HTJE, 0), 2) || '%' AS HTFKBFB,
-        ppm_total.YFKZJE
+        ppm_total.YFKZJE,
+        ppm.DJBH,
+        ppm.ID ,
+        ppm.BCZFJE ,
+        ppm.BCZFJE_JEDX ,
+        ppm.SHZT ,
+        ppm.SHZT AS state,
+        ppm.REMARK
         FROM
         YSSL_ML apm
         LEFT JOIN  YSSL_XMXX apmx ON apm.DJBH = apmx.DJBH
         LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON apmx.HTBH = cpg.HTBH
         LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON spi.CGFABH = apmx.CGFABH
+        LEFT JOIN PAY_PROJECT_ML ppm ON ppm.CGFABH = apmx.CGFABH
         -- 添加子查询统计每个合同的已付款总额
         LEFT JOIN (
         SELECT HTBH, SUM(BCZFJE) AS YFKZJE

@@ -199,6 +199,11 @@ public class ContractProjectGlmxDTO {
     private String FKZT;
 
     /**
+     * 建设状态
+     */
+    private Boolean jszt;
+
+    /**
      * 附件列表
      */
     private List<AttachmentVO> fileList;

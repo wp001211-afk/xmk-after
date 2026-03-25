@@ -273,7 +273,7 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
             dxdProjectVO.setSybmmc(xmxxDTO.getSybmmc());
             dxdProjectVO.setXmfzrmc(xmxxDTO.getXmfzrmc());
             dxdProjectVO.setZjjhys(xmxxDTO.getZjjhys());
-            dxdProjectVO.setState(String.valueOf(xmxxDTO.getShzt()));
+            dxdProjectVO.setState(String.valueOf(item.getShzt()));
             if (item.getXdzt() == 0) {
                 dxdProjectVO.setXdzt("未修订");
             }
@@ -377,6 +377,7 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
 
         projectChangeVO.setState(String.valueOf(dto.getShzt()));
         projectChangeVO.setShzt(cahngedto.getShzt());
+        projectChangeVO.setDjbh(cahngedto.getDjbh());
 
         List<PmsFundsSourceDTO> pmsFundsSourceDTOS = pmsFundsSourceEntityService.findByBid(cahngedto.getXmbh());
         List<PmsFundsSourceVO> fundsSourceVOS = pmsFundsSourceDVMapStruct.toVO(pmsFundsSourceDTOS);

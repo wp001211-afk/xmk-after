@@ -27,6 +27,8 @@ public interface CirculationEntityService extends IService<CirculationEntity>{
 
     void saveCirculation(CirculationParams params);
 
+    void addCirculation(CirculationParams params);
+
     Integer queryUnreadCirculatedMsg( );
 
     PageInfo<CirculationMsgVO> queryCirculatedMsg(CirculationParams params);

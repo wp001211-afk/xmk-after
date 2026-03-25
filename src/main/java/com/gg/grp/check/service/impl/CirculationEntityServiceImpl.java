@@ -53,44 +53,80 @@ public class CirculationEntityServiceImpl extends ServiceImpl<CirculationEntityM
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void saveCirculation(CirculationParams params) {
+        validateAndProcess(params, false);
+    }
+    
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void addCirculation(CirculationParams params) {
+        validateAndProcess(params, true);
+    }
+    
+    /**
+     * 验证并处理传阅逻辑
+     * @param params 传阅参数
+     * @param isAddMode 是否为添加模式（true: addCirculation 使用简化版留言，false: saveCirculation 使用详细版留言）
+     */
+    private void validateAndProcess(CirculationParams params, boolean isAddMode) {
         if (params.getCyjsrList().isEmpty()) {
             throw new RuntimeException("传阅人不能为空");
         }
+        
         String employeeCode = LoginInfo.getCurrEmployeeCode();
         String employeeName = LoginInfo.getCurrEmployeeName();
+        
+        // 构建传阅主表数据
         CirculationEntity model = new CirculationEntity();
         model.setGsdm(LoginInfo.getCurrCorpCode());
         model.setKjnd(LoginInfo.getCurrAccountantYear());
         model.setDjbh(params.getDjbh());
         model.setDjlx(params.getDjlx());
-        model.setFqrid(LoginInfo.getCurrEmployeeCode());
+        model.setFqrid(employeeCode);
         model.setFqsj(LocalDateTime.now());
+        
+        // 获取单据类型说明
         BillnoType byCode = BillnoType.findByCode(Integer.valueOf(params.getDjlx()));
         String comment = byCode.getComment();
-
-//        model.setFqfy("【知会】— ["+employeeCode+"]"+employeeName+"提交的"+ comment +"："+params.getDjbh()+"已进入审批流程，请查阅知悉。");
-        String fy ;
-        if (StringUtils.isEmpty(params.getNodeName())){
-            fy = "【知会】—— ["+employeeCode+"]"+employeeName+"提醒您："+"["+params.getTbrdm()+"]"+params.getTbrmc()+"提交的《"+ comment +"："+params.getDjbh()+"》已终审。请及时查阅";
-        }else {
-            fy = "【知会】—— ["+employeeCode+"]"+employeeName+"提醒您："+"["+params.getTbrdm()+"]"+params.getTbrmc()+"提交的《"+ comment +"："+params.getDjbh()+"》已进入 “"+params.getNodeName()+"” 审核环节。请及时查阅";
+        
+        // 根据模式设置不同的留言内容
+        String fy;
+        if (isAddMode) {
+            // addCirculation 使用简化版留言
+            fy = "【知会】—— [" + employeeCode + "]" + employeeName + "提醒您：《" + comment + ":" + params.getDjbh() + "》" + params.getFqfy() + "。请及时查阅！";
+        } else {
+            // saveCirculation 使用详细版留言
+            if (StringUtils.isEmpty(params.getNodeName())) {
+                fy = "【知会】—— [" + employeeCode + "]" + employeeName + "提醒您：" + "[" + params.getTbrdm() + "]" + params.getTbrmc() + "提交的《" + comment + ":" + params.getDjbh() + "》已终审。请及时查阅";
+            } else {
+                fy = "【知会】—— [" + employeeCode + "]" + employeeName + "提醒您：" + "[" + params.getTbrdm() + "]" + params.getTbrmc() + "提交的《" + comment + ":" + params.getDjbh() + "》已进入 \"" + params.getNodeName() + "\" 审核环节。请及时查阅";
+            }
         }
         model.setFqfy(fy);
         baseMapper.insert(model);
-        List<String> cyjsrList = params.getCyjsrList();
-        for (int i = 0; i < cyjsrList.size(); i++) {
+        
+        // 批量插入传阅接收人
+        insertRecipients(String.valueOf(model.getId()), params.getCyjsrList());
+    }
+    
+    /**
+     * 批量插入传阅接收人
+     * @param circulationId 传阅 ID
+     * @param cyjsrList 传阅人列表
+     */
+    private void insertRecipients(String circulationId, List<String> cyjsrList) {
+        LocalDateTime now = LocalDateTime.now();
+        for (String cyjsrid : cyjsrList) {
             CirculationRecipientsEntity recipientsModel = new CirculationRecipientsEntity();
             recipientsModel.setGsdm(LoginInfo.getCurrCorpCode());
             recipientsModel.setKjnd(LoginInfo.getCurrAccountantYear());
-            recipientsModel.setCirculationId(model.getId());
-            recipientsModel.setCyjsrid(cyjsrList.get(i));
-            recipientsModel.setCreateTime(LocalDateTime.now());
+            recipientsModel.setCirculationId(Long.valueOf(circulationId));
+            recipientsModel.setCyjsrid(cyjsrid);
+            recipientsModel.setCreateTime(now);
             recipientsModel.setIsFollow("0");
             recipientsModel.setIsRead("0");
             circulationRecipientsModelMapper.insert(recipientsModel);
         }
     }
-
     @Override
     public Integer queryUnreadCirculatedMsg() {
         return circulationRecipientsModelMapper.queryUnreadCirculatedMsg(LoginInfo.getCurrEmployeeCode());

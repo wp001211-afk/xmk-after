@@ -79,7 +79,10 @@
                 LEFT JOIN CONTRACT_RECORD_ML crm ON cpg.HTBH= crm.HTBH
         --  LEFT JOIN CONFIRMATION_NOTICE cn ON spi.CGFABH = cn.CGFABH
         WHERE
-            cpm.SHZT = '4' AND spi.IS_NEED_XDQRS = '1' AND cpm.DEL = '0'
+            cpm.SHZT = '4'
+        AND spi.IS_NEED_XDQRS = '1'
+        AND spi.CGLXMC = '学院集中采购'
+        AND cpm.DEL = '0'
         AND cpm.GSDM = #{gsdm}
          <if test=" param.kjnd != null and param.kjnd != ''">
             AND cpm.KJND = #{param.kjnd}
@@ -112,7 +115,7 @@
                 LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON cpm.DJBH = cpg.DJBH
                 LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON cpm.CGFABH = spi.CGFABH
         WHERE
-            cpm.SHZT = '2' AND spi.IS_NEED_XDQRS = '1' AND cpm.DEL = '0' AND cpg.HTBH = #{htbh}
+            cpm.SHZT = '4' AND spi.IS_NEED_XDQRS = '1' AND cpm.DEL = '0' AND cpg.HTBH = #{htbh}
     </select>
 
 

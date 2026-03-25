@@ -134,6 +134,8 @@ public class AcceptanceAdvanceApplyMlVO {
     @JSONField(name = "state",serializeUsing = BillCheckStatusObjectSerializer.class, deserializeUsing = BillCheckStatusJsonDeserializer.class)
     private String state;
 
+    private String jszt;
+
 //    /**
 //    * 申请状态
 //     */

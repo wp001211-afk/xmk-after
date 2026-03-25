@@ -358,6 +358,7 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
         returnSgglMlVO.setIsYbghsd(lzglXmxxDTO.isYbghsd());
         returnSgglMlVO.setShzt(sgglMlDTO.getShzt());
         returnSgglMlVO.setState(String.valueOf(sgglMlDTO.getShzt()));
+        returnSgglMlVO.setDjbh(sgglMlDTO.getDjbh());
 
 
         List<SgProcurementInformationDTO> sgProcurementInformationDTOS = sgProcurementInformationEntityService.findByDjbh(sgglMlDTO.getDjbh());

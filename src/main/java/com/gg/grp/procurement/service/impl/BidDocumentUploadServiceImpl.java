@@ -29,6 +29,9 @@ import com.gg.grp.procurement.model.pojo.BidDocumentUpload;
 import com.gg.grp.procurement.model.vo.BidDocumentUploadVO;
 import com.gg.grp.procurement.model.vo.BidWinInfoVO;
 import com.gg.grp.procurement.service.IBidDocumentUploadService;
+import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.project.model.PmsXmxxEntity;
+import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.gg.grp.subscribe.dto.SgProcurementInformationDTO;
 import com.gg.grp.subscribe.mapper.SgProcurementInformationEntityMapper;
@@ -72,6 +75,8 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
     private CommonAuditMapper commonAuditMapper;
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
+    @Autowired
+    private PmsXmxxEntityService pmsXmxxEntityService;
 
     @Override
     public IPage<BidDocumentUploadVO> selectBidDocumentUploadPage(BidDocumentUploadDTO dto) {
@@ -138,12 +143,18 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
                 .eq(BidDocumentUpload::getDjbh, djbh));
         BidDocumentUploadVO bidDocumentUploadVO = convertToVO(entity);
         SgProcurementInformationDTO dto = sgProcurementInformationEntityService.findByCgfadm(bidDocumentUploadVO.getCgfabh());
+        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(entity.getXmbh());
         bidDocumentUploadVO.setCglxdm(dto.getCglxdm());
         bidDocumentUploadVO.setCglxmc(dto.getCglxmc());
         bidDocumentUploadVO.setCgfabh(dto.getCgfabh());
         bidDocumentUploadVO.setCgfamc(dto.getCgfamc());
         bidDocumentUploadVO.setCgMoney(dto.getCgMoney());
         bidDocumentUploadVO.setCgfaje(dto.getCgMoney());
+        bidDocumentUploadVO.setXmfzrdm(xmxxDTO.getXmfzrdm());
+        bidDocumentUploadVO.setXmfzrmc(xmxxDTO.getXmfzrmc());
+        bidDocumentUploadVO.setFzrlxfs(xmxxDTO.getXmfzrPhone());
+        bidDocumentUploadVO.setSbnd(xmxxDTO.getSbnd());
+        bidDocumentUploadVO.setZjjhys(xmxxDTO.getZjjhys());
         return bidDocumentUploadVO;
     }
 
@@ -356,12 +367,18 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
                 .eq(BidDocumentUpload::getDjbh, moduleNO));
         BidDocumentUploadVO bidDocumentUploadVO = convertToVO(entity);
         SgProcurementInformationDTO dto = sgProcurementInformationEntityService.findByCgfadm(bidDocumentUploadVO.getCgfabh());
+        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(entity.getXmbh());
         bidDocumentUploadVO.setCglxdm(dto.getCglxdm());
         bidDocumentUploadVO.setCglxmc(dto.getCglxmc());
         bidDocumentUploadVO.setCgfabh(dto.getCgfabh());
         bidDocumentUploadVO.setCgfamc(dto.getCgfamc());
         bidDocumentUploadVO.setCgMoney(dto.getCgMoney());
         bidDocumentUploadVO.setCgfaje(dto.getCgMoney());
+        bidDocumentUploadVO.setXmfzrdm(xmxxDTO.getXmfzrdm());
+        bidDocumentUploadVO.setXmfzrmc(xmxxDTO.getXmfzrmc());
+        bidDocumentUploadVO.setFzrlxfs(xmxxDTO.getXmfzrPhone());
+        bidDocumentUploadVO.setSbnd(xmxxDTO.getSbnd());
+        bidDocumentUploadVO.setZjjhys(xmxxDTO.getZjjhys());
         return bidDocumentUploadVO;
     }
 

@@ -27,4 +27,6 @@ public interface ContractProjectGlmxEntityService extends IService<ContractProje
     ContractProjectGlmxDTO findByHtbh(String htbh);
 
     Boolean updateByHtbh(String htbh, ContractProjectGlmxDTO contractProjectGlmxDTO);
+
+    Boolean updateJsztByHtbh(String htbh,Boolean jszt);
 }

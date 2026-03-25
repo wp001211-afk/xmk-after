@@ -204,7 +204,8 @@ public class FlowTemplateController {
 //            count++;
         }
         LambdaQueryWrapper<PubObjFlowTempEntity> pubObjFlowTempWrapper = new LambdaQueryWrapper<>();
-        pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getDjlxid, templateBillVo.getBillTypeId());
+        pubObjFlowTempWrapper.eq(PubObjFlowTempEntity::getDjlxid, templateBillVo.getBillTypeId())
+                .eq(PubObjFlowTempEntity::getXh, templateBillVo.getBusinessType());
         pubObjFlowTempService.remove(pubObjFlowTempWrapper);
         pubObjFlowTempService.saveBatch(pubObjFlowTempList);
         return Result.success("保存成功!", getNodes(templateBillVo.getBillTypeId(),templateBillVo.getBusinessType()));

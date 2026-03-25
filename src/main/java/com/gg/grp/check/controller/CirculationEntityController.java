@@ -41,6 +41,17 @@ public class CirculationEntityController {
     }
 
     /**
+     * 保存传阅记录-2
+     * @param params
+     * @return
+     */
+    @RequestMapping(value = "addCirculation", method = RequestMethod.POST)
+    public Result<T> addCirculation(@RequestBody CirculationParams params){
+        circulationEntityService.addCirculation(params);
+        return Result.success("保存成功");
+    }
+
+    /**
      * 查询未读传阅消息总条数
      */
 

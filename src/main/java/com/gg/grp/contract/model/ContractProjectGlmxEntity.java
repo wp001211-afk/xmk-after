@@ -224,4 +224,10 @@ public class ContractProjectGlmxEntity {
      */
     @TableField(value = "FKZT")
     private String FKZT;
+
+    /**
+     * 建设状态
+     */
+    @TableField(value = "JSZT")
+    private Boolean jszt;
 }

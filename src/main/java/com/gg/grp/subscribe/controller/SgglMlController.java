@@ -193,8 +193,8 @@ public class SgglMlController {
         LzglXmxxDTO lzglXmxxDTO = lzglXmxxEntityService.findByXmbh(resultVO.getXmbh());
         resultVO.setIsdwhsd(lzglXmxxDTO.isIsdwhsd());
         resultVO.setIsYbghsd(lzglXmxxDTO.isYbghsd());
-
         if (sgglMlDTO != null) {
+            resultVO.setDjbh(sgglMlDTO.getDjbh());
             resultVO.setShzt(sgglMlDTO.getShzt());
             resultVO.setState(String.valueOf(sgglMlDTO.getShzt()));
         } else {

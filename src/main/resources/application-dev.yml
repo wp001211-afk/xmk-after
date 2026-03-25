@@ -33,7 +33,12 @@ sso:
   access-token-uri: https://cer.zjjs.edu.cn/cas/oauth2.0/accessToken
   user-info-uri: https://cer.zjjs.edu.cn/cas/oauth2.0/profile
 
-
+#查询财务系统指标数据接口秘钥
+open-api:
+  #API请求地址(财务系统请求地址公共路径)
+  base-url: http://10.71.109.99:8065/grp
+  # 对接正方办事大厅 跳转单据链接基础地址
+  skip-base-Url: http://10.71.109.188:8095/grp/#/aspt/purchase/verify
 
   arthas:
     enabled: true

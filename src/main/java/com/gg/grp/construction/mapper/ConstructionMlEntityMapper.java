@@ -1,6 +1,7 @@
 package com.gg.grp.construction.mapper;
 
 import com.alibaba.fastjson.JSONObject;
+import com.gg.grp.acceptance.vo.AcceptanceAdvanceApplyMlVO;
 import com.gg.grp.argument.vo.CheckLZDBillVO;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.construction.model.ConstructionMlEntity;
@@ -91,6 +92,9 @@ public interface ConstructionMlEntityMapper extends BaseMapper<ConstructionMlEnt
                                                         @Param("p") QueryCheckParam param, @Param("rn") Long rn,
                                                         @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
+    List<AcceptanceAdvanceApplyMlVO> queryDjsHtList(@Param("param") SubscribeQryParam dto, @Param("gsdm") String currCorpCode);
+
+    List<String> findCgfabhByXmbh(@Param("xmbh") String xmbh, @Param("gsdm") String gsdm);
 }
 
 

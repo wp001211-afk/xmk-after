@@ -16,6 +16,7 @@ import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,7 +39,25 @@ public class AuditController {
     private AuditService auditService;
     @Autowired
     private CheckBillFactory checkBillFactory;
+    //跳转的基础地址
+    @Value("${open-api.skip-base-Url}")
+    private static String BASE_URL;
 
+    //待审核跳转地址
+    @Value("${open-api.DSH_URL}")
+    private  static String DSH_URL ;
+
+    //已审核跳转地址
+    @Value("${open-api.YSH_URL}")
+    private  static String YSH_URL ;
+
+    //我的申请跳转地址
+    @Value("${open-api.MA_URL}")
+    private  static String MA_URL ;
+
+    //我的代办（待提交）跳转地址
+    @Value("${open-api.DB_URL}")
+    private  static String DB_URL ;
     /**
      * 提交
      * @param djbs 单据标识
@@ -237,6 +256,10 @@ public class AuditController {
         }
         // 添加排序逻辑
         result.sort((a, b) -> b.getFqsj().compareTo(a.getFqsj()));
+        // 为每个对象设置 URL
+        for (CheckBillVO item : result) {
+            item.setUrl(BASE_URL + DSH_URL + item.getBillNo());
+        }
         PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
         pageInfo.setTotal(total);
         return Result.success(pageInfo);
@@ -280,6 +303,10 @@ public class AuditController {
         }
         // 添加排序逻辑
         result.sort((a, b) -> b.getFqsj().compareTo(a.getFqsj()));
+        // 为每个对象设置 URL
+        for (CheckBillVO item : result) {
+            item.setUrl(BASE_URL + YSH_URL + item.getBillNo());
+        }
         PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
         pageInfo.setTotal(total);
         return Result.success(pageInfo);
@@ -322,6 +349,10 @@ public class AuditController {
         }
         // 添加排序逻辑
         result.sort((a, b) -> b.getSbsj().compareTo(a.getSbsj()));
+        // 为每个对象设置 URL
+        for (CheckBillVO item : result) {
+            item.setUrl(BASE_URL + MA_URL + item.getBillNo());
+        }
         PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
         pageInfo.setTotal(total);
         return Result.success(pageInfo);
@@ -364,6 +395,10 @@ public class AuditController {
         }
         // 添加排序逻辑
         result.sort((a, b) -> b.getSbsj().compareTo(a.getSbsj()));
+        // 为每个对象设置 URL
+        for (CheckBillVO item : result) {
+            item.setUrl(BASE_URL + DB_URL + item.getBillNo());
+        }
         PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
         pageInfo.setTotal(total);
         return Result.success(pageInfo);

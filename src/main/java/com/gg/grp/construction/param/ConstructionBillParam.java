@@ -1,7 +1,9 @@
 package com.gg.grp.construction.param;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.gg.grp.construction.model.ConstructionHtmxEntity;
 import com.gg.grp.construction.vo.ConstructionContentVO;
+import com.gg.grp.construction.vo.ConstructionHtmxVO;
 import com.gg.grp.construction.vo.ConstructionMlVO;
 import com.gg.grp.construction.vo.ConstructionPlanVO;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -39,5 +41,11 @@ public class ConstructionBillParam {
     @JSONField(name = "planList")
     @Schema(description = "项目建设主体计划")
     private List<ConstructionPlanVO> constructionPlanVOList;
+
+    /**
+     *建设合同明细
+     */
+    @JSONField(name = "htmxList")
+    private List<ConstructionHtmxVO> constructionHtmxVOList;
 
 }

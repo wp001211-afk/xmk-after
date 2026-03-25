@@ -49,6 +49,26 @@ public class OpenAuditController {
     @Value("${project.gsdm:}")
     private String gsdm;
 
+    //跳转的基础地址
+    @Value("${open-api.skip-base-Url}")
+    private static String BASE_URL;
+
+    //待审核跳转地址
+    @Value("${open-api.DSH_URL}")
+    private  static String DSH_URL ;
+
+    //已审核跳转地址
+    @Value("${open-api.YSH_URL}")
+    private  static String YSH_URL ;
+
+    //我的申请跳转地址
+    @Value("${open-api.MA_URL}")
+    private  static String MA_URL ;
+
+    //我的代办（待提交）跳转地址
+    @Value("${open-api.DB_URL}")
+    private  static String DB_URL ;
+
     public static void main(String[] args) {
         System.out.println(UUID.randomUUID().toString());
         System.out.println(LocalDate.now().toString().substring(0, 4));
@@ -95,15 +115,19 @@ public class OpenAuditController {
                 }
 
                 result.addAll(customs);
-
+    
             }
             // 添加排序逻辑
             result.sort((a, b) -> b.getFqsj().compareTo(a.getFqsj()));
+            // 为每个对象设置 URL
+            for (CheckBillVO item : result) {
+                item.setUrl(BASE_URL + DSH_URL + item.getBillNo());
+            }
             PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
             pageInfo.setTotal(total);
             return Result.success(pageInfo);
         }finally {
-            //清空ThreadLocal
+            //清空 ThreadLocal
             LoginInfo.loginOut();
         }
     }
@@ -120,7 +144,7 @@ public class OpenAuditController {
         try {
             param.setCorpCode(gsdm);
             param.setAccountantYear(LocalDate.now().toString().substring(0, 4));
-            //设置登录信息到ThreadLocal
+            //设置登录信息到 ThreadLocal
             setLoginInfo(param);
             long total;
 
@@ -151,6 +175,10 @@ public class OpenAuditController {
             }
             // 添加排序逻辑
             result.sort((a, b) -> b.getFqsj().compareTo(a.getFqsj()));
+            // 为每个对象设置 URL
+            for (CheckBillVO item : result) {
+                item.setUrl(BASE_URL + YSH_URL + item.getBillNo());
+            }
             PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
             pageInfo.setTotal(total);
             return Result.success(pageInfo);
@@ -205,6 +233,10 @@ public class OpenAuditController {
             }
             // 添加排序逻辑
             result.sort((a, b) -> b.getSbsj().compareTo(a.getSbsj()));
+            // 为每个对象设置 URL
+            for (CheckBillVO item : result) {
+                item.setUrl(BASE_URL + MA_URL + item.getBillNo());
+            }
             PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
             pageInfo.setTotal(total);
             return Result.success(pageInfo);
@@ -260,6 +292,10 @@ public class OpenAuditController {
             }
             // 添加排序逻辑
             result.sort((a, b) -> b.getSbsj().compareTo(a.getSbsj()));
+            // 为每个对象设置 URL
+            for (CheckBillVO item : result) {
+                item.setUrl(BASE_URL + DB_URL + item.getBillNo());
+            }
             PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
             pageInfo.setTotal(total);
             return Result.success(pageInfo);
@@ -313,20 +349,25 @@ public class OpenAuditController {
                 }
 
                 result.addAll(customs);
-
+    
             }
             // 添加排序逻辑
             result.sort((a, b) -> b.getSbsj().compareTo(a.getSbsj()));
+            // 为每个对象设置 URL
+            String baseUrl = "http://localhost:8090/login#/aspt/purchase/verify/remind?billNO=";
+            for (CheckBillVO item : result) {
+                item.setUrl(baseUrl + item.getBillNo());
+            }
             PageInfo<CheckBillVO> pageInfo = new PageInfo<>(result);
             pageInfo.setTotal(total);
             return Result.success(pageInfo);
         }finally {
             LoginInfo.loginOut();
         }
-
+    
     }
     /**
-     * 设置登录信息到ThreadLocal
+     * 设置登录信息到 ThreadLocal
      * 业务时间：与登录一致，自动取当前日期（yyyy-MM-dd）
      */
     private void setLoginInfo(OpenApiAuditParam param) {
