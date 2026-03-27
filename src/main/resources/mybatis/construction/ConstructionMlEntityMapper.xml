@@ -83,6 +83,7 @@
             xmxx.shzt = 4
           AND sg.SHZT = 4
           AND xmxx.GSDM = #{gsdm}
+          AND (cpm.SHZT IS NULL OR cpm.SHZT != 4)
         <if test="param.condition != null and param.condition != '' ">
             AND (xmxx.XMBH like '%' || #{param.condition} || '%' or  xmxx.XMMC like '%' || #{param.condition} || '%')
         </if>

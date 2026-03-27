@@ -214,6 +214,7 @@
                     LEFT JOIN YSSL_ML  ym ON apmx.DJBH  = ym.djbh  and apmx.HTBH =aam.HTBH
         WHERE
             aam.SHZT = 4 AND aam.GSDM = #{gsdm}
+            AND (ym.SHZT IS NULL OR ym.SHZT != 4)
         <if test="param.condition != null and param.condition != ''">
             AND( contruction.XMBH like '%' || #{param.condition} || '%' or contruction.XMMC like '%' || #{param.condition} || '%')
         </if>

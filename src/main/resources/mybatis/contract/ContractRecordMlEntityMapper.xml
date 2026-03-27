@@ -84,6 +84,7 @@
         AND spi.CGLXMC = '学院集中采购'
         AND cpm.DEL = '0'
         AND cpm.GSDM = #{gsdm}
+        AND (crm.SHZT IS NULL OR crm.SHZT != 4)
          <if test=" param.kjnd != null and param.kjnd != ''">
             AND cpm.KJND = #{param.kjnd}
         </if>

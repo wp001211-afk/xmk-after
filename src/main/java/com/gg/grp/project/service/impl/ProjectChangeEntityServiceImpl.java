@@ -245,6 +245,7 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         LambdaQueryWrapper<ProjectChangeEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ProjectChangeEntity::getDel, false);
+        wrapper.ne(ProjectChangeEntity::getShzt, 4);
 //                .eq(ProjectChangeEntity::getXdzt, 0);
         if (StringUtils.isNotBlank(params.getCondition())){
             wrapper.like(ProjectChangeEntity::getXmbh, params.getCondition())

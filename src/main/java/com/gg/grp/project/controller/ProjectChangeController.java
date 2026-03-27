@@ -188,6 +188,13 @@ public class ProjectChangeController {
 //        projectFileChangeEntityService.delBydjbh(projectChangeDTO.getDjbh());
 //        List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), param.getProjectChangeVO().getXmbh(), null,null);
 //        projectFileChangeEntityService.insertList(attachmentVOS, projectChangeDTO.getDjbh());
+
+        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
+        BillCommonEvent billCommonEvent = new BillCommonEvent(this, DocumentStatus.PCB,
+                BillEventType.PCBSAVE, Long.valueOf(projectChangeDTO.getId())
+                , projectChangeDTO.getDjbh(), projectChangeDTO.getXmbh(), null,DocumentStatus.XDJD.getModeCode());
+        applicationEventPublisher.publishEvent(billCommonEvent);
+
         return findByDjbh(param.getProjectChangeVO().getDjbh());
     }
     /**

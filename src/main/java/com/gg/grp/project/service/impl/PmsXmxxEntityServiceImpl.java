@@ -344,11 +344,13 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus());
+                .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
+                .eq(PmsXmxxEntity::getDel, 0)
+                .eq(PmsXmxxEntity::getLczt, 2);
         //TODO 这里目前是不论两种论证状态如何都查出来 如果需要筛选至少有一种未论证的 就放开注释
-//        wrapper.and(w -> w.eq(PmsXmxxEntity::getSfjslz, false)
-//                    .or()
-//                    .eq(PmsXmxxEntity::getSfkxxlz, false));
+        wrapper.and(w -> w.eq(PmsXmxxEntity::getSfjslz, false)
+                    .or()
+                    .eq(PmsXmxxEntity::getSfkxxlz, false));
         if (StringUtils.isNotBlank(dto.getKjnd())){
             wrapper.eq(PmsXmxxEntity::getSbnd, dto.getKjnd());
         }

@@ -232,6 +232,7 @@
                 LEFT JOIN BID_WIN_INFO bwi ON bwi.CGFABH = bdu.CGFABH
         WHERE
             bdu.SHZT = 4 AND sgml.GSDM = #{gsdm}
+            AND (bwi.SHZT IS NULL OR bwi.SHZT != 4)
         <if test="param.kjnd != null and param.kjnd != ''">
             AND xmxx.KJND = #{param.kjnd}
         </if>

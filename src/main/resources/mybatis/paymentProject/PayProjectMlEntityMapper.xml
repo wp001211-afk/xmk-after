@@ -118,6 +118,7 @@
         ) ppm_total ON ppm_total.HTBH = apmx.HTBH
         WHERE
         apm.SHZT = 4
+        AND (ppm.SHZT IS NULL OR ppm.SHZT != 4)
         <if test=" param.kjnd != null and param.kjnd != '' ">
             AND apm.KJND = #{param.kjnd}
         </if>

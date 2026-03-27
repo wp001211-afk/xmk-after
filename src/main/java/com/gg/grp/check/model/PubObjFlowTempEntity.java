@@ -47,4 +47,10 @@ public class PubObjFlowTempEntity {
      */
     @TableField(value = "COUNTERSIGN_FLAG")
     private Boolean countersignFlag;
+
+    /**
+     * 同一审核人不同节点是否跳过标识 0跳过 1不跳过
+     */
+    @TableField(value = "SKIP_FLAG")
+    private Integer skipFlag;
 } 

@@ -97,7 +97,7 @@
         sgml.MONEY ,
         sgml.JEDX
         from PMS_XMXX xmxx
-        LEFT JOIN SGGL_ML sgml ON xmxx.KJND = sgml.KJND
+        LEFT JOIN SGGL_ML sgml ON xmxx.KJND = sgml.KJND AND sgml.SHZT != 4
         AND xmxx.GSDM = sgml.GSDM
         AND xmxx.XMBH = sgml.XMBH
         WHERE xmxx.LCZT >=5 AND XMXX.SHZT = 4 AND xmxx.GSDM = #{gsdm}

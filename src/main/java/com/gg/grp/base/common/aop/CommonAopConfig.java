@@ -135,42 +135,95 @@ public class CommonAopConfig {
         String mlid = args[1].toString();
         Integer deleteCount = pubObjFlowService.deleteByCon(billType.getModCode(), billType.getCode(), mlid);
 
+//        Map<Integer, List<PubObjFlowTempEntity>> nodeMap = (Map<Integer, List<PubObjFlowTempEntity>>) pjp.proceed(args);
+//
+//        if(!nodeMap.containsKey(0)){
+//            List<Integer> nodes = nodeMap.keySet().stream()
+//                    .sorted(Comparator.comparingInt(Integer::intValue).reversed()).collect(Collectors.toList());
+//            List<Integer> filterNode = new LinkedList<>();
+//            for(int i = 0; i < nodes.size(); i++){
+//                Integer node = nodes.get(i);
+//                String shrdm = nodeMap.get(node).stream()
+//                        .map(PubObjFlowTempEntity::getShrdm)
+//                        .reduce("", (all, a) -> {
+//                            all = all + "," + a;
+//                            return all;
+//                        });
+//
+//                for(int j = i + 1; j < nodes.size(); j++){
+//                    Integer beforeNode = nodes.get(j);
+//                    String beforeShrdm = nodeMap.get(beforeNode).stream()
+//                            .map(PubObjFlowTempEntity::getShrdm)
+//                            .reduce("", (all, a) -> {
+//                                all = all + "," + a;
+//                                return all;
+//                            });
+//
+//                    if(shrdm.equals(beforeShrdm)){
+//                        filterNode.add(node);
+//                    }
+//                }
+//            }
+//
+//            for(Integer node : filterNode){
+//                nodeMap.remove(node);
+//            }
+//        }else{
+//            nodeMap.remove(0);
+//        }
+
+
         Map<Integer, List<PubObjFlowTempEntity>> nodeMap = (Map<Integer, List<PubObjFlowTempEntity>>) pjp.proceed(args);
 
-        if(!nodeMap.containsKey(0)){
+        if (!nodeMap.containsKey(0)) {
+            // 1. 预计算每个节点的 shrdm 组合（仅考虑 skip=0 的实体，并排序后拼接）
+            Map<Integer, String> shrdmMap = nodeMap.entrySet().stream()
+                    .collect(Collectors.toMap(
+                            Map.Entry::getKey,
+                            e -> e.getValue().stream()
+                                    .filter(entity -> entity.getSkipFlag() == 0)          // 只取 skip=0 的审核人
+                                    .map(PubObjFlowTempEntity::getShrdm)
+                                    .sorted()                                        // 排序，避免顺序不同导致误判
+                                    .collect(Collectors.joining(","))
+                    ));
+
+            // 2. 标记受保护的节点（存在任一 skip=1 的实体）
+            Set<Integer> protectedNodes = nodeMap.entrySet().stream()
+                    .filter(e -> e.getValue().stream().anyMatch(entity -> entity.getSkipFlag() == 1))
+                    .map(Map.Entry::getKey)
+                    .collect(Collectors.toSet());
+
+            // 3. 节点降序排序
             List<Integer> nodes = nodeMap.keySet().stream()
-                    .sorted(Comparator.comparingInt(Integer::intValue).reversed()).collect(Collectors.toList());
-            List<Integer> filterNode = new LinkedList<>();
-            for(int i = 0; i < nodes.size(); i++){
-                Integer node = nodes.get(i);
-                String shrdm = nodeMap.get(node).stream()
-                        .map(PubObjFlowTempEntity::getShrdm)
-                        .reduce("", (all, a) -> {
-                            all = all + "," + a;
-                            return all;
-                        });
+                    .sorted(Comparator.reverseOrder())
+                    .collect(Collectors.toList());
 
-                for(int j = i + 1; j < nodes.size(); j++){
-                    Integer beforeNode = nodes.get(j);
-                    String beforeShrdm = nodeMap.get(beforeNode).stream()
-                            .map(PubObjFlowTempEntity::getShrdm)
-                            .reduce("", (all, a) -> {
-                                all = all + "," + a;
-                                return all;
-                            });
-
-                    if(shrdm.equals(beforeShrdm)){
-                        filterNode.add(node);
+            Set<Integer> toRemove = new HashSet<>();
+            for (int i = 0; i < nodes.size(); i++) {
+                Integer currentNode = nodes.get(i);
+                // 如果当前节点受保护，则跳过删除检查
+                if (protectedNodes.contains(currentNode)) {
+                    continue;
+                }
+                String currentShrdm = shrdmMap.get(currentNode);
+                // 与后面（编号更小）的节点比较
+                for (int j = i + 1; j < nodes.size(); j++) {
+                    Integer smallerNode = nodes.get(j);
+                    if (currentShrdm.equals(shrdmMap.get(smallerNode))) {
+                        // 当前节点（编号较大）与后面节点审核人组合相同，则删除当前节点
+                        toRemove.add(currentNode);
+                        break;  // 已标记删除，无需继续比较
                     }
                 }
             }
 
-            for(Integer node : filterNode){
-                nodeMap.remove(node);
-            }
-        }else{
+            // 4. 执行删除
+            toRemove.forEach(nodeMap::remove);
+        } else {
             nodeMap.remove(0);
         }
+
+
 
         List<Integer> nodes = nodeMap.keySet().stream()
                 .sorted(Comparator.comparingInt(Integer::intValue)).collect(Collectors.toList());

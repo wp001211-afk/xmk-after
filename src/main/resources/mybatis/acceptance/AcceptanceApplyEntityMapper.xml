@@ -82,6 +82,7 @@
         <!--        LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.HTBH = apm.HTBH-->
         WHERE
         contruction.SHZT = 4 AND  contract.GSDM = #{gsdm}
+        AND (aam.SHZT IS NULL OR aam.SHZT != 4)
         <if test="param.condition != null and param.condition != ''">
             AND (contruction.XMBH like '%' || #{param.condition} || '%' or contruction.XMMC LIKE '%' || #{param.condition} || '%')
         </if>
@@ -151,6 +152,7 @@
         ON aam.XMBH = contract.XMBH AND aam.HTBH = aaam.HTBH
         WHERE
         aaam.SHZT = 4 AND aaam.GSDM = #{gsdm}
+        AND (aam.SHZT IS NULL OR aam.SHZT != 4)
         <if test="param.condition != null and param.condition != ''">
             AND( aaam.XMBH like '%' || #{param.condition} || '%' or aaam.XMMC like '%' || #{param.condition} || '%')
         </if>

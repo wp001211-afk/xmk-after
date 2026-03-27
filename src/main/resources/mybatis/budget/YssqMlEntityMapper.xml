@@ -1066,6 +1066,7 @@
     AND xmxx.GSDM = yssq.GSDM
     AND xmxx.XMBH = yssq.XMBH
     WHERE xmxx.LCZT >=4 AND xmxx.SHZT = 4 AND xmxx.GSDM = #{gsdm}
+    AND (yssq.SHZT IS NULL OR yssq.SHZT != 4)
     <if test="param.condition !=null and param.condition != '' ">
       AND (xmxx.XMBH like '%' || #{param.condition} || '%' or xmxx.XMMC like '%' || #{param.condition} || '%')
     </if>
