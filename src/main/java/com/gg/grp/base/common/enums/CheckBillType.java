@@ -22,7 +22,7 @@ public enum CheckBillType {
     PCB(102, "PCB", "PCB", "项目修订单"),
     BGD(103, "BGD", "BGD", "项目变更申请单"),
     LZD(201, "LZD", "LZD", "项目论证单"),
-    YSLZD(202, "YSLZD", "YSLZD", "项目验收论证单"),
+    FMP(202, "FMP", "FMP", "资金匹配单"),
     BAB(203, "BAB", "BAB", "预算申请单"),
     SGB(301, "SGB", "SGB", "项目申购单"),
     XDD(401, "XDD", "XDD", "项目下达单"),
@@ -32,6 +32,7 @@ public enum CheckBillType {
     YYS(700, "YYS", "YYS", "项目预验收申请单"),
     AAB(701, "AAB", "AAB", "项目验收申请单"),
     PAB(702, "PAB", "PAB", "项目验收单"),
+    YSLZD(703, "YSLZD", "YSLZD", "项目验收论证单"),
     //TODO 这里是为了查询我的申请和待发起添加的单据类型
     CPB(501, "CPB", "CPB", "合同项目单"),
     CPD(601, "CPD", "CPD", "建设项目单"),

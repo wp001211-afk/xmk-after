@@ -32,7 +32,7 @@ public enum BillnoType {
      */
     BGD(103, "BGD", "BGD", "项目变更申请单","bgd-01"),
     LZD(201, "LZD", "LZD", "项目论证单","lzd-01"),
-    YSLZD(202, "YSLZD", "YSLZD", "项目验收论证单","lzd-01"),
+    FMP(202,"FMP","FMP","资金匹配单","fmp-01"),
     BAB(203, "BAB", "BAB", "预算申请单","bab-01"),
     SGB(301, "SGB", "SGB", "项目申购单","sgb-01"),
     /**
@@ -55,6 +55,7 @@ public enum BillnoType {
     YYS(700, "YYS", "YYS", "项目预验收申请单", "yys-01"),
     AAB(701, "AAB", "AAB", "项目验收申请单", "aab-01"),
     PAB(702, "PAB", "PAB", "项目验收单", "pab-01"),
+    YSLZD(703, "YSLZD", "YSLZD", "项目验收论证单","lzd-01"),
     PPB(801, "PPB", "PPB", "项目支付单", "ppb-01"),
 
     GBS(901, "GBS", "GBS", "预算申请单", "gbs-01"),

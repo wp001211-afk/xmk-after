@@ -44,26 +44,56 @@ public interface PmsXmxxDVMapStruct extends DtoMapper<PmsXmxxDTO, PmsXmxxVO> {
     @Override
     List<PmsXmxxVO> toVO(List<PmsXmxxDTO> dtos);
 
+//    @Named("stringToList")
+//    default List<String> stringToList(String value) {
+//        if (value == null || value.trim().isEmpty()) {
+//            return new ArrayList<>();
+//        }
+//        // 如果是JSON数组格式，去除方括号并按逗号分割
+//        String cleanedValue = value.trim();
+//        if (cleanedValue.startsWith("[") && cleanedValue.endsWith("]")) {
+//            String content = cleanedValue.substring(1, cleanedValue.length() - 1);
+//            return Arrays.stream(content.split(","))
+//                    .map(String::trim)
+//                    .collect(Collectors.toList());
+//        }
+//        // 如果不是JSON数组格式，按原逻辑处理
+//        return Collections.singletonList(value);
+//    }
+//
+//    @Named("listToString")
+//    default String listToString(List<String> list) {
+//        return StringTool.listToString( list);
+//    }
+
+    /**
+     * 将字符串转换为字符串列表
+     * 支持逗号分隔的字符串
+     */
     @Named("stringToList")
     default List<String> stringToList(String value) {
         if (value == null || value.trim().isEmpty()) {
             return new ArrayList<>();
         }
-        // 如果是JSON数组格式，去除方括号并按逗号分割
-        String cleanedValue = value.trim();
-        if (cleanedValue.startsWith("[") && cleanedValue.endsWith("]")) {
-            String content = cleanedValue.substring(1, cleanedValue.length() - 1);
-            return Arrays.stream(content.split(","))
-                    .map(String::trim)
-                    .collect(Collectors.toList());
-        }
-        // 如果不是JSON数组格式，按原逻辑处理
-        return Collections.singletonList(value);
+        // 按逗号分割字符串
+        return Arrays.stream(value.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
     }
 
+    /**
+     * 将字符串列表转换为字符串
+     * 使用逗号连接
+     */
     @Named("listToString")
-    default String listToString(List<String> list) {
-        return StringTool.listToString( list);
+    default String listToString(List<String> value) {
+        if (value == null || value.isEmpty()) {
+            return null;
+        }
+        return value.stream()
+                .filter(s -> s != null && !s.trim().isEmpty())
+                .collect(Collectors.joining(","));
     }
 }
 

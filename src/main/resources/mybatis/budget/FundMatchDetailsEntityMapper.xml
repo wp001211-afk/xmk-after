@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.budget.mapper.FundMatchDetailsEntityMapper">
+  <resultMap id="BaseResultMap" type="com.gg.grp.budget.model.FundMatchDetailsEntity">
+    <!--@mbg.generated-->
+    <!--@Table JSXMK.FUND_MATCH_DETAILS-->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="GSDM" jdbcType="VARCHAR" property="gsdm" />
+    <result column="KJND" jdbcType="VARCHAR" property="kjnd" />
+    <result column="DJBH" jdbcType="VARCHAR" property="djbh" />
+    <result column="ZJLYDM" jdbcType="VARCHAR" property="zjlydm" />
+    <result column="ZJLYMC" jdbcType="VARCHAR" property="zjlymc" />
+    <result column="PPZJJE" jdbcType="DECIMAL" property="ppzjje" />
+    <result column="PPZJJE_JEDX" jdbcType="VARCHAR" property="ppzjjeJedx" />
+    <result column="ZJPPBL" jdbcType="VARCHAR" property="zjppbl" />
+    <result column="ZJDZZT" jdbcType="VARCHAR" property="zjdzzt" />
+    <result column="ZJYJDZRQ" jdbcType="TIMESTAMP" property="zjyjdzrq" />
+    <result column="XH" jdbcType="DECIMAL" property="xh" />
+    <result column="CREATE_PEOPLE_ID" jdbcType="VARCHAR" property="createPeopleId" />
+    <result column="CREATE_PEOPLE_NAME" jdbcType="VARCHAR" property="createPeopleName" />
+    <result column="CREATE_TIME" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="UPDATE_PEOPLE_ID" jdbcType="VARCHAR" property="updatePeopleId" />
+    <result column="UPDATE_PEOPLE_NAME" jdbcType="VARCHAR" property="updatePeopleName" />
+    <result column="UPDATE_TIME" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="DEL" jdbcType="CHAR" property="del" />
+    <result column="DEL_PEOPLE_ID" jdbcType="VARCHAR" property="delPeopleId" />
+    <result column="DEL_PEOPLE_NAME" jdbcType="VARCHAR" property="delPeopleName" />
+    <result column="DEL_TIME" jdbcType="TIMESTAMP" property="delTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    ID, GSDM, KJND, DJBH, ZJLYDM, ZJLYMC, PPZJJE, PPZJJE_JEDX, ZJPPBL, ZJDZZT, ZJYJDZRQ, 
+    XH, CREATE_PEOPLE_ID, CREATE_PEOPLE_NAME, CREATE_TIME, UPDATE_PEOPLE_ID, UPDATE_PEOPLE_NAME, 
+    UPDATE_TIME, DEL, DEL_PEOPLE_ID, DEL_PEOPLE_NAME, DEL_TIME
+  </sql>
+  <update id="updateBatch" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.FUND_MATCH_DETAILS
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="GSDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.gsdm,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="KJND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.kjnd,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="DJBH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.djbh,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="ZJLYDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.zjlydm,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="ZJLYMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.zjlymc,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="PPZJJE = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.ppzjje,jdbcType=DECIMAL}
+        </foreach>
+      </trim>
+      <trim prefix="PPZJJE_JEDX = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.ppzjjeJedx,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="ZJPPBL = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.zjppbl,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="ZJDZZT = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.zjdzzt,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="ZJYJDZRQ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.zjyjdzrq,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="XH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.xh,jdbcType=DECIMAL}
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.createPeopleId,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.createPeopleName,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.createTime,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.updatePeopleId,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.updatePeopleName,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.updateTime,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+      <trim prefix="DEL = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.del,jdbcType=CHAR}
+        </foreach>
+      </trim>
+      <trim prefix="DEL_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.delPeopleId,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="DEL_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.delPeopleName,jdbcType=VARCHAR}
+        </foreach>
+      </trim>
+      <trim prefix="DEL_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          when ID = #{item.id,jdbcType=DECIMAL} then #{item.delTime,jdbcType=TIMESTAMP}
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <update id="updateBatchSelective" parameterType="java.util.List">
+    <!--@mbg.generated-->
+    update JSXMK.FUND_MATCH_DETAILS
+    <trim prefix="set" suffixOverrides=",">
+      <trim prefix="GSDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.gsdm != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.gsdm,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="KJND = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.kjnd != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.kjnd,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DJBH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.djbh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.djbh,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="ZJLYDM = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.zjlydm != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.zjlydm,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="ZJLYMC = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.zjlymc != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.zjlymc,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="PPZJJE = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.ppzjje != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.ppzjje,jdbcType=DECIMAL}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="PPZJJE_JEDX = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.ppzjjeJedx != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.ppzjjeJedx,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="ZJPPBL = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.zjppbl != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.zjppbl,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="ZJDZZT = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.zjdzzt != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.zjdzzt,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="ZJYJDZRQ = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.zjyjdzrq != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.zjyjdzrq,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="XH = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.xh != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.xh,jdbcType=DECIMAL}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.createPeopleId != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.createPeopleId,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.createPeopleName != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.createPeopleName,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="CREATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.createTime != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.createTime,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.updatePeopleId != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.updatePeopleId,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.updatePeopleName != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.updatePeopleName,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="UPDATE_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.updateTime != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.updateTime,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DEL = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.del != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.del,jdbcType=CHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DEL_PEOPLE_ID = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.delPeopleId != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.delPeopleId,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DEL_PEOPLE_NAME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.delPeopleName != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.delPeopleName,jdbcType=VARCHAR}
+          </if>
+        </foreach>
+      </trim>
+      <trim prefix="DEL_TIME = case" suffix="end,">
+        <foreach collection="list" index="index" item="item">
+          <if test="item.delTime != null">
+            when ID = #{item.id,jdbcType=DECIMAL} then #{item.delTime,jdbcType=TIMESTAMP}
+          </if>
+        </foreach>
+      </trim>
+    </trim>
+    where ID in
+    <foreach close=")" collection="list" item="item" open="(" separator=", ">
+      #{item.id,jdbcType=DECIMAL}
+    </foreach>
+  </update>
+  <insert id="batchInsert">
+    <!--@mbg.generated-->
+    insert all 
+    <foreach collection="list" item="item">
+      into JSXMK.FUND_MATCH_DETAILS
+      (ID, GSDM, KJND, DJBH, ZJLYDM, ZJLYMC, PPZJJE, PPZJJE_JEDX, ZJPPBL, ZJDZZT, ZJYJDZRQ, 
+        XH, CREATE_PEOPLE_ID, CREATE_PEOPLE_NAME, CREATE_TIME, UPDATE_PEOPLE_ID, UPDATE_PEOPLE_NAME, 
+        UPDATE_TIME, DEL, DEL_PEOPLE_ID, DEL_PEOPLE_NAME, DEL_TIME)
+      values
+      (#{item.id,jdbcType=DECIMAL}, #{item.gsdm,jdbcType=VARCHAR}, #{item.kjnd,jdbcType=VARCHAR}, 
+        #{item.djbh,jdbcType=VARCHAR}, #{item.zjlydm,jdbcType=VARCHAR}, #{item.zjlymc,jdbcType=VARCHAR}, 
+        #{item.ppzjje,jdbcType=DECIMAL}, #{item.ppzjjeJedx,jdbcType=VARCHAR}, #{item.zjppbl,jdbcType=VARCHAR}, 
+        #{item.zjdzzt,jdbcType=VARCHAR}, #{item.zjyjdzrq,jdbcType=TIMESTAMP}, #{item.xh,jdbcType=DECIMAL}, 
+        #{item.createPeopleId,jdbcType=VARCHAR}, #{item.createPeopleName,jdbcType=VARCHAR}, 
+        #{item.createTime,jdbcType=TIMESTAMP}, #{item.updatePeopleId,jdbcType=VARCHAR}, 
+        #{item.updatePeopleName,jdbcType=VARCHAR}, #{item.updateTime,jdbcType=TIMESTAMP}, 
+        #{item.del,jdbcType=CHAR}, #{item.delPeopleId,jdbcType=VARCHAR}, #{item.delPeopleName,jdbcType=VARCHAR}, 
+        #{item.delTime,jdbcType=TIMESTAMP})
+    </foreach>
+    select 1 from dual
+  </insert>
+</mapper>

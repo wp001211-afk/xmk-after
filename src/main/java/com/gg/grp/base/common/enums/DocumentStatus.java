@@ -20,11 +20,11 @@ public enum DocumentStatus {
 
     LZJD("", "", "", "已论证", "LZJD", 2.0),
     LZD("000201", "LzglQryServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.1),
+    FMP("000202", "fundMatchProjectMlEntityServiceImpl", "fundMatchProjectMlEntityServiceImpl", "资金匹配单", "FMP", 2.2),
 
-    YSLZD("000202", "acceptanceQryServiceImpl", "acceptanceMlEntityServiceImpl", "项目验收论证单", "YSLZD", 2.2),
 
-    XDJD("", "", "", "项目修订阶段", "XDJD", 22.0),
-    PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 22.1),
+    XDJD("", "", "", "项目修订阶段", "XDJD", 2.5),
+    PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 2.6),
 
     SDSHZ("", "", "", "审定审核中", "SDSHZ", 3.0),
 
@@ -59,7 +59,7 @@ public enum DocumentStatus {
     YYS("000700", "acceptanceAdvanceApplyMlEntityServiceImpl", "acceptanceAdvanceApplyMlEntityServiceImpl", "项目预验收申请单", "YYS", 12.1),
     AAB("000701", "acceptanceApplyEntityServiceImpl", "acceptanceApplyEntityServiceImpl", "项目验收申请单", "AAB", 12.2),
     PAB("000702", "acceptanceProjectEntityServiceImpl", "acceptanceProjectEntityServiceImpl", "项目验收单", "PAB", 12.3),
-
+    YSLZD("000703", "acceptanceQryServiceImpl", "acceptanceMlEntityServiceImpl", "项目验收论证单", "YSLZD", 12.4),
     ZFJD("", "", "", "已支付", "ZFJD", 13.0),
     PPB("000801", "payProjectMlEntityServiceImpl", "payProjectMlEntityServiceImpl", "项目支付单", "PPB", 13.1),
     BGD("000103", "xmbgsqdEntityServiceImpl", "xmbgsqdEntityServiceImpl", "项目变更申请单", "BGD", 20.0),

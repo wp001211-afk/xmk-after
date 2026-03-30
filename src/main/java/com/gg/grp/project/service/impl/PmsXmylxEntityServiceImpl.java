@@ -443,8 +443,8 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
                         jsonArray.add(json6);
                         jsonArray.add(json7);
                         checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.PMS.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
+                        checkBillVO.setBillType(BillnoType.PMB.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.PMB.getBillType());
                         return checkBillVO;
                     }
                     return null;
@@ -500,8 +500,8 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
                         jsonArray.add(json6);
                         jsonArray.add(json7);
                         checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.PMS.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
+                        checkBillVO.setBillType(BillnoType.PMB.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.PMB.getBillType());
                         return checkBillVO;
                     }
                     return null;
@@ -572,8 +572,8 @@ public class PmsXmylxEntityServiceImpl extends ServiceImpl<PmsXmylxEntityMapper,
                         jsonArray.add(json6);
                         jsonArray.add(json7);
                         checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.PMS.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.PMS.getBillType());
+                        checkBillVO.setBillType(BillnoType.PMB.getComment());
+                        checkBillVO.setBillTypeId(BillnoType.PMB.getBillType());
                         return checkBillVO;
                     }
                     return null;
