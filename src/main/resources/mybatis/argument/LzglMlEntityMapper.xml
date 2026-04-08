@@ -81,7 +81,34 @@
           and DJBH = #{mlid}
         AND ROWNUM = 1
     </select>
-
+    <select id="findCheckBillTotal" resultType="java.lang.Long">
+        select
+        count( ml.DJBH)
+        from LZGL_ML ml
+        RIGHT JOIN PUB_OBJ_FLOW flow on ml.kjnd = flow.KJND
+        AND ml.GSDM = flow.GSDM
+        AND ml.DJBH = flow.DJH
+        AND ml.NEXT_SHJD = flow.AUDIT_FLAG
+        where ml.DEL = 0
+        AND ml.shzt in (2,3)
+        AND flow.ISAUDIT = 0
+        AND ml.GSDM = #{gsdm}
+        <if test="p.djlx != null and p.djlx != ''">
+            and ml.DJLX = #{p.djlx}
+        </if>
+        <!--            AND ml.KJND = #{kjnd}-->
+        AND INSTR(flow.shr, #{zydm}) > 0
+        AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
+        <if test="p.billNo != null and p.billNo != ''">
+            and ml.DJBH like '%' || #{p.billNo} || '%'
+        </if>
+        <if test="p.startTime != null ">
+            and ml.CREATE_TIME &gt;= #{p.startTime}
+        </if>
+        <if test="p.endTime != null ">
+            and ml.CREATE_TIME &lt;= #{p.endTime}
+        </if>
+    </select>
     <select id="queryCheckBill" resultType="com.gg.grp.argument.vo.CheckLZDBillVO">
         select * from(
         select
@@ -111,11 +138,15 @@
         AND a.shzt in (2,3)
         AND flow.ISAUDIT = 0
         AND a.GSDM = #{gsdm}
+        <if test="p.djlx != null and p.djlx != ''">
+            and a.DJLX = #{p.djlx}
+        </if>
+<!--        AND a.DJLX = #{p.djlx}-->
 <!--        AND a.KJND = #{kjnd}-->
         AND INSTR(flow.shr, #{proposer}) > 0
         AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
         <if test="p.billNo != null and p.billNo != ''">
-            and a.DJBH = #{p.billNo}
+      and a.DJBH like '%' || #{p.billNo} || '%'
         </if>
         <if test="p.status != null and p.status != ''">
             and a.SHZT  = #{p.status}
@@ -174,6 +205,9 @@
         AND  AUD.nodeseq != '-9'
         AND  AUD.ATYPE IN ( '已审核', '退回制编人' )
         AND a.DEL = 0
+        <if test="p.djlx != null and p.djlx != ''">
+            and a.DJLX = #{p.djlx}
+        </if>
         <if test="p.startTime != null ">
             and AUD.SERVDATETIME &gt;= #{p.startTime}
         </if>
@@ -181,7 +215,7 @@
             and AUD.SERVDATETIME &lt;= #{p.endTime}
         </if>
         <if test="p.billNo != null and p.billNo != ''">
-            and a.DJBH = #{p.billNo}
+            and a.DJBH like '%' || #{p.billNo} || '%'
         </if>
         ORDER BY ADATETIME DESC
         )
@@ -195,9 +229,12 @@
         left join PUBAUDITLOG log ON ml.gsdm = log.gsdm and ml.kjnd = log.kjnd and ml.DJBH = log.billid
         where ml.del = 0
         and ml.gsdm = #{gsdm}
+        <if test="p.djlx != null and p.djlx != ''">
+            and ml.DJLX = #{p.djlx}
+        </if>
 <!--        and ml.kjnd = #{kjnd}-->
         <if test="p.billNo != null and p.billNo != ''">
-            and ml.DJBH = #{p.billNo}
+            and ml.DJBH like '%' || #{p.billNo} || '%'
         </if>
         <if test="p.status != null">
             and ml.SHZT  = #{p.status}
@@ -238,11 +275,14 @@
         LEFT JOIN PUB_OBJ_FLOW flow on a.kjnd = flow.KJND and a.GSDM = flow.GSDM and a.DJBH = flow.DJH and a.NEXT_SHJD = flow.AUDIT_FLAG
         WHERE
         a.DEL = 0
+        <if test="p.djlx != null and p.djlx != ''">
+            and a.DJLX = #{p.djlx}
+        </if>
         AND a.GSDM = #{ gsdm }
 <!--        AND a.KJND = #{ kjnd }-->
         AND a.CREATE_PEOPLE_ID= #{proposer}
         <if test="p.billNo != null and p.billNo != ''">
-            and a.DJBH = #{p.billNo}
+            and a.DJBH like '%' || #{p.billNo} || '%'
         </if>
         <if test="p.status != null and p.status != ''">
             and a.SHZT  = #{p.status}

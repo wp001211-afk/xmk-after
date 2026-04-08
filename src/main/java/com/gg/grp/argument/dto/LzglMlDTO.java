@@ -217,4 +217,9 @@ public class LzglMlDTO {
      */
     private String bchyjyzt;
 
+    /**
+     * 单据类型
+     */
+    private Integer djlx;
+
 }

@@ -32,6 +32,12 @@ public class CheckBillFactoryImpl implements CheckBillFactory {
             case FMP:
                 checkBillMet = SpringUtils.getBean("fundMatchProjectMlEntityServiceImpl");
                 break;
+            case POM:
+                checkBillMet = SpringUtils.getBean("LzglQryServiceImpl");
+                break;
+            case PCO:
+                checkBillMet = SpringUtils.getBean("LzglQryServiceImpl");
+                break;
             case PCB:
             checkBillMet = SpringUtils.getBean("projectChangeEntityServiceImpl");
                 break;

@@ -243,4 +243,10 @@ public class LzglMlEntity {
      */
     @TableField(value = "DEL_TIME")
     private LocalDateTime delTime;
+
+    /**
+     * 单据类型
+     */
+    @TableField(value = "DJLX")
+    private Integer djlx;
 }

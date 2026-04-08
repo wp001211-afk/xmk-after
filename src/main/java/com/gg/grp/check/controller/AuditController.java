@@ -227,6 +227,7 @@ public class AuditController {
         long total;
 
         if (param.getBillType() != null) {
+            param.setDjlx(param.getBillType().getCode());
             CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
             List<CheckBillVO> customs = billMet.queryCheckBill(param);
             total = !customs.isEmpty() ? customs.get(0).getTotal() : 0;
@@ -240,8 +241,8 @@ public class AuditController {
         List<CheckBillVO> result = new LinkedList<>();
         for (CheckBillType billType : CheckBillType.values()) {
             CheckBillMet billMet = checkBillFactory.createBill(billType);
+            param.setDjlx(billType.getCode());
             List<CheckBillVO> customs = billMet.queryCheckBill(param, rn, (long) result.size());
-
             if (!customs.isEmpty()) {
                 rn += customs.get(0).getTotal();
                 total += customs.get(0).getTotal();
@@ -273,6 +274,7 @@ public class AuditController {
 
         if (param.getBillType() != null) {
             CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
+            param.setDjlx(param.getBillType().getCode());
             List<CheckBillVO> customs = billMet.queryCheckedBill(param);
             total = !customs.isEmpty() ? customs.get(0).getTotal()  : 0;
             PageInfo<CheckBillVO> pageInfo = new PageInfo<>(customs);
@@ -285,6 +287,7 @@ public class AuditController {
         List<CheckBillVO> result = new LinkedList<>();
         for (CheckBillType billType : CheckBillType.values()) {
             CheckBillMet billMet = checkBillFactory.createBill(billType);
+            param.setDjlx(billType.getCode());
 //            if (billMet!=null){
                 List<CheckBillVO> customs = billMet.queryCheckedBill(param, rn, (long) result.size());
                 if (!customs.isEmpty()) {
@@ -320,6 +323,7 @@ public class AuditController {
         long total;
 
         if (param.getBillType() != null) {
+            param.setDjlx(param.getBillType().getCode());
             CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
             List<CheckBillVO> customs = billMet.queryMyApplications(param);
             total = !customs.isEmpty() ? customs.get(0).getTotal()  : 0;
@@ -333,6 +337,7 @@ public class AuditController {
         List<CheckBillVO> result = new LinkedList<>();
         for (CheckBillType billType : CheckBillType.values()) {
             CheckBillMet billMet = checkBillFactory.createBill(billType);
+            param.setDjlx(billType.getCode());
             List<CheckBillVO> customs = billMet.queryMyApplications(param, rn, (long) result.size());
 
             if (!customs.isEmpty()) {
@@ -366,6 +371,7 @@ public class AuditController {
     public Result<Object> queryMyPendingTasks(@RequestBody QueryCheckParam param) {
         long total;
         if (param.getBillType() != null) {
+            param.setDjlx(param.getBillType().getCode());
             CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
             List<CheckBillVO> customs = billMet.queryMyPendingTasks(param);
             total = !customs.isEmpty() ? customs.get(0).getTotal() : 0;
@@ -379,6 +385,7 @@ public class AuditController {
         List<CheckBillVO> result = new LinkedList<>();
         for (CheckBillType billType : CheckBillType.values()) {
             CheckBillMet billMet = checkBillFactory.createBill(billType);
+            param.setDjlx(billType.getCode());
             List<CheckBillVO> customs = billMet.queryMyPendingTasks(param, rn, (long) result.size());
 
             if (!customs.isEmpty()) {
@@ -414,6 +421,7 @@ public class AuditController {
         //设置状态为退回状态 回收库查询退回阶段的单子
         param.setStatus(BillCheckStatusEnum.RETURN.getStatus());
         if (param.getBillType() != null) {
+            param.setDjlx(param.getBillType().getCode());
             CheckBillMet billMet = checkBillFactory.createBill(param.getBillType());
             List<CheckBillVO> customs = billMet.queryMyApplications(param);
             total = !customs.isEmpty() ? customs.size() : 0;
@@ -427,6 +435,7 @@ public class AuditController {
         List<CheckBillVO> result = new LinkedList<>();
         for (CheckBillType billType : CheckBillType.values()) {
             CheckBillMet billMet = checkBillFactory.createBill(billType);
+            param.setDjlx(billType.getCode());
             List<CheckBillVO> customs = billMet.queryMyApplications(param, rn, (long) result.size());
 
             if (!customs.isEmpty()) {

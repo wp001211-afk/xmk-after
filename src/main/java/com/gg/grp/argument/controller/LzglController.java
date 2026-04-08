@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -68,34 +69,38 @@ public class LzglController {
         String kjnd = LoginInfo.getCurrAccountantYear();
         String gsdm = LoginInfo.getCurrCorpCode();
         String mlid = lzglMlEntityService.selectMaxMlid();
-        String djbh = lzglMlEntityService.selectMaxDjbh();
+        String djbh = lzglMlEntityService.selectMaxDjbh(new StringBuilder(String.valueOf(lzglBillParam.getBillnoType())));
         List<LzglZjxxVO> lzglZjxxListVO = lzglBillParam.getLzglZjxxListVO();
         List<LzglXmxxVO> lzglXmxxListVO = lzglBillParam.getLzglXmxxListVO();
         LzglMlVO lzglMlVO = lzglBillParam.getLzglMlVO();
         String lzfs = "";
-        if (lzglZjxxListVO.isEmpty()){
-            lzfs = "会签论证";
-        }else {
-            lzfs = "会议论证";
+        List<LzglZjxxVO> lzglZjxxVOList = Collections.emptyList();
+        if (lzglBillParam.getBillnoType().getCode().equals(201)){
+            if (lzglZjxxListVO.isEmpty()){
+                lzfs = "会签论证";
+            }else {
+                lzfs = "会议论证";
+            }
+            List<LzglZjxxDTO> lzglZjxxDTOList = lzglZjxxDVMapStruct.toDTO(lzglZjxxListVO);
+            List<LzglZjxxDTO> lzglZjxxDTOS = lzglZjxxEntityService.saveList(lzglZjxxDTOList, mlid, djbh);
+             lzglZjxxVOList = lzglZjxxDVMapStruct.toVO(lzglZjxxDTOS);
         }
+
         LzglMlDTO dto = lzglMlDVMapStruct.toDTO(lzglMlVO);
-        LzglMlDTO lzglMlDTO = lzglMlEntityService.saveOne(dto, mlid, djbh,lzfs);
+        LzglMlDTO lzglMlDTO = lzglMlEntityService.saveOne(dto, mlid, djbh,lzfs,lzglBillParam.getBillnoType().getCode());
         LzglMlVO lzglMlVO1 = lzglMlDVMapStruct.toVO(lzglMlDTO);
 
         List<LzglXmxxDTO> lzglXmxxDTOList = lzglXmxxDVMapStruct.toDTO(lzglXmxxListVO);
-        List<LzglXmxxDTO> lzglXmxxDTOS = lzglXmxxEntityService.saveList(lzglXmxxDTOList, mlid, djbh);
+        List<LzglXmxxDTO> lzglXmxxDTOS = lzglXmxxEntityService.saveList(lzglXmxxDTOList, mlid, djbh,lzglBillParam.getBillnoType().getCode());
         List<LzglXmxxVO> lzglXmxxVOList = lzglXmxxDVMapStruct.toVO(lzglXmxxDTOS);
-
-        List<LzglZjxxDTO> lzglZjxxDTOList = lzglZjxxDVMapStruct.toDTO(lzglZjxxListVO);
-        List<LzglZjxxDTO> lzglZjxxDTOS = lzglZjxxEntityService.saveList(lzglZjxxDTOList, mlid, djbh);
-        List<LzglZjxxVO> lzglZjxxVOList = lzglZjxxDVMapStruct.toVO(lzglZjxxDTOS);
 
         lzglBillParam.setLzglMlVO(lzglMlVO1);
         lzglBillParam.setLzglXmxxListVO(lzglXmxxVOList);
         lzglBillParam.setLzglZjxxListVO(lzglZjxxVOList);
         //发布事件
         List<String> projectBhs = lzglXmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
-        BillOneToManyEvent billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.LZD,
+        DocumentStatus documentStatus = DocumentStatus.findByModeCode(String.valueOf(lzglBillParam.getBillnoType()));
+        BillOneToManyEvent billCommonEvent = new BillOneToManyEvent(this, documentStatus,
                 BillEventType.COMONETOMANYSAVE, Long.valueOf(lzglMlDTO.getId())
                 , lzglMlDTO.getDjbh(), projectBhs, null,DocumentStatus.LZJD.getModeCode());
         //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
@@ -120,15 +125,18 @@ public class LzglController {
 
         List<LzglXmxxVO> lzglXmxxListVO = lzglBillParam.getLzglXmxxListVO();
         List<LzglXmxxDTO> lzglXmxxDTOList = lzglXmxxDVMapStruct.toDTO(lzglXmxxListVO);
-        List<LzglXmxxDTO> lzglXmxxDTOS = lzglXmxxEntityService.updateList(lzglXmxxDTOList, mlid, djbh);
+        List<LzglXmxxDTO> lzglXmxxDTOS = lzglXmxxEntityService.updateList(lzglXmxxDTOList, mlid, djbh, lzglBillParam.getBillnoType().getCode());
         List<LzglXmxxVO> lzglXmxxVOList = lzglXmxxDVMapStruct.toVO(lzglXmxxDTOS);
 
-        List<LzglZjxxVO> lzglZjxxListVO = lzglBillParam.getLzglZjxxListVO();
-        List<LzglZjxxDTO> lzglZjxxDTOList = lzglZjxxDVMapStruct.toDTO(lzglZjxxListVO);
-        List<LzglZjxxDTO> lzglZjxxDTOS = lzglZjxxEntityService.updateList(lzglZjxxDTOList, mlid, djbh);
-        List<LzglZjxxVO> lzglZjxxVOList = lzglZjxxDVMapStruct.toVO(lzglZjxxDTOS);
+        List<LzglZjxxVO> lzglZjxxVOList = Collections.emptyList();
+        if (lzglBillParam.getBillnoType().getCode().equals(201)){
+            List<LzglZjxxVO> lzglZjxxListVO = lzglBillParam.getLzglZjxxListVO();
+            List<LzglZjxxDTO> lzglZjxxDTOList = lzglZjxxDVMapStruct.toDTO(lzglZjxxListVO);
+            List<LzglZjxxDTO> lzglZjxxDTOS = lzglZjxxEntityService.updateList(lzglZjxxDTOList, mlid, djbh);
+            lzglZjxxVOList = lzglZjxxDVMapStruct.toVO(lzglZjxxDTOS);
+        }
 
-        UpdateAttachmentRelUtils.updateRel(BillnoType.LZD, djbh);
+        UpdateAttachmentRelUtils.updateRel(lzglBillParam.getBillnoType(),djbh);
 
         lzglBillParam.setLzglMlVO(lzglMlVO);
         lzglBillParam.setLzglXmxxListVO(lzglXmxxVOList);
@@ -151,8 +159,11 @@ public class LzglController {
         lzglXmxxEntityService.del(djbh);
         lzglZjxxEntityService.del(djbh);
 
+        BillnoType billnoType = BillnoType.findByCode(mlDTO.getDjlx());
+        DocumentStatus documentStatus = DocumentStatus.findByBillNoType(billnoType);
+
         List<String> projectBhs = lzglXmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
-        BillOneToManyEvent billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.LZD,
+        BillOneToManyEvent billCommonEvent = new BillOneToManyEvent(this, documentStatus,
                 BillEventType.COMONETOMANDELETE, Long.valueOf(mlDTO.getId())
                 , mlDTO.getDjbh(), projectBhs, null,DocumentStatus.LZJD.getModeCode());
         //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分

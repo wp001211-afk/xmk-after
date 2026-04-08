@@ -165,6 +165,21 @@ public class LzglXmxxVO {
     @Schema(description = "党委会附件")
     private List<AttachmentVO> dwhFiles;
 
+    /**
+     * 单据类型
+     */
+    private Integer djlx;
+
+    /**
+     * 专项类型代码
+     */
+    private String zxlxdm;
+
+    /**
+     * 专项类型名称
+     */
+    private String zxlxmc;
+
 //    /**
 //     * 创建人ID
 //     */

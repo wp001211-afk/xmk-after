@@ -13,7 +13,7 @@ import com.gg.grp.argument.vo.LzglMlVO;
 public interface LzglMlEntityService extends IService<LzglMlEntity> {
 
 
-    LzglMlDTO saveOne(LzglMlDTO lzglMlDTO, String mlid, String djbh,String lzfs);
+    LzglMlDTO saveOne(LzglMlDTO lzglMlDTO, String mlid, String djbh,String lzfs,Integer djlx);
 
     LzglMlDTO updateOne(LzglMlDTO lzglMlDTO, String mlid, String djbh);
     LzglMlDTO findByDjbh( String djbh);
@@ -21,7 +21,7 @@ public interface LzglMlEntityService extends IService<LzglMlEntity> {
     void del(String djbh);
 
 
-     String selectMaxDjbh();
+     String selectMaxDjbh(StringBuilder bef);
 
      String selectMaxMlid();
 

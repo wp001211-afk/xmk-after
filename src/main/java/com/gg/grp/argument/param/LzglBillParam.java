@@ -4,6 +4,7 @@ import com.alibaba.fastjson.annotation.JSONField;
 import com.gg.grp.argument.vo.LzglMlVO;
 import com.gg.grp.argument.vo.LzglXmxxVO;
 import com.gg.grp.argument.vo.LzglZjxxVO;
+import com.gg.grp.base.common.enums.BillnoType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -30,5 +31,9 @@ public class LzglBillParam {
     @JSONField(name = "lzglXmxxVO")
     @Schema(description = "论证项目信息")
     private List<LzglXmxxVO> lzglXmxxListVO;
+
+    @JSONField(name = "billnoType")
+    @Schema(description = "单据类型")
+    private BillnoType billnoType;
 
 }

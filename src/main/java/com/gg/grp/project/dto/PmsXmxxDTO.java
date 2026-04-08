@@ -370,4 +370,24 @@ public class PmsXmxxDTO {
      * 论证状态
      */
     private String lzzt;
+
+    /**
+     * 是否通过校长办公会
+     */
+    private Boolean isPrincipalOfficeMeeting;
+
+    /**
+     * 校长办公会上会状态
+     */
+    private String xzbghShzt;
+
+    /**
+     * 是否通过党委会
+     */
+    private Boolean isPartyCommitOfficeMeeting;
+
+    /**
+     * 党委办公会上会状态
+     */
+    private String dwbhgShzt;
 }

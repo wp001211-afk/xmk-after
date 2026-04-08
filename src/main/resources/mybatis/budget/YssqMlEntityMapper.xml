@@ -882,7 +882,7 @@
     AND INSTR(flow.shr, #{proposer}) > 0
     AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
     <if test="p.billNo != null and p.billNo != ''">
-      and a.DJBH = #{p.billNo}
+      and a.DJBH like '%' || #{p.billNo} || '%'
     </if>
     <if test="p.status != null and p.status != ''">
       and a.SHZT  = #{p.status}
@@ -954,7 +954,7 @@
       and AUD.SERVDATETIME &lt;= #{p.endTime}
     </if>
     <if test="p.billNo != null and p.billNo != ''">
-      and a.DJBH = #{p.billNo}
+      and a.DJBH like '%' || #{p.billNo} || '%'
     </if>
     ORDER BY ADATETIME DESC
     )
@@ -998,7 +998,7 @@
     <!--            AND a.KJND = #{ kjnd }-->
     AND a.CREATE_PEOPLE_ID= #{proposer}
     <if test="p.billNo != null and p.billNo != ''">
-      and a.DJBH = #{p.billNo}
+      and a.DJBH like '%' || #{p.billNo} || '%'
     </if>
     <if test="p.status != null and p.status != ''">
       and a.SHZT  = #{p.status}
@@ -1065,7 +1065,7 @@
     LEFT JOIN YSSQ_ML yssq ON xmxx.KJND = yssq.KJND
     AND xmxx.GSDM = yssq.GSDM
     AND xmxx.XMBH = yssq.XMBH
-    WHERE xmxx.LCZT >=4 AND xmxx.SHZT = 4 AND xmxx.GSDM = #{gsdm}
+    WHERE xmxx.LCZT >=7 AND xmxx.SHZT = 4 AND xmxx.GSDM = #{gsdm}
     AND (yssq.SHZT IS NULL OR yssq.SHZT != 4)
     <if test="param.condition !=null and param.condition != '' ">
       AND (xmxx.XMBH like '%' || #{param.condition} || '%' or xmxx.XMMC like '%' || #{param.condition} || '%')

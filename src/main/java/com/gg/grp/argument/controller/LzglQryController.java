@@ -8,6 +8,9 @@ import com.gg.grp.argument.service.LzglQryService;
 import com.gg.grp.argument.vo.LzglMlVO;
 import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.project.mapStruct.PmsXmxxDVMapStruct;
+import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageInfo;
@@ -34,6 +37,10 @@ public class LzglQryController {
     private LzglQryService lzglQryService;
     @Autowired
     private LzglMlDVMapStruct lzglMlDVMapStruct;
+    @Autowired
+    private PmsXmxxDVMapStruct pmsXmxxDVMapStruct;
+    @Autowired
+    private PmsXmxxEntityService pmsXmxxEntityService;
 
     /**
      * 查询个人论证信息列表
@@ -47,6 +54,36 @@ public class LzglQryController {
         List<LzglMlVO> vo = lzglMlDVMapStruct.toVO(pageInfo.getList());
         pageInfo.setList(vo);
         return Result.success(pageInfo);
+    }
+
+    /**
+     * 查询个人校长办公会申请列表
+     * @param params 查询参数
+     * @return 结果
+     */
+    @RequestMapping(value = "/queryPrincipalOfficeMeetingList",method = {RequestMethod.POST})
+    public Result<PageInfo<LzglMlVO>> queryPrincipalOfficeMeetingList(@RequestBody LzglQueryParams params){
+        PageInfo<LzglMlDTO> pageInfo = lzglQryService.queryPrincipalOfficeMeetingList(params);
+        List<LzglMlVO> vo = lzglMlDVMapStruct.toVO(pageInfo.getList());
+        PageInfo<LzglMlVO> voPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(pageInfo, voPageInfo);
+        voPageInfo.setList(vo);
+        return Result.success(voPageInfo);
+    }
+
+    /**
+     * 查询个人党委办公会申请列表
+     * @param params 查询参数
+     * @return 结果
+     */
+    @RequestMapping(value = "/queryPartyCommitteeOfficeMeetingList",method = {RequestMethod.POST})
+    public Result<PageInfo<LzglMlVO>> queryPartyCommitteeOfficeMeetingList(@RequestBody LzglQueryParams params){
+        PageInfo<LzglMlDTO> pageInfo = lzglQryService.queryPartyCommitteeOfficeMeetingList(params);
+        List<LzglMlVO> vo = lzglMlDVMapStruct.toVO(pageInfo.getList());
+        PageInfo<LzglMlVO> voPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(pageInfo, voPageInfo);
+        voPageInfo.setList(vo);
+        return Result.success(voPageInfo);
     }
 
     /**
@@ -127,4 +164,35 @@ public class LzglQryController {
         PageInfo<PmsXmxxVO> pageInfo = lzglQryService.queryGuiKouProjectList(params);
         return Result.success(pageInfo);
     }
+
+    /**
+     * 查询待上校长办公会的项目列表
+     * @param dto 查询参数
+     * @return 项目列表
+     */
+    @Operation(summary = "分页查询待上校办公会项目列表")
+    @PostMapping("/queryDsxbghList")
+    public Result<PageInfo<PmsXmxxVO>> queryDsxbghList(@RequestBody QueryCheckParam dto) {
+        PageInfo<PmsXmxxDTO> page = pmsXmxxEntityService.queryDsxbghList(dto);
+        PageInfo<PmsXmxxVO> VOPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(page, VOPageInfo);
+        VOPageInfo.setList(pmsXmxxDVMapStruct.toVO(page.getList()));
+        return Result.success(VOPageInfo);
+    }
+
+    /**
+     * 分页查询待上党委会项目列表
+     * @param dto 查询参数
+     * @return 项目列表
+     */
+    @Operation(summary = "分页查询待上党委会项目列表")
+    @PostMapping("/queryDsdwhList")
+    public Result<PageInfo<PmsXmxxVO>> queryDsdwhList(@RequestBody QueryCheckParam dto) {
+        PageInfo<PmsXmxxDTO> page = pmsXmxxEntityService.queryDdwhList(dto);
+        PageInfo<PmsXmxxVO> VOPageInfo = new PageInfo<>();
+        BeanUtils.copyProperties(page, VOPageInfo);
+        VOPageInfo.setList(pmsXmxxDVMapStruct.toVO(page.getList()));
+        return Result.success(VOPageInfo);
+    }
+
 }

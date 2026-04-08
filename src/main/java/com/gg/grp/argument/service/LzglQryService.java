@@ -3,6 +3,7 @@ package com.gg.grp.argument.service;
 import com.gg.grp.argument.dto.LzglMlDTO;
 import com.gg.grp.argument.param.LzglQueryParams;
 import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.github.pagehelper.PageInfo;
@@ -17,11 +18,25 @@ public interface LzglQryService {
 
 
     /**
-     * 搜索个人论证信息列表
+     * 搜索个人专家论证信息列表
      * @param params 搜索参数
      * @return 搜索结果
      */
     PageInfo<LzglMlDTO> queryArgumentList(LzglQueryParams params);
+
+    /**
+     * 搜索个人校长办公会申请列表
+     * @param params 搜索参数Principal Office Meeting
+     * @return 搜索结果
+     */
+    PageInfo<LzglMlDTO> queryPrincipalOfficeMeetingList(LzglQueryParams params);
+
+    /**
+     * 搜素个人党委办公会申请列表  Party Committee Office Meeting
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    PageInfo<LzglMlDTO> queryPartyCommitteeOfficeMeetingList(LzglQueryParams params);
 
     /**
      * 搜索汇总论证信息列表

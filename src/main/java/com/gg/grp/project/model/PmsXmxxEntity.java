@@ -419,4 +419,16 @@ public class PmsXmxxEntity {
      */
     @TableField(value = "SFKXXLZ")
     private Boolean sfkxxlz;
+
+    /**
+     * 是否通过校长办公会
+     */
+    @TableField(value = "IS_PRINCIPAL_OFFICE_MEETING")
+    private Boolean isPrincipalOfficeMeeting;
+
+    /**
+     * 是否通过党委会
+     */
+    @TableField(value = "IS_PARTY_COMMIT_OFFICE_MEETING")
+    private Boolean isPartyCommitOfficeMeeting;
 }

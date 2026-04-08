@@ -2,6 +2,7 @@ package com.gg.grp.argument.param;
 
 import com.alibaba.fastjson.annotation.JSONField;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.gg.grp.base.common.enums.BillnoType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -80,5 +81,7 @@ public class LzglQueryParams {
     @JSONField(name = "kjnd")
     @Schema(description = "年度")
     private String kjnd;
+
+    private BillnoType billnoType;
 
 }

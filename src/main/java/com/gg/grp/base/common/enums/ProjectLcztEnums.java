@@ -4,7 +4,6 @@ import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -16,14 +15,18 @@ import java.util.stream.Collectors;
 @Getter
 public enum ProjectLcztEnums {
     // 主要流程阶段
-    DECLARATION(1, "申报", false),
-    ARGUMENTATION(2, "论证", false),
-    PROCUREMENT_APPLICATION(3, "项目修订", false),
-    CONTRACT_SIGNING(4, "项目申购", false),
-    CONSTRUCTION(5, "建设", false),
-    ACCEPTANCE(6, "验收", false),
-    PAYMENT(7, "支付", false),
+    DECLARATION(1, "申报阶段", false),
+    ARGUMENTATION(2, "专家论证阶段", false),
+    PROCUREMENT_APPLICATION(3, "项目修订阶段", false),
+    FUND_MATCH(4, "资金匹配阶段", false),
+    PRINCIPAL_OFFICE_MEETING(5, "校长办公会评审阶段", false),
+    PARTY_COMMITTEE_OFFICE_MEETING(6, "党委办公会评审阶段", false),
+    BUDGET_APPLY(7, "预算申请阶段", false),
+    SUBSCRIBE_PROJECT(8, "项目申购阶段", false),
 
+    CONSTRUCTION(9, "建设", false),
+    ACCEPTANCE(10, "验收", false),
+    PAYMENT(11 ,"支付", false),
     // 评审阶段（如果需要的话）
     DECLARATION_REVIEW(11, "申报评审", true),
     ARGUMENTATION_REVIEW(12, "论证评审", true),

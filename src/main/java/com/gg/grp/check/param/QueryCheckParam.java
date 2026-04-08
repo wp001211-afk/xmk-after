@@ -74,4 +74,6 @@ public class QueryCheckParam {
      * 查询条件
      */
     private String condition;
+
+    private Integer djlx;
 }

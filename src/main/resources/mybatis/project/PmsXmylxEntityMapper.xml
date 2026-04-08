@@ -309,7 +309,7 @@
             AND INSTR(flow.shr, #{proposer}) > 0
             AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
             <if test="p.billNo != null and p.billNo != ''">
-               and a.XMBH = #{p.billNo}
+      and a.XMBH like '%' || #{p.billNo} || '%'
             </if>
             <if test="p.status != null and p.status != ''">
                and a.SHZT  = #{p.status}
@@ -382,7 +382,7 @@
                 and AUD.SERVDATETIME &lt;= #{p.endTime}
             </if>
             <if test="p.billNo != null and p.billNo != ''">
-                and a.XMBH = #{p.billNo}
+               and a.XMBH like '%' || #{p.billNo} || '%'
             </if>
             ORDER BY AUD.ADATETIME DESC
         )
@@ -398,7 +398,7 @@
         and xmxx.gsdm = #{gsdm}
 <!--        and xmxx.kjnd = #{kjnd}-->
         <if test="p.billNo != null and p.billNo != ''">
-            and xmxx.xmbh = #{p.billNo}
+            and xmxx.xmbh like '%' || #{p.billNo} || '%'
         </if>
         <if test="p.status != null">
             and xmxx.SHZT  = #{p.status}
@@ -429,7 +429,7 @@
         AND INSTR(flow.shr, #{zydm}) > 0
         AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
         <if test="p.billNo != null and p.billNo != ''">
-            and a.XMBH = #{p.billNo}
+               and a.XMBH like '%' || #{p.billNo} || '%'
         </if>
         <if test="p.startTime != null ">
             and a.SBSJ &gt;= #{p.startTime}
@@ -476,7 +476,7 @@
                 AND a.KJND = #{ kjnd }
                 AND a.CREATE_PEOPLE_ID= #{proposer}
         <if test="p.billNo != null and p.billNo != ''">
-            and a.XMBH = #{p.billNo}
+            and a.XMBH like '%' || #{p.billNo} || '%'
         </if>
         <if test="p.status != null and p.status != ''">
             and a.SHZT  = #{p.status}

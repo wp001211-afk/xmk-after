@@ -5,12 +5,14 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.gg.grp.base.common.deserializer.BillCheckStatusJsonDeserializer;
 import com.gg.grp.base.common.serializer.BillCheckStatusObjectSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -49,6 +51,9 @@ public class FundMatchProjectMlVO implements Serializable {
 //     * 会计年度
 //     */
 //    private String kjnd;
+
+
+
 
     /**
      * 单据编号
@@ -149,6 +154,107 @@ public class FundMatchProjectMlVO implements Serializable {
 
     private String zjppState;
 
+    /**
+     * 专项代码
+     */
+    @JSONField(name = "zxdm")
+    private String zxdm;
+
+    /**
+     * 专项名称
+     */
+    @JSONField(name = "zxmc")
+    private String zxmc;
+
+    /**
+     * 建设参与部门代码
+     */
+    @JSONField(name = "jscybmdm")
+    private String jscybmdm;
+
+    /**
+     * 建设参与部门名称
+     */
+    @JSONField(name = "jscybmmc")
+    private String jscybmmc;
+
+    /**
+     * 项目负责人联系电话
+     */
+    @JSONField(name = "xmfzrPhone")
+    private String xmfzrPhone;
+
+    /**
+     * 项目性质代码
+     */
+    @JSONField(name = "xmxzdm")
+    private String xmxzdm;
+
+    /**
+     * 项目性质名称
+     */
+    @JSONField(name = "xmxzmc")
+    private List<String> xmxzmc;
+
+    /**
+     * 申报时间
+     */
+    @JSONField(name = "sbsj")
+    private LocalDateTime sbsj;
+
+    /**
+     * 申报金额
+     */
+    @JSONField(name = "sbje")
+    private BigDecimal sbje;
+
+    /**
+     * 使用类型代码
+     */
+    @JSONField(name = "sylxdm")
+    private String sylxdm;
+
+    /**
+     * 使用类型名称
+     */
+    @JSONField(name = "sylxmc")
+    private String sylxmc;
+
+    /**
+     * 使用部门代码
+     */
+    @JSONField(name = "sybmdm")
+    private String sybmdm;
+
+    /**
+     * 使用部门名称
+     */
+    @JSONField(name = "sybmmc")
+    private String sybmmc;
+
+    /**
+     * 拟定系统管理员代码
+     */
+    @JSONField(name = "ndxtglydm")
+    private String ndxtglydm;
+
+    /**
+     * 拟定系统管理员名称
+     */
+    @JSONField(name = "ndxtglymc")
+    private String ndxtglymc;
+
+    /**
+     * 是否需要服务器
+     */
+    @JSONField(name = "isNeedFwq")
+    private String isNeedFwq;
+
+    /**
+     * 关联服务器
+     */
+    @JSONField(name = "glfwq")
+    private String glfwq;
 
 //    /**
 //     * 填报人代码

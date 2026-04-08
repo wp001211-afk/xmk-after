@@ -404,6 +404,34 @@ public class PmsXmxxVO {
     @Schema(description = "论证状态")
     private String lzzt;
 
+    /**
+     * 是否通过校长办公会
+     */
+    @JSONField(name = "isPrincipalOfficeMeeting")
+    @Schema(description = "是否通过校长办公会")
+    private Boolean isPrincipalOfficeMeeting;
+
+    /**
+     * 校长办公会上会状态
+     */
+    @JSONField(name = "xzbghShzt")
+    @Schema(description = "校长办公会上会状态")
+    private String xzbghShzt;
+
+    /**
+     * 是否通过党委会
+     */
+    @JSONField(name = "isPartyCommitOfficeMeeting")
+    @Schema(description = "是否通过党委会")
+    private Boolean isPartyCommitOfficeMeeting;
+
+    /**
+     * 党委办公会上会状态
+     */
+    @JSONField(name = "dwbhgShzt")
+    @Schema(description = "党委办公会上会状态")
+    private String dwbhgShzt;
+
 //    /**
 //     * 创建人ID
 //     */

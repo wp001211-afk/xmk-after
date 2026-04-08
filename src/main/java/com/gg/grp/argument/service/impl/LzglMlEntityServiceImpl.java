@@ -22,10 +22,7 @@ import com.gg.grp.argument.vo.LzglXmxxVO;
 import com.gg.grp.argument.vo.LzglZjxxVO;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
-import com.gg.grp.base.common.enums.BillCheckStatusEnum;
-import com.gg.grp.base.common.enums.BillEventType;
-import com.gg.grp.base.common.enums.BillnoType;
-import com.gg.grp.base.common.enums.DocumentStatus;
+import com.gg.grp.base.common.enums.*;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
@@ -44,6 +41,7 @@ import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -72,10 +70,12 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
     @Autowired
     private LzglZjxxDVMapStruct lzglZjxxDVMapStruct;
     @Autowired
+    @Lazy
     private LzglXmxxEntityService lzglXmxxEntityService;
     @Autowired
     private LzglZjxxEntityService lzglZjxxEntityService;
     @Autowired
+    @Lazy
     private PmsXmxxEntityService pmsXmxxEntityService;
     @Autowired
     private PubObjFlowEntityService pubObjFlowEntityService;
@@ -84,12 +84,13 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
     @Autowired
     private ProjectFileChangeEntityService projectFileChangeEntityService;
     @Autowired
+    @Lazy
     private ProjectChangeEntityService projectChangeEntityService;
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
 
     @Override
-    public LzglMlDTO saveOne(LzglMlDTO lzglMlDTO, String mlid, String djbh,String lzfs) {
+    public LzglMlDTO saveOne(LzglMlDTO lzglMlDTO, String mlid, String djbh,String lzfs,Integer djlx) {
         try {
             // 设置创建相关信息
             lzglMlDTO.setGsdm(LoginInfo.getCurrCorpCode());
@@ -105,7 +106,10 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
             lzglMlDTO.setTbrmc(LoginInfo.getCurrEmployeeName());
             lzglMlDTO.setTbbmdm(LoginInfo.getCurrDeptCode());
             lzglMlDTO.setTbbmmc(LoginInfo.getCurrDeptName());
-            lzglMlDTO.setFlowCode(DocumentStatus.LZD.getFlowCode());
+            lzglMlDTO.setDjlx(djlx);
+            BillnoType billnoType = BillnoType.findByCode(djlx);
+            DocumentStatus documentStatus = DocumentStatus.findByBillNoType(billnoType);
+            lzglMlDTO.setFlowCode(documentStatus.getFlowCode());
             lzglMlDTO.setShzt(BillCheckStatusEnum.SAVE.getStatus());
             lzglMlDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
             lzglMlDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);
@@ -200,13 +204,13 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
     }
 
     @Override
-    public String selectMaxDjbh() {
+    public String selectMaxDjbh(StringBuilder bef) {
         String gsdm = LoginInfo.getCurrCorpCode();
         String kjnd = LoginInfo.getCurrAccountantYear();
         String busiDate = LoginInfo.getCurrBusiDate();
         busiDate = busiDate.replace("-", "");
         busiDate = busiDate.substring(0,8);
-        StringBuilder bef = new StringBuilder("LZD");
+//        StringBuilder bef = new StringBuilder("LZD");
         LambdaQueryWrapper<LzglMlEntity> ew = new LambdaQueryWrapper<>();
         int maxBillCode = 0;
         ew.eq(LzglMlEntity::getGsdm, gsdm)
@@ -225,7 +229,7 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
             if(billCode.length() == 3){
                 break;
             }else{
-                billCode = "0"+billCode;
+                billCode = "0" + billCode;
             }
         }
         return bef.append(billCode).toString();
@@ -283,32 +287,35 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                     entity.setSsrid(LoginInfo.getCurrEmployeeCode());
                     entity.setSsrmc(LoginInfo.getCurrEmployeeName());
                     entity.setSsrq(LocalDateTime.now());
-                    //获取论证单的专家信息列表
-                    List<LzglZjxxDTO> zjxxDTOS = lzglZjxxEntityService.findByDjbh(param.getBillNo());
-                    // 提取 zjZh 字段并拼接成以逗号开头和结尾的 shrdm 字符串
-                    String shrdm = "," + zjxxDTOS.stream()
-                            .map(LzglZjxxDTO::getZjZh)
-                            .filter(StringUtils::isNotBlank)
-                            .collect(Collectors.joining(",")) + ",";
-                    // 提取 zjxm 字段并拼接成中间用逗号分隔的 shrmc 字符串
-                    String shrmc = zjxxDTOS.stream()
-                            .map(LzglZjxxDTO::getZjxm)
-                            .filter(StringUtils::isNotBlank)
-                            .collect(Collectors.joining(","));
-                    //TODO 方案一、配置一条专家审核的节点 审核人初始为空 提交时修改 查询最后一条审核流程
-                    //TODO 专家审核去掉 需要在放开专家审核
+                    if (entity.getDjlx() == 201){
+                        //获取论证单的专家信息列表
+//                        List<LzglZjxxDTO> zjxxDTOS = lzglZjxxEntityService.findByDjbh(param.getBillNo());
+//                        // 提取 zjZh 字段并拼接成以逗号开头和结尾的 shrdm 字符串
+//                        String shrdm = "," + zjxxDTOS.stream()
+//                                .map(LzglZjxxDTO::getZjZh)
+//                                .filter(StringUtils::isNotBlank)
+//                                .collect(Collectors.joining(",")) + ",";
+//                        // 提取 zjxm 字段并拼接成中间用逗号分隔的 shrmc 字符串
+//                        String shrmc = zjxxDTOS.stream()
+//                                .map(LzglZjxxDTO::getZjxm)
+//                                .filter(StringUtils::isNotBlank)
+//                                .collect(Collectors.joining(","));
+                        //TODO 方案一、配置一条专家审核的节点 审核人初始为空 提交时修改 查询最后一条审核流程
+                        //TODO 专家审核去掉 需要在放开专家审核
 //                    PubObjFlowEntity pubObjFlowEntity = pubObjFlowEntityService.selectByNodeName(
 //                            flowCode,  String.valueOf(BillnoType.LZD.getCode()), param.getBillNo(), "专家审核");
 //                    pubObjFlowEntity.setShr1(shrdm);
 //                    pubObjFlowEntity.setShrmc(shrmc);
 //                    pubObjFlowEntityService.updateByNodeName(pubObjFlowEntity, flowCode,  String.valueOf(BillnoType.LZD.getCode()), param.getBillNo(), "专家审核");
-                    xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
-                    projectBhs = xmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
-                    billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.SDSHZ,
-                            BillEventType.LZDCHECK, Long.valueOf(entity.getId())
-                            , entity.getDjbh(), projectBhs, null,DocumentStatus.LZJD.getModeCode());
-                    //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
-                    applicationEventPublisher.publishEvent(billCommonEvent);
+                        xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
+                        projectBhs = xmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
+                        billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.SDSHZ,
+                                BillEventType.LZDCHECK, Long.valueOf(entity.getId())
+                                , entity.getDjbh(), projectBhs, null,DocumentStatus.LZJD.getModeCode());
+                        //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
+                        applicationEventPublisher.publishEvent(billCommonEvent);
+                    }
+
 
                     //                    //TODO 方案二、查询最后一条审核流程 然后修改最后一条 在插入一个新的最后节点的审核流程
 //                    PubObjFlowEntity pubObjFlowEntity = pubObjFlowEntityService.selectNextNodeByCon(flowCode, String.valueOf(BillnoType.LZD.getCode()), param.getBillNo(), AuditStatusConstants.END_CHECK_NODE);
@@ -334,31 +341,41 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
 //                    pubObjFlowEntityService.insert(pubObjFlow);
                     break;
                 case "审核":
-                    if (shzt == 4) {
+                    if (shzt == BillCheckStatusEnum.REVIEWED.getStatus()) {
                         xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
-                        xmxxDTOS.forEach(xmxx -> {
-                            PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmxx.getXmbh());
-                            if (xmxxDTO.getSfjslz() && xmxxDTO.getSfkxxlz()){
-                                if("建议实施".equals(xmxx.getLzjg())){
-                                    pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),4);
+                        if (entity.getDjlx().equals(BillnoType.LZD.getCode())){
+                            xmxxDTOS.forEach(xmxx -> {
+                                PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmxx.getXmbh());
+                                if (xmxxDTO.getSfjslz() && xmxxDTO.getSfkxxlz()){
+                                    if("建议实施".equals(xmxx.getLzjg())){
+                                        pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.FUND_MATCH.getCode());
+                                    }
+                                    if ("建议修订后实施".equals(xmxx.getLzjg())){
+                                        pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.PROCUREMENT_APPLICATION.getCode());
+                                        List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), xmxx.getXmbh(), null,null);
+                                        projectFileChangeEntityService.insertList(attachmentVOS,null);
+                                        attachmentService.deleteAttachment(attachmentVOS);
+                                        projectChangeEntityService.insert(xmxx);
+                                    }
+                                }else {
+                                    pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.ARGUMENTATION.getCode());
                                 }
-                                if ("建议修订后实施".equals(xmxx.getLzjg())){
-                                    pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),3);
-                                    List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), xmxx.getXmbh(), null,null);
-                                    projectFileChangeEntityService.insertList(attachmentVOS,null);
-                                    attachmentService.deleteAttachment(attachmentVOS);
-                                    projectChangeEntityService.insert(xmxx);
-                                }
-                            }else {
-                                pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),2);
-                            }
-                        });
-                        projectBhs = xmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
-                        billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.LZD,
-                                BillEventType.LZDCHECKED, Long.valueOf(entity.getId())
-                                , entity.getDjbh(), projectBhs, null,DocumentStatus.LZJD.getModeCode());
-                        //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
-                        applicationEventPublisher.publishEvent(billCommonEvent);
+                            });
+                            projectBhs = xmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
+                            billCommonEvent = new BillOneToManyEvent(this, DocumentStatus.LZD,
+                                    BillEventType.LZDCHECKED, Long.valueOf(entity.getId())
+                                    , entity.getDjbh(), projectBhs, null,DocumentStatus.LZJD.getModeCode());
+                            //默认为1 ，如果扩展的项目过程可以跳过部分，请求该此部分
+                            applicationEventPublisher.publishEvent(billCommonEvent);
+                        }else if (entity.getDjlx().equals(BillnoType.POM.getCode())){
+                            xmxxDTOS.forEach(xmxx -> {
+                                pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.PARTY_COMMITTEE_OFFICE_MEETING.getCode());
+                            });
+                        }else if (entity.getDjlx().equals(BillnoType.PCO.getCode())){
+                            xmxxDTOS.forEach(xmxx -> {
+                                pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.BUDGET_APPLY.getCode());
+                            });
+                        }
                     }
                     entity.setShrid(LoginInfo.getCurrEmployeeCode());
                     entity.setShrmc(LoginInfo.getCurrEmployeeName());
@@ -396,6 +413,7 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Object getDetail(String projectId, Long moduleId, String moduleNO) {
+        LzglBillParam param = new LzglBillParam();
 
         LzglMlDTO lzglMlDTO = findByDjbh(moduleNO);
         LzglMlVO lzglMlVO = lzglMlDVMapStruct.toVO(lzglMlDTO);
@@ -403,13 +421,15 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
         List<LzglXmxxDTO> xmxxDTOS = lzglXmxxEntityService.findByDjbh(moduleNO);
         List<LzglXmxxVO> xmxxVOS = lzglXmxxDVMapStruct.toVO(xmxxDTOS);
 
-        List<LzglZjxxDTO> zjxxDTOS = lzglZjxxEntityService.findByDjbh(moduleNO);
-        List<LzglZjxxVO> zjxxVOS = lzglZjxxDVMapStruct.toVO(zjxxDTOS);
+        if (lzglMlDTO.getDjlx() == 201){
+            List<LzglZjxxDTO> zjxxDTOS = lzglZjxxEntityService.findByDjbh(moduleNO);
+            List<LzglZjxxVO> zjxxVOS = lzglZjxxDVMapStruct.toVO(zjxxDTOS);
+            param.setLzglZjxxListVO(zjxxVOS);
+        }
 
-        LzglBillParam param = new LzglBillParam();
         param.setLzglMlVO(lzglMlVO);
         param.setLzglXmxxListVO(xmxxVOS);
-        param.setLzglZjxxListVO(zjxxVOS);
+
         return param;
     }
 }

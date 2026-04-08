@@ -35,7 +35,7 @@
         where ml.del = 0 and ml.gsdm = #{gsdm}
 <!--        and ml.kjnd = #{kjnd}-->
         <if test="p.billNo != null and p.billNo != ''">
-            and ml.DJBH = #{p.billNo}
+            and ml.DJBH like '%' || #{p.billNo} || '%'
         </if>
         <if test="p.status != null">
             and ml.SHZT  = #{p.status}
@@ -66,7 +66,7 @@
             AND INSTR(flow.shr, #{zydm}) > 0
             AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
         <if test="p.billNo != null and p.billNo != ''">
-            and ml.DJBH = #{p.billNo}
+            and ml.DJBH like '%' || #{p.billNo} || '%'
         </if>
         <if test="p.startTime != null ">
             and ml.CREATE_TIME &gt;= #{p.startTime}

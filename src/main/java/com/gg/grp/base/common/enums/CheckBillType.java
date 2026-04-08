@@ -23,7 +23,11 @@ public enum CheckBillType {
     BGD(103, "BGD", "BGD", "项目变更申请单"),
     LZD(201, "LZD", "LZD", "项目论证单"),
     FMP(202, "FMP", "FMP", "资金匹配单"),
-    BAB(203, "BAB", "BAB", "预算申请单"),
+    // 校长办公会申请单  Principal Office Meeting
+    POM(203,"POM","POM","校长办公会申请单"),
+    // 党委办公会申请单 Party Committee Office Meeting
+    PCO(204,"PCO","PCO","党委办公会申请单"),
+    BAB(205, "BAB", "BAB", "预算申请单"),
     SGB(301, "SGB", "SGB", "项目申购单"),
     XDD(401, "XDD", "XDD", "项目下达单"),
     ZBD(402, "ZBD", "ZBD", "项目招标单"),

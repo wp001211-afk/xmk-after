@@ -100,7 +100,8 @@
         LEFT JOIN SGGL_ML sgml ON xmxx.KJND = sgml.KJND AND sgml.SHZT != 4
         AND xmxx.GSDM = sgml.GSDM
         AND xmxx.XMBH = sgml.XMBH
-        WHERE xmxx.LCZT >=5 AND XMXX.SHZT = 4 AND xmxx.GSDM = #{gsdm}
+        WHERE xmxx.LCZT >=8 AND XMXX.SHZT = 4 AND xmxx.GSDM = #{gsdm}
+        AND (sgml.SHZT IS NULL OR sgml.SHZT != 4)
         <if test="param.condition !=null and param.condition != '' ">
             AND (xmxx.XMBH like '%' || #{param.condition} || '%' or xmxx.XMMC like '%' || #{param.condition} || '%')
         </if>
@@ -189,7 +190,7 @@
         AND INSTR(flow.shr, #{proposer}) > 0
         AND (INSTR(flow.specificCheckPerson, #{zyxm}) = 0 OR flow.specificCheckPerson IS NULL)
         <if test="p.billNo != null and p.billNo != ''">
-            and a.DJBH = #{p.billNo}
+      and a.DJBH like '%' || #{p.billNo} || '%'
         </if>
         <if test="p.status != null and p.status != ''">
             and a.SHZT  = #{p.status}
@@ -259,7 +260,7 @@
             and AUD.SERVDATETIME &lt;= #{p.endTime}
         </if>
         <if test="p.billNo != null and p.billNo != ''">
-            and a.DJBH = #{p.billNo}
+            and a.DJBH like '%' || #{p.billNo} || '%'
         </if>
         ORDER BY ADATETIME DESC
         )
@@ -298,7 +299,7 @@
 <!--        AND a.KJND = #{ kjnd }-->
         AND a.CREATE_PEOPLE_ID= #{proposer}
         <if test="p.billNo != null and p.billNo != ''">
-            and a.DJBH = #{p.billNo}
+            and a.DJBH like '%' || #{p.billNo} || '%'
         </if>
         <if test="p.status != null and p.status != ''">
             and a.SHZT  = #{p.status}

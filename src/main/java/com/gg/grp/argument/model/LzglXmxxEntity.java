@@ -184,4 +184,10 @@ public class LzglXmxxEntity {
     @TableField(value = "IS_DWHSD")
     private boolean isdwhsd;
 
+    /**
+     * 单据类型
+     */
+    @TableField(value = "DJLX")
+    private Integer djlx;
+
 }

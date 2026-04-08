@@ -238,6 +238,11 @@ public class LzglMlVO {
     @JSONField(name = "bchyjyzt")
     @Schema(description = "补充会议纪要状态")
     private String bchyjyzt;
+
+    /**
+     * 单据类型
+     */
+    private Integer djlx;
 //    /**
 //     * 创建人ID
 //     */

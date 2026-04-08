@@ -72,6 +72,10 @@ public interface PmsXmxxEntityService extends IService<PmsXmxxEntity> {
 
     PageInfo<PmsXmxxDTO> queryDlzList(QueryCheckParam dto);
 
+    PageInfo<PmsXmxxDTO> queryDsxbghList(QueryCheckParam dto);
+
+    PageInfo<PmsXmxxDTO> queryDdwhList(QueryCheckParam dto);
+
     PageInfo<PmsXmxxVO> queryDsqBudgetProject(QueryCheckParam param);
 
     /**

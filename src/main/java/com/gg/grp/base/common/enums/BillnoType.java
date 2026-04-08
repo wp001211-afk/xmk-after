@@ -33,7 +33,11 @@ public enum BillnoType {
     BGD(103, "BGD", "BGD", "项目变更申请单","bgd-01"),
     LZD(201, "LZD", "LZD", "项目论证单","lzd-01"),
     FMP(202,"FMP","FMP","资金匹配单","fmp-01"),
-    BAB(203, "BAB", "BAB", "预算申请单","bab-01"),
+    // 校长办公会申请单  Principal Office Meeting
+    POM(203,"POM","POM","校长办公会申请单","pom-01"),
+    // 党委办公会申请单 Party Committee Office Meeting
+    PCO(204,"PCO","PCO","党委办公会申请单","pocm-01"),
+    BAB(205, "BAB", "BAB", "预算申请单","bab-01"),
     SGB(301, "SGB", "SGB", "项目申购单","sgb-01"),
     /**
      * * 确认书下达
@@ -140,6 +144,12 @@ public enum BillnoType {
         return Stream.of(BillnoType.values())
                 .filter(item -> comment.equals(item.getComment())).findFirst()
                 .orElseThrow(() -> new RuntimeException("未找到单据:" + comment + "请联系管理员"));
+    }
+
+    public static BillnoType findByDocumentStatus(DocumentStatus documentStatus) {
+        return Stream.of(BillnoType.values())
+                .filter(item -> documentStatus.getModeCode().equals(item.getModCode())).findFirst()
+                .orElseThrow(() -> new RuntimeException("未找到单据:" + documentStatus.getModeCode() + "请联系管理员"));
     }
 
     public static Integer getCodeByName(String enumName) {

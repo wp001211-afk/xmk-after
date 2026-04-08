@@ -17,6 +17,7 @@ import com.gg.grp.base.service.AttachmentService;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.service.PmsXmxxEntityService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -36,16 +37,22 @@ import java.util.stream.Collectors;
 public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper, LzglXmxxEntity>
     implements LzglXmxxEntityService{
 
-    @Autowired
     private LzglXmxxEDMapStruct lzglXmxxEDMapStruct;
-    @Autowired
     private AttachmentService attachmentService;
-    @Autowired
+    @Lazy
     private PmsXmxxEntityService  pmsXmxxEntityService;
+
+    public LzglXmxxEntityServiceImpl(LzglXmxxEDMapStruct lzglXmxxEDMapStruct,
+                                     AttachmentService  attachmentService,
+                                     PmsXmxxEntityService pmsXmxxEntityService ) {
+        this.lzglXmxxEDMapStruct = lzglXmxxEDMapStruct;
+        this.attachmentService = attachmentService;
+        this.pmsXmxxEntityService = pmsXmxxEntityService;
+    }
 
 
     @Override
-    public List<LzglXmxxDTO> saveList(List<LzglXmxxDTO> lzglXmxxDTOS, String mlid, String djbh) {
+    public List<LzglXmxxDTO> saveList(List<LzglXmxxDTO> lzglXmxxDTOS, String mlid, String djbh,Integer djlx) {
         try {
             AtomicInteger xh = new AtomicInteger(1);
             String gsdm = LoginInfo.getCurrCorpCode();
@@ -54,11 +61,17 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
             String zymc = LoginInfo.getCurrEmployeeName();
             List<LzglXmxxDTO> dtos = lzglXmxxDTOS.stream().peek(item -> {
                 PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(item.getXmbh());
-                if (item.getJslz().contains("技术论证")){
-                    xmxxDTO.setSfjslz(true);
-                }
-                if (item.getJslz().contains("可行性论证")){
-                    xmxxDTO.setSfkxxlz(true);
+                if (djlx == 201){
+                    if (item.getJslz().contains("技术论证")){
+                        xmxxDTO.setSfjslz(true);
+                    }
+                    if (item.getJslz().contains("可行性论证")){
+                        xmxxDTO.setSfkxxlz(true);
+                    }
+                }else if (djlx == 203){
+                    xmxxDTO.setIsPrincipalOfficeMeeting(true);
+                }else if (djlx == 204){
+                    xmxxDTO.setIsPartyCommitOfficeMeeting(true);
                 }
                 pmsXmxxEntityService.updateOne(xmxxDTO,item.getXmbh());
                 item.setGsdm(gsdm);
@@ -68,6 +81,7 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
                 item.setMlid(mlid);
                 item.setDjbh(djbh);
                 item.setXh(xh.getAndIncrement());
+                item.setDjlx(djlx);
             }).collect(Collectors.toList());
             List<LzglXmxxEntity> entities = lzglXmxxEDMapStruct.toEntity(dtos);
 
@@ -86,7 +100,7 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
     }
 
     @Override
-    public List<LzglXmxxDTO> updateList(List<LzglXmxxDTO> lzglXmxxDTOS, String mlid, String djbh) {
+    public List<LzglXmxxDTO> updateList(List<LzglXmxxDTO> lzglXmxxDTOS, String mlid, String djbh,Integer djlx) {
         try {
             String gsdm = LoginInfo.getCurrCorpCode();
             String kjnd = LoginInfo.getCurrAccountantYear();
@@ -108,7 +122,7 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
                 });
             }
             if (!map.get(false).isEmpty()){
-                saveList(map.get(false), mlid, djbh);
+                saveList(map.get(false), mlid, djbh,djlx);
             }
             return findByDjbh( djbh);
         } catch (Exception e) {
@@ -125,6 +139,11 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
                 .eq(LzglXmxxEntity::isDel,false);
         List<LzglXmxxDTO> dto = lzglXmxxEDMapStruct.toDTO(list(ew));
         dto.forEach(item -> {
+            if(item.getDjlx().equals(BillnoType.LZD.getCode())){
+                PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(item.getXmbh());
+                item.setZxlxdm(xmxxDTO.getZxlxdm());
+                item.setZxlxmc(xmxxDTO.getZxlxmc());
+            }
             List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","专家意见");
             item.setFiles(attachmentVOS);
             List<AttachmentVO> ybghFiles = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报", "院办公会");
@@ -138,10 +157,33 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
     @Override
     public void del( String djbh) {
         try {
-            LambdaUpdateWrapper<LzglXmxxEntity> ew = new LambdaUpdateWrapper<>();
             String gsdm = LoginInfo.getCurrCorpCode();
             String zydm = LoginInfo.getCurrEmployeeCode();
             String zymc = LoginInfo.getCurrEmployeeName();
+
+            LambdaQueryWrapper<LzglXmxxEntity> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(LzglXmxxEntity::getGsdm, gsdm)
+                    .eq(LzglXmxxEntity::getDjbh, djbh)
+                    .eq(LzglXmxxEntity::isDel, false);
+            List<LzglXmxxEntity> list = list(wrapper);
+            list.forEach(item ->{
+                Integer djlx = item.getDjlx();
+                PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(item.getXmbh());
+                if (djlx == 201){
+                    if (item.getJslz().contains("技术论证")){
+                        xmxxDTO.setSfjslz(false);
+                    }
+                    if (item.getJslz().contains("可行性论证")){
+                        xmxxDTO.setSfkxxlz(false);
+                    }
+                }else if (djlx == 203){
+                    xmxxDTO.setIsPrincipalOfficeMeeting(false);
+                }else if (djlx == 204){
+                    xmxxDTO.setIsPartyCommitOfficeMeeting(false);
+                }
+                pmsXmxxEntityService.updateOne(xmxxDTO,item.getXmbh());
+            });
+            LambdaUpdateWrapper<LzglXmxxEntity> ew = new LambdaUpdateWrapper<>();
             ew.eq(LzglXmxxEntity::getGsdm, gsdm)
                     .eq(LzglXmxxEntity::getDjbh, djbh)
                     .eq(LzglXmxxEntity::isDel, false)

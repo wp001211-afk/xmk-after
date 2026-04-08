@@ -14,9 +14,9 @@ import java.util.List;
 public interface LzglXmxxEntityService extends IService<LzglXmxxEntity> {
 
 
-    List<LzglXmxxDTO> saveList(List<LzglXmxxDTO> lzglXmxxDTOS, String mlid, String djbh);
+    List<LzglXmxxDTO> saveList(List<LzglXmxxDTO> lzglXmxxDTOS, String mlid, String djbh,Integer djlx);
 
-    List<LzglXmxxDTO> updateList(List<LzglXmxxDTO> lzglXmxxDTOS, String mlid, String djbh);
+    List<LzglXmxxDTO> updateList(List<LzglXmxxDTO> lzglXmxxDTOS, String mlid, String djbh,Integer djlx);
 
     List<LzglXmxxDTO> findByDjbh(String djbh);
 

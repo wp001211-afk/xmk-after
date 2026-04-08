@@ -1,5 +1,6 @@
 package com.gg.grp.budget.dto;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -9,6 +10,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author: WangPeng
@@ -156,6 +158,91 @@ public class FundMatchProjectMlDTO implements Serializable {
      * 送审人名称
      */
     private String ssrmc;
+
+    /**
+     * 专项代码
+     */
+    private String zxdm;
+
+    /**
+     * 专项名称
+     */
+    private String zxmc;
+
+    /**
+     * 建设参与部门代码
+     */
+    private String jscybmdm;
+
+    /**
+     * 建设参与部门名称
+     */
+    private String jscybmmc;
+
+    /**
+     * 项目负责人联系电话
+     */
+    private String xmfzrPhone;
+
+    /**
+     * 项目性质代码
+     */
+    private String xmxzdm;
+
+    /**
+     * 项目性质名称
+     */
+    private List<String> xmxzmc;
+
+    /**
+     * 申报时间
+     */
+    private LocalDateTime sbsj;
+
+    /**
+     * 申报金额
+     */
+    private BigDecimal sbje;
+
+    /**
+     * 使用类型代码
+     */
+    private String sylxdm;
+
+    /**
+     * 使用类型名称
+     */
+    private String sylxmc;
+
+    /**
+     * 使用部门代码
+     */
+    private String sybmdm;
+
+    /**
+     * 使用部门名称
+     */
+    private String sybmmc;
+
+    /**
+     * 拟定系统管理员代码
+     */
+    private String ndxtglydm;
+
+    /**
+     * 拟定系统管理员名称
+     */
+    private String ndxtglymc;
+
+    /**
+     * 是否需要服务器
+     */
+    private String isNeedFwq;
+
+    /**
+     * 关联服务器
+     */
+    private String glfwq;
 
     /**
      * 送审日期

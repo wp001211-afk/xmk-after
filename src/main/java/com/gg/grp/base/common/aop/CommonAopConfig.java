@@ -235,6 +235,14 @@ public class CommonAopConfig {
             StringBuilder shrid = new StringBuilder(",");
             StringBuilder shrxm = new StringBuilder();
             models.forEach(model -> {
+                if(model.getShrxm().contains("[") && model.getShrxm().contains("]")){
+                    String shrmc = model.getShrxm().replace("[", "").replace("]", "");
+                    model.setShrxm(shrmc);
+                }
+                if (model.getShrdm().contains("[") && model.getShrdm().contains("]")){
+                    String shrdm = model.getShrdm().replace("[", "").replace("]", "");
+                    model.setShrdm(shrdm);
+                }
                 shrid.append(model.getShrdm()).append(",");
                 shrxm.append(model.getShrxm()).append(",");
             });

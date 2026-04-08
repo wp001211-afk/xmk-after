@@ -8,10 +8,16 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
 import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDate;
 import java.util.Enumeration;
 
 @Component
@@ -29,6 +35,8 @@ public class StartupLogger implements ApplicationRunner {
 
     private static final String TITLE = "建设学院项目库系统启动成功";
     private static final String BORDER_CHAR = "*";
+    private static final String BROWSER_OPEN_MARKER_DIR = ".jsxmk-after";
+    private static final String BROWSER_OPEN_MARKER_FILE = "browser-open-date.txt";
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
@@ -45,7 +53,7 @@ public class StartupLogger implements ApplicationRunner {
 
         if ("dev".equals(environment)) {
             // 自动打开浏览器
-            openBrowser(baseUrl);
+            openBrowserIfFirstStartupToday(baseUrl);
         }
 
         // 1. 动态计算边框宽度
@@ -71,7 +79,49 @@ public class StartupLogger implements ApplicationRunner {
         logger.info("\n" + sb.toString());
     }
 
-    private void openBrowser(String url) {
+    private void openBrowserIfFirstStartupToday(String url) {
+        LocalDate today = LocalDate.now();
+        Path markerFile = getBrowserOpenMarkerFile();
+        if (hasOpenedBrowserToday(markerFile, today)) {
+            log.info("今日已自动打开过浏览器，跳过本次启动打开: {}", url);
+            return;
+        }
+        if (openBrowser(url)) {
+            saveBrowserOpenDate(markerFile, today);
+        }
+    }
+
+    private boolean hasOpenedBrowserToday(Path markerFile, LocalDate today) {
+        try {
+            if (!Files.exists(markerFile)) {
+                return false;
+            }
+//            String lastOpenDate = Files.readString(markerFile, StandardCharsets.UTF_8).trim();
+            String lastOpenDate = new String(Files.readAllBytes(markerFile), StandardCharsets.UTF_8).trim();
+
+            return today.toString().equals(lastOpenDate);
+        } catch (IOException e) {
+            log.warn("读取浏览器自动打开标记失败，将按首次启动处理: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    private void saveBrowserOpenDate(Path markerFile, LocalDate today) {
+        try {
+            Files.createDirectories(markerFile.getParent());
+//            Files.writeString(markerFile, today.toString(), StandardCharsets.UTF_8);
+            Files.write(markerFile, today.toString().getBytes(StandardCharsets.UTF_8));
+
+        } catch (IOException e) {
+            log.warn("写入浏览器自动打开标记失败: {}", e.getMessage());
+        }
+    }
+
+    private Path getBrowserOpenMarkerFile() {
+        return Paths.get(System.getProperty("user.home"), BROWSER_OPEN_MARKER_DIR, BROWSER_OPEN_MARKER_FILE);
+    }
+
+    private boolean openBrowser(String url) {
         // 尝试系统命令方式
         try {
             String os = System.getProperty("os.name").toLowerCase();
@@ -95,10 +145,12 @@ public class StartupLogger implements ApplicationRunner {
                 process = new ProcessBuilder("xdg-open", url).start();
             } else {
                 log.warn("不支持的操作系统，无法打开浏览器");
-                return;
+                return false;
             }
+            return true;
         } catch (Exception e) {
             log.warn("系统命令打开浏览器失败: {}", e.getMessage());
+            return false;
         }
     }
 

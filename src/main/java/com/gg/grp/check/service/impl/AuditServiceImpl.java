@@ -86,7 +86,7 @@ public class AuditServiceImpl implements AuditService {
         Object obj = Optional.ofNullable(objectService.getByIdOrBh(param.getBillId(), param.getBillNo()))
                 .orElseThrow(() -> new GlobalException("单据不存在"));
         String xmbh = null;
-        if (BillnoType.LZD.equals(types)){
+        if (BillnoType.LZD.equals(types) || BillnoType.POM.equals(types)|| BillnoType.PCO.equals(types)){
             List<LzglXmxxDTO> lzglXmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
             xmbh=lzglXmxxDTOS.get(0).getXmbh();
         } else if (BillnoType.YSLZD.equals(types)) {
@@ -332,10 +332,18 @@ public class AuditServiceImpl implements AuditService {
         param.setCzmc("审核");
         objectService.updateState(param, flowcode, billState, curShjd, tempNextSHJD);
 
+        //如果是会审节点了 并且没有审核完日志的节点往后退一个节点
+        if (pubObjFlowEntity.getCountersignFlag() && "0".equals(pubObjFlowEntity.getIsaudit())){
+            tempCurrentSHJD = tempNextSHJD;
+        }
+        // 插入审核日志
+        pubAuditLogEntityService.insertAuditLog(types, param, workflow,
+                tempCurrentSHJD, param.getMoney(), "已审核", null);
+
         /* 获取下一审核节点 如果一下节点是知会节点 则进行知会 注意知会是配置在审核流程节点里的，但是并不进行实际审核操作
-        *  调用checkNotice方法后会自动审核往下一个节点，使其单据流转到下一个正常需要审核的节点
-        */
-         Optional.ofNullable(
+         * 调用checkNotice方法后会自动审核往下一个节点，使其单据流转到下一个正常需要审核的节点
+         */
+        Optional.ofNullable(
                 pubObjFlowEntityService.selectNowNodeByCon(flowcode, Integer.toString(types.getCode()), param.getBillNo(), tempNextSHJD)
         ).ifPresent(item -> {
             if ("知会".equals(item.getNodeName())){
@@ -344,15 +352,7 @@ public class AuditServiceImpl implements AuditService {
                 param.setZhjsrList(zhrList);
                 checkNotice(param, types, status);
             }
-         });
-
-        //如果是会审节点了 并且没有审核完日志的节点往后退一个节点
-        if (pubObjFlowEntity.getCountersignFlag() && "0".equals(pubObjFlowEntity.getIsaudit())){
-            tempCurrentSHJD = tempNextSHJD;
-        }
-        // 插入审核日志
-        pubAuditLogEntityService.insertAuditLog(types, param, workflow,
-                tempCurrentSHJD, param.getMoney(), "已审核", null);
+        });
 
         return  projectLifeService.getDetail(null,param.getBillId(),param.getBillNo());
 
@@ -379,7 +379,7 @@ public class AuditServiceImpl implements AuditService {
                 .collect(Collectors.toList());
 
         String xmbh = null;
-        if (BillnoType.LZD.equals(types)){
+        if (BillnoType.LZD.equals(types) || BillnoType.POM.equals(types)|| BillnoType.PCO.equals(types)){
             List<LzglXmxxDTO> lzglXmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
             xmbh=lzglXmxxDTOS.get(0).getXmbh();
         }else if (BillnoType.YSLZD.equals(types)){
@@ -746,6 +746,20 @@ public class AuditServiceImpl implements AuditService {
         circulationParams.setTbrdm(tbrdm);
         circulationParams.setTbrmc(tbrmc);
         circulationEntityService.saveCirculation(circulationParams);
+
+        /* 获取下一审核节点 如果一下节点是知会节点 则进行知会 注意知会是配置在审核流程节点里的，但是并不进行实际审核操作
+         * 调用checkNotice方法后会自动审核往下一个节点，使其单据流转到下一个正常需要审核的节点
+         */
+        Optional.ofNullable(
+                pubObjFlowEntityService.selectNowNodeByCon(flowcode, Integer.toString(types.getCode()), param.getBillNo(), tempNextSHJD)
+        ).ifPresent(item -> {
+            if ("知会".equals(item.getNodeName())){
+                String shr1 = item.getShr1();
+                List<String> zhrList = StringTool.shrToList(shr1);
+                param.setZhjsrList(zhrList);
+                checkNotice(param, types, status);
+            }
+        });
 
         return  projectLifeService.getDetail(null,param.getBillId(),param.getBillNo());
     }

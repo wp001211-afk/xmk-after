@@ -21,7 +21,8 @@ public enum DocumentStatus {
     LZJD("", "", "", "已论证", "LZJD", 2.0),
     LZD("000201", "LzglQryServiceImpl", "LzglMlEntityServiceImpl", "项目论证单", "LZD", 2.1),
     FMP("000202", "fundMatchProjectMlEntityServiceImpl", "fundMatchProjectMlEntityServiceImpl", "资金匹配单", "FMP", 2.2),
-
+    POM("000203", "LzglQryServiceImpl", "LzglMlEntityServiceImpl", "校长办公申请单", "POM", 2.3),
+    PCO("000204", "LzglQryServiceImpl", "LzglMlEntityServiceImpl", "党委会申请单", "PCO", 2.4),
 
     XDJD("", "", "", "项目修订阶段", "XDJD", 2.5),
     PCB("000102", "projectChangeEntityServiceImpl", "projectChangeEntityServiceImpl", "项目修订单", "PCB", 2.6),
@@ -29,7 +30,7 @@ public enum DocumentStatus {
     SDSHZ("", "", "", "审定审核中", "SDSHZ", 3.0),
 
     YSSQJD("", "", "", "预算申请阶段", "YSSQJD", 3.1),
-    BAB("000203", "yssqMlEntityServiceImpl", "yssqMlEntityServiceImpl", "项目预算申请单", "BAB", 3.2),
+    BAB("000205", "yssqMlEntityServiceImpl", "yssqMlEntityServiceImpl", "项目预算申请单", "BAB", 3.2),
 
     SGJD("", "", "", "待申购", "SGJD", 4.0),
     SGB("000301", "sgglMlEntityServiceImpl", "sgglMlEntityServiceImpl", "项目申购单", "SGB", 4.1),
@@ -85,6 +86,12 @@ public enum DocumentStatus {
                 .filter(item -> modeCode.equals(item.getModeCode()))
                 .findFirst()
                 .orElseThrow(() -> new GlobalException("未找到代码:" + modeCode + "请联系管理员"));
+    }
+    public static DocumentStatus findByBillNoType(BillnoType billnoType) {
+        return Stream.of(DocumentStatus.values())
+                .filter(item -> billnoType.getModCode().equals(item.getModeCode()))
+                .findFirst()
+                .orElseThrow(() -> new GlobalException("未找到代码:" + billnoType.getModCode() + "请联系管理员"));
     }
 
     public static DocumentStatus findByFlowCode(String flowCode) {

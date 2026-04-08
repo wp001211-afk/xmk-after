@@ -5,9 +5,12 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.gg.grp.argument.dto.LzglMlDTO;
+import com.gg.grp.argument.dto.LzglXmxxDTO;
 import com.gg.grp.argument.dto.LzglZjxxDTO;
 import com.gg.grp.argument.mapper.LzglXmxxEntityMapper;
 import com.gg.grp.argument.model.LzglXmxxEntity;
+import com.gg.grp.argument.service.LzglMlEntityService;
 import com.gg.grp.argument.service.LzglXmxxEntityService;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
@@ -57,29 +60,70 @@ import java.util.stream.Collectors;
 * @createDate 2025-11-12 11:32:14
 */
 @Service("pmsXmxxEntityServiceImpl")
-@RequiredArgsConstructor
 public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, PmsXmxxEntity>
     implements PmsXmxxEntityService, ProjectUpdateAudit, ProjectLifeService {
 
-    private final PmsXmxxEDMapStruct pmsXmxxEDMapStruct;
-    private final PmsFundsSourceEntityService pmsFundsSourceEntityService;
-    private final PmsGroupMemberEntityService pmsGroupMemberEntityService;
-    private final PmsXmxxDVMapStruct pmsXmxxDVMapStruct;
-    private final PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
-    private final PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
-    private final PmsXmylxEntityService pmsXmylxEntityService;
-    private final BmxxService bmxxService;
-    private final AttachmentService attachmentService;
-    private final ApplicationEventPublisher applicationEventPublisher;
-    private final PmsCsyjmxEntityService pmsCsyjmxEntityService;
-    private final PmsCsyjDVMapStruct pmsCsyjDVMapStruct;
-    private final PmsNdjxEntityService pmsNdjxEntityService;
-    private final PmsNdJxDVMaPStruct pmsNdJxDVMaPStruct;
-    private final PmsXmjxzbEntityService pmsXmjxzbEntityService;
-    private final PmsXmjxzbDVMapStruct pmsXmjxzbDVMapStruct;
-    private final PubObjFlowEntityService pubObjFlowEntityService;
+    private  PmsXmxxEDMapStruct pmsXmxxEDMapStruct;
+    private  PmsFundsSourceEntityService pmsFundsSourceEntityService;
+    private  PmsGroupMemberEntityService pmsGroupMemberEntityService;
+    private  PmsXmxxDVMapStruct pmsXmxxDVMapStruct;
+    private  PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct;
+    private  PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct;
+    private  PmsXmylxEntityService pmsXmylxEntityService;
+    private  BmxxService bmxxService;
+    private  AttachmentService attachmentService;
+    private  ApplicationEventPublisher applicationEventPublisher;
+    private  PmsCsyjmxEntityService pmsCsyjmxEntityService;
+    private  PmsCsyjDVMapStruct pmsCsyjDVMapStruct;
+    private  PmsNdjxEntityService pmsNdjxEntityService;
+    private  PmsNdJxDVMaPStruct pmsNdJxDVMaPStruct;
+    private  PmsXmjxzbEntityService pmsXmjxzbEntityService;
+    private  PmsXmjxzbDVMapStruct pmsXmjxzbDVMapStruct;
+    private  PubObjFlowEntityService pubObjFlowEntityService;
     @Lazy  // 延迟注入，避免启动时立即解析循环
-    private final LzglXmxxEntityMapper lzglXmxxEntityMapper;
+    private  LzglXmxxEntityMapper lzglXmxxEntityMapper;
+    @Lazy
+    private  LzglMlEntityService lzglMlEntityService;
+    public PmsXmxxEntityServiceImpl(PmsXmxxEDMapStruct pmsXmxxEDMapStruct,
+                                    PmsFundsSourceEntityService pmsFundsSourceEntityService,
+                                    PmsGroupMemberEntityService pmsGroupMemberEntityService,
+                                    PmsXmxxDVMapStruct pmsXmxxDVMapStruct,
+                                    PmsFundsSourceDVMapStruct pmsFundsSourceDVMapStruct,
+                                    PmsGroupMemberDVMapStruct pmsGroupMemberDVMapStruct,
+                                    PmsXmylxEntityService pmsXmylxEntityService,
+                                    BmxxService bmxxService,
+                                    AttachmentService attachmentService,
+                                    ApplicationEventPublisher applicationEventPublisher,
+                                    PmsCsyjmxEntityService pmsCsyjmxEntityService,
+                                    PmsCsyjDVMapStruct pmsCsyjDVMapStruct,
+                                    PmsNdjxEntityService pmsNdjxEntityService,
+                                    PmsNdJxDVMaPStruct pmsNdJxDVMaPStruct,
+                                    PmsXmjxzbEntityService pmsXmjxzbEntityService,
+                                    PmsXmjxzbDVMapStruct pmsXmjxzbDVMapStruct,
+                                    PubObjFlowEntityService pubObjFlowEntityService,
+                                    LzglXmxxEntityMapper lzglXmxxEntityMapper,
+                                    LzglMlEntityService lzglMlEntityService) {
+        this.pmsXmxxEDMapStruct = pmsXmxxEDMapStruct;
+        this.pmsFundsSourceEntityService = pmsFundsSourceEntityService;
+        this.pmsGroupMemberEntityService = pmsGroupMemberEntityService;
+        this.pmsXmxxDVMapStruct = pmsXmxxDVMapStruct;
+        this.pmsFundsSourceDVMapStruct = pmsFundsSourceDVMapStruct;
+        this.pmsGroupMemberDVMapStruct = pmsGroupMemberDVMapStruct;
+        this.pmsXmylxEntityService = pmsXmylxEntityService;
+        this.bmxxService = bmxxService;
+        this.attachmentService = attachmentService;
+        this.applicationEventPublisher = applicationEventPublisher;
+        this.pmsCsyjmxEntityService = pmsCsyjmxEntityService;
+        this.pmsCsyjDVMapStruct = pmsCsyjDVMapStruct;
+        this.pmsNdjxEntityService = pmsNdjxEntityService;
+        this.pmsNdJxDVMaPStruct = pmsNdJxDVMaPStruct;
+        this.pmsXmjxzbEntityService = pmsXmjxzbEntityService;
+        this.pmsXmjxzbDVMapStruct = pmsXmjxzbDVMapStruct;
+        this.pubObjFlowEntityService = pubObjFlowEntityService;
+        this.lzglXmxxEntityMapper = lzglXmxxEntityMapper;
+        this.lzglMlEntityService = lzglMlEntityService;
+    }
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -368,6 +412,7 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
             LambdaQueryWrapper<LzglXmxxEntity> lzglXmxxWrapper = new LambdaQueryWrapper<>();
             lzglXmxxWrapper.eq(LzglXmxxEntity::getXmbh, item.getXmbh())
                     .eq(LzglXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                    .eq(LzglXmxxEntity::getDjlx, BillnoType.LZD.getCode())
                     .eq(LzglXmxxEntity::isDel,false)
                     .orderByDesc(LzglXmxxEntity::getCreateTime);
             List<LzglXmxxEntity> lzglXmxxEntities = lzglXmxxEntityMapper.selectList(lzglXmxxWrapper);
@@ -393,6 +438,148 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
             } else {
                 // 如果都不通过
                 item.setLzzt("未论证");
+            }
+        });
+        BeanUtils.copyProperties(pageInfo, dtoPageInfo);
+        dtoPageInfo.setList(dtos);
+        return dtoPageInfo;
+    }
+
+    @Override
+    public PageInfo<PmsXmxxDTO> queryDsxbghList(QueryCheckParam dto) {
+
+        LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
+                .eq(PmsXmxxEntity::getDel, 0)
+                .eq(PmsXmxxEntity::getLczt, ProjectLcztEnums.PRINCIPAL_OFFICE_MEETING.getCode());
+        //TODO 这里目前是不论两种论证状态如何都查出来 如果需要筛选至少有一种已经论证的 就放开注释
+        wrapper.and(w -> w.eq(PmsXmxxEntity::getSfjslz, true)
+                .or()
+                .eq(PmsXmxxEntity::getSfkxxlz, true));
+        if (StringUtils.isNotBlank(dto.getKjnd())){
+            wrapper.eq(PmsXmxxEntity::getSbnd, dto.getKjnd());
+        }
+        if (StringUtils.isNotBlank(dto.getCondition())){
+            wrapper.like(PmsXmxxEntity::getXmbh, dto.getCondition())
+                    .or()
+                    .like(PmsXmxxEntity::getXmmc, dto.getCondition());
+        }
+        wrapper.orderByDesc(PmsXmxxEntity::getCreateTime);
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List<PmsXmxxEntity> list = list(wrapper);
+        PageInfo<PmsXmxxEntity> pageInfo = new PageInfo<>(list);
+        PageInfo<PmsXmxxDTO> dtoPageInfo = new PageInfo<>();
+        List<PmsXmxxDTO> dtos = pmsXmxxEDMapStruct.toDTO(list);
+        dtos.forEach(item -> {
+            LambdaQueryWrapper<LzglXmxxEntity> lzglXmxxWrapper = new LambdaQueryWrapper<>();
+            lzglXmxxWrapper.eq(LzglXmxxEntity::getXmbh, item.getXmbh())
+                    .eq(LzglXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                    .eq(LzglXmxxEntity::getDjlx, BillnoType.POM.getCode())
+                    .eq(LzglXmxxEntity::isDel,false)
+                    .orderByDesc(LzglXmxxEntity::getCreateTime);
+            List<LzglXmxxEntity> lzglXmxxEntities = lzglXmxxEntityMapper.selectList(lzglXmxxWrapper);
+
+            LzglMlDTO lzglMlDTO = new LzglMlDTO();
+            if (lzglXmxxEntities != null && !lzglXmxxEntities.isEmpty()){
+                LzglXmxxEntity lzglXmxx = lzglXmxxEntities.get(0);
+                if (lzglXmxx != null){
+                    item.setDjbh(lzglXmxx.getDjbh());
+                }
+                lzglMlDTO = lzglMlEntityService.findByDjbh(lzglXmxx.getDjbh());
+            }
+//            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), null,null);
+//            List<AttachmentVO> sbsattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","申报书");
+//            List<AttachmentVO> jsfaattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","建设方案");
+//            item.setFiles(attachmentVOS);
+//            item.setSbsfiles(sbsattachmentVOS);
+//            item.setJsfafiles(jsfaattachmentVOS);
+            if (item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REVIEWED.getStatus())) {
+                item.setXzbghShzt("校办公上会已完结");
+            } else if (item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.AUDIT.getStatus())) {
+                item.setXzbghShzt("校办公会申请，审核中");
+            } else if (item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.COMMIT.getStatus())) {
+                item.setXzbghShzt("校办公会申请，已提交");
+            } else if(item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.RETURN.getStatus())){
+                item.setXzbghShzt("校办公会申请，已退回");
+            } else if(item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REFUSED.getStatus())){
+                item.setXzbghShzt("校办公会申请,已拒绝");
+            } else if(item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.SAVE.getStatus())){
+                item.setXzbghShzt("校办公会申请，已保存");
+            } else if(item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.ACCOUNTED.getStatus())){
+                item.setXzbghShzt("校办公会申请，已收回");
+            }else if(!item.getIsPrincipalOfficeMeeting()){
+                item.setXzbghShzt("待校办公会上会");
+            }
+        });
+        BeanUtils.copyProperties(pageInfo, dtoPageInfo);
+        dtoPageInfo.setList(dtos);
+        return dtoPageInfo;
+    }
+
+    @Override
+    public PageInfo<PmsXmxxDTO> queryDdwhList(QueryCheckParam dto) {
+        LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
+                .eq(PmsXmxxEntity::getDel, 0)
+                .eq(PmsXmxxEntity::getLczt, ProjectLcztEnums.PARTY_COMMITTEE_OFFICE_MEETING.getCode());
+        //TODO 这里目前是不论两种论证状态如何都查出来 如果需要筛选至少有一种已经论证的 就放开注释
+        wrapper.and(w -> w.eq(PmsXmxxEntity::getSfjslz, true)
+                .or()
+                .eq(PmsXmxxEntity::getSfkxxlz, true));
+        if (StringUtils.isNotBlank(dto.getKjnd())){
+            wrapper.eq(PmsXmxxEntity::getSbnd, dto.getKjnd());
+        }
+        if (StringUtils.isNotBlank(dto.getCondition())){
+            wrapper.like(PmsXmxxEntity::getXmbh, dto.getCondition())
+                    .or()
+                    .like(PmsXmxxEntity::getXmmc, dto.getCondition());
+        }
+        wrapper.orderByDesc(PmsXmxxEntity::getCreateTime);
+        PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
+        List<PmsXmxxEntity> list = list(wrapper);
+        PageInfo<PmsXmxxEntity> pageInfo = new PageInfo<>(list);
+        PageInfo<PmsXmxxDTO> dtoPageInfo = new PageInfo<>();
+        List<PmsXmxxDTO> dtos = pmsXmxxEDMapStruct.toDTO(list);
+        dtos.forEach(item -> {
+            LambdaQueryWrapper<LzglXmxxEntity> lzglXmxxWrapper = new LambdaQueryWrapper<>();
+            lzglXmxxWrapper.eq(LzglXmxxEntity::getXmbh, item.getXmbh())
+                    .eq(LzglXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                    .eq(LzglXmxxEntity::getDjlx, BillnoType.PCO.getCode())
+                    .eq(LzglXmxxEntity::isDel,false)
+                    .orderByDesc(LzglXmxxEntity::getCreateTime);
+            List<LzglXmxxEntity> lzglXmxxEntities = lzglXmxxEntityMapper.selectList(lzglXmxxWrapper);
+            LzglMlDTO lzglMlDTO = new LzglMlDTO();
+            if (lzglXmxxEntities != null && !lzglXmxxEntities.isEmpty()){
+                LzglXmxxEntity lzglXmxx = lzglXmxxEntities.get(0);
+                if (lzglXmxx != null){
+                    item.setDjbh(lzglXmxx.getDjbh());
+                }
+                lzglMlDTO = lzglMlEntityService.findByDjbh(lzglXmxx.getDjbh());
+            }
+//            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), null,null);
+//            List<AttachmentVO> sbsattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","申报书");
+//            List<AttachmentVO> jsfaattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","建设方案");
+//            item.setFiles(attachmentVOS);
+//            item.setSbsfiles(sbsattachmentVOS);
+//            item.setJsfafiles(jsfaattachmentVOS);
+            if (item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REVIEWED.getStatus())) {
+                item.setXzbghShzt("党委会上会已完结");
+            } else if (item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.AUDIT.getStatus())) {
+                item.setXzbghShzt("党委会上会，审核中");
+            } else if (item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.COMMIT.getStatus())) {
+                item.setXzbghShzt("党委会上会，已提交");
+            } else if(item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.RETURN.getStatus())){
+                item.setXzbghShzt("党委会上会，已退回");
+            } else if(item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REFUSED.getStatus())){
+                item.setXzbghShzt("党委会上会,已拒绝");
+            } else if(item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.SAVE.getStatus())){
+                item.setXzbghShzt("党委会上会，已保存");
+            } else if(item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.ACCOUNTED.getStatus())){
+                item.setXzbghShzt("党委会上会，已收回");
+            }else if(!item.getIsPartyCommitOfficeMeeting()){
+                item.setXzbghShzt("待党委会上会");
             }
         });
         BeanUtils.copyProperties(pageInfo, dtoPageInfo);

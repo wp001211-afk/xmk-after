@@ -9,6 +9,7 @@ import com.gg.grp.argument.dto.LzglMlDTO;
 import com.gg.grp.argument.mapStruct.LzglMlEDMapStruct;
 import com.gg.grp.argument.mapper.LzglMlEntityMapper;
 import com.gg.grp.argument.model.LzglMlEntity;
+import com.gg.grp.argument.model.LzglXmxxEntity;
 import com.gg.grp.argument.param.LzglQueryParams;
 import com.gg.grp.argument.service.LzglMlEntityService;
 import com.gg.grp.argument.service.LzglQryService;
@@ -17,6 +18,7 @@ import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.model.pojo.PubBmxx;
+import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.BmxxService;
 import com.gg.grp.check.mapper.CommonAuditMapper;
 import com.gg.grp.check.model.PubObjFlowEntity;
@@ -24,6 +26,7 @@ import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.service.PubObjFlowEntityService;
 import com.gg.grp.check.vo.CheckBillVO;
+import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.github.pagehelper.PageHelper;
@@ -96,6 +99,9 @@ public class LzglQryServiceImpl implements LzglQryService,CheckBillMet {
         if (StringUtils.isNotBlank(param.getHybt())) {
             wrapper.like(LzglMlEntity::getHybt, param.getHybt());
         }
+        if (param.getBillnoType()!= null ){
+            wrapper.eq(LzglMlEntity::getDjlx, param.getBillnoType().getCode());
+        }
         wrapper.orderByDesc(LzglMlEntity::getCreateTime);
 
         return wrapper;
@@ -111,36 +117,48 @@ public class LzglQryServiceImpl implements LzglQryService,CheckBillMet {
 
         return result;
     }
-@Override
-public PageInfo<LzglMlDTO> queryArgumentList(LzglQueryParams param) {
-    LambdaQueryWrapper<LzglMlEntity> wrapper = buildCommonQueryWrapper(param, true);
-    return executeQueryWithPagination(param, wrapper);
-}
+    @Override
+    public PageInfo<LzglMlDTO> queryArgumentList(LzglQueryParams param) {
+        LambdaQueryWrapper<LzglMlEntity> wrapper = buildCommonQueryWrapper(param, true);
+        return executeQueryWithPagination(param, wrapper);
+    }
 
-@Override
-public PageInfo<LzglMlDTO> queryArgumentSummaryList(LzglQueryParams param) {
-    LambdaQueryWrapper<LzglMlEntity> wrapper = buildCommonQueryWrapper(param, false);
-    return executeQueryWithPagination(param, wrapper);
-}
+    @Override
+    public PageInfo<LzglMlDTO> queryPrincipalOfficeMeetingList(LzglQueryParams param) {
+        LambdaQueryWrapper<LzglMlEntity> wrapper = buildCommonQueryWrapper(param, true);
+        return executeQueryWithPagination(param, wrapper);
+    }
 
-@Override
-public PageInfo<LzglMlDTO> notSupplementedMeetingSummary(LzglQueryParams param) {
-    LambdaQueryWrapper<LzglMlEntity> wrapper = buildCommonQueryWrapper(param, true);
-    wrapper.eq(LzglMlEntity::getShzt, BillCheckStatusEnum.AUDIT.getStatus())
-           //TODO 先写死节点 目前的审核流程配置是3节点补充会议纪要 下一节点是3就是未补充会议纪要的论证单
-            .eq(LzglMlEntity::getNextShjd, 3);
-    return executeQueryWithPagination(param, wrapper);
-}
+    @Override
+    public PageInfo<LzglMlDTO> queryPartyCommitteeOfficeMeetingList(LzglQueryParams param) {
+        LambdaQueryWrapper<LzglMlEntity> wrapper = buildCommonQueryWrapper(param, true);
+        return executeQueryWithPagination(param, wrapper);
+    }
 
-@Override
-@SuppressWarnings("unchecked")
-public PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams param) {
-    LambdaQueryWrapper<LzglMlEntity> wrapper = buildCommonQueryWrapper(param, true);
-    wrapper.eq(LzglMlEntity::getShzt, BillCheckStatusEnum.AUDIT.getStatus())
-           //TODO 先写死节点 目前的审核流程配置是3节点补充会议纪要 以为补充会议纪要的同时会审核一步 所以当前节点是3就是已补充会议纪要的论证单
-           .eq(LzglMlEntity::getCurrentShjd, 3);
-    return executeQueryWithPagination(param, wrapper);
-}
+    @Override
+    public PageInfo<LzglMlDTO> queryArgumentSummaryList(LzglQueryParams param) {
+        LambdaQueryWrapper<LzglMlEntity> wrapper = buildCommonQueryWrapper(param, false);
+        return executeQueryWithPagination(param, wrapper);
+    }
+
+    @Override
+    public PageInfo<LzglMlDTO> notSupplementedMeetingSummary(LzglQueryParams param) {
+        LambdaQueryWrapper<LzglMlEntity> wrapper = buildCommonQueryWrapper(param, true);
+        wrapper.eq(LzglMlEntity::getShzt, BillCheckStatusEnum.AUDIT.getStatus())
+               //TODO 先写死节点 目前的审核流程配置是3节点补充会议纪要 下一节点是3就是未补充会议纪要的论证单
+                .eq(LzglMlEntity::getNextShjd, 3);
+        return executeQueryWithPagination(param, wrapper);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams param) {
+        LambdaQueryWrapper<LzglMlEntity> wrapper = buildCommonQueryWrapper(param, true);
+        wrapper.eq(LzglMlEntity::getShzt, BillCheckStatusEnum.AUDIT.getStatus())
+               //TODO 先写死节点 目前的审核流程配置是3节点补充会议纪要 以为补充会议纪要的同时会审核一步 所以当前节点是3就是已补充会议纪要的论证单
+               .eq(LzglMlEntity::getCurrentShjd, 3);
+        return executeQueryWithPagination(param, wrapper);
+    }
 
     @Override
     public PageInfo<LzglMlDTO> querySupplementedMeetingSummary(LzglQueryParams param) {
@@ -337,7 +355,7 @@ public PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams par
 
     @Override
     public Long findCheckBillTotal(QueryCheckParam param) {
-        return commonAuditMapper.findCheckBillTotal("JSXMK.LZGL_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
+        return baseMapper.findCheckBillTotal(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(),
                 param,LoginInfo.getCurrEmployeeCode(),LoginInfo.getCurrEmployeeName());
     }
 
@@ -368,8 +386,9 @@ public PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams par
                         jsonArray.add(json2);
                         jsonArray.add(json3);
                         checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.LZD.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.LZD.getBillType());
+                        BillnoType billnoType = BillnoType.findByCode(param.getDjlx());
+                        checkBillVO.setBillType(billnoType.getComment());
+                        checkBillVO.setBillTypeId(billnoType.getBillType());
                         return checkBillVO;
                     }
                     return null;
@@ -378,7 +397,7 @@ public PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams par
 
     @Override
     public Long findLogTotal(QueryCheckParam param) {
-        return commonAuditMapper.findLogTotal("JSXMK.LZGL_ML",LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
+        return baseMapper.findLogTotal(LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), param,
                 LoginInfo.getCurrEmployeeCode());
     }
 
@@ -409,8 +428,9 @@ public PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams par
                         jsonArray.add(json2);
                         jsonArray.add(json3);
                         checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.LZD.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.LZD.getBillType());
+                        BillnoType billnoType = BillnoType.findByCode(param.getDjlx());
+                        checkBillVO.setBillType(billnoType.getComment());
+                        checkBillVO.setBillTypeId(billnoType.getBillType());
                         return checkBillVO;
                     }
                     return null;
@@ -451,8 +471,9 @@ public PageInfo<LzglMlDTO> alreadySupplementedMeetingSummary(LzglQueryParams par
                         jsonArray.add(json2);
                         jsonArray.add(json3);
                         checkBillVO.setZhaiYaoList(jsonArray);
-                        checkBillVO.setBillType(BillnoType.LZD.getComment());
-                        checkBillVO.setBillTypeId(BillnoType.LZD.getBillType());
+                        BillnoType billnoType = BillnoType.findByCode(param.getDjlx());
+                        checkBillVO.setBillType(billnoType.getComment());
+                        checkBillVO.setBillTypeId(billnoType.getBillType());
                         return checkBillVO;
                     }
                     return null;

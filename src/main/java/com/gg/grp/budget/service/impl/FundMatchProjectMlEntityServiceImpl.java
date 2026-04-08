@@ -11,6 +11,7 @@ import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.enums.DocumentStatus;
+import com.gg.grp.base.common.enums.ProjectLcztEnums;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.base.common.tool.StringTool;
@@ -36,6 +37,7 @@ import com.gg.grp.check.param.AuditParam;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.vo.CheckBillVO;
+import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.service.PmsXmxxEntityService;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.github.pagehelper.PageHelper;
@@ -124,7 +126,29 @@ public class FundMatchProjectMlEntityServiceImpl extends ServiceImpl<FundMatchPr
                 .eq(FundMatchProjectMlEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(FundMatchProjectMlEntity::getDel, false);
         FundMatchProjectMlEntity entity = getOne(ew);
-        return entity != null ? fundMatchProjectMlEDMapStruct.toDTO(entity) : null;
+        FundMatchProjectMlDTO dto = new FundMatchProjectMlDTO();
+        if (entity != null) {
+            dto = fundMatchProjectMlEDMapStruct.toDTO(entity);
+            PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(entity.getXmbh());
+            dto.setZxdm(xmxxDTO.getZxdm());
+            dto.setZxmc(xmxxDTO.getZxmc());
+            dto.setJscybmdm(xmxxDTO.getJscybmdm());
+            dto.setJscybmmc(xmxxDTO.getJscybmmc());
+            dto.setXmfzrPhone(xmxxDTO.getXmfzrPhone());
+            dto.setXmxzdm(xmxxDTO.getXmxzdm());
+            dto.setXmxzmc(xmxxDTO.getXmxzmc());
+            dto.setSbsj(xmxxDTO.getSbsj());
+            dto.setSbje(xmxxDTO.getSbje());
+            dto.setSylxdm(xmxxDTO.getSylxdm());
+            dto.setSylxmc(xmxxDTO.getSylxmc());
+            dto.setSybmdm(xmxxDTO.getSybmdm());
+            dto.setSybmmc(xmxxDTO.getSybmmc());
+            dto.setNdxtglydm(xmxxDTO.getNdxtglydm());
+            dto.setNdxtglymc(xmxxDTO.getNdxtglymc());
+            dto.setIsNeedFwq(xmxxDTO.getIsNeedFwq());
+            dto.setGlfwq(xmxxDTO.getGlfwq());
+        }
+        return dto;
     }
 
     @Override
@@ -239,7 +263,7 @@ public class FundMatchProjectMlEntityServiceImpl extends ServiceImpl<FundMatchPr
                     if (shzt == 4) {
                         //TODO 终审后修改项目的流程状态
                         String xmbh = dto.getXmbh();
-                        pmsXmxxEntityService.updateLcztByXmbhList(xmbh, 5);
+                        pmsXmxxEntityService.updateLcztByXmbhList(xmbh, ProjectLcztEnums.PRINCIPAL_OFFICE_MEETING.getCode());
 //                        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
 //                        List<AcceptanceProjectMxxxDTO> acceptanceProjectMxxxDTOS = acceptanceProjectMxxxEntityService.findByDjbh(dto.getDjbh());
 //                        List<String> xmbhList = acceptanceProjectMxxxDTOS.stream().map(AcceptanceProjectMxxxDTO::getXmbh).collect(Collectors.toList());
@@ -274,8 +298,28 @@ public class FundMatchProjectMlEntityServiceImpl extends ServiceImpl<FundMatchPr
 
     @Override
     public Object getDetail(String projectId, Long moduleId, String moduleNO) {
-        FundMatchProjectMlDTO fundMatchProjectMlDTO = findByDjbh( moduleNO);
-        FundMatchProjectMlVO returnFundMatchProjectMlVO = fundMatchProjectMlDVMapStruct.toVO(fundMatchProjectMlDTO);
+        FundMatchProjectMlDTO dto = findByDjbh( moduleNO);
+        if (dto != null) {
+            PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(dto.getXmbh());
+            dto.setZxdm(xmxxDTO.getZxdm());
+            dto.setZxmc(xmxxDTO.getZxmc());
+            dto.setJscybmdm(xmxxDTO.getJscybmdm());
+            dto.setJscybmmc(xmxxDTO.getJscybmmc());
+            dto.setXmfzrPhone(xmxxDTO.getXmfzrPhone());
+            dto.setXmxzdm(xmxxDTO.getXmxzdm());
+            dto.setXmxzmc(xmxxDTO.getXmxzmc());
+            dto.setSbsj(xmxxDTO.getSbsj());
+            dto.setSbje(xmxxDTO.getSbje());
+            dto.setSylxdm(xmxxDTO.getSylxdm());
+            dto.setSylxmc(xmxxDTO.getSylxmc());
+            dto.setSybmdm(xmxxDTO.getSybmdm());
+            dto.setSybmmc(xmxxDTO.getSybmmc());
+            dto.setNdxtglydm(xmxxDTO.getNdxtglydm());
+            dto.setNdxtglymc(xmxxDTO.getNdxtglymc());
+            dto.setIsNeedFwq(xmxxDTO.getIsNeedFwq());
+            dto.setGlfwq(xmxxDTO.getGlfwq());
+        }
+        FundMatchProjectMlVO returnFundMatchProjectMlVO = fundMatchProjectMlDVMapStruct.toVO(dto);
 
         List<FundMatchDetailsDTO> fundMatchDetailsDTOS = fundMatchDetailsEntityService.findByDjbh(moduleNO);
         List<FundMatchDetailsVO> returnFundMatchDetailsVOList = fundMatchDetailsDVMapStruct.toVO(fundMatchDetailsDTOS);
@@ -284,7 +328,7 @@ public class FundMatchProjectMlEntityServiceImpl extends ServiceImpl<FundMatchPr
         param.setFundMatchProjectMlVO(returnFundMatchProjectMlVO);
         param.setFundMatchDetailsVOS(returnFundMatchDetailsVOList);
 
-        return Result.success(param);
+        return param;
     }
 
     @Override
