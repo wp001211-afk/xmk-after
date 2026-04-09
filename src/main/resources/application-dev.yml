@@ -12,9 +12,9 @@ spring:
           type: com.alibaba.druid.pool.DruidDataSource
         master:
           driver-class-name: oracle.jdbc.driver.OracleDriver
-          url: jdbc:oracle:thin:@10.10.20.48:1521:zfdb
-          username: zcgl
-          password: 123456
+          url: jdbc:oracle:thin:@10.8.20.58:1521:zfdb
+          username: JZDXMK
+          password: JZDXMK123
           type: com.alibaba.druid.pool.DruidDataSource
         localhost:
           driver-class-name: oracle.jdbc.driver.OracleDriver

@@ -2,7 +2,7 @@ spring:
   jmx:
     enabled: false
   profiles:
-    active: prod
+    active: dev
   application:
     name: jsxmk-after
   redis:
@@ -197,3 +197,18 @@ knife4j:
     swagger-model-name: Swagger Models
   basic:
     enable: false
+
+
+SmsPost:
+  clientId: "tEVp98oKMYlQRtEIj9"
+  clientSecret: "a4fbfe85cb6a4f419486a6ae81d3841e"
+  postMessageGetTokenUrl: "http://10.10.13.69/api/rest/token/getAccessToken"
+  postMessageGetPostInform: "http://10.10.13.69/api/rest/message/sendMessage"
+  postMessageGetPostResult: "http://10.10.13.69/api/rest/xxfsxq/list"
+  postMessagembid: "ZDYXX_999"
+
+#钉钉消息模板配置
+dingTalk:
+  mbid2: ""  # 第二种消息模板id：发送给制单人通知
+  mbid3: ""  # 第三种消息模板id：预算执行通知的模板
+  mbid4: ""  # 第四种消息模板id

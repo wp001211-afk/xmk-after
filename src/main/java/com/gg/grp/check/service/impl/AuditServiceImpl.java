@@ -24,6 +24,7 @@ import com.gg.grp.check.param.CirculationParams;
 import com.gg.grp.check.service.*;
 import com.gg.grp.check.interfacefile.ProjectUpdateAudit;
 import com.gg.grp.check.param.AuditParam;
+import com.gg.grp.dingTalk.util.AuditComponent;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.dto.PmsXmylxDTO;
 import com.gg.grp.project.service.PmsXmxxEntityService;
@@ -42,6 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.xml.soap.Node;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -71,6 +73,8 @@ public class AuditServiceImpl implements AuditService {
     private final Map<String, ProjectLifeService> projectLifeServiceMap;
 
     private final CirculationEntityService circulationEntityService;
+
+    private final AuditComponent auditComponent;
 
     //代办的 来自金职大 有需要去搬
 //    private final WorkflowTaskEntityService workflowTaskEntityService;
@@ -154,6 +158,16 @@ public class AuditServiceImpl implements AuditService {
         });
         // 获取项目生命周期服务并返回详情
         ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
+//        //消息提醒下一个制单人
+//        auditComponent.auditSchool(types.getModCode(),
+//                String.valueOf(types.getCode()),
+//                param.getBillNo(),
+//                getObjCreateTime(obj.getClass(),obj),
+//                param.getMoney(),
+//                StringTool.getMergeString(getObjtbrdm(obj.getClass(),obj), getObjtbrmc(obj.getClass(),obj)),
+//                param.getBillNo(),
+//                ""
+//                );
         return projectLifeService.getDetail(null, param.getBillId(), param.getBillNo());
     }
 
@@ -804,6 +818,15 @@ public class AuditServiceImpl implements AuditService {
             return Integer.valueOf(field.get(obj).toString());
         } catch (Exception e) {
             throw new GlobalException("单据未拥有审核字段，请联系管理员查看");
+        }
+    }
+    private static String getObjCreateTime(Class<?> objClass, Object obj) {
+        try {
+            Field field = objClass.getDeclaredField("createTime");
+            field.setAccessible(true);
+            return String.valueOf(field.get(obj).toString());
+        } catch (Exception e) {
+            throw new GlobalException("单据未拥有添加时间字段，请联系管理员查看");
         }
     }
     private static Integer getObjCurrShjd(Class<?> objClass, Object obj) {

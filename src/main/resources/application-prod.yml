@@ -1,7 +1,7 @@
 spring:
   datasource:
     dynamic:
-      primary: master
+      primary: master2
       datasource:
         master:
           driver-class-name: oracle.jdbc.driver.OracleDriver
@@ -9,11 +9,11 @@ spring:
           username: JSXMK
           password: JSXMK
           type: com.alibaba.druid.pool.DruidDataSource
-        master1:
-          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
-          url: jdbc:sqlserver://172.18.199.1:1433;DatabaseName=hky
-          username: sa
-          password: hkyxt
+        master2:
+          driver-class-name: oracle.jdbc.driver.OracleDriver
+          url: jdbc:oracle:thin:@10.8.20.58:1521:zfdb
+          username: JSXMK
+          password: JZDXMK123
           type: com.alibaba.druid.pool.DruidDataSource
         slaver_1:
           driver-class-name: org.postgresql.Driver

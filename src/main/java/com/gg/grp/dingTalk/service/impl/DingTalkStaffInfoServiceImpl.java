@@ -3,7 +3,7 @@ package com.gg.grp.dingTalk.service.impl;
 import cn.hutool.http.HttpRequest;
 import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gg.grp.common.tool.StringTool;
+import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.dingTalk.Param.DingTalkPostMessageParams;
 import com.gg.grp.dingTalk.Vo.QueryResult;
 import com.gg.grp.dingTalk.service.IDingTalkStaffInfoService;
@@ -26,7 +26,6 @@ public class DingTalkStaffInfoServiceImpl implements IDingTalkStaffInfoService {
     private Logger log = LoggerFactory.getLogger(this.getClass());
     @Autowired
     RedisTemplate redisTemplate;
-
     @Value("${SmsPost.clientId}")
     private String appKey;
     @Value("${SmsPost.clientSecret}")
@@ -80,14 +79,14 @@ public class DingTalkStaffInfoServiceImpl implements IDingTalkStaffInfoService {
         if(!"".equals(dingTalkPostMessageParams.getUrl())){
             paramMap2.put("url",dingTalkPostMessageParams.getUrl());
         }
-        if (dingTalkPostMessageParams.getSfrz()!=null&&"".equals(dingTalkPostMessageParams.getSfrz())){
+        if (dingTalkPostMessageParams.getSfrz()!=null && "".equals(dingTalkPostMessageParams.getSfrz())){
             paramMap2.put("sfrz",dingTalkPostMessageParams.getSfrz());
         }
         paramMap2.put("templatecode", mbid);
         if (StringTool.isNotEmpty(dingTalkPostMessageParams.getTemplatecode())){
             paramMap2.put("templatecode", dingTalkPostMessageParams.getTemplatecode());
         }
-        paramMap2.put("templateparam",JSON.toJSONString(dingTalkPostMessageParams.getTemplateparam()));
+//        paramMap2.put("templateparam",JSON.toJSONString(dingTalkPostMessageParams.getTemplateparam()));
 
         Map<String, String > heads = new HashMap<>();
         heads.put("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8");
