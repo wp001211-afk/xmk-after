@@ -9,10 +9,7 @@ import com.gg.grp.acceptance.dto.AcceptanceProjectMxxxDTO;
 import com.gg.grp.acceptance.model.AcceptanceProjectEntity;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
-import com.gg.grp.base.common.enums.BillCheckStatusEnum;
-import com.gg.grp.base.common.enums.BillEventType;
-import com.gg.grp.base.common.enums.BillnoType;
-import com.gg.grp.base.common.enums.DocumentStatus;
+import com.gg.grp.base.common.enums.*;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.AmountToChineseUtil;
 import com.gg.grp.base.common.tool.StringTool;
@@ -246,7 +243,7 @@ public class YssqMlEntityServiceImpl extends ServiceImpl<YssqMlEntityMapper, Yss
                     if (shzt == 4) {
                         //TODO 终审后修改项目的流程状态
                         String xmbh = dto.getXmbh();
-                        pmsXmxxEntityService.updateLcztByXmbhList(xmbh, 5);
+                        pmsXmxxEntityService.updateLcztByXmbhList(xmbh, ProjectLcztEnums.SUBSCRIBE_PROJECT.getCode());
 //                        //发布事件构建项目项目生命周期--》如果需要异步执行，请构建事件表（作为异步执行失败的补偿）
 //                        List<AcceptanceProjectMxxxDTO> acceptanceProjectMxxxDTOS = acceptanceProjectMxxxEntityService.findByDjbh(dto.getDjbh());
 //                        List<String> xmbhList = acceptanceProjectMxxxDTOS.stream().map(AcceptanceProjectMxxxDTO::getXmbh).collect(Collectors.toList());

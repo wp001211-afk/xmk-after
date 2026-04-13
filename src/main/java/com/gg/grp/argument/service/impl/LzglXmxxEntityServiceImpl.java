@@ -119,6 +119,18 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
                             .set(LzglXmxxEntity::getUpdatePeopleId, zydm)
                             .set(LzglXmxxEntity::getUpdatePeopleName, zymc);
                     update(item, ew);
+                    if (djlx == 201){
+                        if ("1".equals(item.getIsJxlz())){
+                            PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(item.getXmbh());
+                            if (item.getJslz().contains("技术论证")){
+                                xmxxDTO.setSfjslz(false);
+                            }
+                            if (item.getJslz().contains("可行性论证")){
+                                xmxxDTO.setSfkxxlz(false);
+                            }
+                            pmsXmxxEntityService.updateOne(xmxxDTO,item.getXmbh());
+                        }
+                    }
                 });
             }
             if (!map.get(false).isEmpty()){
@@ -136,6 +148,7 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
         String gsdm = LoginInfo.getCurrCorpCode();
         ew.eq(LzglXmxxEntity::getGsdm, gsdm)
                 .eq(LzglXmxxEntity::getDjbh, djbh)
+                .eq(LzglXmxxEntity::getIsJxlz,"0")
                 .eq(LzglXmxxEntity::isDel,false);
         List<LzglXmxxDTO> dto = lzglXmxxEDMapStruct.toDTO(list(ew));
         dto.forEach(item -> {

@@ -432,6 +432,19 @@ public class PmsXmxxVO {
     @Schema(description = "党委办公会上会状态")
     private String dwbhgShzt;
 
+
+    //项目变更表字段
+    private String xxmfzrdm;
+
+    private String xxmfxrmc;
+
+    private BigDecimal xxmys;
+
+    private BigDecimal yxmys;
+
+    private String yxmfzrdm;
+
+    private String yxmfzrmc;
 //    /**
 //     * 创建人ID
 //     */

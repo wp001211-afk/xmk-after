@@ -345,8 +345,10 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                         xmxxDTOS = lzglXmxxEntityService.findByDjbh(param.getBillNo());
                         if (entity.getDjlx().equals(BillnoType.LZD.getCode())){
                             xmxxDTOS.forEach(xmxx -> {
-                                PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmxx.getXmbh());
-                                if (xmxxDTO.getSfjslz() && xmxxDTO.getSfkxxlz()){
+//                                PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmxx.getXmbh());
+//                                if (xmxxDTO.getSfjslz() && xmxxDTO.getSfkxxlz()){
+                                // 一个项目只有两种论证方式同时勾选为综合论证 或者 只先进行可行性论证时 走项目修订流程
+                                if ("综合论证".equals(xmxx.getLzfs()) || "可行性论证".equals(xmxx.getLzfs())){
                                     if("建议实施".equals(xmxx.getLzjg())){
                                         pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.FUND_MATCH.getCode());
                                     }
@@ -357,8 +359,8 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                                         attachmentService.deleteAttachment(attachmentVOS);
                                         projectChangeEntityService.insert(xmxx);
                                     }
-                                }else {
-                                    pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.ARGUMENTATION.getCode());
+                                }else if ("技术论证".equals(xmxx.getLzfs())){
+                                    pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.PRINCIPAL_OFFICE_MEETING.getCode());
                                 }
                             });
                             projectBhs = xmxxDTOS.stream().map(LzglXmxxDTO::getXmbh).collect(Collectors.toList());
@@ -373,7 +375,12 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                             });
                         }else if (entity.getDjlx().equals(BillnoType.PCO.getCode())){
                             xmxxDTOS.forEach(xmxx -> {
-                                pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.BUDGET_APPLY.getCode());
+                                if ("综合论证".equals(xmxx.getLzfs()) || "可行性论证".equals(xmxx.getLzfs())){
+                                    pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.BUDGET_APPLY.getCode());
+                                }else if ("技术论证".equals(xmxx.getLzfs())){
+                                    pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.SUBSCRIBE_PROJECT.getCode());
+                                }
+
                             });
                         }
                     }

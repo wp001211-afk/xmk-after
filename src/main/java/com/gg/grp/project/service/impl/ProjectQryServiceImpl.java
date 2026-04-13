@@ -12,11 +12,13 @@ import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.check.service.CheckBillMet;
 import com.gg.grp.check.service.PubWorkFlowEntityService;
 import com.gg.grp.check.vo.CheckBillVO;
+import com.gg.grp.project.dto.PmsXmbgsqdDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.mapStruct.PmsXmxxEDMapStruct;
 import com.gg.grp.project.mapper.PmsXmxxEntityMapper;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.gg.grp.project.param.ProjectQueryParams;
+import com.gg.grp.project.service.PmsXmbgsqdEntityService;
 import com.gg.grp.project.service.ProjectQryService;
 import com.gg.grp.project.vo.ProjectProgressVO;
 import com.github.pagehelper.PageHelper;
@@ -27,10 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -49,6 +48,8 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
     private PmsXmxxEDMapStruct pmsXmxxMapStruct;
     @Autowired
     private PubWorkFlowEntityService pubworkflowEntityService;
+    @Autowired
+    private PmsXmbgsqdEntityService pmsXmbgsqdEntityService;
 
     private void buildCommonQueryParams(Map<String, Object> params, ProjectQueryParams queryParams) {
         // 通用参数处理逻辑
@@ -114,7 +115,23 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
         params.put("gsdm", LoginInfo.getCurrCorpCode());
         params.put("sbrdm", LoginInfo.getCurrEmployeeCode());
         buildCommonQueryParams(params, queryParams);
-        return executePagedQuery(params, queryParams);
+        PageInfo<PmsXmxxDTO> pmsXmxxDTOPageInfo = executePagedQuery(params, queryParams);
+        if (pmsXmxxDTOPageInfo.getList().size() > 0) {
+            List<PmsXmxxDTO> list = pmsXmxxDTOPageInfo.getList();
+            list.forEach(dto -> {
+                if (dto.getShzt() == 4){
+                    List<PmsXmbgsqdDTO> xmbgsqdDTOSmlist = pmsXmbgsqdEntityService.findByXmbh(dto.getXmbh());
+                    if (xmbgsqdDTOSmlist.size() > 0) {
+                        PmsXmbgsqdDTO pmsXmbgsqdDTO = xmbgsqdDTOSmlist.get(0);
+                        dto.setXxmfxrmc(pmsXmbgsqdDTO.getXXmfzrmc());
+                        dto.setXxmfzrdm(pmsXmbgsqdDTO.getXXmfzrdm());
+                        dto.setXxmys(pmsXmbgsqdDTO.getXXmys());
+                        dto.setDjbh(pmsXmbgsqdDTO.getDjbh());
+                    }
+                }
+            });
+        }
+        return pmsXmxxDTOPageInfo;
     }
 
     @Override

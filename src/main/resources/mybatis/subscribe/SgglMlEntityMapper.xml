@@ -100,7 +100,15 @@
         LEFT JOIN SGGL_ML sgml ON xmxx.KJND = sgml.KJND AND sgml.SHZT != 4
         AND xmxx.GSDM = sgml.GSDM
         AND xmxx.XMBH = sgml.XMBH
-        WHERE xmxx.LCZT >=8 AND XMXX.SHZT = 4 AND xmxx.GSDM = #{gsdm}
+        LEFT JOIN LZGL_XMXX lx  ON lx.XMBH = xmxx.XMBH
+        LEFT JOIN LZGL_ML lm ON lm.djbh = lx.DJBH
+        WHERE
+        xmxx.LCZT >=8
+        AND xmxx.DEL = '0'
+        AND  lx.DJLX = '201' AND  (lx.LZFS = '技术论证' OR lx.LZFS = '综合论证')
+        AND  lm.SHZT = 4
+        AND XMXX.SHZT = 4
+        AND xmxx.GSDM = #{gsdm}
         AND (sgml.SHZT IS NULL OR sgml.SHZT != 4)
         <if test="param.condition !=null and param.condition != '' ">
             AND (xmxx.XMBH like '%' || #{param.condition} || '%' or xmxx.XMMC like '%' || #{param.condition} || '%')

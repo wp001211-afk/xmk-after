@@ -158,16 +158,16 @@ public class AuditServiceImpl implements AuditService {
         });
         // 获取项目生命周期服务并返回详情
         ProjectLifeService projectLifeService = projectLifeServiceMap.get(status.getObjectServiceName());
-//        //消息提醒下一个制单人
-//        auditComponent.auditSchool(types.getModCode(),
-//                String.valueOf(types.getCode()),
-//                param.getBillNo(),
-//                getObjCreateTime(obj.getClass(),obj),
-//                param.getMoney(),
-//                StringTool.getMergeString(getObjtbrdm(obj.getClass(),obj), getObjtbrmc(obj.getClass(),obj)),
-//                param.getBillNo(),
-//                ""
-//                );
+        //消息提醒下一个制单人
+        auditComponent.auditSchool(types.getModCode(),
+                String.valueOf(types.getCode()),
+                param.getBillNo(),
+                getObjCreateTime(obj.getClass(),obj),
+                param.getMoney(),
+                StringTool.getMergeString(getObjtbrdm(obj.getClass(),obj), getObjtbrmc(obj.getClass(),obj)),
+                param.getBillNo(),
+                ""
+                );
         return projectLifeService.getDetail(null, param.getBillId(), param.getBillNo());
     }
 

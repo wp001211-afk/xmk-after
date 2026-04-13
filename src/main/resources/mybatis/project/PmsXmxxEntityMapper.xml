@@ -98,6 +98,7 @@
         select
         <include refid="Base_Column_List"/>
         from PMS_XMXX a
+
         where a.GSDM = #{gsdm}
           AND a.DEL = 0
         <if test="condition != null and condition != '' " >

@@ -98,7 +98,7 @@ public class MsRemoteProcedureCall {
                 userinfoParam.put("mxdxdl","all");
                 userinfoParam.put("mxdxlx","2");
 //                userinfoParam.put("mxdxz",newStaffId);
-                userinfoParam.put("mxdxz","001060");
+                userinfoParam.put("mxdxz","000326");
                 userinfoParams.add(userinfoParam);
                 dingTalkPostMessageParams.setUserid(userinfoParams);
 

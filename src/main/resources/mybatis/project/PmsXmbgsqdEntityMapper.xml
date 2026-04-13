@@ -272,12 +272,16 @@
         FROM PMS_XMXX xm
         LEFT JOIN PMS_XMBGSQD bg
         ON xm.GSDM = bg.GSDM
-        AND xm.KJND = bg.KJND
+<!--        AND xm.KJND = bg.KJND-->
         AND xm.XMBH = bg.XMBH
         AND bg.DEL = 0
         WHERE xm.DEL = 0
-        AND xm.SHZT = 4
+<!--        AND xm.SHZT = 4-->
         AND xm.GSDM = #{gsdm}
+        AND (xm.XMBH IN
+                ( SELECT pgm.XMBH  FROM PMS_GROUP_MEMBER pgm  WHERE pgm.GROUP_MEMBER_ID = #{zydm})
+<!--                OR  xm.TBRDM = #{zydm}-->
+        )
         <if test="p.kjnd !=null and p.kjnd !='' ">
               AND xm.KJND = #{p.kjnd}
         </if>

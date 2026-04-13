@@ -53,7 +53,7 @@ public interface XmbgsqdEntityMapper extends BaseMapper<PmsXmbgsqdEntity> {
      * @return 项目变更申请单DTO列表
      */
     List<PmsXmbgsqdDTO> queryList(@Param("gsdm") String gsdm, @Param("nd") String kjnd,
-                                   @Param("p") XmbgsqdQueryParams queryParams);
+                                   @Param("p") XmbgsqdQueryParams queryParams,@Param("zydm") String zydm);
 
     /**
      * 根据项目编号查询变更申请单集合

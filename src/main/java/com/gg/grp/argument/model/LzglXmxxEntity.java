@@ -190,4 +190,16 @@ public class LzglXmxxEntity {
     @TableField(value = "DJLX")
     private Integer djlx;
 
+
+    /**
+     * 论证方式 选择可行性论证或技术论证 同时选择为：综合论证
+     */
+    private String lzfs;
+
+    /**
+     * 是否进行论证 0：进行 1：不进行
+     */
+    @TableField(value = "IS_JXLZ")
+    private String isJxlz;
+
 }

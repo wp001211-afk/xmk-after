@@ -275,10 +275,12 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
             dxdProjectVO.setXmfzrmc(xmxxDTO.getXmfzrmc());
             dxdProjectVO.setZjjhys(xmxxDTO.getZjjhys());
             dxdProjectVO.setState(String.valueOf(item.getShzt()));
-            if (item.getXdzt() == 0) {
+            if (item.getXdzt() == 0 && item.getShzt() == 1) {
+                dxdProjectVO.setState("待修订");
                 dxdProjectVO.setXdzt("未修订");
             }
-            else  if (item.getXdzt() == 1) {
+            else  if (item.getXdzt() == 1  && item.getShzt() == 1) {
+                dxdProjectVO.setState("已保存");
                 dxdProjectVO.setXdzt("已修订");
             }
             else  if (item.getXdzt() == -1) {

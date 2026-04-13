@@ -216,7 +216,8 @@ public class PmsXmbgsqdEntityServiceImpl extends ServiceImpl<XmbgsqdEntityMapper
         List<PmsXmbgsqdDTO> dtoList = baseMapper.queryList(
                 LoginInfo.getCurrCorpCode(),
                 LoginInfo.getCurrAccountantYear(),
-                queryParams
+                queryParams,
+                LoginInfo.getCurrEmployeeCode()
         );
         PageInfo<PmsXmbgsqdDTO> pageInfo = new PageInfo<>(dtoList);
 

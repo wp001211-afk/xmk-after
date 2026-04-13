@@ -661,7 +661,7 @@
     LEFT JOIN FUND_MATCH_PROJECT_ML FMPM ON xmxx.KJND = FMPM.KJND
     AND xmxx.GSDM = FMPM.GSDM
     AND xmxx.XMBH = FMPM.XMBH
-    WHERE xmxx.LCZT >=4 AND xmxx.SHZT = 4 AND xmxx.GSDM = #{gsdm}
+    WHERE xmxx.LCZT = 4 AND xmxx.SHZT = 4 AND xmxx.GSDM = #{gsdm}
     AND (FMPM.SHZT IS NULL OR FMPM.SHZT != 4)
     <if test="param.condition !=null and param.condition != '' ">
       AND (xmxx.XMBH like '%' || #{param.condition} || '%' or xmxx.XMMC like '%' || #{param.condition} || '%')

@@ -76,11 +76,11 @@ public class LzglController {
         String lzfs = "";
         List<LzglZjxxVO> lzglZjxxVOList = Collections.emptyList();
         if (lzglBillParam.getBillnoType().getCode().equals(201)){
-            if (lzglZjxxListVO.isEmpty()){
-                lzfs = "会签论证";
-            }else {
-                lzfs = "会议论证";
-            }
+//            if (lzglZjxxListVO.isEmpty()){
+//                lzfs = "会签论证";
+//            }else {
+//                lzfs = "会议论证";
+//            }
             List<LzglZjxxDTO> lzglZjxxDTOList = lzglZjxxDVMapStruct.toDTO(lzglZjxxListVO);
             List<LzglZjxxDTO> lzglZjxxDTOS = lzglZjxxEntityService.saveList(lzglZjxxDTOList, mlid, djbh);
              lzglZjxxVOList = lzglZjxxDVMapStruct.toVO(lzglZjxxDTOS);

@@ -37,6 +37,9 @@ public interface PmsXmxxDVMapStruct extends DtoMapper<PmsXmxxDTO, PmsXmxxVO> {
     @Override
     @Mapping(target = "state",source = "shzt")
     @Mapping(target = "lcState",source = "lczt")
+    @Mapping(target = "yxmys",source = "zjjhys")
+    @Mapping(target = "yxmfzrdm",source = "xmfzrdm")
+    @Mapping(target = "yxmfzrmc",source = "xmfzrmc")
     @Mapping(target = "xmfzrdm", source = "xmfzrdm", qualifiedByName = "listToString")
     @Mapping(target = "xmfzrmc", source = "xmfzrmc", qualifiedByName = "listToString")
     PmsXmxxVO toVO(PmsXmxxDTO dto);

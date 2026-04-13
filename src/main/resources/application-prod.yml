@@ -1,7 +1,7 @@
 spring:
   datasource:
     dynamic:
-      primary: master2
+      primary: master
       datasource:
         master:
           driver-class-name: oracle.jdbc.driver.OracleDriver

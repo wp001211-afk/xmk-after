@@ -165,6 +165,21 @@ public class LzglXmxxVO {
     @Schema(description = "党委会附件")
     private List<AttachmentVO> dwhFiles;
 
+
+    /**
+     * 论证方式
+     */
+    @JSONField(name = "lzfs")
+    @Schema(description = "论证方式")
+    private String lzfs;
+
+    /**
+     * 是否进行论证 0：进行 1：不进行
+     */
+    @JSONField(name = "isJxlz")
+    @Schema(description = "是否进行论证 0：进行 1：不进行")
+    private String isJxlz;
+
     /**
      * 单据类型
      */

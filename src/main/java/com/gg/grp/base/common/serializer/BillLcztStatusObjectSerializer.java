@@ -28,14 +28,26 @@ public class BillLcztStatusObjectSerializer implements ObjectSerializer {
          */
         @Override
         public void write(JSONSerializer serializer, Object value, Object fieldName, Type fieldType, int features) throws IOException {
-            String code;
-            if (value instanceof String ){
-                code = value.toString();
-            }else {
-                //保持与原始代码相同的逻辑，即使不是字符串，也保持与原始代码相同的逻辑
-                code = value.toString();
+            if (value == null) {
+                serializer.getWriter().writeNull();
+                return;
             }
-            String name = ProjectLcztEnums.getDescriptionByCode(Integer.valueOf(code));
+            
+            String code = value.toString();
+            String name;
+            
+            try {
+                // 尝试将值转换为整数，如果能转换成功，则查找对应的名称
+                Integer status = Integer.valueOf(code);
+                name = ProjectLcztEnums.getDescriptionByCode(status);
+            } catch (NumberFormatException e) {
+                // 如果无法转换为整数，说明值已经是名称，直接使用
+                name = code;
+            } catch (Exception e) {
+                // 如果查找状态名称失败（例如状态码不存在），直接使用原始值
+                name = code;
+            }
+            
             SerializeWriter out = serializer.getWriter();
             out.writeString(name);
         }

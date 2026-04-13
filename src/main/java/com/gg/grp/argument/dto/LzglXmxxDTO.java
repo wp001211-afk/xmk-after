@@ -186,4 +186,14 @@ public class LzglXmxxDTO {
      * 专项类型名称
      */
     private String zxlxmc;
+
+    /**
+     * 论证方式
+     */
+    private String lzfs;
+
+    /**
+     * 是否进行论证 0：进行 1：不进行
+     */
+    private String isJxlz;
 }
