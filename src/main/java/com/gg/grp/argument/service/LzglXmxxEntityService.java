@@ -23,4 +23,6 @@ public interface LzglXmxxEntityService extends IService<LzglXmxxEntity> {
     void del( String djbh);
 
     LzglXmxxDTO findByXmbh(String xmbh);
+
+    LzglXmxxDTO findByXmbh(String djbh,String xmbh);
 }

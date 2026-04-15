@@ -42,7 +42,10 @@ import com.sun.org.apache.bcel.internal.generic.LNEG;
 import com.sun.org.apache.bcel.internal.generic.NEW;
 import fr.opensagres.xdocreport.template.ITemplateEngine;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j;
+import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -471,47 +474,43 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
         PageInfo<PmsXmxxEntity> pageInfo = new PageInfo<>(list);
         PageInfo<PmsXmxxDTO> dtoPageInfo = new PageInfo<>();
         List<PmsXmxxDTO> dtos = pmsXmxxEDMapStruct.toDTO(list);
-        dtos.forEach(item -> {
-            LambdaQueryWrapper<LzglXmxxEntity> lzglXmxxWrapper = new LambdaQueryWrapper<>();
-            lzglXmxxWrapper.eq(LzglXmxxEntity::getXmbh, item.getXmbh())
-                    .eq(LzglXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
-                    .eq(LzglXmxxEntity::getDjlx, BillnoType.POM.getCode())
-                    .eq(LzglXmxxEntity::isDel,false)
-                    .orderByDesc(LzglXmxxEntity::getCreateTime);
-            List<LzglXmxxEntity> lzglXmxxEntities = lzglXmxxEntityMapper.selectList(lzglXmxxWrapper);
 
-            LzglMlDTO lzglMlDTO = new LzglMlDTO();
-            if (lzglXmxxEntities != null && !lzglXmxxEntities.isEmpty()){
-                LzglXmxxEntity lzglXmxx = lzglXmxxEntities.get(0);
-                if (lzglXmxx != null){
-                    item.setDjbh(lzglXmxx.getDjbh());
+        if (dtos != null && !dtos.isEmpty()){
+            dtos.forEach(item -> {
+                LambdaQueryWrapper<LzglXmxxEntity> lzglXmxxWrapper = new LambdaQueryWrapper<>();
+                lzglXmxxWrapper.eq(LzglXmxxEntity::getXmbh, item.getXmbh())
+                        .eq(LzglXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                        .eq(LzglXmxxEntity::getDjlx, BillnoType.POM.getCode())
+                        .eq(LzglXmxxEntity::isDel,false)
+                        .orderByDesc(LzglXmxxEntity::getCreateTime);
+                List<LzglXmxxEntity> lzglXmxxEntities = lzglXmxxEntityMapper.selectList(lzglXmxxWrapper);
+                LzglMlDTO lzglMlDTO = null;
+                if (lzglXmxxEntities != null && !lzglXmxxEntities.isEmpty()){
+                    LzglXmxxEntity lzglXmxx = lzglXmxxEntities.get(0);
+                    if (lzglXmxx != null && StringUtils.isNotBlank(lzglXmxx.getDjbh())){
+                        item.setDjbh(lzglXmxx.getDjbh());
+                        lzglMlDTO = lzglMlEntityService.findByDjbh(lzglXmxx.getDjbh());
+                    }
                 }
-                lzglMlDTO = lzglMlEntityService.findByDjbh(lzglXmxx.getDjbh());
-            }
-//            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), null,null);
-//            List<AttachmentVO> sbsattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","申报书");
-//            List<AttachmentVO> jsfaattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","建设方案");
-//            item.setFiles(attachmentVOS);
-//            item.setSbsfiles(sbsattachmentVOS);
-//            item.setJsfafiles(jsfaattachmentVOS);
-            if (item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REVIEWED.getStatus())) {
-                item.setXzbghShzt("校办公上会已完结");
-            } else if (item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.AUDIT.getStatus())) {
-                item.setXzbghShzt("校办公会申请，审核中");
-            } else if (item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.COMMIT.getStatus())) {
-                item.setXzbghShzt("校办公会申请，已提交");
-            } else if(item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.RETURN.getStatus())){
-                item.setXzbghShzt("校办公会申请，已退回");
-            } else if(item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REFUSED.getStatus())){
-                item.setXzbghShzt("校办公会申请,已拒绝");
-            } else if(item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.SAVE.getStatus())){
-                item.setXzbghShzt("校办公会申请，已保存");
-            } else if(item.getIsPrincipalOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.ACCOUNTED.getStatus())){
-                item.setXzbghShzt("校办公会申请，已收回");
-            }else if(!item.getIsPrincipalOfficeMeeting()){
-                item.setXzbghShzt("待校办公会上会");
-            }
-        });
+                if (Boolean.TRUE.equals(item.getIsPrincipalOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REVIEWED.getStatus())) {
+                    item.setXzbghShzt("校办公上会已完结");
+                } else if (Boolean.TRUE.equals(item.getIsPrincipalOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.AUDIT.getStatus())) {
+                    item.setXzbghShzt("校办公会申请，审核中");
+                } else if (Boolean.TRUE.equals(item.getIsPrincipalOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.COMMIT.getStatus())) {
+                    item.setXzbghShzt("校办公会申请，已提交");
+                } else if(Boolean.TRUE.equals(item.getIsPrincipalOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.RETURN.getStatus())){
+                    item.setXzbghShzt("校办公会申请，已退回");
+                } else if(Boolean.TRUE.equals(item.getIsPrincipalOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REFUSED.getStatus())){
+                    item.setXzbghShzt("校办公会申请,已拒绝");
+                } else if(Boolean.TRUE.equals(item.getIsPrincipalOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.SAVE.getStatus())){
+                    item.setXzbghShzt("校办公会申请，已保存");
+                } else if(Boolean.TRUE.equals(item.getIsPrincipalOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.ACCOUNTED.getStatus())){
+                    item.setXzbghShzt("校办公会申请，已收回");
+                }else if(!Boolean.TRUE.equals(item.getIsPrincipalOfficeMeeting())){
+                    item.setXzbghShzt("待校办公会上会");
+                }
+            });
+        }
         BeanUtils.copyProperties(pageInfo, dtoPageInfo);
         dtoPageInfo.setList(dtos);
         return dtoPageInfo;
@@ -550,13 +549,13 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
                     .eq(LzglXmxxEntity::isDel,false)
                     .orderByDesc(LzglXmxxEntity::getCreateTime);
             List<LzglXmxxEntity> lzglXmxxEntities = lzglXmxxEntityMapper.selectList(lzglXmxxWrapper);
-            LzglMlDTO lzglMlDTO = new LzglMlDTO();
+            LzglMlDTO lzglMlDTO = null;
             if (lzglXmxxEntities != null && !lzglXmxxEntities.isEmpty()){
                 LzglXmxxEntity lzglXmxx = lzglXmxxEntities.get(0);
-                if (lzglXmxx != null){
+                if (lzglXmxx != null && StringUtils.isNotBlank(lzglXmxx.getDjbh())){
                     item.setDjbh(lzglXmxx.getDjbh());
+                    lzglMlDTO = lzglMlEntityService.findByDjbh(lzglXmxx.getDjbh());
                 }
-                lzglMlDTO = lzglMlEntityService.findByDjbh(lzglXmxx.getDjbh());
             }
 //            List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), null,null);
 //            List<AttachmentVO> sbsattachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","申报书");
@@ -564,21 +563,21 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 //            item.setFiles(attachmentVOS);
 //            item.setSbsfiles(sbsattachmentVOS);
 //            item.setJsfafiles(jsfaattachmentVOS);
-            if (item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REVIEWED.getStatus())) {
+            if (Boolean.TRUE.equals(item.getIsPartyCommitOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REVIEWED.getStatus())) {
                 item.setXzbghShzt("党委会上会已完结");
-            } else if (item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.AUDIT.getStatus())) {
+            } else if (Boolean.TRUE.equals(item.getIsPartyCommitOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.AUDIT.getStatus())) {
                 item.setXzbghShzt("党委会上会，审核中");
-            } else if (item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.COMMIT.getStatus())) {
+            } else if (Boolean.TRUE.equals(item.getIsPartyCommitOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.COMMIT.getStatus())) {
                 item.setXzbghShzt("党委会上会，已提交");
-            } else if(item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.RETURN.getStatus())){
+            } else if(Boolean.TRUE.equals(item.getIsPartyCommitOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.RETURN.getStatus())){
                 item.setXzbghShzt("党委会上会，已退回");
-            } else if(item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REFUSED.getStatus())){
+            } else if(Boolean.TRUE.equals(item.getIsPartyCommitOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.REFUSED.getStatus())){
                 item.setXzbghShzt("党委会上会,已拒绝");
-            } else if(item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.SAVE.getStatus())){
+            } else if(Boolean.TRUE.equals(item.getIsPartyCommitOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.SAVE.getStatus())){
                 item.setXzbghShzt("党委会上会，已保存");
-            } else if(item.getIsPartyCommitOfficeMeeting() && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.ACCOUNTED.getStatus())){
+            } else if(Boolean.TRUE.equals(item.getIsPartyCommitOfficeMeeting()) && lzglMlDTO != null && Objects.equals(lzglMlDTO.getShzt(), BillCheckStatusEnum.ACCOUNTED.getStatus())){
                 item.setXzbghShzt("党委会上会，已收回");
-            }else if(!item.getIsPartyCommitOfficeMeeting()){
+            }else if(!Boolean.TRUE.equals(item.getIsPartyCommitOfficeMeeting())){
                 item.setXzbghShzt("待党委会上会");
             }
         });

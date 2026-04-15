@@ -431,4 +431,10 @@ public class PmsXmxxEntity {
      */
     @TableField(value = "IS_PARTY_COMMIT_OFFICE_MEETING")
     private Boolean isPartyCommitOfficeMeeting;
+
+    /**
+     * 项目简介
+     */
+    @TableField(value = "XMJJ")
+    private String xmjj;
 }

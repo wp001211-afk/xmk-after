@@ -195,6 +195,20 @@ public class LzglXmxxVO {
      */
     private String zxlxmc;
 
+    /**
+     * 项目简介
+     */
+    @JSONField(name = "xmjj")
+    @Schema(description = "项目简介")
+    private String xmjj;
+
+    /**
+     * 建设参与部门名称
+     */
+    @JSONField(name = "jscybmmc")
+    @Schema(description = "建设参与部门名称")
+    private String jscybmmc;
+
 //    /**
 //     * 创建人ID
 //     */

@@ -391,6 +391,11 @@ public class PmsXmxxDTO {
      */
     private String dwbhgShzt;
 
+    /**
+     * 项目简介
+     */
+    private String xmjj;
+
 
     //项目变更表字段
     private String xxmfzrdm;

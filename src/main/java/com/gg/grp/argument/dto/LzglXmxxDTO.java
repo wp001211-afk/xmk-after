@@ -196,4 +196,14 @@ public class LzglXmxxDTO {
      * 是否进行论证 0：进行 1：不进行
      */
     private String isJxlz;
+
+    /**
+     * 项目简介
+     */
+    private String xmjj;
+
+    /**
+     * 建设参与部门名称
+     */
+    private String jscybmmc;
 }

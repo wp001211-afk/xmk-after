@@ -432,6 +432,13 @@ public class PmsXmxxVO {
     @Schema(description = "党委办公会上会状态")
     private String dwbhgShzt;
 
+    /**
+     * 项目简介
+     */
+    @JSONField(name = "xmjj")
+    @Schema(description = "项目简介")
+    private String xmjj;
+
 
     //项目变更表字段
     private String xxmfzrdm;

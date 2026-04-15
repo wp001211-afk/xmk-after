@@ -14,6 +14,7 @@ import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.base.model.vo.AttachmentVO;
 import com.gg.grp.base.service.AttachmentService;
+import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.service.PmsXmxxEntityService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -156,6 +157,8 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
                 PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(item.getXmbh());
                 item.setZxlxdm(xmxxDTO.getZxlxdm());
                 item.setZxlxmc(xmxxDTO.getZxlxmc());
+                item.setXmjj(xmxxDTO.getXmjj());
+                item.setJscybmmc(xmxxDTO.getJscybmmc());
             }
             List<AttachmentVO> attachmentVOS = attachmentService.queryAttachmentsByBill(BillnoType.PMS.getModCode(), item.getXmbh(), "项目申报","专家意见");
             item.setFiles(attachmentVOS);
@@ -220,9 +223,33 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
         ew.eq(LzglXmxxEntity::getGsdm, gsdm)
 //                .eq(LzglXmxxEntity::getKjnd, kjnd)
                 .eq(LzglXmxxEntity::getXmbh, xmbh)
+                .eq(LzglXmxxEntity::getDjlx, BillnoType.LZD.getCode())
                 .eq(LzglXmxxEntity::isDel,false)
                 .orderByDesc(LzglXmxxEntity::getDjbh);
        return lzglXmxxEDMapStruct.toDTO(list(ew).get(0));
+    }
+
+
+    @Override
+    public LzglXmxxDTO findByXmbh(String djbh, String xmbh) {
+        LambdaQueryWrapper<LzglXmxxEntity> ew = new LambdaQueryWrapper<>();
+        String gsdm = LoginInfo.getCurrCorpCode();
+        ew.eq(LzglXmxxEntity::getGsdm, gsdm)
+                .eq(LzglXmxxEntity::getXmbh, xmbh)
+                .eq(LzglXmxxEntity::getDjbh, djbh)
+                .eq(LzglXmxxEntity::getDjlx, BillnoType.LZD.getCode())
+                .eq(LzglXmxxEntity::isDel,false)
+                .orderByDesc(LzglXmxxEntity::getDjbh);
+        LzglXmxxDTO dto = lzglXmxxEDMapStruct.toDTO(list(ew).get(0));
+        PmsXmxxDTO xmxxDTO = pmsXmxxEntityService.findByXmbh(xmbh);
+        if (xmxxDTO != null){
+            dto.setZxlxdm(xmxxDTO.getZxlxdm());
+            dto.setZxlxmc(xmxxDTO.getZxlxmc());
+            dto.setXmjj(xmxxDTO.getXmjj());
+            dto.setJscybmmc(xmxxDTO.getJscybmmc());
+        }
+
+        return dto;
     }
 }
 
