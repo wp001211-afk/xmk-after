@@ -311,6 +311,7 @@ public class RoleUserServiceImpl extends ServiceImpl<RoleUserMapper, GpmRoleUser
         moduleGivenDTO.setKjnd(LoginInfo.getCurrAccountantYear());
         moduleGivenDTO.setGsdm(LoginInfo.getCurrCorpCode());
 
+
         List<RoleUserListVO> resultList = baseMapper.queryRoleUserList(moduleGivenDTO);
         resultList.forEach(item -> {
             List<RoleUserListVO> dataNameList = baseMapper.queryDataNameList(item.getZydm());
@@ -323,7 +324,7 @@ public class RoleUserServiceImpl extends ServiceImpl<RoleUserMapper, GpmRoleUser
                 item.setDataname(datanameStr);
             }
         });
-        return Result.success(resultList);
+        return Result.success("查询成功",resultList, resultList.isEmpty() ? 0 : Integer.valueOf(resultList.get(0).getTotalCount()));
     }
 
     @Override

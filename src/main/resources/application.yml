@@ -2,7 +2,7 @@ spring:
   jmx:
     enabled: false
   profiles:
-    active: prod
+    active: dev
   application:
     name: jsxmk-after
   redis:

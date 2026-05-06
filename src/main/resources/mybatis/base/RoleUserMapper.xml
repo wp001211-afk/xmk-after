@@ -37,17 +37,18 @@
                     COUNT(1) OVER () as totalCount,
                     a.ROLECODE,a.zydm,zyxx.zyxm,bmxx.bmdm,
                     bmxx.bmmc
---                     pysp.YEARLY_SPECIAL_PROJECT_ID as datacode,
---                     pysp.TYPE_NAME as dataname
+<!--            pysp.YEARLY_SPECIAL_PROJECT_ID as datacode,-->
+<!--            pysp.TYPE_NAME as dataname-->
                 FROM gpm_roleuser a
                 LEFT JOIN PUBZYXX zyxx ON a.ZYDM = zyxx.zydm AND a.GSDM = zyxx.gsdm AND a.KJND = zyxx.kjnd
                 LEFT JOIN pubbmxx bmxx ON zyxx.BMDM = bmxx.bmdm AND zyxx.GSDM = bmxx.GSDM AND zyxx.KJND = bmxx.KJND
---                 LEFT JOIN GPM_USERDATA userdata ON zyxx.zydm = userdata.zydm
---                 LEFT JOIN GPM_DATA data ON userdata.DATACODE = data.DATACODE
---                 LEFT JOIN  PMS_YEARLY_SPECIAL_PROJECT pysp ON  userdata.DATACODE = pysp.YEARLY_SPECIAL_PROJECT_ID
+<!--            LEFT JOIN GPM_USERDATA userdata ON zyxx.zydm = userdata.zydm-->
+<!--            LEFT JOIN GPM_DATA data ON userdata.DATACODE = data.DATACODE-->
+<!--            LEFT JOIN  PMS_YEARLY_SPECIAL_PROJECT pysp ON  userdata.DATACODE = pysp.YEARLY_SPECIAL_PROJECT_ID-->
                 WHERE a.GSDM = #{gsdm}
                 AND a.KJND = #{kjnd}
                 AND a.ROLECODE = #{roleCode}
+                AND (zyxx.ZYDM like '%' || #{condition} || '%' OR zyxx.zyxm like '%' || #{condition} || '%' OR bmxx.bmdm like '%' || #{condition} || '%' OR bmxx.bmmc like '%' || #{condition} || '%')
             ) a WHERE ROWNUM &lt;= #{pageNum} * #{pages}
         ) WHERE rn > #{pageNum} * (#{pages} - 1)
     </select>

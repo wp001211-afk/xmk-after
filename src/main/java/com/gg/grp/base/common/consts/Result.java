@@ -39,6 +39,13 @@ public class Result<T> {
         this.data = data;
         this.success = success;
     }
+    public Result(Integer code, String message, T data, Boolean success, Integer total) {
+        this.code = code;
+        this.message = message;
+        this.data = data;
+        this.success = success;
+        this.total = total;
+    }
 
     /**
      * 成功响应
@@ -59,6 +66,12 @@ public class Result<T> {
      */
     public static <T> Result<T> success(String message, T data) {
         return new Result<>(200, message, data, true);
+    }
+    /**
+     * 成功响应（带消息和数据）
+     */
+    public static <T> Result<T> success(String message, T data,Integer total) {
+        return new Result<>(200, message, data, true, total);
     }
 
     /**
