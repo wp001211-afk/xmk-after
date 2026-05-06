@@ -65,7 +65,7 @@ public class LoginController {
 //        blacklistDuration = 30,
 //        message = "登录请求过于频繁，请稍后再试"
 //    )
-    public Object loginPost(LoginDTO loginDTO, HttpServletRequest request) {
+    public Object loginPost(@RequestBody LoginDTO loginDTO, HttpServletRequest request) {
         String userName = loginDTO.getUserCode();
         String password = loginDTO.getPassword();
 
@@ -248,6 +248,7 @@ public class LoginController {
             loginInfo.put("bmfzrmc", StringUtils.isNotBlank(userInfo.getBmfzrmc()) ? userInfo.getBmfzrmc() : "");
             loginInfo.put("bmfzrTel", StringUtils.isNotBlank(userInfo.getBmfzrTel()) ? userInfo.getBmfzrTel(): "");
             loginInfo.put("xb", StringUtils.isNotBlank(userInfo.getXb()) ? userInfo.getXb(): "");
+            loginInfo.put("systemCode", "0");
         }
         return Result.success("查询成功!", loginInfo);
     }

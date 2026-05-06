@@ -376,5 +376,12 @@ public class SgglMlVO {
     @Schema(description = "附件审核状态")
     private Integer fjshzt;
 
+    /**
+     * 项目简介
+     */
+    @JSONField(name = "xmjj")
+    @Schema(description = "项目简介")
+    private String xmjj;
+
 
 }

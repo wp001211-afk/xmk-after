@@ -182,10 +182,12 @@ public class constructionController {
         List<ConstructionPlanDTO> planDTOS = constructionPlanDVMapStruct.toDTO(param.getConstructionPlanVOList());
         List<ConstructionPlanDTO> planDTOS1 = constructionPlanEntityService.updateList(planDTOS, djbh);
         List<ConstructionPlanVO> returnPlanVOList = constructionPlanDVMapStruct.toVO(planDTOS1);
-
-        List<ConstructionHtmxDTO> htmxDTOS = constructionHtmxDVMapStruct.toDTO(param.getConstructionHtmxVOList());
-        List<ConstructionHtmxDTO> htmxDTOS1 = constructionHtmxEntityService.updateList(htmxDTOS, djbh);
-        List<ConstructionHtmxVO> returnHtmxVOList = constructionHtmxDVMapStruct.toVO(htmxDTOS1);
+        List<ConstructionHtmxVO> returnHtmxVOList = null;
+        if (param.getConstructionHtmxVOList()!=null){
+            List<ConstructionHtmxDTO> htmxDTOS = constructionHtmxDVMapStruct.toDTO(param.getConstructionHtmxVOList());
+            List<ConstructionHtmxDTO> htmxDTOS1 = constructionHtmxEntityService.updateList(htmxDTOS, djbh);
+            returnHtmxVOList = constructionHtmxDVMapStruct.toVO(htmxDTOS1);
+        }
 
         param.setConstructionMlVO(rfeturnConstructionMlVO);
         param.setConstructionContentVOList(returnContentVOList);

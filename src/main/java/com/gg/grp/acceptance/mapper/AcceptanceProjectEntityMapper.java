@@ -70,6 +70,7 @@ public interface AcceptanceProjectEntityMapper extends BaseMapper<AcceptanceProj
                                                       @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
     List<AcceptanceProjectVO> queryDxmysList(@Param("param") SubscribeQryParam dto, @Param("gsdm") String currCorpCode);
+    List<AcceptanceProjectVO> queryDxmysList1(@Param("param") SubscribeQryParam dto, @Param("gsdm") String currCorpCode);
 
     /**
      * 获取我的申请

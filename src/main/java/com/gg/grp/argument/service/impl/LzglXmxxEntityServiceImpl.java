@@ -70,8 +70,16 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
                         xmxxDTO.setSfkxxlz(true);
                     }
                 }else if (djlx == 203){
+                    LzglXmxxDTO lzglXmxxDTO = findByXmbh(item.getXmbh());
+                    if (lzglXmxxDTO != null){
+                        item.setLzfs(lzglXmxxDTO.getLzfs());
+                    }
                     xmxxDTO.setIsPrincipalOfficeMeeting(true);
                 }else if (djlx == 204){
+                    LzglXmxxDTO lzglXmxxDTO = findByXmbh(item.getXmbh());
+                    if (lzglXmxxDTO != null){
+                        item.setLzfs(lzglXmxxDTO.getLzfs());
+                    }
                     xmxxDTO.setIsPartyCommitOfficeMeeting(true);
                 }
                 pmsXmxxEntityService.updateOne(xmxxDTO,item.getXmbh());
@@ -215,6 +223,16 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
         }
     }
 
+    /**
+     * 根据项目编号查询立项信息
+     * <p>
+     * 查询条件：当前公司代码、单据类型为LZD（论证单）、未删除的记录，
+     * 按单据编号降序排列，返回第一条记录。
+     * </p>
+     *
+     * @param xmbh 项目编号
+     * @return 立项信息DTO，如果未找到记录则可能抛出异常
+     */
     @Override
     public LzglXmxxDTO findByXmbh(String xmbh) {
         LambdaQueryWrapper<LzglXmxxEntity> ew = new LambdaQueryWrapper<>();
@@ -227,6 +245,19 @@ public class LzglXmxxEntityServiceImpl extends ServiceImpl<LzglXmxxEntityMapper,
                 .eq(LzglXmxxEntity::isDel,false)
                 .orderByDesc(LzglXmxxEntity::getDjbh);
        return lzglXmxxEDMapStruct.toDTO(list(ew).get(0));
+    }
+
+    @Override
+    public LzglXmxxDTO findByXmbh(String xmbh, Integer djlx) {
+        LambdaQueryWrapper<LzglXmxxEntity> ew = new LambdaQueryWrapper<>();
+        String gsdm = LoginInfo.getCurrCorpCode();
+        String kjnd = LoginInfo.getCurrAccountantYear();
+        ew.eq(LzglXmxxEntity::getGsdm, gsdm)
+                .eq(LzglXmxxEntity::getXmbh, xmbh)
+                .eq(LzglXmxxEntity::getDjlx, djlx)
+                .eq(LzglXmxxEntity::isDel,false)
+                .orderByDesc(LzglXmxxEntity::getDjbh);
+        return lzglXmxxEDMapStruct.toDTO(list(ew).get(0));
     }
 
 

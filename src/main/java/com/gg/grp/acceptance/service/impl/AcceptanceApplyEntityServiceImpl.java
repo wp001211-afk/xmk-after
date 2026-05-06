@@ -79,7 +79,7 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
     @Override
     public PageInfo<AcceptanceApplyVO> queryDyysApplyList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
-        List<AcceptanceApplyVO> list = baseMapper.queryDyysApplyList(dto, LoginInfo.getCurrCorpCode());
+        List<AcceptanceApplyVO> list = baseMapper.queryDyysApplyList1(dto, LoginInfo.getCurrCorpCode());
         list.forEach(item -> {
             if ("1".equals(item.getIsEncryptionDog())){
                 item.setIsEncryptionDog("是");
@@ -105,11 +105,11 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
                         item.setApplyState("已申请，审核退回");
                         break;
                     default:
-                        item.setApplyState("未申请");
+                        item.setApplyState("待申请");
                         break;
                 }
             } else {
-                item.setApplyState("未申请");
+                item.setApplyState("待申请");
             }
         });
         return new PageInfo<>(list);
@@ -117,7 +117,7 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
     @Override
     public PageInfo<AcceptanceApplyVO> queryDysApplyList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
-        List<AcceptanceApplyVO> list = baseMapper.queryDysApplyList(dto, LoginInfo.getCurrCorpCode());
+        List<AcceptanceApplyVO> list = baseMapper.queryDysApplyList1(dto, LoginInfo.getCurrCorpCode());
         list.forEach(item -> {
             if ("1".equals(item.getIsEncryptionDog())){
                 item.setIsEncryptionDog("是");
@@ -143,7 +143,7 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
                         item.setApplyState("已申请，审核退回");
                         break;
                     default:
-                        item.setApplyState("未申请");
+                        item.setApplyState("待申请");
                         break;
                 }
             } else {
@@ -298,7 +298,7 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
                         // 提取项目负责人代码字段并拼接成以逗号开头和结尾的 shrdm 字符串
                         String shrdm = com.gg.grp.base.utils.StringUtils.formatXmfzrdm(xmxxDTO.getXmfzrdm());
                         // 提取项目负责人名称字段并拼接成中间用逗号分隔的 shrmc 字符串
-                        String shrmc = com.gg.grp.base.utils.StringUtils.formatXmfzrdm(xmxxDTO.getXmfzrmc());
+                        String shrmc = com.gg.grp.base.utils.StringUtils.formatXmfzrmc(xmxxDTO.getXmfzrmc());
                         //TODO 方案一、配置一条专家审核的节点 审核人初始为空 提交时修改 查询最后一条审核流程
                         PubObjFlowEntity pubObjFlowEntity = pubObjFlowEntityService.selectNowNodeByCon(
                                 flowCode, String.valueOf(BillnoType.AAB.getCode()), param.getBillNo(), 1);

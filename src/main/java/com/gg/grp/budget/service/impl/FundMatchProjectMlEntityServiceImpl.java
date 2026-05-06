@@ -99,11 +99,13 @@ public class FundMatchProjectMlEntityServiceImpl extends ServiceImpl<FundMatchPr
             fundMatchProjectMlDTO.setShzt(1);
             fundMatchProjectMlDTO.setTbrdm(LoginInfo.getCurrEmployeeCode());
             fundMatchProjectMlDTO.setTbrmc(LoginInfo.getCurrEmployeeName());
+            fundMatchProjectMlDTO.setTbbmdm(LoginInfo.getCurrDeptCode());
+            fundMatchProjectMlDTO.setTbbmmc(LoginInfo.getCurrDeptName());
             fundMatchProjectMlDTO.setZjjhysJedx(AmountToChineseUtil.convert(fundMatchProjectMlDTO.getZjjhys()));
             fundMatchProjectMlDTO.setZjppjeJedx(AmountToChineseUtil.convert(fundMatchProjectMlDTO.getZjppje()));
-            fundMatchProjectMlDTO.setFlowCode("BAB");
+            fundMatchProjectMlDTO.setFlowCode(DocumentStatus.FMP.getFlowCode());
             fundMatchProjectMlDTO.setCurrentShjd(0);
-            fundMatchProjectMlDTO.setNextShjd(0);
+            fundMatchProjectMlDTO.setNextShjd(-9);
             fundMatchProjectMlDTO.setFlowCode(DocumentStatus.FMP.getFlowCode());
             fundMatchProjectMlDTO.setCurrentShjd(AuditStatusConstants.CURRENT_CHECK_NODE);
             fundMatchProjectMlDTO.setNextShjd(AuditStatusConstants.START_CHECK_NODE);

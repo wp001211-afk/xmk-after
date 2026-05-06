@@ -1,0 +1,121 @@
+spring:
+  datasource:
+    dynamic:
+      primary: master
+      datasource:
+        master:
+          driver-class-name: oracle.jdbc.driver.OracleDriver
+          url: jdbc:oracle:thin:@10.10.30.102:1521:zfdb
+          username: JSXMK
+          password: JSXMK
+          type: com.alibaba.druid.pool.DruidDataSource
+        master2:
+          driver-class-name: oracle.jdbc.driver.OracleDriver
+          url: jdbc:oracle:thin:@10.8.20.58:1521:zfdb
+          username: JSXMK
+          password: JZDXMK123
+          type: com.alibaba.druid.pool.DruidDataSource
+        slaver_1:
+          driver-class-name: org.postgresql.Driver
+          url: jdbc:postgresql://172.18.181.202:5432/wd555?currentSchema=wd555&useSSL=false&serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8
+          username: pg
+          password: 01mm}VINFZ
+          type: com.alibaba.druid.pool.DruidDataSource
+        slyxt:
+          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+          url: jdbc:sqlserver://172.18.180.22:1433;DatabaseName=slyxt
+          username: yxt_sjzxcx
+          password: yxt_sjzxcx_Hky@2025
+          type: com.alibaba.druid.pool.DruidDataSource
+log4j:
+  rootLogger: INFO
+
+#微信发送通知
+wxsent:
+  sentMsgUrl: https://cw-m.hzpt.edu.cn/grp/wxSentMessage
+  sentDDMsgUrl: https://cw-m.hzpt.edu.cn/grp/dingdingSentMessage
+  openPort  : true
+
+#附件处理
+attachment:
+  url: http://172.18.180.93:8084/grp-attachment/fileFormat/convert
+
+JRMobile:
+  url: https://cw-m.hzpt.edu.cn/h5/hky/index.html
+#收入来款单发票
+income-invoice:
+  saler-name: 杭州科技职业技术学院
+  saler-tel: 18167186112
+  saler-address: 浙江省杭州市西湖区文一西路37号
+  saler-account: 33050161722709123456
+  saler-bank: 中国建设银行股份有限公司杭州富阳支行
+  #杭科院税号
+  taxnum: 12330100470131064X
+  #诺诺开票应用的唯一身份
+  app-key: 73463155
+  #应用中用于保障数据安全的钥匙
+  app-secret: 867918776E3C4487
+  #token
+  access-token: 98a0d315862dfbbc8dd1870nanavqmks
+  #诺诺票据-正式环境接口地址
+  service-prod-url: https://sdk.nuonuo.com/open/v1/services
+  #诺诺票据-沙箱环境接口地址
+  service-test-url: https://sandbox.nuonuocs.cn/open/v1/services
+  #诺诺请求开具发票接口
+  billing-method: nuonuo.OpeMplatform.requestBillingNew
+  #诺诺开票结果查询接口
+  billing-result-method: nuonuo.OpeMplatform.queryInvoiceResult
+
+
+collection:
+  url:
+    ip : http://192.168.1.207:13333
+    #主动推送采集数据
+    active_url: /da/api/pushcollection/collectionData
+    #接收信息接口（异步）
+    asynchronous_url: /da/api/collection/collectionData
+  voucher:
+    组织编码: "1m"
+    资料类型: "记账凭证"
+    报文传输方式: "1"
+    来源系统编码: "U8"
+    凭证类型编码: "记"
+    凭证类型名称: "记账凭证"
+    凭证来源: "总账"
+    凭证类型: "记账凭证"
+    路径: "/mnt/windows_upload/"
+
+sso:
+  client-id: E4jbbmNIDmpPpoBN7j
+  client-secret: c6b2c8a06b0c43e1a90ee31090f9a82c
+#  redirect-uri: https://xmkyth.zjjs.edu.cn/grp/api/sso/callback
+  redirect-uri: http://10.10.30.103:8095/grp/api/sso/callback
+  authorization-uri: https://cer.zjjs.edu.cn/cas/oauth2.0/authorize
+  access-token-uri: https://cer.zjjs.edu.cn/cas/oauth2.0/accessToken
+  user-info-uri: https://cer.zjjs.edu.cn/cas/oauth2.0/profile
+
+#查询财务系统指标数据接口秘钥
+open-api:
+  #API请求地址(财务系统请求地址公共路径)
+  base-url: http://10.10.30.15:8065/grp
+  # 对接正方办事大厅 跳转单据链接基础地址
+  skip-base-Url: http://10.10.30.103:8095/grp/#/aspt/purchase/verify
+  arthas:
+    enabled: true
+    telnet-port: 8088
+    http-port: 8563
+    app-name: jsxmk
+jodconverter:
+  local:
+    enabled: true
+    # libreOffice根目录
+    officeHome: /opt/libreoffice25.8
+    #    officeHome: D:\softwork\LibreOffice
+    # 任务执行的超时时间
+    taskExecutionTimeout: 86400000
+    # 任务队列的超时时间
+    taskQueueTimeout: 86400000
+    # 端口（线程）
+    portNumbers: [ 2001,2002,2003 ]
+    # 一个进程的超时时间
+    processTimeout: 86400000

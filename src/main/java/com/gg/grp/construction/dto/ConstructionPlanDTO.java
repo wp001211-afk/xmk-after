@@ -106,4 +106,9 @@ public class ConstructionPlanDTO {
      */
     private LocalDateTime delTime;
 
+    /**
+     * 阶段总结内容
+     */
+    private String jdzjnr;
+
 }

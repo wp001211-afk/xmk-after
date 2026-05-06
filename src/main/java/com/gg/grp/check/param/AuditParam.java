@@ -79,6 +79,11 @@ public class AuditParam {
     private List<String> zhjsrList;
 
     /**
+     * 知会接收人名称
+     */
+    private String zhjsmc;
+
+    /**
      * 参数校验方法
      */
     public void validateParam() {

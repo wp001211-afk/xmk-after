@@ -53,6 +53,7 @@
         UPDATE_TIME,DEL,DEL_PEOPLE_ID,DEL_PEOPLE_NAME,DEL_TIME
     </sql>
 
+<!--    老版的接口 根据项目建设来查询需要预验收的合同 现在废弃不用 因为项目建设改成项目质量管理了-->
     <select id="queryDyysApplyList" resultType="com.gg.grp.acceptance.vo.AcceptanceApplyVO">
         SELECT
         contract.CGFABH,
@@ -81,7 +82,7 @@
         LEFT JOIN ACCEPTANCE_ADVANCE_APPLY_ML aam ON aam.XMBH  = contract.XMBH AND aam.HTBH  = cpg.HTBH
         <!--        LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.HTBH = apm.HTBH-->
         WHERE
-        contruction.SHZT = 4 AND  contract.GSDM = #{gsdm}
+        contruction.SHZT = 4  AND contruction.del= 0 AND  contract.GSDM = #{gsdm}
         AND (aam.SHZT IS NULL OR aam.SHZT != 4)
         <if test="param.condition != null and param.condition != ''">
             AND (contruction.XMBH like '%' || #{param.condition} || '%' or contruction.XMMC LIKE '%' || #{param.condition} || '%')
@@ -89,8 +90,89 @@
         <if test="param.kjnd != null and param.kjnd != ''">
             AND contruction.KJND = #{param.kjnd}
         </if>
-        order by contruction.CREATE_TIME DESC
+        order by contract.CGFABH ASC
     </select>
+    <select id="queryDyysApplyList1" resultType="com.gg.grp.acceptance.vo.AcceptanceApplyVO">
+        SELECT
+            *
+        FROM
+        (
+            SELECT
+                cpm.xmbh,
+                cpm.xmmc,
+                cpm.CGFABH ,
+                cpm.CGFAMC ,
+                cpm.CGLXDM ,
+                cpm.CGLXMC ,
+                cpg.htbh,
+                cpg.HTJE ,
+                cpg.HTJE_DX  ,
+                cpg.HTSM ,
+                cpg.JSZT ,
+                aam.ID,
+                aam.DJBH,
+                aam.HTJE_JEDX,
+                aam.IS_ENCRYPTION_DOG,
+                aam.SHZT,
+                aam.SHZT AS state
+            FROM
+                CONTRACT_PROJECT_ML cpm
+            LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON cpm.DJBH = cpg.DJBH  AND cpg.DEL = 0
+            LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON spi.CGFABH = cpm.CGFABH AND spi.DEL = 0
+            LEFT JOIN ACCEPTANCE_ADVANCE_APPLY_ML aam ON aam.XMBH  = cpm.XMBH AND aam.HTBH  = cpg.HTBH
+            WHERE
+                spi.CGLXMC != '学院集中采购'
+            AND cpm.SHZT = 4
+            AND cpm.GSDM = #{gsdm}
+            AND (aam.SHZT IS NULL OR aam.SHZT != 4)
+            <if test="param.condition != null and param.condition != '' ">
+                AND (cpm.XMBH like '%' || #{param.condition} || '%' or  cpm.XMMC like '%' || #{param.condition} || '%')
+            </if>
+            <if test="param.kjnd != null and param.kjnd != ''">
+                AND cpm.KJND = #{param.kjnd}
+            </if>
+            UNION ALL
+            SELECT
+                cpm.xmbh,
+                cpm.xmmc,
+                cpm.CGFABH ,
+                cpm.CGFAMC ,
+                cpm.CGLXDM ,
+                cpm.CGLXMC ,
+                cpg.htbh,
+                cpg.HTJE ,
+                cpg.HTJE_DX AS htjeJedx,
+                cpg.HTSM ,
+                cpg.JSZT ,
+                aam.ID,
+                aam.DJBH,
+                aam.HTJE_JEDX,
+                aam.IS_ENCRYPTION_DOG,
+                aam.SHZT,
+                aam.SHZT AS state
+            FROM
+                CONTRACT_PROJECT_ML cpm
+            LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON cpm.DJBH = cpg.DJBH
+            LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON spi.CGFABH = cpm.CGFABH
+            LEFT JOIN CONTRACT_RECORD_ML crm ON crm.CGFABH = spi.CGFABH
+        LEFT JOIN ACCEPTANCE_ADVANCE_APPLY_ML aam ON aam.XMBH  = cpm.XMBH AND aam.HTBH  = cpg.HTBH
+            WHERE
+                cpm.GSDM = #{gsdm}
+            AND spi.CGLXMC = '学院集中采购'
+            AND IS_NEED_XDQRS = '1'
+            AND crm.SHZT = 4
+            AND (aam.SHZT IS NULL OR aam.SHZT != 4)
+            <if test="param.condition != null and param.condition != '' ">
+                AND (cpm.XMBH like '%' || #{param.condition} || '%' or  cpm.XMMC like '%' || #{param.condition} || '%')
+            </if>
+            <if test="param.kjnd != null and param.kjnd != ''">
+                AND cpm.KJND = #{param.kjnd}
+            </if>
+        )
+        ORDER BY
+        CGFABH DESC
+    </select>
+<!--    老版需求是项目建设后到项目验收申请 现在废弃不用-->
     <select id="queryDysApplyList" resultType="com.gg.grp.acceptance.vo.AcceptanceApplyVO">
 <!--        SELECT-->
 <!--            contract.CGFABH,-->
@@ -128,40 +210,75 @@
 <!--        </if>-->
 
         SELECT
+        contract.CGFABH,
+        contract.CGFAMC,
         contract.CGLXDM,
         contract.CGLXMC,
-        aaam.CGFABH,
-        aaam.CGFAMC,
-        aaam.HTJE,
-        aaam.htbh,
-        aaam.xmbh,
-        aaam.XMMC,
-        aaam.IS_ENCRYPTION_DOG,
-        aaam.HTJE_JEDX,
-        aam.ID,-->
+        contruction.XMBH,
+        contruction.XMMC,
+        cpg.HTJE,
+        cpg.HTBH,
+        cpg.HTSM,
+        aam.ID,
         aam.DJBH,
+        aam.HTJE_JEDX,
+        aam.IS_ENCRYPTION_DOG,
         aam.SHZT,
         aam.SHZT AS state
+        <!--        apm.DJBH AS xmysDjbh,-->
+        <!--        apm.id AS xmysId,-->
+        <!--        apm.SHZT AS  xmysShzt,-->
+        <!--        apm.SHZT AS  xmysState-->
         FROM
-        CONTRACT_PROJECT_ML contract
-        LEFT JOIN
-        ACCEPTANCE_ADVANCE_APPLY_ML  aaam
-        ON aaam.xmbh = contract.XMBH
-        LEFT JOIN
-        ACCEPTANCE_APPLY_ML aam
-        ON aam.XMBH = contract.XMBH AND aam.HTBH = aaam.HTBH
+        CONSTRUCTION_PROJECT_ML contruction
+        LEFT JOIN CONTRACT_PROJECT_ML contract ON contruction.xmbh = contract.XMBH
+        LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON contract.DJBH = cpg.DJBH
+        LEFT JOIN ACCEPTANCE_ADVANCE_APPLY_ML aam ON aam.XMBH  = contract.XMBH AND aam.HTBH  = cpg.HTBH
+        <!--        LEFT JOIN ACCEPTANCE_PROJECT_ML apm ON aam.HTBH = apm.HTBH-->
         WHERE
-        aaam.SHZT = 4 AND aaam.GSDM = #{gsdm}
+        contruction.SHZT = 4  AND contruction.del= 0 AND  contract.GSDM = #{gsdm}
         AND (aam.SHZT IS NULL OR aam.SHZT != 4)
         <if test="param.condition != null and param.condition != ''">
-            AND( aaam.XMBH like '%' || #{param.condition} || '%' or aaam.XMMC like '%' || #{param.condition} || '%')
+            AND (contruction.XMBH like '%' || #{param.condition} || '%' or contruction.XMMC LIKE '%' || #{param.condition} || '%')
+        </if>
+        <if test="param.kjnd != null and param.kjnd != ''">
+            AND contruction.KJND = #{param.kjnd}
+        </if>
+        order by contract.CGFABH ASC
+    </select>
+
+    <select id="queryDysApplyList1" resultType="com.gg.grp.acceptance.vo.AcceptanceApplyVO">
+        SELECT
+            aaam.CGFABH,
+            aaam.CGFAMC,
+            spi.CGLXDM,
+            spi.CGLXMC,
+            aaam.XMBH,
+            aaam.XMMC,
+            aaam.HTJE,
+            aaam.HTBH,
+            aaam.HTJE_JEDX,
+            aaam.IS_ENCRYPTION_DOG,
+            --        aam.HTSM,
+            aam.ID,
+            aam.DJBH,
+            aam.SHZT,
+            aam.SHZT AS state
+        FROM
+            ACCEPTANCE_ADVANCE_APPLY_ML aaam
+            LEFT JOIN ACCEPTANCE_APPLY_ML aam ON aaam.htbh = aam.HTBH AND aaam.DEL = 0
+        LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON aaam.CGFABH  = spi.CGFABH and spi.DEL = 0
+        WHERE
+            aaam.shzt = 4
+            AND (aam.SHZT IS NULL OR (aam.SHZT != 4 and aam.DEL = 0 ))
+        <if test="param.condition != null and param.condition != ''">
+            AND (aaam.XMBH like '%' || #{param.condition} || '%' or aaam.XMMC LIKE '%' || #{param.condition} || '%')
         </if>
         <if test="param.kjnd != null and param.kjnd != ''">
             AND aaam.KJND = #{param.kjnd}
         </if>
-        order by contract.CREATE_TIME DESC
+        order by aaam.CGFABH ASC
     </select>
-
     <select id="validAuditNode" resultType="java.lang.Boolean">
         select case when count(distinct ml.DJBH) = 1 then 1 else 0 end
         from JSXMK.ACCEPTANCE_APPLY_ML  ml

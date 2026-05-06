@@ -61,10 +61,12 @@
     <select id="selectBatchByDjh" resultType="com.gg.grp.check.model.PubObjFlowEntity">
         select POF_ID,djh,modcode,flowcode,isaudit,shrmc from pub_obj_flow  flow
         where  flow.AUDIT_AFT_FLAG = -1
-        and flow.djh in
-        <foreach item="item" collection="moduleBhS" separator="," open="(" close=")" index="index">
-            #{item}
-        </foreach>
+        <if test="moduleBhS != null and moduleBhS.size() > 0">
+            and flow.djh in
+            <foreach item="item" collection="moduleBhS" separator="," open="(" close=")" index="index">
+                #{item}
+            </foreach>
+        </if>
     </select>
 
     <!-- 根据单据号删除对象流程 -->

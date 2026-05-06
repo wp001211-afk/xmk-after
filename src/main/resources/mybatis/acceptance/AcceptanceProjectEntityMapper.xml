@@ -225,6 +225,41 @@
             AND ym.SHZT is null
         </if>
     </select>
+    <select id="queryDxmysList1" resultType="com.gg.grp.acceptance.vo.AcceptanceProjectVO">
+        SELECT
+            cpm.CGLXDM,
+            cpm.CGLXMC,
+            aam.CGFABH,
+            aam.CGFAMC,
+            aam.HTJE,
+            aam.htbh,
+            aam.xmbh,
+            aam.XMMC,
+            aam.IS_ENCRYPTION_DOG,
+            ym.ID,
+            ym.DJBH,
+            ym.SHZT,
+            ym.SHZT AS state,
+            xmxx.ZXLXDM ,
+            xmxx.ZXLXMC
+        FROM ACCEPTANCE_APPLY_ML aam
+        LEFT JOIN PMS_XMXX xmxx ON aam.XMBH = xmxx.XMBH
+        LEFT JOIN CONTRACT_PROJECT_ML cpm ON cpm.CGFABH =  aam.CGFABH
+        LEFT JOIN YSSL_XMXX apmx ON aam.CGFABH = apmx.CGFABH
+        LEFT JOIN YSSL_ML  ym ON apmx.DJBH  = ym.djbh and apmx.HTBH =aam.HTBH
+        WHERE
+        aam.SHZT = 4 AND aam.GSDM = #{gsdm}
+        AND (ym.SHZT IS NULL OR ym.SHZT != 4)
+        <if test="param.condition != null and param.condition != ''">
+            AND( aam.XMBH like '%' || #{param.condition} || '%' or aam.XMMC like '%' || #{param.condition} || '%')
+        </if>
+        <if test="param.kjnd != null and param.kjnd != ''">
+            AND aam.KJND = #{param.kjnd}
+        </if>
+        <if test="param.dyslz != null and param.dyslz != ''">
+            AND ym.SHZT is null
+        </if>
+    </select>
     <select id="queryMyApplications" resultType="com.gg.grp.acceptance.vo.CheckAcceptanceBillVO">
         SELECT * from(
             SELECT

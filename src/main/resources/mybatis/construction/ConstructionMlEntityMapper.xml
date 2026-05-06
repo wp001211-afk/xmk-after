@@ -90,9 +90,9 @@
         <if test="param.kjnd != null and param.kjnd != ''">
             AND xmxx.KJND = #{param.kjnd}
         </if>
-          --确保项目至少有一条采购记录（避免没有采购记录的项目被误查）
+<!--          确保项目至少有一条采购记录（避免没有采购记录的项目被误查）-->
           AND EXISTS (SELECT 1 FROM SG_PROCUREMENT_INFORMATION spi WHERE spi.xmbh = xmxx.xmbh)
-          --查找该项目下存在未完成条件（未签订合同或未备案终审）的采购方案
+<!--          查找该项目下存在未完成条件（未签订合同或未备案终审）的采购方案-->
           AND NOT EXISTS (
             SELECT
                 1
@@ -101,7 +101,7 @@
             WHERE
                 spi.xmbh = xmxx.xmbh
               AND (
-                -- 情况1：采购方案不需要备案，检查是否存在未签订的合同
+<!--                 情况1：采购方案不需要备案，检查是否存在未签订的合同-->
                 (
                     spi.IS_NEED_XDQRS = '0'
                         AND NOT EXISTS (
@@ -116,11 +116,11 @@
                     )
                     )
                     OR
-                    -- 情况2：采购方案需要备案
+<!--                    &#45;&#45; 情况2：采购方案需要备案-->
                 (
                     spi.IS_NEED_XDQRS = '1' AND spi.CGLXMC ='学院集中采购'
                         AND (
-                        -- 2a: 该采购方案没有任何已签订的合同
+<!--                        &#45;&#45; 2a: 该采购方案没有任何已签订的合同-->
                         NOT EXISTS (
                             SELECT
                                 1
@@ -132,7 +132,7 @@
                               AND cpm2.SHZT = 4
                         )
                             OR
-                            -- 2b: 存在已签订合同但未备案终审的情况
+<!--                            &#45;&#45; 2b: 存在已签订合同但未备案终审的情况-->
                         EXISTS (
                             SELECT
                                 1
@@ -143,7 +143,7 @@
                                 cpm2.cgfabh = spi.cgfabh
                               AND cpm2.SHZT = 4
                               AND NOT EXISTS (
-                                -- 检查合同备案终审状态
+<!--                                &#45;&#45; 检查合同备案终审状态-->
                                 SELECT
                                     1
                                 FROM
@@ -371,13 +371,21 @@
                     cpm.CGFAMC ,
                     cpm.CGLXDM ,
                     cpm.CGLXMC ,
-                    cpg.*
+                    cpg.htbh,
+                    cpg.HTJE ,
+                    cpg.HTJE_DX AS htjeJedx ,
+                    cpg.HTSM ,
+                    cpg.JSZT ,
+                    ch.djbh,
+                    ch.id,
+                    cpm2.SHZT ,
+                    cpm2.SHZT AS state
                 FROM
                     CONTRACT_PROJECT_ML cpm
-                        LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON
-                        cpm.DJBH = cpg.DJBH
-                        LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON
-                        spi.CGFABH = cpm.CGFABH
+                LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON cpm.DJBH = cpg.DJBH  AND cpg.DEL = 0
+                LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON spi.CGFABH = cpm.CGFABH AND spi.DEL = 0
+                LEFT JOIN CONSTRUCTION_HTMX ch  ON ch.HTBH = cpg.HTBH AND ch.DEL = 0
+                LEFT JOIN CONSTRUCTION_PROJECT_ML cpm2  ON ch.DJBH = ch.DJBH AND cpm2.DEL = 0
                 WHERE
                     spi.CGLXMC != '学院集中采购'
                   AND cpm.SHZT = 4
@@ -389,22 +397,29 @@
             AND cpm.KJND = #{param.kjnd}
         </if>
                 UNION ALL
-                SELECT
+                    SELECT
                     cpm.xmbh,
                     cpm.xmmc,
                     cpm.CGFABH ,
                     cpm.CGFAMC ,
                     cpm.CGLXDM ,
                     cpm.CGLXMC ,
-                    cpg.*
+                    cpg.htbh,
+                    cpg.HTJE ,
+                    cpg.HTJE_DX AS htjeJedx,
+                    cpg.HTSM ,
+                    cpg.JSZT ,
+                    ch.djbh,
+                    ch.id,
+                    cpm2.SHZT ,
+                    cpm2.SHZT AS state
                 FROM
                     CONTRACT_PROJECT_ML cpm
-                        LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON
-                        cpm.DJBH = cpg.DJBH
-                        LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON
-                        spi.CGFABH = cpm.CGFABH
-                        LEFT JOIN CONTRACT_RECORD_ML crm ON
-                        crm.CGFABH = spi.CGFABH
+                    LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON cpm.DJBH = cpg.DJBH
+                    LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON spi.CGFABH = cpm.CGFABH
+                    LEFT JOIN CONTRACT_RECORD_ML crm ON crm.CGFABH = spi.CGFABH
+                    LEFT JOIN CONSTRUCTION_HTMX ch  ON ch.HTBH = cpg.HTBH AND ch.DEL = 0
+                    LEFT JOIN CONSTRUCTION_PROJECT_ML cpm2  ON ch.DJBH = ch.DJBH AND cpm2.DEL = 0
                 WHERE
                  cpm.GSDM = #{gsdm}
                   AND spi.CGLXMC = '学院集中采购'
@@ -417,7 +432,7 @@
             AND cpm.KJND = #{param.kjnd}
         </if>)
         ORDER BY
-            CREATE_TIME DESC
+            CGFABH DESC
 
     </select>
 
@@ -446,5 +461,71 @@
           AND spi.CGLXMC = '学院集中采购'
           AND IS_NEED_XDQRS = '1'
           AND crm.SHZT = 4
+    </select>
+
+    <select id="queryDjsList1" resultType="com.gg.grp.construction.vo.ConstructionMlVO">
+        SELECT
+            DISTINCT t.xmbh,
+                     xmxx.XMMC,
+                     xmxx.SBND,
+                     xmxx.SYBMDM,
+                     xmxx.SYBMMC,
+                     xmxx.XMFZRDM,
+                     xmxx.XMFZRMC,
+                     xmxx.ZJJHYS,
+                     xmxx.XMFZR_PHONE AS xmfzrPhone,
+                     xmxx.SBSJ,
+                     cpm.ID,
+                     cpm.GSDM,
+                     cpm.KJND,
+                     cpm.DJBH,
+                     cpm.XMZXYS,
+                     cpm.XMZXYS_JEDX,
+                     cpm.XMCGZJE,
+                     cpm.XMCGZJE_JEDX,
+                     cpm.REMARK,
+                     cpm.SHZT,
+                     cpm.SHZT AS state
+
+        FROM (
+                 -- 原有查询（可以验收的合同）
+                 SELECT
+                     cpm.xmbh,
+                     cpg.htbh
+                 FROM CONTRACT_PROJECT_ML cpm
+                          LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON cpm.DJBH = cpg.DJBH AND cpg.DEL = 0
+                          LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON spi.CGFABH = cpm.CGFABH AND spi.DEL = 0
+                 WHERE spi.CGLXMC != '学院集中采购'
+                   AND cpm.SHZT = 4
+                   AND cpm.GSDM = #{gsdm}
+
+                 UNION ALL
+
+                 SELECT
+                     cpm.xmbh,
+                     cpg.htbh
+                 FROM CONTRACT_PROJECT_ML cpm
+                          LEFT JOIN CONTRACT_PROJECT_GLMX cpg ON cpm.DJBH = cpg.DJBH
+                          LEFT JOIN SG_PROCUREMENT_INFORMATION spi ON spi.CGFABH = cpm.CGFABH
+                          LEFT JOIN CONTRACT_RECORD_ML crm ON crm.CGFABH = spi.CGFABH
+                 WHERE cpm.GSDM = #{gsdm}
+                   AND spi.CGLXMC = '学院集中采购'
+                   AND IS_NEED_XDQRS = '1'
+                   AND crm.SHZT = 4
+             ) t  LEFT JOIN PMS_XMXX xmxx ON  t.xmbh = xmxx.xmbh
+                  LEFT JOIN CONSTRUCTION_PROJECT_ML cpm ON cpm.XMBH = xmxx.xmbh AND cpm.DEL = 0
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM ACCEPTANCE_ADVANCE_APPLY_ML aaam
+            WHERE aaam.HTBH = t.htbh
+            )
+        <if test="param.condition != null and param.condition != '' ">
+            AND (xmxx.XMBH like '%' || #{param.condition} || '%' or  xmxx.XMMC like '%' || #{param.condition} || '%')
+        </if>
+        <if test="param.kjnd != null and param.kjnd != ''">
+            AND xmxx.KJND = #{param.kjnd}
+        </if>
+        ORDER BY t.XMBH DESC
+
     </select>
 </mapper>

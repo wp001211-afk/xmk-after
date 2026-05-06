@@ -117,9 +117,9 @@ public class AuditServiceImpl implements AuditService {
             if (currentStatus.equals(BillCheckStatusEnum.AUDIT.getStatus())) {
                 throw new GlobalException("单据状态为" + BillCheckStatusEnum.AUDIT.getName() + "，不允许重复提交");
             }
-            if (currentStatus.equals(BillCheckStatusEnum.REVIEWED.getStatus())) {
-                throw new GlobalException("单据状态为" + BillCheckStatusEnum.REVIEWED.getName() + "，不允许重复提交");
-            }
+//            if (currentStatus.equals(BillCheckStatusEnum.REVIEWED.getStatus())) {
+//                throw new GlobalException("单据状态为" + BillCheckStatusEnum.REVIEWED.getName() + "，不允许重复提交");
+//            }
         }
 
         // 获取工作流实体
@@ -149,7 +149,7 @@ public class AuditServiceImpl implements AuditService {
         Optional.ofNullable(
                 pubObjFlowEntityService.selectNowNodeByCon(flowCode, Integer.toString(types.getCode()), param.getBillNo(), beginSHJD)
         ).ifPresent(item -> {
-            if ("知会".equals(item.getNodeName())){
+            if (item.getNodeName().contains("知会")){
                 String shr1 = item.getShr1();
                 List<String> zhrList = StringTool.shrToList(shr1);
                 param.setZhjsrList(zhrList);
@@ -360,8 +360,9 @@ public class AuditServiceImpl implements AuditService {
         Optional.ofNullable(
                 pubObjFlowEntityService.selectNowNodeByCon(flowcode, Integer.toString(types.getCode()), param.getBillNo(), tempNextSHJD)
         ).ifPresent(item -> {
-            if ("知会".equals(item.getNodeName())){
+            if (item.getNodeName().contains("知会")){
                 String shr1 = item.getShr1();
+                param.setZhjsmc(item.getShrmc());
                 List<String> zhrList = StringTool.shrToList(shr1);
                 param.setZhjsrList(zhrList);
                 checkNotice(param, types, status);
@@ -742,7 +743,7 @@ public class AuditServiceImpl implements AuditService {
         }
        // 插入审核日志
         pubAuditLogEntityService.insertAuditLog(types, param, workflow,
-                tempCurrentSHJD, param.getMoney(), "已知会", "知会");
+                tempCurrentSHJD, param.getMoney(), "已知会",pubObjFlowEntity.getNodeName());
 
         // 获取下一审核节点名称
         String  nodeName = Optional.ofNullable(
@@ -767,10 +768,11 @@ public class AuditServiceImpl implements AuditService {
         Optional.ofNullable(
                 pubObjFlowEntityService.selectNowNodeByCon(flowcode, Integer.toString(types.getCode()), param.getBillNo(), tempNextSHJD)
         ).ifPresent(item -> {
-            if ("知会".equals(item.getNodeName())){
+            if (item.getNodeName().contains("知会")){
                 String shr1 = item.getShr1();
                 List<String> zhrList = StringTool.shrToList(shr1);
                 param.setZhjsrList(zhrList);
+                param.setZhjsmc(item.getShrmc());
                 checkNotice(param, types, status);
             }
         });

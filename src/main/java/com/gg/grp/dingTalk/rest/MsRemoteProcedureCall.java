@@ -108,12 +108,12 @@ public class MsRemoteProcedureCall {
 
                 Map<String, Object> map = new HashMap<>();
                 map.put("titleMsg",titleMsg+remark);
-                map.put("people", StringTool.getEHString(people));
-                map.put("date",date);
-                map.put("djlx",billType);
-                map.put("djh",billNo);
-                map.put("djzy",zy);
-                map.put("money",money);
+//                map.put("people", StringTool.getEHString(people));
+//                map.put("date",date);
+//                map.put("djlx",billType);
+                map.put("lsh",billNo);
+//                map.put("djzy",zy);
+//                map.put("money",money);
 
                 dingTalkPostMessageParams.setTemplateparam(map);
 

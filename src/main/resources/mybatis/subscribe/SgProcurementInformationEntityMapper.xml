@@ -58,6 +58,7 @@
             xmxx.SBSJ,
             spi.CGFABH,
             spi.CGFAMC AS cgnrmc,
+            spi.CGFAMC,
             spi.CGLXDM,
             spi.CGLXMC,
             spi.CGYXGKLJ,

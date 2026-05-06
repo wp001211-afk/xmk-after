@@ -7,6 +7,7 @@ import com.gg.grp.base.common.consts.StaticValue;
 import com.gg.grp.base.common.exception.GlobalException;
 import com.gg.grp.base.model.pojo.PubZyxx;
 import com.gg.grp.base.service.ZyxxService;
+import com.gg.grp.base.utils.PasswordVerifyUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -74,7 +75,10 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
             if (StringUtils.isEmpty(password)) {
                 throw new GlobalException("密码不能为空!");
             }
-            if (!pubZyxx.getPassword().equals(password.trim())) {
+//            if (!pubZyxx.getPassword().equals(password.trim())) {
+//                throw new GlobalException("账号或密码错误!");
+//            }
+            if (!PasswordVerifyUtils.matches(password, pubZyxx.getPassword())) {
                 throw new GlobalException("账号或密码错误!");
             }
         }

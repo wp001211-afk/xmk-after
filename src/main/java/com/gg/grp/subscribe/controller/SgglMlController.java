@@ -175,6 +175,18 @@ public class SgglMlController {
     }
 
     /**
+     * 根据单据编号查询项目申购单详情
+     * @param djbh 单据编号
+     * @return 申购单据详情信息
+     */
+    @Schema(description = "根据单据编号查询项目申购单详情")
+    @RequestMapping(value = "/queryDetailsByDjbh", method = {RequestMethod.POST})
+    public Result<SubscribeBillParam> queryDetailsByDjbh(String djbh) {
+        SgglMlDTO sgglMlDTO = sgglMlEntityService.findByDjbh(djbh);
+            return Result.success(assembleSubscribeBillParam(sgglMlDTO, null));
+    }
+
+    /**
      * 组装申购管理详情数据
      * @param sgglMlDTO 申购管理主表数据
      * @param sgglMlVO 申购管理VO对象
@@ -187,12 +199,22 @@ public class SgglMlController {
 //
 
         SgglMlVO resultVO =  sgglMlVO != null ? sgglMlVO :sgglMlDVMapStruct.toVO(sgglMlDTO);
-        BeanUtils.copyProperties(xmxxVO, resultVO);
+        if (xmxxVO != null) {
+            BeanUtils.copyProperties(xmxxVO, resultVO);
+        }
 
         // 查询论证阶段补充的项目信息
-        LzglXmxxDTO lzglXmxxDTO = lzglXmxxEntityService.findByXmbh(resultVO.getXmbh());
-        resultVO.setIsdwhsd(lzglXmxxDTO.isIsdwhsd());
-        resultVO.setIsYbghsd(lzglXmxxDTO.isYbghsd());
+        LzglXmxxDTO lzglXmxxDTO1 = lzglXmxxEntityService.findByXmbh(resultVO.getXmbh(),203);
+        LzglXmxxDTO lzglXmxxDTO2 = lzglXmxxEntityService.findByXmbh(resultVO.getXmbh(),204);
+        if (lzglXmxxDTO2 != null) {
+            resultVO.setIsdwhsd(lzglXmxxDTO2.isIsdwhsd());
+        }
+        if (lzglXmxxDTO1 != null) {
+            resultVO.setIsYbghsd(lzglXmxxDTO1.isYbghsd());
+        }
+        if (xmxxDTO != null) {
+            resultVO.setXmjj(xmxxDTO.getXmjj());
+        }
         if (sgglMlDTO != null) {
             resultVO.setDjbh(sgglMlDTO.getDjbh());
             resultVO.setShzt(sgglMlDTO.getShzt());

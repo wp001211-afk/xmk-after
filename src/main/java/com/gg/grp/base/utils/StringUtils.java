@@ -360,4 +360,29 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
         return "," + trimmed + ",";
     }
 
+    /**
+     * 格式化项目负责人名称字段
+     * 支持以下格式输入：
+     * "[曹秋挺]" -> "曹秋挺"
+     * "[曹秋挺，张三]" -> "曹秋挺，张三"
+     * @param xmfzrmc 原始项目负责人名称
+     * @return 去除方括号后的字符串
+     */
+    public static String formatXmfzrmc(String xmfzrmc) {
+        if (xmfzrmc == null || xmfzrmc.trim().isEmpty()) {
+            return "";
+        }
+
+        String trimmed = xmfzrmc.trim();
+
+        // 处理带方括号的格式 [姓名1, 姓名2]
+        if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+            String content = trimmed.substring(1, trimmed.length() - 1).trim();
+            return content.isEmpty() ? "" : content;
+        }
+
+        // 处理不带方括号的情况，直接返回
+        return trimmed;
+    }
+
 }

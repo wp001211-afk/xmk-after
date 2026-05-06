@@ -2,7 +2,7 @@ spring:
   jmx:
     enabled: false
   profiles:
-    active: dev
+    active: prod
   application:
     name: jsxmk-after
   redis:
@@ -205,7 +205,7 @@ SmsPost:
   postMessageGetTokenUrl: "http://10.10.13.69/api/rest/token/getAccessToken"
   postMessageGetPostInform: "http://10.10.13.69/api/rest/message/sendMessage"
   postMessageGetPostResult: "http://10.10.13.69/api/rest/xxfsxq/list"
-  postMessagembid: "ZDYXX_999"
+  postMessagembid: "WSBSDT_TJSH"
 
 #钉钉消息模板配置
 dingTalk:

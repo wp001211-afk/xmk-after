@@ -375,10 +375,10 @@ public class LzglMlEntityServiceImpl extends ServiceImpl<LzglMlEntityMapper, Lzg
                             });
                         }else if (entity.getDjlx().equals(BillnoType.PCO.getCode())){
                             xmxxDTOS.forEach(xmxx -> {
-                                if ("综合论证".equals(xmxx.getLzfs()) || "可行性论证".equals(xmxx.getLzfs())){
+                                if ("综合论证".equals(xmxx.getLzfs()) || "技术论证".equals(xmxx.getLzfs())){
                                     pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.BUDGET_APPLY.getCode());
-                                }else if ("技术论证".equals(xmxx.getLzfs())){
-                                    pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.SUBSCRIBE_PROJECT.getCode());
+                                }else if ("可行性论证".equals(xmxx.getLzfs())){
+                                    pmsXmxxEntityService.updateLcztByXmbhList(xmxx.getXmbh(),ProjectLcztEnums.ARGUMENTATION.getCode());
                                 }
 
                             });

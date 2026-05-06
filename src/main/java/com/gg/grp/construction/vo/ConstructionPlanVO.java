@@ -1,6 +1,7 @@
 package com.gg.grp.construction.vo;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -66,6 +67,13 @@ public class ConstructionPlanVO {
     @JSONField(name = "jsrq")
     @Schema(description = "结束日期")
     private LocalDateTime jsrq;
+
+    /**
+     * 阶段总结内容
+     */
+    @JSONField(name = "jdzjnr")
+    @Schema(description = "阶段总结内容")
+    private String jdzjnr;
 
 //    /**
 //     * 创建人

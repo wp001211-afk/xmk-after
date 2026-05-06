@@ -121,4 +121,10 @@ public class ConstructionPlanEntity {
      */
     @TableField(value = "DEL_TIME")
     private LocalDateTime delTime;
+
+    /**
+     * 阶段总结内容
+     */
+    @TableField(value = "JDZJNR")
+    private String jdzjnr;
 }

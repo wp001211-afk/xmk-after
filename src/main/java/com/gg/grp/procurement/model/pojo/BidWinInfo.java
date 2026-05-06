@@ -143,6 +143,9 @@ public class BidWinInfo extends BaseEntity {
     @TableField("DEL")
     @TableLogic(value = "0", delval = "1")
     private Integer del;
+
+    @TableField("CREATE_TIME")
+    private Date createTime;
 }
 
 

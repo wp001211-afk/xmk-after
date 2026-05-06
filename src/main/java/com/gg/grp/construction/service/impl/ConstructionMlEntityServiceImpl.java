@@ -1,5 +1,6 @@
 package com.gg.grp.construction.service.impl;
 
+import com.alibaba.druid.sql.visitor.functions.If;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -95,12 +96,24 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
     @Override
     public PageInfo<ConstructionMlVO> queryDjsList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
-        List<ConstructionMlVO> page = baseMapper.queryDjsList(dto, LoginInfo.getCurrCorpCode());
+        List<ConstructionMlVO> page = baseMapper.queryDjsList1(dto, LoginInfo.getCurrCorpCode());
+        
         page.forEach(item -> {
             if (StringUtils.isNotBlank(item.getDjbh())){
-                item.setJszt("已建设");
+                List<ConstructionPlanDTO> constructionPlanDTOS = constructionPlanEntityService.findByDjbh(item.getDjbh());
+                constructionPlanDTOS.sort((a, b) -> b.getCreateTime().compareTo(a.getCreateTime()));
+                LocalDateTime createTime = constructionPlanDTOS.get(0).getCreateTime();
+                LocalDateTime now = LocalDateTime.now();
+                // 计算时间差，判断是否超过一个月
+                long monthsBetween = java.time.temporal.ChronoUnit.MONTHS.between(createTime, now);
+                if (monthsBetween > 1) {
+                    item.setJszt("待补充");
+                }else {
+                    item.setJszt("已补充");
+                }
+                
             }else {
-                item.setJszt("未建设");
+                item.setJszt("待补充");
             }
         });
         return new PageInfo<>(page);

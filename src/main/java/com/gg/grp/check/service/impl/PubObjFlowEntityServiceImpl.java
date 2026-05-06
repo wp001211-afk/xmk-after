@@ -41,7 +41,7 @@ public class PubObjFlowEntityServiceImpl extends ServiceImpl<PubObjFlowEntityMap
         PubObjFlowEntity flowModel = getOne(wrapper);
 
         if (flowModel != null) {
-            if (flowModel.getShr1().contains(employeeCode) || flowModel.getNodeName().equals("知会")) {
+            if (flowModel.getShr1().contains(employeeCode) || flowModel.getNodeName().contains("知会")) {
                 return true;
             }
         }

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillnoType;
+import com.gg.grp.base.common.enums.DocumentStatus;
 import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.service.PubObjFlowEntityService;
@@ -51,7 +52,7 @@ public class AuditComponent {
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy年MM月dd日");
         String newDate = "";
         newDate=simpleDateFormat.format(new Date());
-        String titleMsg = "您有"+ StringTool.getEHString(people)+"制单的"+ BillnoType.findByCode(Integer.valueOf(billType)).getComment()+"审批，"+ newDate+"，请您通过线上及时查看";
+        String titleMsg = "您收到一条来自："+ StringTool.getEHString(people)+"发起的关于["+  BillnoType.findByCode(billType).getFlowName()+"]的审批";
         StringBuilder staffId = new StringBuilder();
 
         String sentUrL ="";
@@ -76,7 +77,8 @@ public class AuditComponent {
             staffId.append(StringTool.getFHString(people));
             titleMsg="您有一条单据已终审";
         }else {
-            sentUrL= creatUrlByType(BillnoType.findByCode(Integer.valueOf(billType)),billNo);
+//            sentUrL= creatUrlByType(BillnoType.findByCode(Integer.valueOf(billType)),billNo);
+            sentUrL= "";
         }
         StringBuilder errorMessage = new StringBuilder();
         errorMessage.append(remoteProcedureCall.sendMsgSchool(staffId.toString(),

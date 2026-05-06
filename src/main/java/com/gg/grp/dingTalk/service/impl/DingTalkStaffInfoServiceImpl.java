@@ -82,11 +82,11 @@ public class DingTalkStaffInfoServiceImpl implements IDingTalkStaffInfoService {
         if (dingTalkPostMessageParams.getSfrz()!=null && "".equals(dingTalkPostMessageParams.getSfrz())){
             paramMap2.put("sfrz",dingTalkPostMessageParams.getSfrz());
         }
-//        paramMap2.put("templatecode", mbid);
+        paramMap2.put("templatecode", mbid);
         if (StringTool.isNotEmpty(dingTalkPostMessageParams.getTemplatecode())){
             paramMap2.put("templatecode", dingTalkPostMessageParams.getTemplatecode());
         }
-//        paramMap2.put("templateparam",JSON.toJSONString(dingTalkPostMessageParams.getTemplateparam()));
+        paramMap2.put("templateparam",JSON.toJSONString(dingTalkPostMessageParams.getTemplateparam()));
 
         Map<String, String > heads = new HashMap<>();
         heads.put("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8");

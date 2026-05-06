@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.base.common.consts.LoginInfo;
 import com.gg.grp.base.common.enums.BillnoType;
 import com.gg.grp.base.common.exception.GlobalException;
+import com.gg.grp.base.common.tool.StringTool;
 import com.gg.grp.check.model.PubAuditLogEntity;
 import com.gg.grp.check.model.PubObjFlowEntity;
 import com.gg.grp.check.model.PubWorkFlowEntity;
@@ -15,6 +16,7 @@ import com.gg.grp.check.service.PubObjFlowEntityService;
 import com.gg.grp.check.service.PubObjFlowTempEntityService;
 import com.gg.grp.check.service.PubwfNodeEntityService;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.validator.internal.metadata.PredefinedScopeBeanMetaDataManager;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,7 @@ import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -78,8 +81,14 @@ public class PubAuditLogEntityServiceImpl extends ServiceImpl<PubAuditLogEntityM
             nodeName = pubObjFlow.getNodeName();
         }
         pubauditLogModel.setNodename(nodeName);
-        pubauditLogModel.setAuditorid(LoginInfo.getCurrEmployeeCode());
-        pubauditLogModel.setAuditor(LoginInfo.getCurrEmployeeName());
+        //判断是不是知会的节点
+        if (param.getZhjsmc()!= null && !param.getZhjsmc().isEmpty()){
+            pubauditLogModel.setAuditorid(StringTool.listToString(param.getZhjsrList()));
+            pubauditLogModel.setAuditor(param.getZhjsmc());
+        }else {
+            pubauditLogModel.setAuditorid(LoginInfo.getCurrEmployeeCode());
+            pubauditLogModel.setAuditor(LoginInfo.getCurrEmployeeName());
+        }
         pubauditLogModel.setCertigierid(0);
         pubauditLogModel.setCertigier("");
         //设置日期格式

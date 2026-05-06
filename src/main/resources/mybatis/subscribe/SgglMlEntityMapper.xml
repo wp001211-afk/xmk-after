@@ -95,7 +95,13 @@
         sgml.SHZT AS STATE,
         sgml.REMARK ,
         sgml.MONEY ,
-        sgml.JEDX
+        sgml.JEDX,
+<!--        &#45;&#45; 新增：从 DJLX=203 取 IS_YBGHSD-->
+        (SELECT IS_YBGHSD FROM LZGL_XMXX
+        WHERE XMBH = xmxx.XMBH AND DJLX = 203 AND DEL = 0 AND ROWNUM = 1) AS isYbghsd,
+<!--        &#45;&#45; 新增：从 DJLX=204 取 IS_DWHSD-->
+        (SELECT IS_DWHSD FROM LZGL_XMXX
+        WHERE XMBH = xmxx.XMBH AND DJLX = 204 AND DEL = 0 AND ROWNUM = 1) AS isdwhsd
         from PMS_XMXX xmxx
         LEFT JOIN SGGL_ML sgml ON xmxx.KJND = sgml.KJND AND sgml.SHZT != 4
         AND xmxx.GSDM = sgml.GSDM

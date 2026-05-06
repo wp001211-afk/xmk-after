@@ -138,6 +138,9 @@ public class BidDocumentUpload extends BaseEntity {
     /** 采购方案编号 */
     @TableField("CGFABH")
     private String cgfabh;
+
+    @TableField("CREATE_TIME")
+    private Date createTime;
 }
 
 

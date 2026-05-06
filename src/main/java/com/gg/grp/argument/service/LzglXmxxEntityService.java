@@ -24,5 +24,7 @@ public interface LzglXmxxEntityService extends IService<LzglXmxxEntity> {
 
     LzglXmxxDTO findByXmbh(String xmbh);
 
+    LzglXmxxDTO findByXmbh(String xmbh,Integer djlx);
+
     LzglXmxxDTO findByXmbh(String djbh,String xmbh);
 }

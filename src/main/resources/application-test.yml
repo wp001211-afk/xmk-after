@@ -1,13 +1,19 @@
 spring:
   datasource:
     dynamic:
-      primary: master
+      primary: test_ys
       datasource:
-        master:
-          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
-          url: jdbc:sqlserver://61.153.191.69:1433;DatabaseName=hky
-          username: sa
-          password: Hz@spt.yonyoucwc
+        test:
+          driver-class-name: oracle.jdbc.driver.OracleDriver
+          url: jdbc:oracle:thin:@10.71.109.201:1521:orcl
+          username: jsxmk
+          password: jsxmk@123456
+          type: com.alibaba.druid.pool.DruidDataSource
+        test_ys:
+          driver-class-name: oracle.jdbc.driver.OracleDriver
+          url: jdbc:oracle:thin:@10.71.32.49:1521/orcl
+          username: JSXMK
+          password: JSXMK_yp
           type: com.alibaba.druid.pool.DruidDataSource
   redis:
     port: 6379
@@ -18,6 +24,28 @@ mybatis-plus:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 accessory:
   stockpile-url: D:/uploadFiles
+
+sso:
+  client-id: E4jbbmNIDmpPpoBN7j
+  client-secret: c6b2c8a06b0c43e1a90ee31090f9a82c
+  #  redirect-uri: https://xmkyth.zjjs.edu.cn/grp/api/sso/callback
+  redirect-uri: http://10.10.30.103:8095/grp/api/sso/callback
+  authorization-uri: https://cer.zjjs.edu.cn/cas/oauth2.0/authorize
+  #  access-token-uri: https://data.zjjs.edu.cn/zfdc/oauth2/accessToken
+  access-token-uri: https://cer.zjjs.edu.cn/cas/oauth2.0/accessToken
+  user-info-uri: https://cer.zjjs.edu.cn/cas/oauth2.0/profile
+#查询财务系统指标数据接口秘钥
+open-api:
+  #API请求地址(财务系统请求地址公共路径)
+  base-url: http://10.71.109.99:8065/grp
+  # 对接正方办事大厅 跳转单据链接基础地址
+  skip-base-Url: http://10.71.109.188:8095/grp/#/aspt/purchase/verify
+
+  arthas:
+    enabled: false
+    telnet-port: 8088
+    http-port: 8563
+    app-name: jsxmk
 
 #附件处理
 attachment:
@@ -40,3 +68,18 @@ collection:
     凭证来源: "总账"
     凭证类型: "记账凭证"
     路径: "/mnt/windows_upload/"
+
+jodconverter:
+  local:
+    enabled: true
+    # libreOffice根目录
+    officeHome: C:\Program Files\LibreOffice
+#    officeHome: D:\softwork\LibreOffice
+    # 任务执行的超时时间
+    taskExecutionTimeout: 86400000
+    # 任务队列的超时时间
+    taskQueueTimeout: 86400000
+    # 端口（线程）
+    portNumbers: [ 2001,2002,2003 ]
+    # 一个进程的超时时间
+    processTimeout: 86400000

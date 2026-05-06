@@ -197,7 +197,7 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
     public PageInfo<AcceptanceProjectVO> queryDxmysList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
 
-        List<AcceptanceProjectVO> list = baseMapper.queryDxmysList(dto, LoginInfo.getCurrCorpCode());
+        List<AcceptanceProjectVO> list = baseMapper.queryDxmysList1(dto, LoginInfo.getCurrCorpCode());
         list.forEach(item -> {
             if (StringUtils.isNotBlank(item.getDjbh()) && item.getShzt() != null) {
                 switch (item.getShzt()) {
@@ -215,6 +215,12 @@ public class AcceptanceProjectEntityServiceImpl extends ServiceImpl<AcceptancePr
                         break;
                     case 5:
                         item.setApplyState("已验收，审核退回");
+                        break;
+                    case 6:
+                        item.setApplyState("已验收收回");
+                        break;
+                    case 7:
+                        item.setApplyState("已验收，审核拒绝");
                         break;
                     default:
                         item.setApplyState("未验收");
