@@ -519,6 +519,8 @@
             FROM ACCEPTANCE_ADVANCE_APPLY_ML aaam
             WHERE aaam.HTBH = t.htbh
             )
+          AND xmxx.GSDM = #{gsdm}
+          AND xmxx.ZXLXDM <include refid="com.gg.grp.common.sql.ZxlxAuthSqlFragments.zxlxInAuthorizedByZydm"/>
         <if test="param.condition != null and param.condition != '' ">
             AND (xmxx.XMBH like '%' || #{param.condition} || '%' or  xmxx.XMMC like '%' || #{param.condition} || '%')
         </if>

@@ -96,7 +96,7 @@ public class ConstructionMlEntityServiceImpl extends ServiceImpl<ConstructionMlE
     @Override
     public PageInfo<ConstructionMlVO> queryDjsList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
-        List<ConstructionMlVO> page = baseMapper.queryDjsList1(dto, LoginInfo.getCurrCorpCode());
+        List<ConstructionMlVO> page = baseMapper.queryDjsList1(dto, LoginInfo.getCurrCorpCode(), LoginInfo.getCurEmployeeCode());
         
         page.forEach(item -> {
             if (StringUtils.isNotBlank(item.getDjbh())){

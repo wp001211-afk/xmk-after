@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gg.grp.common.sql.ZxlxAuthSqlFragments">
+    <!-- 当前登录职员在 GPM_USERDATA 中授权的年度专项，其 TYPE_CODE 与 PMS_XMXX.ZXLXDM 对应 -->
+    <sql id="zxlxInAuthorizedByZydm">
+        IN (
+        SELECT PYSP.TYPE_CODE
+        FROM PMS_YEARLY_SPECIAL_PROJECT PYSP
+        LEFT JOIN GPM_USERDATA userData ON userData.DATACODE = PYSP.YEARLY_SPECIAL_PROJECT_ID
+        WHERE PYSP.TYPE_NAME IS NOT NULL
+          AND PYSP.DEL = 0
+          AND PYSP.END_DATE IS NOT NULL
+          AND userData.ZYDM = #{zydm}
+        GROUP BY PYSP.TYPE_CODE
+        )
+    </sql>
+</mapper>

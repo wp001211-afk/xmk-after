@@ -118,6 +118,11 @@
         ) ppm_total ON ppm_total.HTBH = apmx.HTBH
         WHERE
         apm.SHZT = 4
+        AND EXISTS (
+            SELECT 1 FROM PMS_XMXX xmxx
+            WHERE xmxx.XMBH = apmx.XMBH AND xmxx.GSDM = #{gsdm} AND xmxx.DEL = 0
+              AND xmxx.ZXLXDM <include refid="com.gg.grp.common.sql.ZxlxAuthSqlFragments.zxlxInAuthorizedByZydm"/>
+        )
         AND (ppm.SHZT IS NULL OR ppm.SHZT != 4)
         <if test=" param.kjnd != null and param.kjnd != '' ">
             AND apm.KJND = #{param.kjnd}

@@ -245,9 +245,10 @@ public class SgglMlEntityServiceImpl extends ServiceImpl<SgglMlEntityMapper, Sgg
 
         String kjnd = LoginInfo.getCurrAccountantYear();
         String gsdm = LoginInfo.getCurrCorpCode();
+        String zydm = LoginInfo.getCurEmployeeCode();
 
         PageHelper.startPage(param.getPageNum(), param.getPageSize());
-        List<SgglMlVO> list =baseMapper.findSgList(param,gsdm);
+        List<SgglMlVO> list =baseMapper.findSgList(param,gsdm,zydm);
         list.forEach(item -> {
             item.setXmfzrdm(stringToList(item.getFzrdm()));
             item.setXmfzrmc(stringToList(item.getFzrmc()));

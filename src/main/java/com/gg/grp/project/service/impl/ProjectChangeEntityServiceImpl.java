@@ -6,10 +6,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gg.grp.argument.dto.LzglXmxxDTO;
-import com.gg.grp.argument.model.LzglMlEntity;
 import com.gg.grp.base.common.consts.AuditStatusConstants;
 import com.gg.grp.base.common.consts.LoginInfo;
-import com.gg.grp.base.common.consts.Result;
 import com.gg.grp.base.common.enums.BillCheckStatusEnum;
 import com.gg.grp.base.common.enums.BillEventType;
 import com.gg.grp.base.common.enums.BillnoType;
@@ -30,12 +28,11 @@ import com.gg.grp.project.dto.PmsGroupMemberDTO;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.dto.ProjectChangeDTO;
 import com.gg.grp.project.mapStruct.*;
-import com.gg.grp.project.model.PmsXmxxEntity;
+import com.gg.grp.project.mapper.ProjectChangeEntityMapper;
 import com.gg.grp.project.model.ProjectChangeEntity;
 import com.gg.grp.project.param.ProjectChangeBillParam;
 import com.gg.grp.project.param.ProjectPreQueryParams;
 import com.gg.grp.project.service.*;
-import com.gg.grp.project.mapper.ProjectChangeEntityMapper;
 import com.gg.grp.project.vo.*;
 import com.gg.grp.projectLife.Interface.ProjectLifeService;
 import com.github.pagehelper.PageHelper;
@@ -48,7 +45,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -246,6 +242,12 @@ public class ProjectChangeEntityServiceImpl extends ServiceImpl<ProjectChangeEnt
         wrapper.eq(ProjectChangeEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(ProjectChangeEntity::getDel, false);
         wrapper.ne(ProjectChangeEntity::getShzt, 4);
+        String zydm = LoginInfo.getCurEmployeeCode();
+        if (StringUtils.isNotBlank(zydm)) {
+            wrapper.apply("EXISTS (SELECT 1 FROM PMS_XMXX xmxx WHERE xmxx.XMBH = PMS_XMXX_CHANGE.XMBH AND xmxx.GSDM = PMS_XMXX_CHANGE.GSDM AND xmxx.KJND = PMS_XMXX_CHANGE.KJND AND (xmxx.DEL = 0 OR xmxx.DEL = '0') AND xmxx.ZXLXDM IN (SELECT PYSP.TYPE_CODE FROM PMS_YEARLY_SPECIAL_PROJECT PYSP LEFT JOIN GPM_USERDATA userData ON userData.DATACODE = PYSP.YEARLY_SPECIAL_PROJECT_ID WHERE PYSP.TYPE_NAME IS NOT NULL AND PYSP.DEL = 0 AND PYSP.END_DATE IS NOT NULL AND userData.ZYDM = {0} GROUP BY PYSP.TYPE_CODE))", zydm);
+        } else {
+            wrapper.apply("1 = 0");
+        }
 //                .eq(ProjectChangeEntity::getXdzt, 0);
         if (StringUtils.isNotBlank(params.getCondition())){
             wrapper.like(ProjectChangeEntity::getXmbh, params.getCondition())

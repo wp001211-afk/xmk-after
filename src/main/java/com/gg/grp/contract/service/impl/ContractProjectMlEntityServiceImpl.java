@@ -232,7 +232,7 @@ public class ContractProjectMlEntityServiceImpl extends ServiceImpl<ContractProj
         String gsdm = LoginInfo.getCurrCorpCode();
 
         PageHelper.startPage(param.getPageNum(), param.getPageSize());
-        List<ContractProjectMlVO> list =baseMapper.queryDqdList(param,gsdm,kjnd);
+        List<ContractProjectMlVO> list = baseMapper.queryDqdList(param, gsdm, kjnd, LoginInfo.getCurEmployeeCode());
         list.forEach(item -> {
 
             if (StringUtils.isNotBlank(item.getDjbh()) && item.getShzt() != null) {

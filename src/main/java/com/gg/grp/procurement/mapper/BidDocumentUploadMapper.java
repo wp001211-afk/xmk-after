@@ -62,7 +62,7 @@ public interface BidDocumentUploadMapper extends BaseMapper<BidDocumentUpload> {
                                                 @Param("p") QueryCheckParam param, @Param("rn") Long rn,
                                                 @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
-    List<BidDocumentUploadVO> queryDscList(@Param("param") SubscribeQryParam dto, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
+    List<BidDocumentUploadVO> queryDscList(@Param("param") SubscribeQryParam dto, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd, @Param("zydm") String zydm);
 
     List<BidDocumentUploadVO> queryZbxxList(@Param("param") SubscribeQryParam dto, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
     /**

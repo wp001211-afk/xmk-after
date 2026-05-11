@@ -194,7 +194,7 @@ public class BidWinInfoServiceImpl extends ServiceImpl<BidWinInfoMapper, BidWinI
     @Override
     public PageInfo<BidWinInfoVO> queryDkbList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
-        List <BidWinInfoVO> list =baseMapper.queryDscList(dto,LoginInfo.getCurrCorpCode(),LoginInfo.getCurrAccountantYear());
+        List<BidWinInfoVO> list = baseMapper.queryDscList(dto, LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), LoginInfo.getCurEmployeeCode());
         list.forEach(item -> {
             if (org.apache.commons.lang3.StringUtils.isNotBlank(item.getDjbh())) {
                 item.setKbjg("已开标");

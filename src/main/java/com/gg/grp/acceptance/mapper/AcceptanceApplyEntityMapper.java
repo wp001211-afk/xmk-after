@@ -21,9 +21,9 @@ import java.util.List;
 */
 public interface AcceptanceApplyEntityMapper extends BaseMapper<AcceptanceApplyEntity> {
     List<AcceptanceApplyVO> queryDyysApplyList(@Param("param") SubscribeQryParam dto,@Param("gsdm") String currCorpCode);
-    List<AcceptanceApplyVO> queryDyysApplyList1(@Param("param") SubscribeQryParam dto,@Param("gsdm") String currCorpCode);
+    List<AcceptanceApplyVO> queryDyysApplyList1(@Param("param") SubscribeQryParam dto, @Param("gsdm") String currCorpCode, @Param("zydm") String zydm);
     List<AcceptanceApplyVO> queryDysApplyList(@Param("param") SubscribeQryParam dto,@Param("gsdm") String currCorpCode);
-    List<AcceptanceApplyVO> queryDysApplyList1(@Param("param") SubscribeQryParam dto,@Param("gsdm") String currCorpCode);
+    List<AcceptanceApplyVO> queryDysApplyList1(@Param("param") SubscribeQryParam dto, @Param("gsdm") String currCorpCode, @Param("zydm") String zydm);
     /**
      * 查询有效审核节点
      * @param mlid

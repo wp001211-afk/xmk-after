@@ -62,7 +62,7 @@ public interface BidWinInfoMapper extends BaseMapper<BidWinInfo> {
                                                 @Param("p") QueryCheckParam param, @Param("rn") Long rn,
                                                 @Param("total") Long total, @Param("proposer") String proposer, @Param("zyxm")String zyxm);
 
-    List<BidWinInfoVO> queryDscList(@Param("param") SubscribeQryParam dto, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
+    List<BidWinInfoVO> queryDscList(@Param("param") SubscribeQryParam dto, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd, @Param("zydm") String zydm);
 
     /**
      * 获取我的申请

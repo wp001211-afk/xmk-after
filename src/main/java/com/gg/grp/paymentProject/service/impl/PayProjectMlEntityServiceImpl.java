@@ -70,7 +70,7 @@ public class PayProjectMlEntityServiceImpl extends ServiceImpl<PayProjectMlEntit
     @Override
     public PageInfo<PayProjectMlVO> queryNeedPayList(PayParam param) {
         PageHelper.startPage(param.getPageNum(), param.getPageSize());
-        List<PayProjectMlVO> list = baseMapper.queryNeedPayList(param,LoginInfo.getCurrCorpCode(),LoginInfo.getCurrAccountantYear());
+        List<PayProjectMlVO> list = baseMapper.queryNeedPayList(param, LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), LoginInfo.getCurEmployeeCode());
         list.forEach(item -> {
             if ("1".equals(item.getIsBeian())){
                 item.setIsBeian("是");

@@ -232,7 +232,7 @@ public class BidDocumentUploadServiceImpl extends ServiceImpl<BidDocumentUploadM
     public PageInfo<BidDocumentUploadVO> queryDscList(SubscribeQryParam dto) {
 
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
-        List <BidDocumentUploadVO> list =baseMapper.queryDscList(dto,LoginInfo.getCurrCorpCode(),LoginInfo.getCurrAccountantYear());
+        List<BidDocumentUploadVO> list = baseMapper.queryDscList(dto, LoginInfo.getCurrCorpCode(), LoginInfo.getCurrAccountantYear(), LoginInfo.getCurEmployeeCode());
 
         return new PageInfo<>(list);
     }

@@ -93,6 +93,7 @@
            OR (spi.CGLXMC != '学院集中采购'))
         AND spi.DEL = 0
         AND xmxx.DEL = 0
+        AND xmxx.ZXLXDM <include refid="com.gg.grp.common.sql.ZxlxAuthSqlFragments.zxlxInAuthorizedByZydm"/>
         AND (cpm.SHZT IS NULL OR cpm.SHZT != 4)
         <if test="param.condition != null and param.condition != '' ">
         AND (xmxx.XMBH like '%' || #{param.condition} || '%' or xmxx.XMMC like '%' || #{param.condition} || '%' )

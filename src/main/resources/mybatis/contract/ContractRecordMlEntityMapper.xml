@@ -84,6 +84,12 @@
         AND spi.CGLXMC = '学院集中采购'
         AND cpm.DEL = '0'
         AND cpm.GSDM = #{gsdm}
+        AND EXISTS (
+            SELECT 1 FROM PMS_XMXX xmxx
+            WHERE xmxx.XMBH = cpm.XMBH AND xmxx.GSDM = #{gsdm}
+              AND (xmxx.DEL = '0' OR xmxx.DEL = 0)
+              AND xmxx.ZXLXDM <include refid="com.gg.grp.common.sql.ZxlxAuthSqlFragments.zxlxInAuthorizedByZydm"/>
+        )
         AND (crm.SHZT IS NULL OR crm.SHZT != 4)
          <if test=" param.kjnd != null and param.kjnd != ''">
             AND cpm.KJND = #{param.kjnd}

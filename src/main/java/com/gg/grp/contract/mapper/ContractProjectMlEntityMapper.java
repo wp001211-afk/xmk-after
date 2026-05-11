@@ -22,7 +22,7 @@ import java.util.List;
 */
 public interface ContractProjectMlEntityMapper extends BaseMapper<ContractProjectMlEntity> {
 
-    List<ContractProjectMlVO> queryDqdList(@Param("param") SubscribeQryParam param, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
+    List<ContractProjectMlVO> queryDqdList(@Param("param") SubscribeQryParam param, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd, @Param("zydm") String zydm);
 
     /**
      * 查询有效审核节点

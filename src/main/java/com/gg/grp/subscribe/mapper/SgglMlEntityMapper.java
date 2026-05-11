@@ -1,16 +1,14 @@
 package com.gg.grp.subscribe.mapper;
 
 import com.alibaba.fastjson.JSONObject;
-import com.gg.grp.check.param.QueryCheckParam;
-import com.gg.grp.project.vo.CheckProjectChangeBillVO;
-import com.gg.grp.subscribe.model.SgglMlEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.gg.grp.check.param.QueryCheckParam;
+import com.gg.grp.subscribe.model.SgglMlEntity;
 import com.gg.grp.subscribe.param.SubscribeQryParam;
 import com.gg.grp.subscribe.vo.CheckSubscribeBillVO;
 import com.gg.grp.subscribe.vo.SgglMlVO;
 import org.apache.ibatis.annotations.Param;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -21,7 +19,7 @@ import java.util.List;
 */
 public interface SgglMlEntityMapper extends BaseMapper<SgglMlEntity> {
 
-    List<SgglMlVO> findSgList(@Param("param") SubscribeQryParam param,@Param("gsdm") String gsdm);
+    List<SgglMlVO> findSgList(@Param("param") SubscribeQryParam param,@Param("gsdm") String gsdm,@Param("zydm") String zydm);
 
     /**
      * 查询有效审核节点

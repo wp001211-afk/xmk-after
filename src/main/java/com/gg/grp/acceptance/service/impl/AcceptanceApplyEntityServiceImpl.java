@@ -79,7 +79,7 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
     @Override
     public PageInfo<AcceptanceApplyVO> queryDyysApplyList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
-        List<AcceptanceApplyVO> list = baseMapper.queryDyysApplyList1(dto, LoginInfo.getCurrCorpCode());
+        List<AcceptanceApplyVO> list = baseMapper.queryDyysApplyList1(dto, LoginInfo.getCurrCorpCode(), LoginInfo.getCurEmployeeCode());
         list.forEach(item -> {
             if ("1".equals(item.getIsEncryptionDog())){
                 item.setIsEncryptionDog("是");
@@ -117,7 +117,7 @@ public class AcceptanceApplyEntityServiceImpl extends ServiceImpl<AcceptanceAppl
     @Override
     public PageInfo<AcceptanceApplyVO> queryDysApplyList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
-        List<AcceptanceApplyVO> list = baseMapper.queryDysApplyList1(dto, LoginInfo.getCurrCorpCode());
+        List<AcceptanceApplyVO> list = baseMapper.queryDysApplyList1(dto, LoginInfo.getCurrCorpCode(), LoginInfo.getCurEmployeeCode());
         list.forEach(item -> {
             if ("1".equals(item.getIsEncryptionDog())){
                 item.setIsEncryptionDog("是");

@@ -110,6 +110,7 @@
         LEFT JOIN LZGL_ML lm ON lm.djbh = lx.DJBH
         WHERE
         xmxx.LCZT >=8
+        AND xmxx.ZXLXDM <include refid="com.gg.grp.common.sql.ZxlxAuthSqlFragments.zxlxInAuthorizedByZydm"/>
         AND xmxx.DEL = '0'
         AND  lx.DJLX = '201' AND  (lx.LZFS = '技术论证' OR lx.LZFS = '综合论证')
         AND  lm.SHZT = 4

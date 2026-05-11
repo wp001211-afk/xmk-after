@@ -29,7 +29,7 @@ public interface ConstructionMlEntityMapper extends BaseMapper<ConstructionMlEnt
     List<ConstructionMlVO> queryDjsList(@Param("param") SubscribeQryParam dto, @Param("gsdm") String gsdm);
 
 
-    List<ConstructionMlVO> queryDjsList1(@Param("param") SubscribeQryParam dto, @Param("gsdm") String gsdm);
+    List<ConstructionMlVO> queryDjsList1(@Param("param") SubscribeQryParam dto, @Param("gsdm") String gsdm, @Param("zydm") String zydm);
 
     ConstructionMlVO findBaseInfoByXmbh(@Param("xmbh") String xmbh, @Param("gsdm") String currCorpCode, @Param("kjnd") String currAccountantYear);
 

@@ -229,6 +229,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         LEFT JOIN BID_DOCUMENT_UPLOAD bdu ON bdu.CGFABH = spi.CGFABH
         LEFT JOIN CONFIRMATION_NOTICE notice ON notice.CGFABH = spi.CGFABH
         WHERE sgml.SHZT = 4 AND sgml.GSDM = #{gsdm}
+        AND xmxx.GSDM = #{gsdm}
+        AND xmxx.ZXLXDM <include refid="com.gg.grp.common.sql.ZxlxAuthSqlFragments.zxlxInAuthorizedByZydm"/>
         AND (bdu.SHZT IS NULL OR bdu.SHZT != 4)
         <if test="param.kjnd != null and param.kjnd != ''">
             AND xmxx.KJND = #{param.kjnd}

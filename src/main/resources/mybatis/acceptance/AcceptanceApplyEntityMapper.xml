@@ -125,6 +125,11 @@
             AND cpm.SHZT = 4
             AND cpm.GSDM = #{gsdm}
             AND (aam.SHZT IS NULL OR aam.SHZT != 4)
+            AND EXISTS (
+                SELECT 1 FROM PMS_XMXX xmxx
+                WHERE xmxx.XMBH = cpm.XMBH AND xmxx.GSDM = #{gsdm} AND xmxx.DEL = 0
+                  AND xmxx.ZXLXDM <include refid="com.gg.grp.common.sql.ZxlxAuthSqlFragments.zxlxInAuthorizedByZydm"/>
+            )
             <if test="param.condition != null and param.condition != '' ">
                 AND (cpm.XMBH like '%' || #{param.condition} || '%' or  cpm.XMMC like '%' || #{param.condition} || '%')
             </if>
@@ -162,6 +167,11 @@
             AND IS_NEED_XDQRS = '1'
             AND crm.SHZT = 4
             AND (aam.SHZT IS NULL OR aam.SHZT != 4)
+            AND EXISTS (
+                SELECT 1 FROM PMS_XMXX xmxx
+                WHERE xmxx.XMBH = cpm.XMBH AND xmxx.GSDM = #{gsdm} AND xmxx.DEL = 0
+                  AND xmxx.ZXLXDM <include refid="com.gg.grp.common.sql.ZxlxAuthSqlFragments.zxlxInAuthorizedByZydm"/>
+            )
             <if test="param.condition != null and param.condition != '' ">
                 AND (cpm.XMBH like '%' || #{param.condition} || '%' or  cpm.XMMC like '%' || #{param.condition} || '%')
             </if>
@@ -271,6 +281,11 @@
         WHERE
             aaam.shzt = 4
             AND (aam.SHZT IS NULL OR (aam.SHZT != 4 and aam.DEL = 0 ))
+            AND EXISTS (
+                SELECT 1 FROM PMS_XMXX xmxx
+                WHERE xmxx.XMBH = aaam.XMBH AND xmxx.GSDM = #{gsdm} AND xmxx.DEL = 0
+                  AND xmxx.ZXLXDM <include refid="com.gg.grp.common.sql.ZxlxAuthSqlFragments.zxlxInAuthorizedByZydm"/>
+            )
         <if test="param.condition != null and param.condition != ''">
             AND (aaam.XMBH like '%' || #{param.condition} || '%' or aaam.XMMC LIKE '%' || #{param.condition} || '%')
         </if>

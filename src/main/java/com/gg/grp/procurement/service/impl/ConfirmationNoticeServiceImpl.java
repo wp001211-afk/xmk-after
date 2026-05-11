@@ -264,7 +264,7 @@ public class ConfirmationNoticeServiceImpl extends ServiceImpl<ConfirmationNotic
     @Override
     public PageInfo<ConfirmationNoticeVO> queryDxdList(SubscribeQryParam dto) {
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
-        List<ConfirmationNoticeVO> list = sgProcurementInformationEntityMapper.queryDxdList(dto, LoginInfo.getCurrCorpCode());
+        List<ConfirmationNoticeVO> list = sgProcurementInformationEntityMapper.queryDxdList(dto, LoginInfo.getCurrCorpCode(), LoginInfo.getCurEmployeeCode());
         list.forEach(item -> {
             if(StringTool.isNotEmpty(item.getDjbh())){
                 item.setXdzt("已下达");

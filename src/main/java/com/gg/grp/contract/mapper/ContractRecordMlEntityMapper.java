@@ -21,7 +21,7 @@ import java.util.List;
 */
 public interface ContractRecordMlEntityMapper extends BaseMapper<ContractRecordMlEntity> {
 
-    List<ContractRecordMlVO> queryNeedRecordList(@Param("param") PayParam param, @Param("gsdm")String gsdm);
+    List<ContractRecordMlVO> queryNeedRecordList(@Param("param") PayParam param, @Param("gsdm") String gsdm, @Param("zydm") String zydm);
 
 
     ContractRecordMlVO findBaseInfoByHtbh(@Param("htbh") String htbh, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);

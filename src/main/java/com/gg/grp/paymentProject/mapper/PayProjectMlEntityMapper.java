@@ -21,7 +21,7 @@ import java.util.List;
 */
 public interface PayProjectMlEntityMapper extends BaseMapper<PayProjectMlEntity> {
 
-    List<PayProjectMlVO> queryNeedPayList(@Param("param") PayParam param, @Param("gsdm") String gsdm,@Param("kjnd") String kjnd);
+    List<PayProjectMlVO> queryNeedPayList(@Param("param") PayParam param, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd, @Param("zydm") String zydm);
 
 
     /**

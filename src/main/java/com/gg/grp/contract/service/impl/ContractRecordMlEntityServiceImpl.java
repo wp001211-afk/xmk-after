@@ -230,7 +230,7 @@ public class ContractRecordMlEntityServiceImpl extends ServiceImpl<ContractRecor
     @Override
     public PageInfo<ContractRecordMlVO> queryNeedRecordList(PayParam param) {
         PageHelper.startPage(param.getPageNum(), param.getPageSize());
-        List<ContractRecordMlVO> list = baseMapper.queryNeedRecordList(param, LoginInfo.getCurrCorpCode());
+        List<ContractRecordMlVO> list = baseMapper.queryNeedRecordList(param, LoginInfo.getCurrCorpCode(), LoginInfo.getCurEmployeeCode());
         list.forEach(item -> {
             if (StringUtils.isNotBlank(item.getDjbh()) && item.getShzt() != null) {
                 switch (item.getShzt()) {
