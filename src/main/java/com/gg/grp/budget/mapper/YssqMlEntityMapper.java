@@ -76,5 +76,5 @@ public interface YssqMlEntityMapper extends BaseMapper<YssqMlEntity> {
      * @param gsdm 公司代码
      * @return YssqMlVO模型
      */
-    List<YssqMlVO> finDyssqList(@Param("param") BudgetQueryParam param, @Param("gsdm") String gsdm);
+    List<YssqMlVO> finDyssqList(@Param("param") BudgetQueryParam param, @Param("gsdm") String gsdm,@Param("zydm")String zydm);
 }

@@ -1065,7 +1065,23 @@
     LEFT JOIN YSSQ_ML yssq ON xmxx.KJND = yssq.KJND
     AND xmxx.GSDM = yssq.GSDM
     AND xmxx.XMBH = yssq.XMBH
-    WHERE xmxx.LCZT >=7 AND xmxx.SHZT = 4 AND xmxx.GSDM = #{gsdm}
+    WHERE xmxx.LCZT >=7 AND xmxx.SHZT = 4
+    AND xmxx.ZXLXDM IN (
+    SELECT
+    PYSP.TYPE_CODE AS projectTypeCode
+    FROM
+    PMS_YEARLY_SPECIAL_PROJECT PYSP
+    LEFT JOIN GPM_USERDATA userData
+    ON
+    userData.DATACODE = PYSP.YEARLY_SPECIAL_PROJECT_ID
+    WHERE
+    PYSP.TYPE_NAME IS NOT NULL
+    AND PYSP.DEL = 0
+    AND PYSP.END_DATE IS NOT NULL
+    AND userData.ZYDM = #{zydm}
+    GROUP BY
+    PYSP.TYPE_CODE)
+    AND xmxx.GSDM = #{gsdm}
     AND (yssq.SHZT IS NULL OR yssq.SHZT != 4)
     <if test="param.condition !=null and param.condition != '' ">
       AND (xmxx.XMBH like '%' || #{param.condition} || '%' or xmxx.XMMC like '%' || #{param.condition} || '%')

@@ -205,9 +205,10 @@ public class YssqMlEntityServiceImpl extends ServiceImpl<YssqMlEntityMapper, Yss
     public PageInfo<YssqMlVO> finDyssqList(BudgetQueryParam param) {
         String kjnd = LoginInfo.getCurrAccountantYear();
         String gsdm = LoginInfo.getCurrCorpCode();
+        String employeeCode = LoginInfo.getCurrEmployeeCode();
 
         PageHelper.startPage(param.getPageNum(), param.getPageSize());
-        List<YssqMlVO> list =baseMapper.finDyssqList(param,gsdm);
+        List<YssqMlVO> list =baseMapper.finDyssqList(param,gsdm,employeeCode);
         list.forEach(item -> {
             item.setXmxzdm(StringTool.stringToList(item.getXmxzCode()));
             item.setXmxzmc(StringTool.stringToList(item.getXmxzName()));

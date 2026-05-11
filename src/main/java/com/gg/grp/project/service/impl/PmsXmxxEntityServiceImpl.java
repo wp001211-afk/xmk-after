@@ -388,9 +388,25 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
     @Override
     public PageInfo<PmsXmxxDTO> queryDlzList(QueryCheckParam dto) {
+
+        List<ProjectStatisticsVO> stats = pmsXmylxEntityService.queryProjectStatistics();
+        List<String> zxlxList = stats.stream().map(item -> item.getProjectTypeCode()).collect(Collectors.toList());
+        
+        // 如果zxlxList为空，直接返回空结果
+        if (zxlxList == null || zxlxList.isEmpty()) {
+            PageInfo<PmsXmxxDTO> emptyPageInfo = new PageInfo<>();
+            emptyPageInfo.setList(new ArrayList<>());
+            emptyPageInfo.setTotal(0);
+            emptyPageInfo.setPages(0);
+            emptyPageInfo.setPageNum(dto.getPageNum());
+            emptyPageInfo.setPageSize(dto.getPageSize());
+            return emptyPageInfo;
+        }
+        
         PageHelper.startPage(dto.getPageNum(), dto.getPageSize());
         LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
+                .in(PmsXmxxEntity::getZxlxdm, zxlxList)
                 .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
                 .eq(PmsXmxxEntity::getDel, 0);
 //                .eq(PmsXmxxEntity::getLczt, 2);
@@ -450,11 +466,24 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
     @Override
     public PageInfo<PmsXmxxDTO> queryDsxbghList(QueryCheckParam dto) {
+        List<ProjectStatisticsVO> stats = pmsXmylxEntityService.queryProjectStatistics();
+        List<String> zxlxList = stats.stream().map(item -> item.getProjectTypeCode()).collect(Collectors.toList());
 
+        // 如果zxlxList为空，直接返回空结果
+        if (zxlxList == null || zxlxList.isEmpty()) {
+            PageInfo<PmsXmxxDTO> emptyPageInfo = new PageInfo<>();
+            emptyPageInfo.setList(new ArrayList<>());
+            emptyPageInfo.setTotal(0);
+            emptyPageInfo.setPages(0);
+            emptyPageInfo.setPageNum(dto.getPageNum());
+            emptyPageInfo.setPageSize(dto.getPageSize());
+            return emptyPageInfo;
+        }
         LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
                 .eq(PmsXmxxEntity::getDel, 0)
+                .in(PmsXmxxEntity::getZxlxdm, zxlxList)
                 .eq(PmsXmxxEntity::getLczt, ProjectLcztEnums.PRINCIPAL_OFFICE_MEETING.getCode());
         //TODO 这里目前是不论两种论证状态如何都查出来 如果需要筛选至少有一种已经论证的 就放开注释
         wrapper.and(w -> w.eq(PmsXmxxEntity::getSfjslz, true)
@@ -518,10 +547,25 @@ public class PmsXmxxEntityServiceImpl extends ServiceImpl<PmsXmxxEntityMapper, P
 
     @Override
     public PageInfo<PmsXmxxDTO> queryDdwhList(QueryCheckParam dto) {
+
+        List<ProjectStatisticsVO> stats = pmsXmylxEntityService.queryProjectStatistics();
+        List<String> zxlxList = stats.stream().map(item -> item.getProjectTypeCode()).collect(Collectors.toList());
+
+        // 如果zxlxList为空，直接返回空结果
+        if (zxlxList == null || zxlxList.isEmpty()) {
+            PageInfo<PmsXmxxDTO> emptyPageInfo = new PageInfo<>();
+            emptyPageInfo.setList(new ArrayList<>());
+            emptyPageInfo.setTotal(0);
+            emptyPageInfo.setPages(0);
+            emptyPageInfo.setPageNum(dto.getPageNum());
+            emptyPageInfo.setPageSize(dto.getPageSize());
+            return emptyPageInfo;
+        }
         LambdaQueryWrapper<PmsXmxxEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsXmxxEntity::getGsdm, LoginInfo.getCurrCorpCode())
                 .eq(PmsXmxxEntity::getShzt, BillCheckStatusEnum.REVIEWED.getStatus())
                 .eq(PmsXmxxEntity::getDel, 0)
+                .in(PmsXmxxEntity::getZxlxdm, zxlxList)
                 .eq(PmsXmxxEntity::getLczt, ProjectLcztEnums.PARTY_COMMITTEE_OFFICE_MEETING.getCode());
         //TODO 这里目前是不论两种论证状态如何都查出来 如果需要筛选至少有一种已经论证的 就放开注释
         wrapper.and(w -> w.eq(PmsXmxxEntity::getSfjslz, true)
