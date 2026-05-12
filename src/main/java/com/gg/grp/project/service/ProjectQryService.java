@@ -1,7 +1,9 @@
 package com.gg.grp.project.service;
 
 import com.gg.grp.project.dto.PmsXmxxDTO;
+import com.gg.grp.project.param.ProjectPanoramaStatisticsQueryParams;
 import com.gg.grp.project.param.ProjectQueryParams;
+import com.gg.grp.project.vo.ProjectPanoramaStatisticsResultVO;
 import com.gg.grp.project.vo.ProjectProgressVO;
 import com.github.pagehelper.PageInfo;
 
@@ -57,6 +59,14 @@ public interface ProjectQryService {
     PageInfo<PmsXmxxDTO> queryCheckLogList(ProjectQueryParams params);
 
     PageInfo<ProjectProgressVO> queryProjectProgress(ProjectQueryParams params);
+
+    /**
+     * 查询全景项目统计
+     *
+     * @param params 查询参数
+     * @return 全景统计结果
+     */
+    ProjectPanoramaStatisticsResultVO queryProjectPanoramaStatistics(ProjectPanoramaStatisticsQueryParams params);
 
     /**
      * 8.批量审核操作

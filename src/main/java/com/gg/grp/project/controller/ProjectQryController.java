@@ -11,8 +11,10 @@ import com.gg.grp.base.model.pojo.PubBmxx;
 import com.gg.grp.base.service.BmxxService;
 import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.mapStruct.PmsXmxxDVMapStruct;
+import com.gg.grp.project.param.ProjectPanoramaStatisticsQueryParams;
 import com.gg.grp.project.param.ProjectQueryParams;
 import com.gg.grp.project.service.ProjectQryService;
+import com.gg.grp.project.vo.ProjectPanoramaStatisticsResultVO;
 import com.gg.grp.project.vo.ProjectProgressVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import com.gg.grp.system.annotation.Log;
@@ -155,6 +157,18 @@ public class ProjectQryController {
     public Result<PageInfo<ProjectProgressVO>> queryProjectProgress(@RequestBody ProjectQueryParams params){
         PageInfo<ProjectProgressVO> pageInfo = service.queryProjectProgress(params);
         return Result.success(pageInfo);
+    }
+
+    /**
+     * 查询全景项目统计
+     *
+     * @param params 查询参数
+     * @return 全景统计结果
+     */
+    @ResponseBody
+    @RequestMapping(value = "queryProjectPanoramaStatistics", method = RequestMethod.POST)
+    public Result<ProjectPanoramaStatisticsResultVO> queryProjectPanoramaStatistics(@RequestBody ProjectPanoramaStatisticsQueryParams params) {
+        return Result.success(service.queryProjectPanoramaStatistics(params));
     }
 
     /***

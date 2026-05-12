@@ -4,8 +4,10 @@ import com.alibaba.fastjson.JSONObject;
 import com.gg.grp.check.param.QueryCheckParam;
 import com.gg.grp.project.model.PmsXmxxEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.gg.grp.project.param.ProjectPanoramaStatisticsQueryParams;
 import com.gg.grp.project.param.ProjectQueryParams;
 import com.gg.grp.project.vo.CheckProjectBillVO;
+import com.gg.grp.project.vo.ProjectPanoramaStatisticsVO;
 import com.gg.grp.project.vo.ProjectProgressVO;
 import com.gg.grp.project.vo.PmsXmxxVO;
 import org.apache.ibatis.annotations.Param;
@@ -132,6 +134,8 @@ public interface PmsXmxxEntityMapper extends BaseMapper<PmsXmxxEntity> {
     List<PmsXmxxVO> queryDsqBudgetProject(@Param("param") QueryCheckParam param, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
 
     List<ProjectProgressVO> queryProjectProgress(@Param("param") ProjectQueryParams param, @Param("gsdm") String gsdm, @Param("kjnd") String kjnd);
+
+    List<ProjectPanoramaStatisticsVO> queryProjectPanoramaStatistics(@Param("param") ProjectPanoramaStatisticsQueryParams param, @Param("gsdm") String gsdm);
 
     /**
      * 根据专项类型代码分组查询计划资金预算总金额

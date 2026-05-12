@@ -17,10 +17,14 @@ import com.gg.grp.project.dto.PmsXmxxDTO;
 import com.gg.grp.project.mapStruct.PmsXmxxEDMapStruct;
 import com.gg.grp.project.mapper.PmsXmxxEntityMapper;
 import com.gg.grp.project.model.PmsXmxxEntity;
+import com.gg.grp.project.param.ProjectPanoramaStatisticsQueryParams;
 import com.gg.grp.project.param.ProjectQueryParams;
 import com.gg.grp.project.service.PmsXmbgsqdEntityService;
 import com.gg.grp.project.service.ProjectQryService;
+import com.gg.grp.project.vo.ProjectPanoramaStatisticsResultVO;
+import com.gg.grp.project.vo.ProjectPanoramaStatisticsVO;
 import com.gg.grp.project.vo.ProjectProgressVO;
+import com.gg.grp.project.vo.ProjectStatisticsChartItemVO;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang3.StringUtils;
@@ -29,6 +33,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -210,6 +217,245 @@ public class ProjectQryServiceImpl implements ProjectQryService, CheckBillMet {
         }
         List<ProjectProgressVO> list =pmsXmxxMapper.queryProjectProgress( params, LoginInfo.getCurrCorpCode(), params.getKjnd());
         return new PageInfo<>(list);
+    }
+
+    @Override
+    public ProjectPanoramaStatisticsResultVO queryProjectPanoramaStatistics(ProjectPanoramaStatisticsQueryParams params) {
+        if (params == null) {
+            params = new ProjectPanoramaStatisticsQueryParams();
+        }
+        normalizePanoramaStatisticsParams(params);
+
+        String gsdm = LoginInfo.getCurrCorpCode();
+        List<ProjectPanoramaStatisticsVO> allRows = pmsXmxxMapper.queryProjectPanoramaStatistics(params, gsdm);
+
+        PageHelper.startPage(params.getPageNum(), params.getPageSize());
+        List<ProjectPanoramaStatisticsVO> pageRows = pmsXmxxMapper.queryProjectPanoramaStatistics(params, gsdm);
+        PageInfo<ProjectPanoramaStatisticsVO> pageInfo = new PageInfo<>(pageRows);
+
+        ProjectPanoramaStatisticsResultVO result = new ProjectPanoramaStatisticsResultVO();
+        result.setTotal(pageInfo.getTotal());
+        result.setList(pageInfo.getList());
+        ProjectPanoramaStatisticsVO summary = buildPanoramaSummary(allRows);
+        result.setSummary(summary);
+        result.setCharts(Boolean.TRUE.equals(params.getIncludeChart()) ? buildPanoramaCharts(summary, allRows) : Collections.emptyMap());
+        return result;
+    }
+
+    private void normalizePanoramaStatisticsParams(ProjectPanoramaStatisticsQueryParams params) {
+        if (params.getPageNum() == null || params.getPageNum() <= 0) {
+            params.setPageNum(1);
+        }
+        if (params.getPageSize() == null || params.getPageSize() <= 0) {
+            params.setPageSize(10);
+        }
+        if (StringUtils.isBlank(params.getYearType())) {
+            params.setYearType("KJND");
+        }
+        if (!"SBND".equalsIgnoreCase(params.getYearType())) {
+            params.setYearType("KJND");
+        } else {
+            params.setYearType("SBND");
+        }
+        if (params.getIncludeFund() == null) {
+            params.setIncludeFund(true);
+        }
+        if (params.getIncludeChart() == null) {
+            params.setIncludeChart(false);
+        }
+        if (params.getNearDueDays() == null || params.getNearDueDays() < 0) {
+            params.setNearDueDays(30);
+        }
+    }
+
+    private ProjectPanoramaStatisticsVO buildPanoramaSummary(List<ProjectPanoramaStatisticsVO> rows) {
+        ProjectPanoramaStatisticsVO summary = new ProjectPanoramaStatisticsVO();
+        summary.setSpecialProjectName("合计");
+        summary.setProjectCount(0);
+        summary.setApplyAmountTotal(BigDecimal.ZERO);
+        summary.setPlanBudgetTotal(BigDecimal.ZERO);
+        summary.setExecutionBudgetTotal(BigDecimal.ZERO);
+        summary.setContractAmountTotal(BigDecimal.ZERO);
+        summary.setPaidAmountTotal(BigDecimal.ZERO);
+        summary.setBudgetBalance(BigDecimal.ZERO);
+        summary.setSavedCount(0);
+        summary.setSubmittedCount(0);
+        summary.setAuditingCount(0);
+        summary.setFinalApprovedCount(0);
+        summary.setReturnedCount(0);
+        summary.setTemporaryCount(0);
+        summary.setDeclareStageCount(0);
+        summary.setArgumentStageCount(0);
+        summary.setPurchaseStageCount(0);
+        summary.setContractStageCount(0);
+        summary.setConstructionStageCount(0);
+        summary.setAcceptanceStageCount(0);
+        summary.setPaymentStageCount(0);
+        summary.setArguedProjectCount(0);
+        summary.setSignedProjectCount(0);
+        summary.setConstructionStartedCount(0);
+        summary.setCompletedProjectCount(0);
+        summary.setPaidProjectCount(0);
+        summary.setOverdueProjectCount(0);
+        summary.setNearDueProjectCount(0);
+
+        LocalDateTime firstApplyTime = null;
+        LocalDateTime lastApplyTime = null;
+        for (ProjectPanoramaStatisticsVO row : rows) {
+            summary.setProjectCount(add(summary.getProjectCount(), row.getProjectCount()));
+            summary.setApplyAmountTotal(add(summary.getApplyAmountTotal(), row.getApplyAmountTotal()));
+            summary.setPlanBudgetTotal(add(summary.getPlanBudgetTotal(), row.getPlanBudgetTotal()));
+            summary.setExecutionBudgetTotal(add(summary.getExecutionBudgetTotal(), row.getExecutionBudgetTotal()));
+            summary.setContractAmountTotal(add(summary.getContractAmountTotal(), row.getContractAmountTotal()));
+            summary.setPaidAmountTotal(add(summary.getPaidAmountTotal(), row.getPaidAmountTotal()));
+            summary.setBudgetBalance(add(summary.getBudgetBalance(), row.getBudgetBalance()));
+            summary.setSavedCount(add(summary.getSavedCount(), row.getSavedCount()));
+            summary.setSubmittedCount(add(summary.getSubmittedCount(), row.getSubmittedCount()));
+            summary.setAuditingCount(add(summary.getAuditingCount(), row.getAuditingCount()));
+            summary.setFinalApprovedCount(add(summary.getFinalApprovedCount(), row.getFinalApprovedCount()));
+            summary.setReturnedCount(add(summary.getReturnedCount(), row.getReturnedCount()));
+            summary.setTemporaryCount(add(summary.getTemporaryCount(), row.getTemporaryCount()));
+            summary.setDeclareStageCount(add(summary.getDeclareStageCount(), row.getDeclareStageCount()));
+            summary.setArgumentStageCount(add(summary.getArgumentStageCount(), row.getArgumentStageCount()));
+            summary.setPurchaseStageCount(add(summary.getPurchaseStageCount(), row.getPurchaseStageCount()));
+            summary.setContractStageCount(add(summary.getContractStageCount(), row.getContractStageCount()));
+            summary.setConstructionStageCount(add(summary.getConstructionStageCount(), row.getConstructionStageCount()));
+            summary.setAcceptanceStageCount(add(summary.getAcceptanceStageCount(), row.getAcceptanceStageCount()));
+            summary.setPaymentStageCount(add(summary.getPaymentStageCount(), row.getPaymentStageCount()));
+            summary.setArguedProjectCount(add(summary.getArguedProjectCount(), row.getArguedProjectCount()));
+            summary.setSignedProjectCount(add(summary.getSignedProjectCount(), row.getSignedProjectCount()));
+            summary.setConstructionStartedCount(add(summary.getConstructionStartedCount(), row.getConstructionStartedCount()));
+            summary.setCompletedProjectCount(add(summary.getCompletedProjectCount(), row.getCompletedProjectCount()));
+            summary.setPaidProjectCount(add(summary.getPaidProjectCount(), row.getPaidProjectCount()));
+            summary.setOverdueProjectCount(add(summary.getOverdueProjectCount(), row.getOverdueProjectCount()));
+            summary.setNearDueProjectCount(add(summary.getNearDueProjectCount(), row.getNearDueProjectCount()));
+            if (row.getFirstApplyTime() != null && (firstApplyTime == null || row.getFirstApplyTime().isBefore(firstApplyTime))) {
+                firstApplyTime = row.getFirstApplyTime();
+            }
+            if (row.getLastApplyTime() != null && (lastApplyTime == null || row.getLastApplyTime().isAfter(lastApplyTime))) {
+                lastApplyTime = row.getLastApplyTime();
+            }
+        }
+        summary.setFirstApplyTime(firstApplyTime);
+        summary.setLastApplyTime(lastApplyTime);
+        fillPanoramaRates(summary);
+        return summary;
+    }
+
+    private void fillPanoramaRates(ProjectPanoramaStatisticsVO item) {
+        item.setBudgetExecutionRate(percent(item.getPaidAmountTotal(), item.getExecutionBudgetTotal()));
+        item.setContractBudgetRate(percent(item.getContractAmountTotal(), item.getExecutionBudgetTotal()));
+        item.setPaymentContractRate(percent(item.getPaidAmountTotal(), item.getContractAmountTotal()));
+        item.setBudgetApprovalRate(percent(item.getExecutionBudgetTotal(), item.getPlanBudgetTotal()));
+        item.setFinalApprovedRate(percent(item.getFinalApprovedCount(), item.getProjectCount()));
+        item.setReturnedRate(percent(item.getReturnedCount(), item.getProjectCount()));
+        item.setPaymentStageRate(percent(item.getPaymentStageCount(), item.getProjectCount()));
+        item.setArgumentRate(percent(item.getArguedProjectCount(), item.getProjectCount()));
+        item.setSigningRate(percent(item.getSignedProjectCount(), item.getProjectCount()));
+        item.setConstructionStartedRate(percent(item.getConstructionStartedCount(), item.getProjectCount()));
+        item.setCompletionRate(percent(item.getCompletedProjectCount(), item.getProjectCount()));
+        item.setPaymentRate(percent(item.getPaidProjectCount(), item.getProjectCount()));
+        item.setOverdueRate(percent(item.getOverdueProjectCount(), item.getProjectCount()));
+        item.setNearDueRate(percent(item.getNearDueProjectCount(), item.getProjectCount()));
+    }
+
+    private Map<String, List<ProjectStatisticsChartItemVO>> buildPanoramaCharts(ProjectPanoramaStatisticsVO summary,
+                                                                                List<ProjectPanoramaStatisticsVO> rows) {
+        Map<String, List<ProjectStatisticsChartItemVO>> charts = new LinkedHashMap<>();
+        charts.put("amountChart", buildAmountChart(summary));
+        charts.put("auditStatusChart", buildAuditStatusChart(summary));
+        charts.put("stageChart", buildStageChart(summary));
+        charts.put("progressRateChart", buildProgressRateChart(summary));
+        charts.put("yearTrendChart", buildYearTrendChart(rows));
+        return charts;
+    }
+
+    private List<ProjectStatisticsChartItemVO> buildAmountChart(ProjectPanoramaStatisticsVO summary) {
+        List<ProjectStatisticsChartItemVO> chart = new ArrayList<>();
+        chart.add(new ProjectStatisticsChartItemVO("计划预算", defaultValue(summary.getPlanBudgetTotal()), null));
+        chart.add(new ProjectStatisticsChartItemVO("执行预算", defaultValue(summary.getExecutionBudgetTotal()), summary.getBudgetApprovalRate()));
+        chart.add(new ProjectStatisticsChartItemVO("已签合同", defaultValue(summary.getContractAmountTotal()), summary.getContractBudgetRate()));
+        chart.add(new ProjectStatisticsChartItemVO("已付款", defaultValue(summary.getPaidAmountTotal()), summary.getBudgetExecutionRate()));
+        return chart;
+    }
+
+    private List<ProjectStatisticsChartItemVO> buildAuditStatusChart(ProjectPanoramaStatisticsVO summary) {
+        List<ProjectStatisticsChartItemVO> chart = new ArrayList<>();
+        Integer total = summary.getProjectCount();
+        chart.add(new ProjectStatisticsChartItemVO("已保存", BigDecimal.valueOf(defaultValue(summary.getSavedCount())), percent(summary.getSavedCount(), total)));
+        chart.add(new ProjectStatisticsChartItemVO("已提交", BigDecimal.valueOf(defaultValue(summary.getSubmittedCount())), percent(summary.getSubmittedCount(), total)));
+        chart.add(new ProjectStatisticsChartItemVO("审核中", BigDecimal.valueOf(defaultValue(summary.getAuditingCount())), percent(summary.getAuditingCount(), total)));
+        chart.add(new ProjectStatisticsChartItemVO("已终审", BigDecimal.valueOf(defaultValue(summary.getFinalApprovedCount())), summary.getFinalApprovedRate()));
+        chart.add(new ProjectStatisticsChartItemVO("已退回", BigDecimal.valueOf(defaultValue(summary.getReturnedCount())), summary.getReturnedRate()));
+        chart.add(new ProjectStatisticsChartItemVO("暂存", BigDecimal.valueOf(defaultValue(summary.getTemporaryCount())), percent(summary.getTemporaryCount(), total)));
+        return chart;
+    }
+
+    private List<ProjectStatisticsChartItemVO> buildStageChart(ProjectPanoramaStatisticsVO summary) {
+        List<ProjectStatisticsChartItemVO> chart = new ArrayList<>();
+        Integer total = summary.getProjectCount();
+        chart.add(new ProjectStatisticsChartItemVO("申报", BigDecimal.valueOf(defaultValue(summary.getDeclareStageCount())), percent(summary.getDeclareStageCount(), total)));
+        chart.add(new ProjectStatisticsChartItemVO("论证", BigDecimal.valueOf(defaultValue(summary.getArgumentStageCount())), percent(summary.getArgumentStageCount(), total)));
+        chart.add(new ProjectStatisticsChartItemVO("申购", BigDecimal.valueOf(defaultValue(summary.getPurchaseStageCount())), percent(summary.getPurchaseStageCount(), total)));
+        chart.add(new ProjectStatisticsChartItemVO("签订", BigDecimal.valueOf(defaultValue(summary.getContractStageCount())), percent(summary.getContractStageCount(), total)));
+        chart.add(new ProjectStatisticsChartItemVO("建设", BigDecimal.valueOf(defaultValue(summary.getConstructionStageCount())), percent(summary.getConstructionStageCount(), total)));
+        chart.add(new ProjectStatisticsChartItemVO("验收", BigDecimal.valueOf(defaultValue(summary.getAcceptanceStageCount())), percent(summary.getAcceptanceStageCount(), total)));
+        chart.add(new ProjectStatisticsChartItemVO("支付", BigDecimal.valueOf(defaultValue(summary.getPaymentStageCount())), summary.getPaymentStageRate()));
+        return chart;
+    }
+
+    private List<ProjectStatisticsChartItemVO> buildProgressRateChart(ProjectPanoramaStatisticsVO summary) {
+        List<ProjectStatisticsChartItemVO> chart = new ArrayList<>();
+        chart.add(new ProjectStatisticsChartItemVO("论证率", BigDecimal.valueOf(defaultValue(summary.getArguedProjectCount())), summary.getArgumentRate()));
+        chart.add(new ProjectStatisticsChartItemVO("签约率", BigDecimal.valueOf(defaultValue(summary.getSignedProjectCount())), summary.getSigningRate()));
+        chart.add(new ProjectStatisticsChartItemVO("开工/建设率", BigDecimal.valueOf(defaultValue(summary.getConstructionStartedCount())), summary.getConstructionStartedRate()));
+        chart.add(new ProjectStatisticsChartItemVO("完工率", BigDecimal.valueOf(defaultValue(summary.getCompletedProjectCount())), summary.getCompletionRate()));
+        chart.add(new ProjectStatisticsChartItemVO("付款率", BigDecimal.valueOf(defaultValue(summary.getPaidProjectCount())), summary.getPaymentRate()));
+        return chart;
+    }
+
+    private List<ProjectStatisticsChartItemVO> buildYearTrendChart(List<ProjectPanoramaStatisticsVO> rows) {
+        Map<String, Integer> yearCountMap = new LinkedHashMap<>();
+        for (ProjectPanoramaStatisticsVO row : rows) {
+            String year = StringUtils.defaultIfBlank(row.getYear(), "未填年度");
+            yearCountMap.put(year, yearCountMap.getOrDefault(year, 0) + defaultValue(row.getProjectCount()));
+        }
+        List<ProjectStatisticsChartItemVO> chart = new ArrayList<>();
+        for (Map.Entry<String, Integer> entry : yearCountMap.entrySet()) {
+            chart.add(new ProjectStatisticsChartItemVO(entry.getKey(), BigDecimal.valueOf(entry.getValue()), null));
+        }
+        return chart;
+    }
+
+    private BigDecimal add(BigDecimal left, BigDecimal right) {
+        return defaultValue(left).add(defaultValue(right));
+    }
+
+    private Integer add(Integer left, Integer right) {
+        return defaultValue(left) + defaultValue(right);
+    }
+
+    private BigDecimal defaultValue(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
+    }
+
+    private int defaultValue(Integer value) {
+        return value == null ? 0 : value;
+    }
+
+    private String percent(Integer numerator, Integer denominator) {
+        return percent(BigDecimal.valueOf(defaultValue(numerator)), BigDecimal.valueOf(defaultValue(denominator)));
+    }
+
+    private String percent(BigDecimal numerator, BigDecimal denominator) {
+        BigDecimal divisor = defaultValue(denominator);
+        if (BigDecimal.ZERO.compareTo(divisor) == 0) {
+            return "0%";
+        }
+        return defaultValue(numerator)
+                .multiply(BigDecimal.valueOf(100))
+                .divide(divisor, 2, RoundingMode.HALF_UP)
+                .toPlainString() + "%";
     }
 
     @Override

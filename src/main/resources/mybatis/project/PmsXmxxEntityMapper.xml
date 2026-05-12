@@ -780,6 +780,268 @@
         ORDER BY xmxx.CREATE_TIME desc
     </select>
 
+    <select id="queryProjectPanoramaStatistics" resultType="com.gg.grp.project.vo.ProjectPanoramaStatisticsVO">
+        WITH contract_sum AS (
+            SELECT
+                cpm.XMBH,
+                SUM(NVL(cpg.HTJE, 0)) AS contractAmount
+            FROM CONTRACT_PROJECT_ML cpm
+                     LEFT JOIN CONTRACT_PROJECT_GLMX cpg
+                               ON cpg.DJBH = cpm.DJBH
+                                   AND cpg.GSDM = cpm.GSDM
+                                   AND cpg.DEL = '0'
+            WHERE cpm.GSDM = #{gsdm}
+              AND cpm.SHZT = 2
+              AND cpm.DEL = '0'
+            GROUP BY cpm.XMBH
+        ),
+        pay_sum AS (
+            SELECT
+                ppm.XMBH,
+                SUM(NVL(ppm.BCZFJE, 0)) AS paidAmount
+            FROM PAY_PROJECT_ML ppm
+            WHERE ppm.GSDM = #{gsdm}
+              AND ppm.DEL = '0'
+            GROUP BY ppm.XMBH
+        ),
+        budget_sum AS (
+            SELECT
+                ys.XMBH,
+                SUM(NVL(ys.YSSQJE, 0)) AS executionBudget
+            FROM YSSQ_ML ys
+            WHERE ys.GSDM = #{gsdm}
+              AND ys.SHZT = 4
+              AND ys.DEL = 0
+            GROUP BY ys.XMBH
+        ),
+        project_base AS (
+            SELECT
+                xmxx.XMBH,
+                xmxx.ZXDM AS specialProjectCode,
+                xmxx.ZXMC AS specialProjectName,
+                CASE
+                    WHEN #{param.yearType} = 'SBND' THEN xmxx.SBND
+                    ELSE xmxx.KJND
+                END AS statYear,
+                xmxx.ZXLXDM AS projectTypeCode,
+                xmxx.ZXLXMC AS projectTypeName,
+                NVL(xmxx.SBJE, 0) AS applyAmount,
+                NVL(xmxx.ZJJHYS, 0) AS planBudget,
+                <choose>
+                    <when test="param.includeFund != null and param.includeFund">
+                        NVL(budget_sum.executionBudget, 0)
+                    </when>
+                    <otherwise>
+                        0
+                    </otherwise>
+                </choose> AS executionBudget,
+                <choose>
+                    <when test="param.includeFund != null and param.includeFund">
+                        NVL(contract_sum.contractAmount, 0)
+                    </when>
+                    <otherwise>
+                        0
+                    </otherwise>
+                </choose> AS contractAmount,
+                <choose>
+                    <when test="param.includeFund != null and param.includeFund">
+                        NVL(pay_sum.paidAmount, 0)
+                    </when>
+                    <otherwise>
+                        0
+                    </otherwise>
+                </choose> AS paidAmount,
+                xmxx.SHZT,
+                xmxx.LCZT,
+                xmxx.SBSJ,
+                xmxx.PROJECT_END_TIME
+            FROM PMS_XMXX xmxx
+                     LEFT JOIN contract_sum ON contract_sum.XMBH = xmxx.XMBH
+                     LEFT JOIN pay_sum ON pay_sum.XMBH = xmxx.XMBH
+                     LEFT JOIN budget_sum ON budget_sum.XMBH = xmxx.XMBH
+            WHERE xmxx.GSDM = #{gsdm}
+              AND xmxx.DEL = 0
+            <if test="param.year != null and param.year != ''">
+                AND (
+                    CASE
+                        WHEN #{param.yearType} = 'SBND' THEN xmxx.SBND
+                        ELSE xmxx.KJND
+                    END
+                ) = #{param.year}
+            </if>
+            <if test="param.specialProjectCode != null and param.specialProjectCode != ''">
+                AND xmxx.ZXDM = #{param.specialProjectCode}
+            </if>
+            <if test="param.specialProjectName != null and param.specialProjectName != ''">
+                AND xmxx.ZXMC LIKE '%' || #{param.specialProjectName} || '%'
+            </if>
+            <if test="param.projectTypeCode != null and param.projectTypeCode != ''">
+                AND xmxx.ZXLXDM = #{param.projectTypeCode}
+            </if>
+            <if test="param.projectTypeName != null and param.projectTypeName != ''">
+                AND xmxx.ZXLXMC LIKE '%' || #{param.projectTypeName} || '%'
+            </if>
+            <if test="param.applyDeptCode != null and param.applyDeptCode != ''">
+                AND xmxx.SBBMDM = #{param.applyDeptCode}
+            </if>
+            <if test="param.useDeptCode != null and param.useDeptCode != ''">
+                AND xmxx.SYBMDM = #{param.useDeptCode}
+            </if>
+            <if test="param.auditStatus != null">
+                AND xmxx.SHZT = #{param.auditStatus}
+            </if>
+            <if test="param.flowStatus != null">
+                AND xmxx.LCZT = #{param.flowStatus}
+            </if>
+            <if test="param.applyStartTime != null">
+                AND xmxx.SBSJ &gt;= #{param.applyStartTime}
+            </if>
+            <if test="param.applyEndTime != null">
+                AND xmxx.SBSJ &lt;= #{param.applyEndTime}
+            </if>
+            <if test="param.keyword != null and param.keyword != ''">
+                AND (
+                    xmxx.XMBH LIKE '%' || #{param.keyword} || '%'
+                    OR xmxx.XMMC LIKE '%' || #{param.keyword} || '%'
+                    OR xmxx.ZXMC LIKE '%' || #{param.keyword} || '%'
+                )
+            </if>
+        ),
+        grouped AS (
+            SELECT
+                specialProjectCode,
+                specialProjectName,
+                statYear,
+                projectTypeCode,
+                projectTypeName,
+                COUNT(DISTINCT XMBH) AS projectCount,
+                SUM(applyAmount) AS applyAmountTotal,
+                SUM(planBudget) AS planBudgetTotal,
+                SUM(executionBudget) AS executionBudgetTotal,
+                SUM(contractAmount) AS contractAmountTotal,
+                SUM(paidAmount) AS paidAmountTotal,
+                SUM(executionBudget) - SUM(paidAmount) AS budgetBalance,
+                SUM(CASE WHEN SHZT = 1 THEN 1 ELSE 0 END) AS savedCount,
+                SUM(CASE WHEN SHZT = 2 THEN 1 ELSE 0 END) AS submittedCount,
+                SUM(CASE WHEN SHZT = 3 THEN 1 ELSE 0 END) AS auditingCount,
+                SUM(CASE WHEN SHZT = 4 THEN 1 ELSE 0 END) AS finalApprovedCount,
+                SUM(CASE WHEN SHZT = 5 THEN 1 ELSE 0 END) AS returnedCount,
+                SUM(CASE WHEN SHZT = 6 THEN 1 ELSE 0 END) AS temporaryCount,
+                SUM(CASE WHEN LCZT = 1 THEN 1 ELSE 0 END) AS declareStageCount,
+                SUM(CASE WHEN LCZT = 2 THEN 1 ELSE 0 END) AS argumentStageCount,
+                SUM(CASE WHEN LCZT = 3 THEN 1 ELSE 0 END) AS purchaseStageCount,
+                SUM(CASE WHEN LCZT = 4 THEN 1 ELSE 0 END) AS contractStageCount,
+                SUM(CASE WHEN LCZT = 5 THEN 1 ELSE 0 END) AS constructionStageCount,
+                SUM(CASE WHEN LCZT = 6 THEN 1 ELSE 0 END) AS acceptanceStageCount,
+                SUM(CASE WHEN LCZT = 7 THEN 1 ELSE 0 END) AS paymentStageCount,
+                SUM(CASE WHEN LCZT &gt;= 3 THEN 1 ELSE 0 END) AS arguedProjectCount,
+                SUM(CASE WHEN contractAmount &gt; 0 THEN 1 ELSE 0 END) AS signedProjectCount,
+                SUM(CASE WHEN LCZT &gt;= 5 THEN 1 ELSE 0 END) AS constructionStartedCount,
+                SUM(CASE WHEN LCZT &gt;= 6 THEN 1 ELSE 0 END) AS completedProjectCount,
+                SUM(CASE WHEN paidAmount &gt; 0 THEN 1 ELSE 0 END) AS paidProjectCount,
+                MIN(SBSJ) AS firstApplyTime,
+                MAX(SBSJ) AS lastApplyTime,
+                SUM(CASE WHEN PROJECT_END_TIME &lt; SYSDATE AND NVL(LCZT, 0) &lt; 6 THEN 1 ELSE 0 END) AS overdueProjectCount,
+                SUM(CASE WHEN PROJECT_END_TIME BETWEEN SYSDATE AND SYSDATE + #{param.nearDueDays}
+                              AND NVL(LCZT, 0) &lt; 6 THEN 1 ELSE 0 END) AS nearDueProjectCount
+            FROM project_base
+            GROUP BY specialProjectCode, specialProjectName, statYear, projectTypeCode, projectTypeName
+        )
+        SELECT
+            specialProjectCode AS "specialProjectCode",
+            specialProjectName AS "specialProjectName",
+            statYear AS "year",
+            projectTypeCode AS "projectTypeCode",
+            projectTypeName AS "projectTypeName",
+            projectCount AS "projectCount",
+            applyAmountTotal AS "applyAmountTotal",
+            planBudgetTotal AS "planBudgetTotal",
+            executionBudgetTotal AS "executionBudgetTotal",
+            contractAmountTotal AS "contractAmountTotal",
+            paidAmountTotal AS "paidAmountTotal",
+            budgetBalance AS "budgetBalance",
+            CASE
+                WHEN executionBudgetTotal = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(paidAmountTotal * 100 / executionBudgetTotal, 2)) || '%'
+            END AS "budgetExecutionRate",
+            CASE
+                WHEN executionBudgetTotal = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(contractAmountTotal * 100 / executionBudgetTotal, 2)) || '%'
+            END AS "contractBudgetRate",
+            CASE
+                WHEN contractAmountTotal = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(paidAmountTotal * 100 / contractAmountTotal, 2)) || '%'
+            END AS "paymentContractRate",
+            CASE
+                WHEN planBudgetTotal = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(executionBudgetTotal * 100 / planBudgetTotal, 2)) || '%'
+            END AS "budgetApprovalRate",
+            savedCount AS "savedCount",
+            submittedCount AS "submittedCount",
+            auditingCount AS "auditingCount",
+            finalApprovedCount AS "finalApprovedCount",
+            returnedCount AS "returnedCount",
+            temporaryCount AS "temporaryCount",
+            CASE
+                WHEN projectCount = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(finalApprovedCount * 100 / projectCount, 2)) || '%'
+            END AS "finalApprovedRate",
+            CASE
+                WHEN projectCount = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(returnedCount * 100 / projectCount, 2)) || '%'
+            END AS "returnedRate",
+            declareStageCount AS "declareStageCount",
+            argumentStageCount AS "argumentStageCount",
+            purchaseStageCount AS "purchaseStageCount",
+            contractStageCount AS "contractStageCount",
+            constructionStageCount AS "constructionStageCount",
+            acceptanceStageCount AS "acceptanceStageCount",
+            paymentStageCount AS "paymentStageCount",
+            CASE
+                WHEN projectCount = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(paymentStageCount * 100 / projectCount, 2)) || '%'
+            END AS "paymentStageRate",
+            arguedProjectCount AS "arguedProjectCount",
+            CASE
+                WHEN projectCount = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(arguedProjectCount * 100 / projectCount, 2)) || '%'
+            END AS "argumentRate",
+            signedProjectCount AS "signedProjectCount",
+            CASE
+                WHEN projectCount = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(signedProjectCount * 100 / projectCount, 2)) || '%'
+            END AS "signingRate",
+            constructionStartedCount AS "constructionStartedCount",
+            CASE
+                WHEN projectCount = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(constructionStartedCount * 100 / projectCount, 2)) || '%'
+            END AS "constructionStartedRate",
+            completedProjectCount AS "completedProjectCount",
+            CASE
+                WHEN projectCount = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(completedProjectCount * 100 / projectCount, 2)) || '%'
+            END AS "completionRate",
+            paidProjectCount AS "paidProjectCount",
+            CASE
+                WHEN projectCount = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(paidProjectCount * 100 / projectCount, 2)) || '%'
+            END AS "paymentRate",
+            firstApplyTime AS "firstApplyTime",
+            lastApplyTime AS "lastApplyTime",
+            overdueProjectCount AS "overdueProjectCount",
+            nearDueProjectCount AS "nearDueProjectCount",
+            CASE
+                WHEN projectCount = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(overdueProjectCount * 100 / projectCount, 2)) || '%'
+            END AS "overdueRate",
+            CASE
+                WHEN projectCount = 0 THEN '0%'
+                ELSE TO_CHAR(ROUND(nearDueProjectCount * 100 / projectCount, 2)) || '%'
+            END AS "nearDueRate"
+        FROM grouped
+        ORDER BY statYear DESC, specialProjectName
+    </select>
+
     <select id="selectSumZjjhysByZxlxdm" resultType="java.util.HashMap">
         select ZXLXDM as zxlxdm, sum(ZJJHYS) as xmysbzje, KJND as kjnd
         from PMS_XMXX
